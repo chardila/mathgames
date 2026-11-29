@@ -10,14 +10,15 @@
 
 ## Decisiones tomadas
 
-| #   | Fecha      | Decisión                                                                                                       | Quién   |
-| --- | ---------- | -------------------------------------------------------------------------------------------------------------- | ------- |
-| D1  | 2026-11-29 | Trabajo por etapas, con commit al final de cada una y parada para revisión.                                    | Usted   |
-| D2  | 2026-11-29 | Solo documentación y ejemplos de currículo: no se toca el código de la aplicación.                             | Usted   |
-| D3  | 2026-11-29 | Los documentos van en español; identificadores y nombres de archivo, en inglés.                                | Propuesta (S2) |
-| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona y está en `.gitignore`.   | Usted (Q3) |
-| D5  | 2026-11-29 | Los textos del currículo viven en el JSON, en español e inglés, no en `I18N`.                                   | Usted (Q2) |
-| D6  | 2026-11-29 | Simón: primero profundizar (problemas abiertos, otras representaciones) y después acelerar, con evidencia.      | Usted (Q4) |
+| #   | Fecha      | Decisión                                                                                                     | Quién          |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------ | -------------- |
+| D1  | 2026-11-29 | Trabajo por etapas, con commit al final de cada una y parada para revisión.                                  | Usted          |
+| D2  | 2026-11-29 | Solo documentación y ejemplos de currículo: no se toca el código de la aplicación.                           | Usted          |
+| D3  | 2026-11-29 | Los documentos van en español; identificadores y nombres de archivo, en inglés.                              | Propuesta (S2) |
+| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona y está en `.gitignore`. | Usted (Q3)     |
+| D5  | 2026-11-29 | Los textos del currículo viven en el JSON, en español e inglés, no en `I18N`.                                | Usted (Q2)     |
+| D7  | 2026-11-29 | Fluencia de hechos con dos niveles (`derivable`, `recalled`); el tiempo solo sube de nivel.                  | Usted (Q1)     |
+| D6  | 2026-11-29 | Simón: primero profundizar (problemas abiertos, otras representaciones) y después acelerar, con evidencia.   | Usted (Q4)     |
 
 ## Etapa 1: estado actual (`docs/CURRENT_STATE_ASSESSMENT.md`)
 
@@ -37,11 +38,23 @@
 
 **Limitación:** los cap. 12–13 de VdW y 4, 5, 7, 8 de F&D solo se vieron en el índice; se leerán antes de escribir las habilidades de valor posicional y cálculo mental (ver REFERENCES §5).
 
+## Etapa 3: estructura del currículo (`docs/CURRICULUM_ARCHITECTURE.md`, `curriculum/`)
+
+**Decisiones de diseño (mías, a revisar):** ids con puntos y nunca renombrados; cinco dimensiones separadas; reglas de dominio como datos; `en` opcional en texto para adultos; `arithmetic` contiene las propiedades de las operaciones.
+
+**Regla D aplicada:** la fluencia de hechos tiene dos niveles (`derivable`, `recalled`). El tiempo solo puede subir de nivel, nunca bajarlo (D7, 2026-11-29, usted).
+
+**Lecturas nuevas que cambiaron el diseño:** las estrategias de multiplicación (partir, duplicar, compensar) son parte del currículo (VdW pp. 302–305); los libros piden estrategias propias y modelos antes del algoritmo (VdW pp. 280–281; F&D pp. 117–120). Eso toca su tarea 3 (multiplicación en columnas): ver Q5.
+
+**Entregados:** 6 esquemas, 6 dominios, 2 habilidades, 1 ejercicio de ejemplo. Validados con un verificador desechable (no versionado).
+
 ## Preguntas abiertas para usted
 
-| #   | Pregunta                                                                                                                                                                                         | Cambia                                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Q1  | **Dominio de un hecho para Belén.** Hoy es "3 respuestas en menos de 3 s en 2 días distintos". Los libros recomiendan no fiarse del tiempo. ¿Quiere que, para ella, el dominio se base en **respuesta correcta sin pista ni ayuda** en varios días, y que el tiempo solo se registre en silencio? | Criterio de dominio de la Etapa 5.                           |
-| Q2  | ¿Los textos del currículo viven en el JSON (en es y en) o en `I18N`? Recomiendo el JSON, porque así el currículo no depende de la interfaz.                                                     | Esquema de habilidad (Etapa 3).                              |
-| Q3  | ¿Añado `Books/` al `.gitignore`? Son 49 MB con derechos de autor y hoy aparecen como "sin seguir".                                                                                              | Higiene del repositorio.                                     |
-| Q4  | Para Simón: ¿prefiere que el motor le proponga **saltar** lo que demuestre dominar (compactar) o que **profundice** primero (problemas abiertos) antes de acelerar?                              | Rutas aceleradas (Etapas 6 y 7).                             |
+| #   | Pregunta                                                                                                                                                                                                                                                                                                                                 | Cambia                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Q1  | ~~**Dominio de un hecho para Belén.**~~ **Resuelta: D.** (texto original:) Hoy es "3 respuestas en menos de 3 s en 2 días distintos". Los libros recomiendan no fiarse del tiempo. ¿Quiere que, para ella, el dominio se base en **respuesta correcta sin pista ni ayuda** en varios días, y que el tiempo solo se registre en silencio? | Criterio de dominio de la Etapa 5. |
+| Q2  | ¿Los textos del currículo viven en el JSON (en es y en) o en `I18N`? Recomiendo el JSON, porque así el currículo no depende de la interfaz.                                                                                                                                                                                              | Esquema de habilidad (Etapa 3).    |
+| Q3  | ¿Añado `Books/` al `.gitignore`? Son 49 MB con derechos de autor y hoy aparecen como "sin seguir".                                                                                                                                                                                                                                       | Higiene del repositorio.           |
+| Q4  | Para Simón: ¿prefiere que el motor le proponga **saltar** lo que demuestre dominar (compactar) o que **profundice** primero (problemas abiertos) antes de acelerar?                                                                                                                                                                      | Rutas aceleradas (Etapas 6 y 7).   |
+| Q5  | Multiplicación en columnas (tarea 3): ¿como habilidad final del recorrido, tras estrategias de partir y duplicar, o antes?                                                                                                                                                                                                               | Orden en el grafo (Etapas 4 y 6).  |
+| Q6  | ¿Etiqueta opcional «apoya el colegio»? Propongo no atar el currículo al colegio.                                                                                                                                                                                                                                                         | Metadatos de habilidad.            |

@@ -1,0 +1,44 @@
+{
+  "id": "ex.count.how_many_after_counting",
+  "status": "draft",
+  "skills": ["ns.count.cardinality"],
+  "activityType": "count_and_tell",
+  "representations": ["objects", "dot_pattern"],
+  "prompt": {
+    "es": "Cuenta los tesoros. ¿Cuántos hay en total?",
+    "en": "Count the treasures. How many are there in total?"
+  },
+  "parameters": {
+    "quantity": {
+      "min": 3,
+      "max": 10
+    }
+  },
+  "responses": ["choose_one", "build_set"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "ten_frame"
+    },
+    {
+      "level": 2,
+      "representation": "objects"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.count.cardinality",
+      "evidence": "e_conc_total"
+    }
+  ],
+  "distractorErrors": [
+    {
+      "rule": "answer = quantity - 1",
+      "misconception": "last_is_label"
+    },
+    {
+      "rule": "answer = quantity + 1",
+      "misconception": "double_tag"
+    }
+  ]
+}

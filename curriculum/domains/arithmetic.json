@@ -1,0 +1,49 @@
+{
+  "id": "arithmetic",
+  "status": "draft",
+  "name": {
+    "es": "Aritmética",
+    "en": "Arithmetic"
+  },
+  "description": {
+    "es": "Significado de las operaciones, estrategias y hechos de suma, resta, multiplicación y división."
+  },
+  "phase": "active",
+  "subdomains": [
+    {
+      "id": "add_sub_meaning",
+      "name": {
+        "es": "Significado de suma y resta",
+        "en": "Meaning of addition and subtraction"
+      }
+    },
+    {
+      "id": "add_sub_strategies",
+      "name": {
+        "es": "Estrategias y hechos de suma y resta",
+        "en": "Addition and subtraction strategies and facts"
+      }
+    },
+    {
+      "id": "mul_foundations",
+      "name": {
+        "es": "Fundamentos de la multiplicación",
+        "en": "Multiplication foundations"
+      }
+    },
+    {
+      "id": "div_foundations",
+      "name": {
+        "es": "Fundamentos de la división",
+        "en": "Division foundations"
+      }
+    },
+    {
+      "id": "properties",
+      "name": {
+        "es": "Propiedades de las operaciones",
+        "en": "Properties of operations"
+      }
+    }
+  ]
+}

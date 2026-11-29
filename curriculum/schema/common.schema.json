@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shared definitions (DRAFT)",
+  "description": "Pieces reused by the other schemas. These files document the shape; the runtime validator is a small hand-written JavaScript module (no dependencies), see docs/IMPLEMENTATION_ROADMAP.md.",
+  "$defs": {
+    "id": {
+      "description": "Stable identifier: lowercase segments separated by dots. Never reused, never renamed. Rename the name, not the id.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "text": {
+      "description": "Text shown to people. es and en are both required for child-facing text.",
+      "type": "object",
+      "required": ["es", "en"],
+      "properties": {
+        "es": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "adultText": {
+      "description": "Text for parents and curriculum reviewers. es required, en optional (falls back to es).",
+      "type": "object",
+      "required": ["es"],
+      "properties": {
+        "es": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "enum": ["draft", "reviewed", "approved", "deprecated"]
+    },
+    "dimension": {
+      "description": "The five separate dimensions of knowing a skill. Speed is evidence for fluency only; it never stands in for the others.",
+      "enum": ["conceptual", "procedural", "fluency", "transfer", "retention"]
+    },
+    "representation": {
+      "enum": [
+        "objects",
+        "fingers",
+        "dot_pattern",
+        "ten_frame",
+        "number_line",
+        "open_number_line",
+        "hundreds_chart",
+        "base_ten_blocks",
+        "array",
+        "equal_groups",
+        "bar_model",
+        "story_context",
+        "numeral_symbol",
+        "equation",
+        "words"
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "required": ["source", "kind", "location"],
+      "properties": {
+        "source": { "enum": ["VdW", "F&D", "other"] },
+        "kind": {
+          "description": "source-supported: the book says it. design-proposal: ours, inspired by it. Never mix the two.",
+          "enum": ["source-supported", "design-proposal"]
+        },
+        "location": {
+          "description": "Chapter and printed page when verified, otherwise chapter or section only.",
+          "type": "string"
+        },
+        "pageVerified": { "type": "boolean" },
+        "note": { "$ref": "#/$defs/adultText" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

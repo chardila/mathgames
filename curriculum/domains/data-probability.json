@@ -1,0 +1,13 @@
+{
+  "id": "data-probability",
+  "status": "draft",
+  "name": {
+    "es": "Datos, estadística y probabilidad",
+    "en": "Data, statistics and probability"
+  },
+  "description": {
+    "es": "Reservado. Sin habilidades en esta fase."
+  },
+  "phase": "planned",
+  "subdomains": []
+}
