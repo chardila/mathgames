@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "group.schema.json",
+  "title": "Skill group (DRAFT)",
+  "description": "A named set of skills. kind 'cluster' groups skills that are worked on together (no order). kind 'path' is a suggested sequence, a default route that the child may leave. Groups never add prerequisites.",
+  "type": "object",
+  "required": ["id", "status", "kind", "name", "members"],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "status": {
+      "$ref": "common.schema.json#/$defs/status"
+    },
+    "kind": {
+      "enum": ["cluster", "path"]
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/adultText"
+    },
+    "members": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    }
+  },
+  "additionalProperties": false
+}
