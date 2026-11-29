@@ -2178,6 +2178,8 @@ function startApp() {
     moveWalker(run.index);
     updateMapProgressLabel();
     run.taskStart = now();
+    run.wrong = 0;
+    run.typed = null;
     restartTimer();
     startStageTimer(Tables.HINT_DELAY_MS, enterHintStage);
   }
@@ -2272,6 +2274,7 @@ function startApp() {
         outcome,
         Math.round(elapsed),
         Tables.localDateKey(new Date()),
+        { wrong: run.wrong, typed: run.typed },
       );
       saveProfiles();
       // Needed help: the fact comes back a few stations later (if it fits).
@@ -2290,6 +2293,8 @@ function startApp() {
       return;
     }
     // Wrong: no setback and no general learning record; just more help.
+    run.wrong++;
+    run.typed = value;
     run.streak = 0;
     run.combo = 1;
     hideComboTag();

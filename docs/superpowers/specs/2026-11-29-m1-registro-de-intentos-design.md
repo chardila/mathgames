@@ -1,6 +1,6 @@
 # M1: registro de intentos en el modo tablas — diseño
 
-**Estado:** APROBADO (2026-11-29).
+**Estado:** IMPLEMENTADO (2026-11-29).
 **Origen:** hito M1 de `docs/IMPLEMENTATION_ROADMAP.md`; cambio C1 y C2 de `docs/ADAPTIVE_LEARNING_ENGINE.md` §13.
 **Tamaño:** cambio pequeño (un campo nuevo, un parámetro opcional, pruebas).
 

@@ -79,6 +79,7 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 - **Qué pasa:** el repaso final muestra hasta 6 operaciones falladas, pero solo de esa partida. `state.run.missed` se pierde al terminar.
 - **Por qué importa:** es la base natural para H-01.
 - **A analizar:** qué se guarda (operación, fecha, nº de fallos, tiempo) y cuánto crece en `localStorage`.
+- **M1 (2026-11-29):** el modo tablas guarda además los últimos 5 intentos de cada hecho (`recent`: errores antes de acertar y lo escrito). Solo se registra; su visualización queda para M6.
 
 #### H-05 · No hay progreso visible por tabla ni vista para padres
 
