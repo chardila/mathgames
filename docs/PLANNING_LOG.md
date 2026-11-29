@@ -15,7 +15,9 @@
 | D1  | 2026-11-29 | Trabajo por etapas, con commit al final de cada una y parada para revisión.                                    | Usted   |
 | D2  | 2026-11-29 | Solo documentación y ejemplos de currículo: no se toca el código de la aplicación.                             | Usted   |
 | D3  | 2026-11-29 | Los documentos van en español; identificadores y nombres de archivo, en inglés.                                | Propuesta (S2) |
-| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona.                          | Propuesta (P2) |
+| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona y está en `.gitignore`.   | Usted (Q3) |
+| D5  | 2026-11-29 | Los textos del currículo viven en el JSON, en español e inglés, no en `I18N`.                                   | Usted (Q2) |
+| D6  | 2026-11-29 | Simón: primero profundizar (problemas abiertos, otras representaciones) y después acelerar, con evidencia.      | Usted (Q4) |
 
 ## Etapa 1: estado actual (`docs/CURRENT_STATE_ASSESSMENT.md`)
 
