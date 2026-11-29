@@ -17,6 +17,9 @@ var PROBE_FASTS_TO_PRIORITIZE = 2;
 
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 var FACT_STATES = ["new", "practicing", "mastered"];
+var OUTCOMES = ["fast", "slow", "hint", "answer"];
+var RECENT_MAX = 5;
+var WRONG_MAX = 9;
 
 // "7-9" for 7x9 and 9x7: smaller factor first.
 function factKey(a, b) {
@@ -99,6 +102,28 @@ function defaultFact() {
     everMastered: false,
     reviewStep: 0,
     nextReview: "",
+    recent: [],
+  };
+}
+
+// One recorded attempt, repaired; null if it cannot be used.
+function normalizeAttempt(saved) {
+  if (!isObject(saved)) return null;
+  var day = dateOrEmpty(saved.day);
+  if (!day || saved.mode !== "type" || OUTCOMES.indexOf(saved.outcome) === -1) {
+    return null;
+  }
+  var typed =
+    typeof saved.typed === "number" && isFinite(saved.typed) && saved.typed >= 0
+      ? Math.floor(saved.typed)
+      : null;
+  return {
+    day: day,
+    mode: "type",
+    outcome: saved.outcome,
+    wrong: Math.min(nonNegInt(saved.wrong), WRONG_MAX),
+    typed: typed,
+    ms: nonNegInt(saved.ms),
   };
 }
 
@@ -121,6 +146,13 @@ function normalizeFact(saved) {
   fact.everMastered = saved.everMastered === true;
   fact.reviewStep = Math.min(nonNegInt(saved.reviewStep), 3);
   fact.nextReview = dateOrEmpty(saved.nextReview);
+  if (Array.isArray(saved.recent)) {
+    for (var r = 0; r < saved.recent.length; r++) {
+      var attempt = normalizeAttempt(saved.recent[r]);
+      if (attempt) fact.recent.push(attempt);
+    }
+    fact.recent = fact.recent.slice(-RECENT_MAX);
+  }
   if (fact.state === "mastered") {
     fact.everMastered = true;
     // A mastered fact without a review date cannot be scheduled.
@@ -687,6 +719,8 @@ var TablesEngine = {
   classifyOutcome: classifyOutcome,
   isDue: isDue,
   recordTablesAnswer: recordTablesAnswer,
+  RECENT_MAX: RECENT_MAX,
+  WRONG_MAX: WRONG_MAX,
   NEW_PER_ROUND: NEW_PER_ROUND,
   NEW_REPEATS: NEW_REPEATS,
   NEW_SPACING: NEW_SPACING,

@@ -673,4 +673,76 @@ assert.deepEqual(
   assert.deepEqual(T.newlyMastered(T.normalizeTables(), f).sort(), ["7-7"]);
 }
 
+// ---- recent attempts (M1) ----
+{
+  const att = (o) =>
+    Object.assign(
+      {
+        day: "2026-11-02",
+        mode: "type",
+        outcome: "fast",
+        wrong: 0,
+        typed: null,
+        ms: 1000,
+      },
+      o,
+    );
+  const recentOf = (saved) =>
+    T.normalizeTables({ facts: { "7-9": saved } }).facts["7-9"].recent;
+  assert.deepEqual(recentOf(undefined), []);
+  assert.deepEqual(recentOf({ state: "practicing", seen: 2 }), []);
+  check(T.RECENT_MAX === 5, "recent keeps 5");
+  const good = att({ outcome: "slow", wrong: 1, typed: 56, ms: 4200 });
+  assert.deepEqual(recentOf({ recent: [good] }), [good]);
+  const seven = [1, 2, 3, 4, 5, 6, 7].map((n) => att({ ms: n * 100 }));
+  assert.deepEqual(recentOf({ recent: seven }), seven.slice(-5));
+  assert.deepEqual(recentOf({ recent: "x" }), []);
+  assert.deepEqual(
+    recentOf({
+      recent: [
+        null,
+        att({ day: "mañana" }),
+        att({ outcome: "perfect" }),
+        att({ mode: "tap" }),
+        good,
+      ],
+    }),
+    [good],
+  );
+  const fixed = recentOf({
+    recent: [
+      att({ wrong: 99 }),
+      att({ wrong: -3 }),
+      att({ typed: -5 }),
+      att({ typed: "abc" }),
+      att({ ms: -1 }),
+    ],
+  });
+  check(fixed[0].wrong === 9 && fixed[1].wrong === 0, "wrong clamped to 0..9");
+  check(
+    fixed[2].typed === null && fixed[3].typed === null,
+    "bad typed becomes null",
+  );
+  check(fixed[4].ms === 0, "negative ms becomes 0");
+  const kept = T.normalizeTables({
+    facts: {
+      "7-9": {
+        state: "practicing",
+        seen: 3,
+        fast: 2,
+        nextReview: "2026-11-09",
+        recent: "garbage",
+      },
+    },
+  }).facts["7-9"];
+  check(
+    kept.state === "practicing" &&
+      kept.seen === 3 &&
+      kept.fast === 2 &&
+      kept.nextReview === "2026-11-09" &&
+      kept.recent.length === 0,
+    "corrupt recent leaves the rest of the fact alone",
+  );
+}
+
 console.log(checks + " tables engine checks passed.");
