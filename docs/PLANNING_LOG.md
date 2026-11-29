@@ -10,20 +10,21 @@
 
 ## Decisiones tomadas
 
-| #   | Fecha      | Decisión                                                                                                         | Quién          |
-| --- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------- |
-| D1  | 2026-11-29 | Trabajo por etapas, con commit al final de cada una y parada para revisión.                                      | Usted          |
-| D2  | 2026-11-29 | Solo documentación y ejemplos de currículo: no se toca el código de la aplicación.                               | Usted          |
-| D3  | 2026-11-29 | Los documentos van en español; identificadores y nombres de archivo, en inglés.                                  | Propuesta (S2) |
-| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona y está en `.gitignore`.     | Usted (Q3)     |
-| D5  | 2026-11-29 | Los textos del currículo viven en el JSON, en español e inglés, no en `I18N`.                                    | Usted (Q2)     |
-| D7  | 2026-11-29 | Fluencia de hechos con dos niveles (`derivable`, `recalled`); el tiempo solo sube de nivel.                      | Usted (Q1)     |
-| D8  | 2026-11-29 | La multiplicación en columnas va al final del recorrido, tras estrategias de partir/duplicar y valor posicional. | Usted (Q5)     |
-| D9  | 2026-11-29 | No hay etiqueta «apoya el colegio»: el currículo no se ata al colegio.                                           | Usted (Q6)     |
-| D10 | 2026-11-29 | El panel de padres muestra lo «inferido, sin comprobar» separado de lo demostrado.                               | Usted (Q7)     |
-| D11 | 2026-11-29 | Ritmo inicial: Belén `gentle`, Simón `standard`.                                                                 | Usted (Q8)     |
-| D12 | 2026-11-29 | Ventana de recuerdo: 5 s fijos hasta tener 3 hechos de calibración.                                              | Usted (Q9)     |
-| D6  | 2026-11-29 | Simón: primero profundizar (problemas abiertos, otras representaciones) y después acelerar, con evidencia.       | Usted (Q4)     |
+| #   | Fecha      | Decisión                                                                                                                 | Quién          |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| D1  | 2026-11-29 | Trabajo por etapas, con commit al final de cada una y parada para revisión.                                              | Usted          |
+| D2  | 2026-11-29 | Solo documentación y ejemplos de currículo: no se toca el código de la aplicación.                                       | Usted          |
+| D3  | 2026-11-29 | Los documentos van en español; identificadores y nombres de archivo, en inglés.                                          | Propuesta (S2) |
+| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona y está en `.gitignore`.             | Usted (Q3)     |
+| D5  | 2026-11-29 | Los textos del currículo viven en el JSON, en español e inglés, no en `I18N`.                                            | Usted (Q2)     |
+| D7  | 2026-11-29 | Fluencia de hechos con dos niveles (`derivable`, `recalled`); el tiempo solo sube de nivel.                              | Usted (Q1)     |
+| D8  | 2026-11-29 | La multiplicación en columnas va al final del recorrido, tras estrategias de partir/duplicar y valor posicional.         | Usted (Q5)     |
+| D9  | 2026-11-29 | No hay etiqueta «apoya el colegio»: el currículo no se ata al colegio.                                                   | Usted (Q6)     |
+| D10 | 2026-11-29 | El panel de padres muestra lo «inferido, sin comprobar» separado de lo demostrado.                                       | Usted (Q7)     |
+| D11 | 2026-11-29 | Ritmo inicial: Belén `gentle`, Simón `standard`.                                                                         | Usted (Q8)     |
+| D12 | 2026-11-29 | Ventana de recuerdo: 5 s fijos hasta tener 3 hechos de calibración.                                                      | Usted (Q9)     |
+| D13 | 2026-11-29 | La revisión pedagógica de los 40 nodos la hará un profesor de matemáticas de la familia (hermano de la persona usuaria). | Usted (Q10)    |
+| D6  | 2026-11-29 | Simón: primero profundizar (problemas abiertos, otras representaciones) y después acelerar, con evidencia.               | Usted (Q4)     |
 
 ## Etapa 1: estado actual (`docs/CURRENT_STATE_ASSESSMENT.md`)
 
@@ -78,7 +79,7 @@
 - 40 habilidades, 40 ejercicios de ejemplo y 6 grupos, todos `draft`; validados con un validador de referencia desechable (esquema, referencias, ciclos, `requires`, simetría de `alternative_to`).
 - Se leyeron VdW pp. 306-313 y F&D pp. 133-140; quedan sin leer VdW pp. 314-316 y F&D desde la p. 141.
 - Corrección durante la etapa: se añadió `ns.count.group_as_unit` para que multiplicar no dependa de entender decenas.
-- Supuestos S10-S11 y pregunta Q10 (quién revisa pedagógicamente los nodos) en el documento del recorrido.
+- Supuestos S10-S11 en el documento del recorrido. Q10 resuelta (D13): revisa un profesor de matemáticas de la familia.
 
 ## Preguntas abiertas para usted
 
