@@ -4,24 +4,58 @@
   "title": "Learning evidence event (DRAFT)",
   "description": "One thing that happened, stored per learner. Raw facts only: interpretation (states, recommendations) is computed from these by the engine and can be recomputed.",
   "type": "object",
-  "required": ["day", "skill", "exercise", "outcome", "hintLevel"],
+  "required": [
+    "day",
+    "skill",
+    "exercise",
+    "evidence",
+    "outcome",
+    "attempts",
+    "hintLevel",
+    "responseMode",
+    "problemKey"
+  ],
   "properties": {
-    "day": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-    "skill": { "$ref": "common.schema.json#/$defs/id" },
-    "exercise": { "$ref": "common.schema.json#/$defs/id" },
-    "activityType": { "type": "string" },
-    "representation": { "$ref": "common.schema.json#/$defs/representation" },
-    "outcome": { "enum": ["correct", "incorrect", "abandoned"] },
-    "attempts": { "type": "integer", "minimum": 1 },
-    "hintLevel": {
-      "description": "0 = no help. Higher = more help. A shown answer is the highest level.",
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "skill": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "exercise": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "evidence": {
+      "description": "Id of the skill's evidence entry this event speaks to; it fixes the dimension.",
+      "type": "string"
+    },
+    "activityType": {
+      "type": "string"
+    },
+    "representation": {
+      "$ref": "common.schema.json#/$defs/representation"
+    },
+    "outcome": {
+      "enum": ["correct", "incorrect", "abandoned"]
+    },
+    "attempts": {
+      "description": "Tries on this item. Only a first-try, hint-free correct answer counts as unaided.",
       "type": "integer",
-      "minimum": 0
+      "minimum": 1
+    },
+    "hintLevel": {
+      "description": "0 = no help. 1 = a representation hint. 2 = a strategy hint. 3 = the answer was shown.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
     },
     "given": {
       "description": "What the child answered, when it is a number or a choice."
     },
-    "expected": { "description": "The right answer." },
+    "expected": {
+      "description": "The right answer."
+    },
     "errorTag": {
       "description": "Misconception id when the wrong answer matches a known pattern.",
       "type": "string"
@@ -39,7 +73,17 @@
       "description": "true when the exact problem was not seen before (supports transfer evidence).",
       "type": "boolean"
     },
-    "source": { "enum": ["app", "parent"] }
+    "source": {
+      "enum": ["app", "parent"]
+    },
+    "responseMode": {
+      "description": "choose: picked among options (recognition). type: wrote the answer (recall). build: made it with objects. explain: told or picked how.",
+      "enum": ["choose", "type", "build", "explain"]
+    },
+    "problemKey": {
+      "description": "Stable key of the exact problem (e.g. '7x6', 'cards:9:ab'), to count distinct problems and detect transfer.",
+      "type": "string"
+    }
   },
   "additionalProperties": false
 }
