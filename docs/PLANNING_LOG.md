@@ -81,6 +81,13 @@
 - Corrección durante la etapa: se añadió `ns.count.group_as_unit` para que multiplicar no dependa de entender decenas.
 - Supuestos S10-S11 en el documento del recorrido. Q10 resuelta (D13): revisa un profesor de matemáticas de la familia.
 
+## Etapa 7: validación y hoja de ruta (`docs/FAMILY_VALIDATION_PLAN.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/TEACHER_REVIEW_SHEET.md`)
+
+- Plan de validación: sondeos con otra forma, calidad de recomendaciones, usabilidad frente a contenido, registro de observaciones y criterios para parar.
+- Hoja de ruta: hitos M0-M9; primer hito M0 + M1. Cambios C1-C6 asignados a hitos.
+- Hoja de revisión del profesor (D13) con 8 bloques de preguntas.
+- Supuesto S12; preguntas Q11-Q15 abiertas.
+
 ## Preguntas abiertas para usted
 
 | #   | Pregunta                                                                                                                                                                                                                                                                                                                                 | Cambia                                    |
