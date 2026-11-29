@@ -1,0 +1,34 @@
+{
+  "id": "ex.count.group_as_unit",
+  "status": "draft",
+  "skills": ["ns.count.group_as_unit"],
+  "activityType": "count_and_tell",
+  "representations": ["objects", "equal_groups"],
+  "prompt": {
+    "es": "Hay 3 bolsas con 4 gemas cada una. ¿Cuántas bolsas hay y cuántas gemas en total?",
+    "en": "There are 3 bags with 4 gems each. How many bags are there, and how many gems in total?"
+  },
+  "parameters": {
+    "groups": {
+      "min": 2,
+      "max": 6
+    },
+    "size": {
+      "min": 2,
+      "max": 6
+    }
+  },
+  "responses": ["type_number", "build_set"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "objects"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.count.group_as_unit",
+      "evidence": "e_conc"
+    }
+  ]
+}

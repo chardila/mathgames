@@ -1,0 +1,192 @@
+{
+  "id": "ar.addsub.facts_to_20",
+  "status": "draft",
+  "type": "fact_set",
+  "domain": "arithmetic",
+  "subdomain": "add_sub_strategies",
+  "name": {
+    "es": "Hechos de suma y resta hasta 20",
+    "en": "Addition and subtraction facts to 20"
+  },
+  "description": {
+    "es": "Resolver los hechos de suma y resta hasta 20 con una estrategia, y con el tiempo recordarlos.",
+    "en": "Solving addition and subtraction facts to 20 with a strategy, and over time recalling them."
+  },
+  "age": {
+    "typical": [6, 9]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Resolver cada hecho con una estrategia."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Recordar los hechos con ayuda de relaciones."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "anyOf": [
+        "ar.addsub.counting_on",
+        "ar.addsub.make_ten",
+        "ar.addsub.doubles_near_doubles"
+      ],
+      "strength": "hard",
+      "rationale": {
+        "es": "Basta una estrategia de razonamiento para empezar con los hechos."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Los hechos pasan por tres fases: contar, razonar con estrategias y recordar. Entender es necesario pero no suficiente para automatizar; las relaciones entre hechos son lo que permite recordar de verdad (VdW p. 219; F&D pp. 97-99)."
+  },
+  "misconceptions": [
+    {
+      "id": "finger_forever",
+      "description": {
+        "es": "Sigue contando con los dedos todos los hechos."
+      },
+      "signals": {
+        "es": "No pasa de la fase de contar aunque los practica."
+      },
+      "response": {
+        "es": "Cambiar de estrategia, no repetir más; usar marcos de diez."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica cómo resolvió un hecho con una estrategia."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve hechos con una estrategia razonada."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_flu",
+      "dimension": "fluency",
+      "description": {
+        "es": "Responde sin ayuda en varios días y, con el tiempo, directamente sin pasos visibles; el tiempo solo ayuda a distinguir recuerdo de cálculo."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["ten_frame", "equation", "number_line"],
+  "strategies": [
+    {
+      "es": "Juegos con marcos de diez y estrategias; desactivar el cronómetro."
+    },
+    {
+      "es": "Inventariar hechos conocidos y no conocidos."
+    }
+  ],
+  "activityTypes": ["fact_practice", "number_string"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica cómo resolvió un hecho con una estrategia."
+        },
+        "probeExercises": ["ex.addsub.facts_to_20"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve hechos con una estrategia razonada."
+        },
+        "probeExercises": ["ex.addsub.facts_to_20"]
+      },
+      {
+        "id": "c_flue",
+        "dimension": "fluency",
+        "description": {
+          "es": "Responde sin ayuda en varios días y, con el tiempo, directamente sin pasos visibles; el tiempo solo ayuda a distinguir recuerdo de cálculo."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "fluency": {
+      "minCorrectUnaided": 3,
+      "minDistinctDays": 3,
+      "timeMayRaiseButNeverLower": true
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 14
+    }
+  },
+  "review": {
+    "intervalsDays": [1, 3, 7, 14],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, pp. 219-222 y 242-243 (fases, estrategias y remediación)",
+      "pageVerified": true
+    },
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 6, pp. 97-99",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

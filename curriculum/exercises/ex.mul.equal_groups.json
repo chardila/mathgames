@@ -1,0 +1,40 @@
+{
+  "id": "ex.mul.equal_groups",
+  "status": "draft",
+  "skills": ["ar.mul.equal_groups"],
+  "activityType": "story_problem",
+  "representations": ["equal_groups", "story_context"],
+  "prompt": {
+    "es": "Hay 4 bolsas con 6 gemas en cada una. ¿Cuántas gemas hay en total?",
+    "en": "There are 4 bags with 6 gems in each. How many gems are there in total?"
+  },
+  "parameters": {
+    "groups": {
+      "min": 2,
+      "max": 6
+    },
+    "size": {
+      "min": 2,
+      "max": 6
+    }
+  },
+  "responses": ["type_number", "build_set"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "equal_groups"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.equal_groups",
+      "evidence": "e_conc"
+    }
+  ],
+  "distractorErrors": [
+    {
+      "rule": "answer = groups + size",
+      "misconception": "add_instead"
+    }
+  ]
+}

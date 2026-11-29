@@ -1,0 +1,13 @@
+{
+  "id": "grp.cluster.mul_derive_strategies",
+  "status": "draft",
+  "kind": "cluster",
+  "name": {
+    "es": "Estrategias para derivar hechos de ×",
+    "en": "Strategies to derive multiplication facts"
+  },
+  "description": {
+    "es": "Dos caminos para llegar a los hechos que no son fundamentales."
+  },
+  "members": ["ar.mul.derive_by_doubling", "ar.mul.derive_by_partitioning"]
+}

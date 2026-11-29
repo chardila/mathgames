@@ -1,0 +1,30 @@
+{
+  "id": "ex.rep.five_and_ten",
+  "status": "draft",
+  "skills": ["ns.rep.five_and_ten"],
+  "activityType": "flash_and_say",
+  "representations": ["ten_frame"],
+  "prompt": {
+    "es": "¿Cuántos espacios faltan para llenar los 10?",
+    "en": "How many spaces are missing to fill the 10?"
+  },
+  "parameters": {
+    "filled": {
+      "min": 1,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "choose_one"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "ten_frame"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.rep.five_and_ten",
+      "evidence": "e_conc"
+    }
+  ]
+}

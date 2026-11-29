@@ -1,0 +1,35 @@
+{
+  "id": "grp.path.counting_to_multiplication",
+  "status": "draft",
+  "kind": "path",
+  "name": {
+    "es": "Del conteo a la multiplicación",
+    "en": "From counting to multiplication"
+  },
+  "description": {
+    "es": "Ruta sugerida por defecto. El niño puede salir de ella y tomar otra; sirve solo para desempatar."
+  },
+  "members": [
+    "ns.count.one_to_one",
+    "ns.count.cardinality",
+    "ns.count.sequence",
+    "ns.count.on_and_back",
+    "ns.comp.part_whole",
+    "ns.rep.five_and_ten",
+    "ns.comp.parts_of_ten",
+    "ar.addsub.join_separate",
+    "ar.addsub.counting_on",
+    "ar.addsub.make_ten",
+    "ar.addsub.facts_to_20",
+    "ns.count.skip_count",
+    "ns.count.group_as_unit",
+    "ar.mul.equal_groups",
+    "ar.mul.arrays",
+    "ar.prop.commutative",
+    "ar.mul.facts_foundational",
+    "ar.mul.derive_by_doubling",
+    "ar.mul.facts_derived",
+    "ar.div.sharing",
+    "ar.div.inverse_of_mult"
+  ]
+}

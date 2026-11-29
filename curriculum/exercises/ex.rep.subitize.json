@@ -1,0 +1,30 @@
+{
+  "id": "ex.rep.subitize",
+  "status": "draft",
+  "skills": ["ns.rep.subitize"],
+  "activityType": "flash_and_say",
+  "representations": ["dot_pattern"],
+  "prompt": {
+    "es": "Mira el patrón un momento. ¿Cuántos puntos había?",
+    "en": "Look at the pattern for a moment. How many dots were there?"
+  },
+  "parameters": {
+    "quantity": {
+      "min": 1,
+      "max": 6
+    }
+  },
+  "responses": ["choose_one", "type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "dot_pattern"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.rep.subitize",
+      "evidence": "e_conc"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "id": "ns.pv.ten_more_less",
+  "status": "draft",
+  "type": "skill",
+  "domain": "number-sense",
+  "subdomain": "place_value",
+  "name": {
+    "es": "Diez más y diez menos",
+    "en": "Ten more and ten less"
+  },
+  "description": {
+    "es": "Decir mentalmente el número que es 10 más o 10 menos que otro, hasta 100, y ver el patrón en la tabla de cien.",
+    "en": "Mentally naming the number that is 10 more or 10 less than another, up to 100, and seeing the pattern on the hundreds chart."
+  },
+  "age": {
+    "typical": [6, 8]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Sumar y restar diez a números hasta 100."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Explicar por qué solo cambia una cifra."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.pv.tens_and_ones",
+      "strength": "hard",
+      "rationale": {
+        "es": "Sumar o restar diez cambia la cifra de las decenas."
+      }
+    },
+    {
+      "skill": "ns.count.skip_count",
+      "strength": "soft",
+      "rationale": {
+        "es": "Contar de diez en diez prepara el patrón."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Sumar 10 cambia la cifra de las decenas y deja las unidades. Es la base de los saltos de diez que usan los niños para sumar y restar (F&D p. 136; VdW p. 274)."
+  },
+  "misconceptions": [
+    {
+      "id": "digit_rule",
+      "description": {
+        "es": "Aplica «añade un cero» o cambia la cifra equivocada."
+      },
+      "signals": {
+        "es": "Dice que 47 + 10 es 407."
+      },
+      "response": {
+        "es": "Mostrarlo con decenas y unidades; la regla «añade un cero» expira con decimales (VdW p. 304)."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica qué cambia al sumar diez y qué no."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Suma y resta diez mentalmente en series."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["hundreds_chart", "base_ten_blocks", "open_number_line"],
+  "strategies": [
+    {
+      "es": "Series de problemas relacionados (+10, +20, +9)."
+    },
+    {
+      "es": "Calculadora de «contar de a diez» sin tiempo."
+    }
+  ],
+  "activityTypes": ["number_string", "flash_and_say"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica qué cambia al sumar diez y qué no."
+        },
+        "probeExercises": ["ex.pv.ten_more_less"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Suma y resta diez mentalmente en series."
+        },
+        "probeExercises": ["ex.pv.ten_more_less"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 8, p. 136 (saltos de diez)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 12, p. 274 (contar con una constante)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "id": "ns.rep.five_and_ten",
+  "status": "draft",
+  "type": "concept",
+  "domain": "number-sense",
+  "subdomain": "representation",
+  "name": {
+    "es": "Cerca de cinco y de diez",
+    "en": "Near five and near ten"
+  },
+  "description": {
+    "es": "Ver los números hasta 10 en relación con 5 y con 10 (por ejemplo, 8 es 5 y 3, o 2 menos que 10), usando el marco de diez.",
+    "en": "Seeing numbers up to 10 in relation to 5 and 10 (for instance, 8 is 5 and 3, or 2 less than 10), using the ten-frame."
+  },
+  "age": {
+    "typical": [5, 7]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Decir cuántos faltan para 10 en un marco de diez."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Ver un número como 5 más otra cantidad."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Relacionar números con 5 y con 10 sin contar."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.cardinality",
+      "strength": "hard",
+      "rationale": {
+        "es": "Hay que entender la cantidad antes de relacionarla con 5 y 10."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Pensar los números como «cinco y algo» o «diez menos algo» es la base de muchas estrategias de cálculo. El marco de diez organiza el conteo y ayuda a ver estas relaciones (VdW p. 176; p. 218, Big Ideas)."
+  },
+  "misconceptions": [
+    {
+      "id": "counts_frame",
+      "description": {
+        "es": "Cuenta todos los espacios del marco cada vez."
+      },
+      "signals": {
+        "es": "Tarda igual con 8 que con 3; no ve el cinco."
+      },
+      "response": {
+        "es": "Pedir «¿cuántos faltan?» sin contar; trabajar el cinco primero."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Dice cuántos faltan para 10 y ve el número como 5 y algo, sin contar."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["ten_frame", "dot_pattern", "objects"],
+  "strategies": [
+    {
+      "es": "Usar dos filas de cinco como unidad."
+    },
+    {
+      "es": "Pedir explicaciones: «¿cómo lo supiste sin contar?»."
+    }
+  ],
+  "activityTypes": ["flash_and_say", "build_and_break_apart"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Dice cuántos faltan para 10 y ve el número como 5 y algo, sin contar."
+        },
+        "probeExercises": ["ex.rep.five_and_ten"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, p. 176 (relaciones con 5 y 10)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, p. 218 (marcos de diez y relaciones)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

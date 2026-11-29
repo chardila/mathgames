@@ -1,0 +1,34 @@
+{
+  "id": "ex.count.skip_count",
+  "status": "draft",
+  "skills": ["ns.count.skip_count"],
+  "activityType": "count_and_tell",
+  "representations": ["number_line"],
+  "prompt": {
+    "es": "Salta de 5 en 5. ¿Cuántos saltos para llegar a 30?",
+    "en": "Jump by 5s. How many jumps to reach 30?"
+  },
+  "parameters": {
+    "step": {
+      "min": 2,
+      "max": 10
+    },
+    "jumps": {
+      "min": 2,
+      "max": 10
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "number_line"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.count.skip_count",
+      "evidence": "e_conc"
+    }
+  ]
+}

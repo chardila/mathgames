@@ -1,0 +1,30 @@
+{
+  "id": "ex.comp.parts_of_ten",
+  "status": "draft",
+  "skills": ["ns.comp.parts_of_ten"],
+  "activityType": "fact_practice",
+  "representations": ["ten_frame"],
+  "prompt": {
+    "es": "Tengo 6. ¿Cuánto necesito para llegar a 10?",
+    "en": "I have 6. How many more to reach 10?"
+  },
+  "parameters": {
+    "n": {
+      "min": 1,
+      "max": 9
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "ten_frame"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.comp.parts_of_ten",
+      "evidence": "e_conc"
+    }
+  ]
+}

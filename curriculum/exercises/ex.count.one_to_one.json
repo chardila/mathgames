@@ -1,0 +1,30 @@
+{
+  "id": "ex.count.one_to_one",
+  "status": "draft",
+  "skills": ["ns.count.one_to_one"],
+  "activityType": "count_and_tell",
+  "representations": ["objects", "dot_pattern"],
+  "prompt": {
+    "es": "Toca cada tesoro una vez y di un número por cada uno.",
+    "en": "Touch each treasure once and say one number for each."
+  },
+  "parameters": {
+    "quantity": {
+      "min": 3,
+      "max": 10
+    }
+  },
+  "responses": ["choose_one", "build_set"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "objects"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.count.one_to_one",
+      "evidence": "e_conc"
+    }
+  ]
+}

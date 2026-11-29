@@ -1,0 +1,202 @@
+{
+  "id": "ar.mul.area_model",
+  "status": "draft",
+  "type": "skill",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Modelo de área y productos parciales",
+    "en": "Area model and partial products"
+  },
+  "description": {
+    "es": "Multiplicar números de varias cifras con un rectángulo partido por decenas y unidades, sumando los productos parciales.",
+    "en": "Multiplying multi-digit numbers with a rectangle split into tens and ones, adding the partial products."
+  },
+  "age": {
+    "typical": [9, 11]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Dibujar un rectángulo para un producto de dos cifras."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Calcular cada producto parcial y sumarlos."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Relacionar con el producto completo."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.mul.multiples_of_ten",
+      "strength": "hard",
+      "rationale": {
+        "es": "Los productos parciales son por decenas y unidades."
+      }
+    },
+    {
+      "skill": "ar.mul.arrays",
+      "strength": "soft",
+      "rationale": {
+        "es": "El modelo de área es un arreglo conectado."
+      }
+    },
+    {
+      "skill": "ar.mul.derive_by_partitioning",
+      "strength": "hard",
+      "rationale": {
+        "es": "Se apoya en partir un factor (propiedad distributiva)."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "El modelo de área organiza grupos iguales y muestra las propiedades conmutativa y distributiva. Se vincula con el algoritmo habitual y con temas posteriores (VdW pp. 307-308). Se dice «4 decenas por 3 decenas», no «cuatro por tres»."
+  },
+  "misconceptions": [
+    {
+      "id": "digit_thinking",
+      "description": {
+        "es": "Multiplica cifras sueltas y pierde el valor."
+      },
+      "signals": {
+        "es": "Dice «cuatro por tres» en lugar de decenas por decenas."
+      },
+      "response": {
+        "es": "Usar el lenguaje de base diez y rotular los lados."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica qué representa cada parte del rectángulo."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve productos de dos cifras con productos parciales."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["array", "base_ten_blocks", "equation"],
+  "strategies": [
+    {
+      "es": "Rectángulo en papel cuadriculado con bloques base diez."
+    },
+    {
+      "es": "Que el niño etiquete los lados por decenas y unidades."
+    }
+  ],
+  "activityTypes": ["build_and_break_apart", "explain_your_way"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica qué representa cada parte del rectángulo."
+        },
+        "probeExercises": ["ex.mul.area_model"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve productos de dos cifras con productos parciales."
+        },
+        "probeExercises": ["ex.mul.area_model"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 13, pp. 307-308 (modelo de área y arreglo abierto)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "ns.rep.subitize",
+  "status": "draft",
+  "type": "skill",
+  "domain": "number-sense",
+  "subdomain": "representation",
+  "name": {
+    "es": "Ver cuántos hay de un vistazo",
+    "en": "Seeing how many at a glance"
+  },
+  "description": {
+    "es": "Reconocer sin contar cantidades pequeñas organizadas en patrones, como los puntos de un dado.",
+    "en": "Recognizing small quantities arranged in patterns without counting, like the dots on a die."
+  },
+  "age": {
+    "typical": [3, 6]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Decir cuántos hay en patrones de 1 a 5 sin contar."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Ver patrones más grandes como dos patrones pequeños."
+      }
+    }
+  ],
+  "prerequisites": [],
+  "related": [],
+  "concept": {
+    "es": "Subitizar es perceptivo: ver el total de un vistazo. Es un hito, pero no demuestra comprensión del número (F&D p. 35). Ayuda después a contar desde un patrón conocido y a ver combinaciones de números (VdW p. 168)."
+  },
+  "misconceptions": [
+    {
+      "id": "counts_all",
+      "description": {
+        "es": "Cuenta todo aun en patrones muy conocidos."
+      },
+      "signals": {
+        "es": "No dice el total aunque los puntos sean tres."
+      },
+      "response": {
+        "es": "Mostrar patrones simétricos de tres objetos antes de pasar a cinco o más."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Dice la cantidad de un patrón pequeño sin contar."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Arma el mismo patrón con fichas tras verlo unos segundos."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["dot_pattern", "ten_frame", "objects"],
+  "strategies": [
+    {
+      "es": "Mostrar el patrón unos segundos y luego pedir armarlo (sin presión de tiempo)."
+    },
+    {
+      "es": "Empezar con tres objetos en patrones simétricos."
+    }
+  ],
+  "activityTypes": ["flash_and_say", "make_a_set"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Dice la cantidad de un patrón pequeño sin contar."
+        },
+        "probeExercises": ["ex.rep.subitize"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Arma el mismo patrón con fichas tras verlo unos segundos."
+        },
+        "probeExercises": ["ex.rep.subitize"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, pp. 168-169 (patrones y actividades de plato de puntos)",
+      "pageVerified": true
+    },
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 3, p. 35 (subitizar es más perceptual que matemático)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

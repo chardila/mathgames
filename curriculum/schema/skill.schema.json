@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill.schema.json",
+  "title": "Skill node (DRAFT)",
+  "description": "One micro-skill or concept in the curriculum. Independent of any screen or activity implementation.",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "type",
+    "domain",
+    "subdomain",
+    "name",
+    "description",
+    "age",
+    "objectives",
+    "prerequisites",
+    "concept",
+    "misconceptions",
+    "evidence",
+    "representations",
+    "strategies",
+    "activityTypes",
+    "assessment",
+    "mastery",
+    "review",
+    "references"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "status": {
+      "$ref": "common.schema.json#/$defs/status"
+    },
+    "type": {
+      "description": "big_idea: a structuring idea (cardinality, unitizing). concept: an understanding. skill: something the child does. strategy: a reasoning method. fact_set: a group of number facts.",
+      "enum": ["big_idea", "concept", "skill", "strategy", "fact_set"]
+    },
+    "domain": {
+      "type": "string"
+    },
+    "subdomain": {
+      "type": "string"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "age": {
+      "description": "Guidance only. Never used to block or require a skill.",
+      "type": "object",
+      "required": ["typical"],
+      "properties": {
+        "typical": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 14
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "note": {
+          "$ref": "common.schema.json#/$defs/adultText"
+        }
+      },
+      "additionalProperties": false
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "$ref": "common.schema.json#/$defs/adultText"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "prerequisites": {
+      "description": "hard: do not recommend this skill until the prerequisite is shown. soft: helps, but the child may try it first. Each entry names one skill ('skill') or a set of alternatives where any one is enough ('anyOf'). 'requires' says which dimensions of the prerequisite must be demonstrated; it defaults by type (see docs/KNOWLEDGE_GRAPH_DESIGN.md).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["strength", "rationale"],
+        "oneOf": [
+          {
+            "required": ["skill"]
+          },
+          {
+            "required": ["anyOf"]
+          }
+        ],
+        "properties": {
+          "skill": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "anyOf": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "strength": {
+            "enum": ["hard", "soft"]
+          },
+          "requires": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/dimension"
+            }
+          },
+          "rationale": {
+            "$ref": "common.schema.json#/$defs/adultText"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "relation"],
+        "properties": {
+          "skill": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "relation": {
+            "enum": ["supports", "extends", "contrasts", "alternative_to"]
+          },
+          "note": {
+            "$ref": "common.schema.json#/$defs/adultText"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "concept": {
+      "description": "What is actually being understood, in plain words for an adult.",
+      "$ref": "common.schema.json#/$defs/adultText"
+    },
+    "misconceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "signals", "response"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "signals": {
+            "description": "How it shows up in what the child does or answers.",
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "response": {
+            "description": "What the system or the parent can do next.",
+            "$ref": "common.schema.json#/$defs/adultText"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "description": "Observable things that count as evidence, each tied to one dimension.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "dimension", "description", "observedBy"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dimension": {
+            "$ref": "common.schema.json#/$defs/dimension"
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "observedBy": {
+            "description": "app: the activity records it. parent: a parent observes and notes it.",
+            "enum": ["app", "parent"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "representations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/representation"
+      }
+    },
+    "strategies": {
+      "description": "Teaching and learning strategies for adults and for activity design.",
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/adultText"
+      }
+    },
+    "activityTypes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "count_and_tell",
+          "make_a_set",
+          "flash_and_say",
+          "compare_sets",
+          "build_and_break_apart",
+          "hidden_part",
+          "number_string",
+          "story_problem",
+          "open_investigation",
+          "fact_practice",
+          "explain_your_way",
+          "spot_the_mistake",
+          "sort_and_match"
+        ]
+      }
+    },
+    "assessment": {
+      "$ref": "assessment.schema.json"
+    },
+    "mastery": {
+      "description": "Per dimension, a declarative rule the learning engine interprets. Numbers are starting values to tune with family observation, not source-supported thresholds.",
+      "type": "object",
+      "properties": {
+        "conceptual": {
+          "$ref": "assessment.schema.json#/$defs/masteryRule"
+        },
+        "procedural": {
+          "$ref": "assessment.schema.json#/$defs/masteryRule"
+        },
+        "fluency": {
+          "$ref": "assessment.schema.json#/$defs/masteryRule"
+        },
+        "transfer": {
+          "$ref": "assessment.schema.json#/$defs/masteryRule"
+        },
+        "retention": {
+          "$ref": "assessment.schema.json#/$defs/masteryRule"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "review": {
+      "type": "object",
+      "required": ["intervalsDays", "advice"],
+      "properties": {
+        "intervalsDays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1
+        },
+        "advice": {
+          "$ref": "common.schema.json#/$defs/adultText"
+        }
+      },
+      "additionalProperties": false
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/reference"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,34 @@
+{
+  "id": "ex.mul.column_algorithm",
+  "status": "draft",
+  "skills": ["ar.mul.column_algorithm"],
+  "activityType": "explain_your_way",
+  "representations": ["equation", "array"],
+  "prompt": {
+    "es": "Multiplica 47 × 6 en columnas y explica de dónde sale cada cifra que llevas.",
+    "en": "Multiply 47 × 6 in columns and explain where each carried digit comes from."
+  },
+  "parameters": {
+    "a": {
+      "min": 12,
+      "max": 99
+    },
+    "b": {
+      "min": 2,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "equation"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.column_algorithm",
+      "evidence": "e_proc"
+    }
+  ]
+}

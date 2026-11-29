@@ -1,0 +1,207 @@
+{
+  "id": "ns.count.skip_count",
+  "status": "draft",
+  "type": "skill",
+  "domain": "number-sense",
+  "subdomain": "counting",
+  "name": {
+    "es": "Contar de a saltos",
+    "en": "Skip counting"
+  },
+  "description": {
+    "es": "Contar de 2 en 2, de 5 en 5 y de 10 en 10, sabiendo cuántos saltos lleva.",
+    "en": "Counting by 2s, 5s and 10s, keeping track of how many jumps."
+  },
+  "age": {
+    "typical": [5, 8]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Contar de 2, 5 y 10 en 10 hasta 100."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Decir cuántos saltos lleva."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Usar los saltos para saber cuántos hay en total."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.cardinality",
+      "strength": "hard",
+      "rationale": {
+        "es": "El niño debe ver cada salto como un grupo con una cantidad."
+      }
+    },
+    {
+      "skill": "ns.count.sequence",
+      "strength": "hard",
+      "rationale": {
+        "es": "Contar de a saltos prolonga la secuencia de palabras."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Contar de a saltos puede ser solo una canción. Se convierte en comprensión cuando el niño sabe cuántos saltos lleva y qué cantidad hay en total. Es un puente hacia unitizar y hacia la multiplicación (VdW p. 233: usar saltos de 5 para los hechos del 5)."
+  },
+  "misconceptions": [
+    {
+      "id": "song",
+      "description": {
+        "es": "Canta de a saltos sin saber cuántos saltos lleva."
+      },
+      "signals": {
+        "es": "Se pierde en «cuántos saltos» y no puede continuar."
+      },
+      "response": {
+        "es": "Usar la recta con saltos dibujados y contar los arcos."
+      }
+    },
+    {
+      "id": "start_only_zero",
+      "description": {
+        "es": "Solo sabe saltar desde el cero."
+      },
+      "signals": {
+        "es": "No puede continuar desde un número dado."
+      },
+      "response": {
+        "es": "Practicar «dime el siguiente salto» desde un punto cualquiera."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Dice cuántos saltos lleva y cuánto hay en total al contar de a saltos."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Continúa la serie de saltos desde un número dado."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["number_line", "hundreds_chart", "objects", "array"],
+  "strategies": [
+    {
+      "es": "Saltos sobre la recta y la tabla de cien; marcar cada salto."
+    },
+    {
+      "es": "Relacionar con relojes (cinco minutos) como contexto."
+    }
+  ],
+  "activityTypes": ["count_and_tell", "fact_practice"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Dice cuántos saltos lleva y cuánto hay en total al contar de a saltos."
+        },
+        "probeExercises": ["ex.count.skip_count"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Continúa la serie de saltos desde un número dado."
+        },
+        "probeExercises": ["ex.count.skip_count"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, p. 233 (saltos de 5 y el reloj)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

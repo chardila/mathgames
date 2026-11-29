@@ -1,0 +1,34 @@
+{
+  "id": "ex.mul.derive_by_doubling",
+  "status": "draft",
+  "skills": ["ar.mul.derive_by_doubling"],
+  "activityType": "number_string",
+  "representations": ["array", "equation"],
+  "prompt": {
+    "es": "Sabes 2 × 7 = 14. ¿Cuánto es 4 × 7?",
+    "en": "You know 2 × 7 = 14. How much is 4 × 7?"
+  },
+  "parameters": {
+    "a": {
+      "min": 3,
+      "max": 9
+    },
+    "b": {
+      "min": 2,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "array"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.derive_by_doubling",
+      "evidence": "e_proc"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "ex.addsub.part_part_whole",
+  "status": "draft",
+  "skills": ["ar.addsub.part_part_whole"],
+  "activityType": "story_problem",
+  "representations": ["bar_model", "story_context"],
+  "prompt": {
+    "es": "En la bolsa hay 9 gemas, 5 rojas y las otras azules. ¿Cuántas son azules?",
+    "en": "There are 9 gems in the bag, 5 red and the rest blue. How many are blue?"
+  },
+  "parameters": {
+    "whole": {
+      "min": 4,
+      "max": 12
+    },
+    "part": {
+      "min": 1,
+      "max": 11
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "bar_model"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.addsub.part_part_whole",
+      "evidence": "e_conc"
+    }
+  ]
+}

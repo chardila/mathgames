@@ -1,0 +1,49 @@
+{
+  "id": "number-sense",
+  "status": "draft",
+  "name": {
+    "es": "Sentido numérico",
+    "en": "Number sense"
+  },
+  "description": {
+    "es": "Cantidad, conteo, representación, comparación, composición y valor posicional."
+  },
+  "phase": "active",
+  "subdomains": [
+    {
+      "id": "counting",
+      "name": {
+        "es": "Conteo",
+        "en": "Counting"
+      }
+    },
+    {
+      "id": "representation",
+      "name": {
+        "es": "Representación del número",
+        "en": "Number representation"
+      }
+    },
+    {
+      "id": "comparing",
+      "name": {
+        "es": "Comparar y ordenar",
+        "en": "Comparing and ordering"
+      }
+    },
+    {
+      "id": "composition",
+      "name": {
+        "es": "Composición y descomposición",
+        "en": "Composing and decomposing"
+      }
+    },
+    {
+      "id": "place_value",
+      "name": {
+        "es": "Valor posicional",
+        "en": "Place value"
+      }
+    }
+  ]
+}

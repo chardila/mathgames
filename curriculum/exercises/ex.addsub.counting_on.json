@@ -1,0 +1,34 @@
+{
+  "id": "ex.addsub.counting_on",
+  "status": "draft",
+  "skills": ["ar.addsub.counting_on"],
+  "activityType": "count_and_tell",
+  "representations": ["number_line", "objects"],
+  "prompt": {
+    "es": "Hay 8 tesoros y llegan 3. Cuenta desde 8: ¿cuántos hay?",
+    "en": "There are 8 treasures and 3 arrive. Count on from 8: how many are there?"
+  },
+  "parameters": {
+    "a": {
+      "min": 2,
+      "max": 10
+    },
+    "b": {
+      "min": 1,
+      "max": 5
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "number_line"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.addsub.counting_on",
+      "evidence": "e_proc"
+    }
+  ]
+}

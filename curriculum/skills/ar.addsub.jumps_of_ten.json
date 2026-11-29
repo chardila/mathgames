@@ -1,0 +1,195 @@
+{
+  "id": "ar.addsub.jumps_of_ten",
+  "status": "draft",
+  "type": "strategy",
+  "domain": "arithmetic",
+  "subdomain": "add_sub_strategies",
+  "name": {
+    "es": "Saltos de diez en la recta",
+    "en": "Jumps of ten on the number line"
+  },
+  "description": {
+    "es": "Sumar y restar con números de dos cifras manteniendo un número entero y dando saltos de diez y de uno en una recta vacía.",
+    "en": "Adding and subtracting two-digit numbers by keeping one number whole and jumping by tens and ones on an open number line."
+  },
+  "age": {
+    "typical": [7, 9]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Sumar y restar con dos cifras con saltos de diez."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Representar la estrategia en una recta vacía."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.pv.ten_more_less",
+      "strength": "hard",
+      "rationale": {
+        "es": "Hay que saber sumar y restar diez (y por tanto ver decenas y unidades)."
+      }
+    },
+    {
+      "skill": "ar.addsub.make_ten",
+      "strength": "soft",
+      "rationale": {
+        "es": "Hacer diez ayuda a pasar de una decena."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Mantener un número entero y dar saltos de diez es una estrategia potente y un hito; suele representarse en la recta vacía. Partir en centenas, decenas y unidades es un hito de valor posicional pero menos eficiente (F&D pp. 134-137)."
+  },
+  "misconceptions": [
+    {
+      "id": "splits_all",
+      "description": {
+        "es": "Parte los dos números y suma cifra con cifra."
+      },
+      "signals": {
+        "es": "Para 28 + 44 suma 20 + 40 y 8 + 4 sin ver otras formas."
+      },
+      "response": {
+        "es": "Mostrar el salto desde un número entero en la recta vacía."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica y dibuja los saltos de una suma de dos cifras."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve sumas y restas de dos cifras con saltos de diez."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["open_number_line", "base_ten_blocks", "hundreds_chart"],
+  "strategies": [
+    {
+      "es": "Series de problemas relacionados (28 + 44, 28 + 40, 28 + 4)."
+    },
+    {
+      "es": "Que el adulto dibuje la estrategia del niño."
+    }
+  ],
+  "activityTypes": ["number_string", "explain_your_way"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica y dibuja los saltos de una suma de dos cifras."
+        },
+        "probeExercises": ["ex.addsub.jumps_of_ten"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve sumas y restas de dos cifras con saltos de diez."
+        },
+        "probeExercises": ["ex.addsub.jumps_of_ten"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 8, pp. 133-137 (partir, saltos de diez, el siguiente número amigable)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 12, pp. 278-281 (tres tipos de estrategias: modelo directo, inventadas y algoritmos)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

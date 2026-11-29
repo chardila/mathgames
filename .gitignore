@@ -34,4 +34,8 @@ build/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Reference books (copyrighted, not versioned)
+Books/
+Revision/
 _site/

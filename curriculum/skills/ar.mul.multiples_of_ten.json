@@ -1,0 +1,190 @@
+{
+  "id": "ar.mul.multiples_of_ten",
+  "status": "draft",
+  "type": "skill",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Multiplicar por decenas y centenas",
+    "en": "Multiplying by tens and hundreds"
+  },
+  "description": {
+    "es": "Usar un hecho conocido para multiplicar por 10, 100 o por decenas (4 × 12 = 48, así que 400 × 12 = 4800) entendiendo el valor posicional.",
+    "en": "Using a known fact to multiply by 10, 100 or by tens (4 × 12 = 48, so 400 × 12 = 4800) understanding place value."
+  },
+  "age": {
+    "typical": [9, 11]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Multiplicar un hecho por 10 y por 100 explicando el cambio de valor."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Resolver 30 × 60 o 210 × 40 con un hecho."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.mul.facts_foundational",
+      "strength": "hard",
+      "rationale": {
+        "es": "Se usan hechos conocidos."
+      },
+      "requires": ["conceptual", "procedural"]
+    },
+    {
+      "skill": "ns.pv.equivalent_groupings",
+      "strength": "hard",
+      "rationale": {
+        "es": "Hay que ver decenas y centenas como unidades."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Multiplicar decenas y centenas apoya el valor posicional y el énfasis en el número, no en las cifras sueltas. La regla «añade un cero» pierde sentido con decimales, así que se evita sin comprensión (VdW p. 304)."
+  },
+  "misconceptions": [
+    {
+      "id": "tack_zero",
+      "description": {
+        "es": "Añade ceros sin entender por qué."
+      },
+      "signals": {
+        "es": "Dice «añade un cero» y se equivoca en 2,5 × 10."
+      },
+      "response": {
+        "es": "Decir «cuatro decenas por tres decenas son doce centenas» con base diez."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica con decenas y centenas por qué el resultado tiene más ceros."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve productos con decenas y centenas usando un hecho."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["base_ten_blocks", "equation", "array"],
+  "strategies": [
+    {
+      "es": "Lenguaje de base diez («4 decenas × 3 decenas»)."
+    },
+    {
+      "es": "Problemas con contexto (400 paquetes de 12)."
+    }
+  ],
+  "activityTypes": ["number_string", "explain_your_way"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica con decenas y centenas por qué el resultado tiene más ceros."
+        },
+        "probeExercises": ["ex.mul.multiples_of_ten"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve productos con decenas y centenas usando un hecho."
+        },
+        "probeExercises": ["ex.mul.multiples_of_ten"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 13, p. 304 (multiplicar por múltiplos de diez y cien)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

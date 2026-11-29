@@ -1,0 +1,167 @@
+{
+  "id": "ar.prop.commutative",
+  "status": "draft",
+  "type": "concept",
+  "domain": "arithmetic",
+  "subdomain": "properties",
+  "name": {
+    "es": "El orden no cambia el producto",
+    "en": "Order does not change the product"
+  },
+  "description": {
+    "es": "Ver con un arreglo que 3 × 7 y 7 × 3 dan el mismo total, y usarlo para reducir los hechos por aprender.",
+    "en": "Seeing with an array that 3 × 7 and 7 × 3 give the same total, and using it to reduce the facts to learn."
+  },
+  "age": {
+    "typical": [7, 9]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Explicar por qué a × b = b × a con un arreglo."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Usar la propiedad para resolver un hecho desde el otro."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.mul.arrays",
+      "strength": "hard",
+      "rationale": {
+        "es": "El arreglo muestra la propiedad."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Entender la conmutatividad reduce a la mitad los hechos por aprender (VdW p. 232). Se construye con series de problemas relacionados y conversación, no solo enunciándola (VdW p. 329)."
+  },
+  "misconceptions": [
+    {
+      "id": "only_numbers",
+      "description": {
+        "es": "Cree que solo funciona con números pequeños."
+      },
+      "signals": {
+        "es": "Dice que 3 × 7 y 7 × 3 son iguales «porque lo dice el maestro»."
+      },
+      "response": {
+        "es": "Girar el arreglo y contar."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica con un arreglo por qué dos productos con factores cambiados son iguales."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["array", "equal_groups", "equation"],
+  "strategies": [
+    {
+      "es": "Series de problemas relacionados y discusión."
+    },
+    {
+      "es": "¿verdadero o falso? 5 × 3 = 3 × 5."
+    }
+  ],
+  "activityTypes": ["explain_your_way", "spot_the_mistake"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica con un arreglo por qué dos productos con factores cambiados son iguales."
+        },
+        "probeExercises": ["ex.prop.commutative"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, p. 232 (la conmutatividad reduce los hechos a la mitad)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 14, pp. 327-329 (propiedades con series de problemas)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

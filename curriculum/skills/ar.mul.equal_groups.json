@@ -1,0 +1,217 @@
+{
+  "id": "ar.mul.equal_groups",
+  "status": "draft",
+  "type": "concept",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Grupos iguales",
+    "en": "Equal groups"
+  },
+  "description": {
+    "es": "Entender la multiplicación como «cuántos grupos» y «cuántos hay en cada grupo», y resolver problemas de grupos iguales.",
+    "en": "Understanding multiplication as «how many groups» and «how many in each group», and solving equal-group problems."
+  },
+  "age": {
+    "typical": [6, 8]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Decir cuántos grupos y cuántos hay en cada grupo en una historia."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Resolver problemas de grupos iguales con objetos y dibujos."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Explicar el total como grupos de lo mismo."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.group_as_unit",
+      "strength": "hard",
+      "rationale": {
+        "es": "Ver un grupo como una sola unidad es la base de pensar en grupos."
+      }
+    },
+    {
+      "skill": "ar.addsub.join_separate",
+      "strength": "hard",
+      "rationale": {
+        "es": "Juntar cantidades es lo que se repite."
+      }
+    },
+    {
+      "skill": "ns.count.skip_count",
+      "strength": "soft",
+      "rationale": {
+        "es": "Los saltos son grupos iguales."
+      }
+    }
+  ],
+  "related": [
+    {
+      "skill": "ar.div.sharing",
+      "relation": "supports",
+      "note": {
+        "es": "La misma estructura con el producto conocido."
+      }
+    }
+  ],
+  "concept": {
+    "es": "Un obstáculo central es ver un grupo como una sola cosa y a la vez saber cuántos objetos tiene: contar cuatro bolsas de ocho de uno en uno todavía no es pensar multiplicativamente (VdW p. 206). Un factor cuenta los grupos y el otro el tamaño de cada uno; el producto es el total (VdW p. 203)."
+  },
+  "misconceptions": [
+    {
+      "id": "count_ones",
+      "description": {
+        "es": "Cuenta todos los objetos de uno en uno."
+      },
+      "signals": {
+        "es": "En «4 bolsas de 8» cuenta 1, 2, 3… hasta 32 sin usar los grupos."
+      },
+      "response": {
+        "es": "Esconder los objetos dentro de las bolsas y contar de a ocho."
+      }
+    },
+    {
+      "id": "add_instead",
+      "description": {
+        "es": "Suma los dos números de la historia."
+      },
+      "signals": {
+        "es": "En «4 bolsas de 8» responde 12."
+      },
+      "response": {
+        "es": "Dibujar los grupos y preguntar «¿cuántos grupos? ¿cuántos en cada uno?»."
+      }
+    },
+    {
+      "id": "group_size_confusion",
+      "description": {
+        "es": "Confunde el número de grupos con el tamaño de cada grupo."
+      },
+      "signals": {
+        "es": "Invierte los factores en la historia."
+      },
+      "response": {
+        "es": "Modelar con platos y fichas; nombrar cada número."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica una historia de grupos iguales con «grupos» y «cuántos en cada uno»."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["equal_groups", "objects", "story_context", "array"],
+  "strategies": [
+    {
+      "es": "Contextos conocidos antes que números sin historia."
+    },
+    {
+      "es": "Platos y fichas; registrar con dibujo."
+    }
+  ],
+  "activityTypes": [
+    "story_problem",
+    "build_and_break_apart",
+    "explain_your_way"
+  ],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica una historia de grupos iguales con «grupos» y «cuántos en cada uno»."
+        },
+        "probeExercises": ["ex.mul.equal_groups"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 9, pp. 203-206 (grupos iguales y obstáculo de unidad de grupos)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

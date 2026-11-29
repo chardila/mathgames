@@ -1,0 +1,34 @@
+{
+  "id": "ex.comp.part_whole",
+  "status": "draft",
+  "skills": ["ns.comp.part_whole"],
+  "activityType": "hidden_part",
+  "representations": ["objects", "ten_frame"],
+  "prompt": {
+    "es": "Hay 7 tesoros. Cubrimos algunos y se ven 4. ¿Cuántos están cubiertos?",
+    "en": "There are 7 treasures. We cover some and 4 show. How many are covered?"
+  },
+  "parameters": {
+    "total": {
+      "min": 4,
+      "max": 10
+    },
+    "visible": {
+      "min": 1,
+      "max": 9
+    }
+  },
+  "responses": ["choose_one", "type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "objects"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.comp.part_whole",
+      "evidence": "e_conc"
+    }
+  ]
+}

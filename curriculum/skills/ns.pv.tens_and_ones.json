@@ -1,0 +1,195 @@
+{
+  "id": "ns.pv.tens_and_ones",
+  "status": "draft",
+  "type": "concept",
+  "domain": "number-sense",
+  "subdomain": "place_value",
+  "name": {
+    "es": "Decenas y unidades",
+    "en": "Tens and ones"
+  },
+  "description": {
+    "es": "Entender que en un número de dos cifras una cifra cuenta decenas y la otra unidades, y leer y escribir esos números.",
+    "en": "Understanding that in a two-digit number one digit counts tens and the other counts ones, and reading and writing those numbers."
+  },
+  "age": {
+    "typical": [6, 8]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Decir cuántas decenas y cuántas unidades tiene un número hasta 99."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Escribir un número a partir de decenas y unidades."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Relacionar el nombre del número con sus decenas."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.pv.unitizing_ten",
+      "strength": "hard",
+      "rationale": {
+        "es": "Sin ver la decena como unidad, las cifras son solo símbolos."
+      }
+    },
+    {
+      "skill": "ns.rep.numerals",
+      "strength": "hard",
+      "rationale": {
+        "es": "Se escriben y leen cifras."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Al principio el niño piensa «53» como «mucho» contado de uno en uno (comprensión unitaria). Debe pasar a ver cinco decenas y tres sueltos y a coordinar ambos conteos (VdW pp. 247-249, figura 11.1)."
+  },
+  "misconceptions": [
+    {
+      "id": "digit_as_ones",
+      "description": {
+        "es": "Lee la cifra de las decenas como unidades."
+      },
+      "signals": {
+        "es": "Dice que 53 es «cinco y tres»."
+      },
+      "response": {
+        "es": "Usar lenguaje «cinco decenas y tres» con bloques."
+      }
+    },
+    {
+      "id": "reverse_digits",
+      "description": {
+        "es": "Invierte las cifras al escribir un número dicho en voz alta."
+      },
+      "signals": {
+        "es": "Escribe 35 para «cincuenta y tres»."
+      },
+      "response": {
+        "es": "Armar el número con decenas y unidades antes de escribirlo."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica qué representa cada cifra de un número de dos cifras."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": [
+    "base_ten_blocks",
+    "numeral_symbol",
+    "hundreds_chart",
+    "words"
+  ],
+  "strategies": [
+    {
+      "es": "Lenguaje de base diez: «cinco decenas y tres»."
+    },
+    {
+      "es": "Pasar entre bloques, nombre y cifras."
+    }
+  ],
+  "activityTypes": [
+    "build_and_break_apart",
+    "sort_and_match",
+    "explain_your_way"
+  ],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica qué representa cada cifra de un número de dos cifras."
+        },
+        "probeExercises": ["ex.pv.tens_and_ones"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 11, pp. 247-249 (comprensión unitaria, etapas de agrupación, lenguaje de base diez)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

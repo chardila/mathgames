@@ -1,0 +1,34 @@
+{
+  "id": "ex.prop.commutative",
+  "status": "draft",
+  "skills": ["ar.prop.commutative"],
+  "activityType": "explain_your_way",
+  "representations": ["array"],
+  "prompt": {
+    "es": "¿Es verdad que 3 × 7 = 7 × 3? Gira el arreglo para comprobarlo.",
+    "en": "Is it true that 3 × 7 = 7 × 3? Turn the array to check."
+  },
+  "parameters": {
+    "a": {
+      "min": 2,
+      "max": 9
+    },
+    "b": {
+      "min": 2,
+      "max": 9
+    }
+  },
+  "responses": ["choose_one", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "array"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.prop.commutative",
+      "evidence": "e_conc"
+    }
+  ]
+}

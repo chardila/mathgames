@@ -1,0 +1,233 @@
+{
+  "id": "ar.mul.facts_foundational",
+  "status": "draft",
+  "type": "fact_set",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Hechos fundamentales: ×1, ×2, ×5, ×10 y ×0",
+    "en": "Foundational facts: ×1, ×2, ×5, ×10 and ×0"
+  },
+  "description": {
+    "es": "Resolver y con el tiempo recordar los hechos de multiplicar por 1, 2, 5, 10 y 0, entendiendo por qué.",
+    "en": "Solving and over time recalling the facts of multiplying by 1, 2, 5, 10 and 0, understanding why."
+  },
+  "age": {
+    "typical": [7, 9],
+    "note": {
+      "es": "Los hechos concretos los gestiona el modo tablas existente (tables.js)."
+    }
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Explicar por qué ×0 da 0 y ×1 da el mismo número."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Resolver los hechos del 2, 5 y 10."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Recordar los hechos fundamentales."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "anyOf": ["ar.mul.repeated_addition", "ar.mul.arrays"],
+      "strength": "hard",
+      "rationale": {
+        "es": "Basta una forma de ver los grupos para empezar los hechos."
+      }
+    },
+    {
+      "skill": "ar.prop.commutative",
+      "strength": "soft",
+      "rationale": {
+        "es": "Reduce los hechos a la mitad."
+      }
+    },
+    {
+      "skill": "ar.addsub.doubles_near_doubles",
+      "strength": "soft",
+      "rationale": {
+        "es": "Los hechos del 2 son los dobles."
+      }
+    },
+    {
+      "skill": "ns.pv.ten_more_less",
+      "strength": "soft",
+      "rationale": {
+        "es": "Los hechos del 10 usan decenas."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Los hechos del 2 son los dobles, los del 5 se apoyan en saltos y en el reloj, y 0 y 1 se confunden con reglas de la suma, así que se entienden con historias y arreglos (VdW pp. 232-234). Los del 10 los añadimos por la decena (propuesta nuestra). Los fundamentales sirven de base para derivar el resto."
+  },
+  "misconceptions": [
+    {
+      "id": "zero_one_rule",
+      "description": {
+        "es": "Aplica a la multiplicación las reglas de la suma con 0 y con 1."
+      },
+      "signals": {
+        "es": "Dice que 6 × 0 es 6 o que 1 × 6 es 7."
+      },
+      "response": {
+        "es": "Contar historias: seis platos vacíos; trabajó 0 horas."
+      }
+    },
+    {
+      "id": "add_zero_ten",
+      "description": {
+        "es": "Dice «añade un cero» sin entender."
+      },
+      "signals": {
+        "es": "Responde 70 para 7 × 10 pero no sabe por qué."
+      },
+      "response": {
+        "es": "Mostrarlo con decenas y unidades."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica por qué ×0 y ×1 funcionan y relaciona ×2 con los dobles y ×5 con saltos."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve hechos con 0, 1, 2, 5 y 10 con una estrategia."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_flu",
+      "dimension": "fluency",
+      "description": {
+        "es": "Responde sin ayuda en varios días y con el tiempo directamente; en el modo tablas esto se lee con los niveles «derivable» y «recordado»."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": [
+    "array",
+    "equal_groups",
+    "number_line",
+    "story_context",
+    "equation"
+  ],
+  "strategies": [
+    {
+      "es": "Historias para el cero y el uno."
+    },
+    {
+      "es": "Saltos de 5 y reloj; dobles para el 2."
+    },
+    {
+      "es": "Sin cronómetro; el modo tablas ya está implementado."
+    }
+  ],
+  "activityTypes": ["fact_practice", "story_problem"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica por qué ×0 y ×1 funcionan y relaciona ×2 con los dobles y ×5 con saltos."
+        },
+        "probeExercises": ["ex.mul.facts_foundational"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve hechos con 0, 1, 2, 5 y 10 con una estrategia."
+        },
+        "probeExercises": ["ex.mul.facts_foundational"]
+      },
+      {
+        "id": "c_flue",
+        "dimension": "fluency",
+        "description": {
+          "es": "Responde sin ayuda en varios días y con el tiempo directamente; en el modo tablas esto se lee con los niveles «derivable» y «recordado»."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "fluency": {
+      "minCorrectUnaided": 3,
+      "minDistinctDays": 3,
+      "timeMayRaiseButNeverLower": true
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 14
+    }
+  },
+  "review": {
+    "intervalsDays": [1, 3, 7, 14],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, pp. 232-234 (hechos fundamentales: 2, 5, 0 y 1)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

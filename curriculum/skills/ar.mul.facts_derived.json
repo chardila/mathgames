@@ -1,0 +1,192 @@
+{
+  "id": "ar.mul.facts_derived",
+  "status": "draft",
+  "type": "fact_set",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Hechos derivados: ×3, ×4, ×6, ×7, ×8 y ×9",
+    "en": "Derived facts: ×3, ×4, ×6, ×7, ×8 and ×9"
+  },
+  "description": {
+    "es": "Resolver con estrategias y con el tiempo recordar los hechos que no son fundamentales.",
+    "en": "Solving with strategies and over time recalling the facts that are not foundational."
+  },
+  "age": {
+    "typical": [8, 10],
+    "note": {
+      "es": "Los hechos concretos los gestiona el modo tablas existente (tables.js)."
+    }
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Resolver cada hecho con una estrategia."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Recordar con el tiempo los hechos derivados."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "anyOf": ["ar.mul.derive_by_doubling", "ar.mul.derive_by_partitioning"],
+      "strength": "hard",
+      "rationale": {
+        "es": "Basta una estrategia de derivación para empezar con estos hechos."
+      }
+    },
+    {
+      "skill": "ar.prop.commutative",
+      "strength": "soft",
+      "rationale": {
+        "es": "Reduce el número de hechos."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Con la conmutatividad quedan unos 15 hechos por derivar a partir de los fundamentales (VdW p. 235). El nueve se puede derivar del diez (×10 menos un grupo, VdW p. 234). No hay que aprenderlos como hechos sueltos: la derivación es lo que permite recordarlos."
+  },
+  "misconceptions": [
+    {
+      "id": "memorize_isolated",
+      "description": {
+        "es": "Intenta memorizar cada hecho por separado."
+      },
+      "signals": {
+        "es": "Aprende 7 × 8 pero no sabe 8 × 7 ni se ayuda de 7 × 7."
+      },
+      "response": {
+        "es": "Volver a las estrategias y a los fundamentales; no más repetición."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica una estrategia para un hecho derivado."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve hechos derivados con una estrategia razonada."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_flu",
+      "dimension": "fluency",
+      "description": {
+        "es": "Responde sin ayuda en varios días y con el tiempo directamente."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["array", "equation", "number_line"],
+  "strategies": [
+    {
+      "es": "Usar el modo tablas con pista de estrategia."
+    },
+    {
+      "es": "Inventariar qué hechos «ya sabe» y cuáles requieren pensar."
+    }
+  ],
+  "activityTypes": ["fact_practice", "number_string"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica una estrategia para un hecho derivado."
+        },
+        "probeExercises": ["ex.mul.facts_derived"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve hechos derivados con una estrategia razonada."
+        },
+        "probeExercises": ["ex.mul.facts_derived"]
+      },
+      {
+        "id": "c_flue",
+        "dimension": "fluency",
+        "description": {
+          "es": "Responde sin ayuda en varios días y con el tiempo directamente."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "fluency": {
+      "minCorrectUnaided": 3,
+      "minDistinctDays": 3,
+      "timeMayRaiseButNeverLower": true
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 14
+    }
+  },
+  "review": {
+    "intervalsDays": [1, 3, 7, 14],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, pp. 234-237 y 242-243 (hechos derivados, remediación)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

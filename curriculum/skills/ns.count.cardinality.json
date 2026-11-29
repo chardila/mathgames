@@ -1,0 +1,205 @@
+{
+  "id": "ns.count.cardinality",
+  "status": "draft",
+  "type": "big_idea",
+  "domain": "number-sense",
+  "subdomain": "counting",
+  "name": {
+    "es": "El último número dice cuántos hay",
+    "en": "The last number tells how many"
+  },
+  "description": {
+    "es": "Entender que el último número que se dice al contar nombra toda la cantidad, aunque los objetos se muevan de sitio.",
+    "en": "Understanding that the last number said while counting names the whole amount, even if the objects are moved around."
+  },
+  "age": {
+    "typical": [3, 6]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Responder «¿cuántos hay?» con el último número contado, sin volver a contar."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Dar una cantidad pedida contando hasta ella."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Saber que la cantidad no cambia si se reordenan los objetos."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.one_to_one",
+      "strength": "hard",
+      "rationale": {
+        "es": "Sin una palabra por objeto, el último número no representa la cantidad."
+      }
+    }
+  ],
+  "related": [
+    {
+      "skill": "ns.rep.subitize",
+      "relation": "contrasts",
+      "note": {
+        "es": "Reconocer un patrón sin contar no es lo mismo que entender cardinalidad."
+      }
+    }
+  ],
+  "concept": {
+    "es": "Contar deja de ser una canción cuando el niño entiende que el último número dicho es el total. Esto es distinto de saber la secuencia de palabras y de reconocer un patrón sin contar: un niño puede recitar bien y aun así no relacionar el conteo con «cuántos»."
+  },
+  "misconceptions": [
+    {
+      "id": "recount",
+      "description": {
+        "es": "Vuelve a contar para responder «¿cuántos hay?»."
+      },
+      "signals": {
+        "es": "Tras contar bien, no responde con el último número; recomienza."
+      },
+      "response": {
+        "es": "Preguntar «¿cuántos hay en total?» justo al terminar y pedir el mismo número de fichas que de puntos."
+      }
+    },
+    {
+      "id": "arrangement",
+      "description": {
+        "es": "Cree que la cantidad cambia si los objetos se esparcen o se juntan."
+      },
+      "signals": {
+        "es": "Dice que hay «más» cuando están más separados."
+      },
+      "response": {
+        "es": "Reordenar delante del niño y contar de nuevo; comparar con correspondencia."
+      }
+    },
+    {
+      "id": "last_is_label",
+      "description": {
+        "es": "Toma el último número como nombre del último objeto, no del total."
+      },
+      "signals": {
+        "es": "Dice «siete» al señalar el último, pero no sabe que son siete en total."
+      },
+      "response": {
+        "es": "Pedir «dame cinco»: exige parar en cinco."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Tras contar, responde el total sin recontar y entrega la cantidad pedida."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["objects", "dot_pattern", "numeral_symbol", "fingers"],
+  "strategies": [
+    {
+      "es": "Entrevista corta: contar, preguntar «¿cuántos hay?», pedir «dame las mismas fichas que puntos» y ver si vuelve a contar."
+    },
+    {
+      "es": "Juegos de llenar un espacio en los que hay que decir cuántos faltan."
+    }
+  ],
+  "activityTypes": ["count_and_tell", "make_a_set", "compare_sets"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Tras contar, responde el total sin recontar y entrega la cantidad pedida."
+        },
+        "probeExercises": ["ex.count.cardinality"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, pp. 170-171 (cardinalidad y entrevista diagnóstica)",
+      "pageVerified": true
+    },
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 3, pp. 33-34; cap. 9, p. 163",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

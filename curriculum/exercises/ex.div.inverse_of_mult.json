@@ -1,0 +1,34 @@
+{
+  "id": "ex.div.inverse_of_mult",
+  "status": "draft",
+  "skills": ["ar.div.inverse_of_mult"],
+  "activityType": "explain_your_way",
+  "representations": ["equation", "array"],
+  "prompt": {
+    "es": "Sabes 4 × 6 = 24. ¿Cuánto es 24 ÷ 6?",
+    "en": "You know 4 × 6 = 24. How much is 24 ÷ 6?"
+  },
+  "parameters": {
+    "a": {
+      "min": 2,
+      "max": 9
+    },
+    "b": {
+      "min": 2,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "equation"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.div.inverse_of_mult",
+      "evidence": "e_conc"
+    }
+  ]
+}

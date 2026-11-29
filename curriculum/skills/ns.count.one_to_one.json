@@ -1,0 +1,171 @@
+{
+  "id": "ns.count.one_to_one",
+  "status": "draft",
+  "type": "concept",
+  "domain": "number-sense",
+  "subdomain": "counting",
+  "name": {
+    "es": "Una palabra por objeto",
+    "en": "One word for each object"
+  },
+  "description": {
+    "es": "Al contar, cada objeto recibe una sola palabra de número, sin saltarse ni repetir ninguno.",
+    "en": "When counting, each object gets exactly one number word, skipping or repeating none."
+  },
+  "age": {
+    "typical": [3, 5]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Señalar cada objeto una sola vez mientras dice una palabra de número."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Mantener la correspondencia cuando los objetos están en desorden."
+      }
+    }
+  ],
+  "prerequisites": [],
+  "related": [],
+  "concept": {
+    "es": "Contar bien exige que palabras y objetos coincidan uno a uno. Las dificultades suelen ser de coordinación (decir y señalar a la vez), de organización (qué ya conté) o de la secuencia de palabras; hay que distinguirlas antes de decidir qué practicar."
+  },
+  "misconceptions": [
+    {
+      "id": "double_tag",
+      "description": {
+        "es": "Cuenta el mismo objeto dos veces."
+      },
+      "signals": {
+        "es": "Dice más palabras que objetos hay, o toca un objeto repetido."
+      },
+      "response": {
+        "es": "Pasar a objetos que se puedan mover a un lado al contarlos, o a una fila con marco."
+      }
+    },
+    {
+      "id": "skips_object",
+      "description": {
+        "es": "Se salta objetos."
+      },
+      "signals": {
+        "es": "Dice menos palabras que objetos hay."
+      },
+      "response": {
+        "es": "Organizar los objetos en fila o marco de cinco antes de contar."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Cuenta objetos en fila con una palabra por objeto, sin repetir ni saltar."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["objects", "fingers", "dot_pattern"],
+  "strategies": [
+    {
+      "es": "Empezar con objetos que se pueden mover; pasar después a imágenes fijas y a conjuntos en desorden."
+    },
+    {
+      "es": "Dar un plan de conteo: por dónde empezar y cómo marcar lo contado."
+    }
+  ],
+  "activityTypes": ["count_and_tell", "make_a_set"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Cuenta objetos en fila con una palabra por objeto, sin repetir ni saltar."
+        },
+        "probeExercises": ["ex.count.one_to_one"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, p. 170 (Tabla 8.1: niveles de conteo)",
+      "pageVerified": true
+    },
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 3, pp. 32-34; cap. 9, p. 163 (correspondencia como precursor de la cardinalidad)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

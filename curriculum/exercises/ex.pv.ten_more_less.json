@@ -1,0 +1,30 @@
+{
+  "id": "ex.pv.ten_more_less",
+  "status": "draft",
+  "skills": ["ns.pv.ten_more_less"],
+  "activityType": "flash_and_say",
+  "representations": ["hundreds_chart", "base_ten_blocks"],
+  "prompt": {
+    "es": "¿Qué número es 10 más que 47?",
+    "en": "What number is 10 more than 47?"
+  },
+  "parameters": {
+    "n": {
+      "min": 10,
+      "max": 90
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "hundreds_chart"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.pv.ten_more_less",
+      "evidence": "e_proc"
+    }
+  ]
+}

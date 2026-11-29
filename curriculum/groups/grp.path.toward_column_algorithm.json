@@ -1,0 +1,21 @@
+{
+  "id": "grp.path.toward_column_algorithm",
+  "status": "draft",
+  "kind": "path",
+  "name": {
+    "es": "Hacia la multiplicación en columnas",
+    "en": "Toward column multiplication"
+  },
+  "description": {
+    "es": "Ruta al final del recorrido, tras estrategias propias y valor posicional (decisión D8)."
+  },
+  "members": [
+    "ar.mul.facts_foundational",
+    "ar.mul.derive_by_partitioning",
+    "ns.pv.tens_and_ones",
+    "ns.pv.equivalent_groupings",
+    "ar.mul.multiples_of_ten",
+    "ar.mul.area_model",
+    "ar.mul.column_algorithm"
+  ]
+}

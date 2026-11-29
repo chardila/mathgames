@@ -1,0 +1,236 @@
+{
+  "id": "ar.mul.column_algorithm",
+  "status": "draft",
+  "type": "skill",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Multiplicación en columnas, paso a paso",
+    "en": "Column multiplication, step by step"
+  },
+  "description": {
+    "es": "Escribir una multiplicación de varias cifras en columnas, de derecha a izquierda, con las cifras que se llevan, entendiendo cada paso.",
+    "en": "Writing a multi-digit multiplication in columns, right to left, with carried digits, understanding each step."
+  },
+  "age": {
+    "typical": [9, 12],
+    "note": {
+      "es": "Colocada al final del recorrido por decisión de la familia (D8)."
+    }
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Registrar una multiplicación de dos cifras en columnas."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Explicar de dónde sale cada cifra que se lleva con el modelo de área."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Comprobar el resultado con otra estrategia."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.mul.area_model",
+      "strength": "hard",
+      "rationale": {
+        "es": "El algoritmo registra los mismos productos parciales."
+      }
+    },
+    {
+      "skill": "ar.addsub.jumps_of_ten",
+      "strength": "soft",
+      "rationale": {
+        "es": "Las estrategias de sumar y restar con decenas apoyan los acarreos."
+      }
+    },
+    {
+      "skill": "ar.mul.facts_derived",
+      "strength": "soft",
+      "rationale": {
+        "es": "Agiliza los pasos."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "El algoritmo estándar es un método ingenioso que se apoya en hacer la operación un valor posicional a la vez. Los libros recomiendan empezar con modelos y construir el registro escrito después; las estrategias propias primero y el algoritmo cuando se entiende (VdW pp. 280-281, 308-309; F&D pp. 117-120)."
+  },
+  "misconceptions": [
+    {
+      "id": "digit_not_number",
+      "description": {
+        "es": "Trabaja con cifras sueltas sin valor."
+      },
+      "signals": {
+        "es": "Pierde el lugar de la cifra que se lleva o escribe mal los ceros."
+      },
+      "response": {
+        "es": "Volver al modelo de área y rotular decenas y unidades."
+      }
+    },
+    {
+      "id": "step_memory",
+      "description": {
+        "es": "Recuerda pasos sin ver por qué."
+      },
+      "signals": {
+        "es": "Hace bien el procedimiento pero no explica de dónde sale un acarreo."
+      },
+      "response": {
+        "es": "Pedir que lo muestre en el rectángulo."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica cada paso del algoritmo con el modelo de área."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Resuelve multiplicaciones en columnas y comprueba el resultado."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["array", "equation", "base_ten_blocks"],
+  "strategies": [
+    {
+      "es": "Empezar con el modelo y escribir el registro después."
+    },
+    {
+      "es": "Pasos escritos de derecha a izquierda con las cifras que se llevan."
+    },
+    {
+      "es": "Siempre comparar con una estrategia propia."
+    }
+  ],
+  "activityTypes": [
+    "build_and_break_apart",
+    "explain_your_way",
+    "spot_the_mistake"
+  ],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica cada paso del algoritmo con el modelo de área."
+        },
+        "probeExercises": ["ex.mul.column_algorithm"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Resuelve multiplicaciones en columnas y comprueba el resultado."
+        },
+        "probeExercises": ["ex.mul.column_algorithm"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 13, pp. 308-309 (registro escrito del algoritmo)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 12, pp. 280-281 (estrategias propias frente a algoritmos)",
+      "pageVerified": true
+    },
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 7, pp. 117-120 (algoritmos y sentido numérico)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

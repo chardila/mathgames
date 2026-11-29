@@ -1,0 +1,34 @@
+{
+  "id": "ex.div.sharing",
+  "status": "draft",
+  "skills": ["ar.div.sharing"],
+  "activityType": "story_problem",
+  "representations": ["equal_groups", "objects"],
+  "prompt": {
+    "es": "Repartimos 12 gemas entre 3 amigos por igual. ¿Cuántas gemas recibe cada uno?",
+    "en": "We share 12 gems among 3 friends equally. How many gems does each get?"
+  },
+  "parameters": {
+    "total": {
+      "min": 6,
+      "max": 30
+    },
+    "groups": {
+      "min": 2,
+      "max": 6
+    }
+  },
+  "responses": ["type_number", "build_set"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "equal_groups"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.div.sharing",
+      "evidence": "e_conc"
+    }
+  ]
+}

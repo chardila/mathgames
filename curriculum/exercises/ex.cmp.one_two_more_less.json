@@ -1,0 +1,30 @@
+{
+  "id": "ex.cmp.one_two_more_less",
+  "status": "draft",
+  "skills": ["ns.cmp.one_two_more_less"],
+  "activityType": "flash_and_say",
+  "representations": ["number_line", "ten_frame"],
+  "prompt": {
+    "es": "¿Qué número es dos más que 8?",
+    "en": "What number is two more than 8?"
+  },
+  "parameters": {
+    "n": {
+      "min": 1,
+      "max": 18
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "number_line"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.cmp.one_two_more_less",
+      "evidence": "e_proc"
+    }
+  ]
+}

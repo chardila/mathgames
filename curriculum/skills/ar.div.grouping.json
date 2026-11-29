@@ -1,0 +1,174 @@
+{
+  "id": "ar.div.grouping",
+  "status": "draft",
+  "type": "concept",
+  "domain": "arithmetic",
+  "subdomain": "div_foundations",
+  "name": {
+    "es": "Cuántos grupos caben",
+    "en": "How many groups fit"
+  },
+  "description": {
+    "es": "Saber cuántos grupos de un tamaño dado se pueden formar con una cantidad y cuánto sobra.",
+    "en": "Knowing how many groups of a given size can be made from a quantity and how much is left over."
+  },
+  "age": {
+    "typical": [7, 9]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Formar grupos de un tamaño dado y contarlos."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Explicar el sobrante."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.mul.equal_groups",
+      "strength": "hard",
+      "rationale": {
+        "es": "Es otra estructura de grupos iguales."
+      }
+    }
+  ],
+  "related": [
+    {
+      "skill": "ar.div.sharing",
+      "relation": "contrasts",
+      "note": {
+        "es": "Son dos significados distintos de la división."
+      }
+    }
+  ],
+  "concept": {
+    "es": "Es la división por medición: se conoce el total y el tamaño del grupo, y se busca cuántos grupos. Se puede resolver restando grupos o buscando el factor que falta (VdW pp. 204, 310-311)."
+  },
+  "misconceptions": [
+    {
+      "id": "mix_meanings",
+      "description": {
+        "es": "Confunde repartir con formar grupos."
+      },
+      "signals": {
+        "es": "Resuelve «24 en bolsas de 6» como si fuera «24 entre 6 amigos» sin ver que el resultado es otra cosa."
+      },
+      "response": {
+        "es": "Dibujar ambas historias con las mismas fichas."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica qué significa el resultado (cuántos grupos)."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": [
+    "equal_groups",
+    "objects",
+    "number_line",
+    "story_context"
+  ],
+  "strategies": [
+    {
+      "es": "Restar grupos en la recta."
+    },
+    {
+      "es": "Las dos historias con las mismas fichas."
+    }
+  ],
+  "activityTypes": ["story_problem", "build_and_break_apart"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica qué significa el resultado (cuántos grupos)."
+        },
+        "probeExercises": ["ex.div.grouping"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 9, p. 204 (número de grupos desconocido) y cap. 13, pp. 310-311",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

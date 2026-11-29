@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assessment.schema.json",
+  "title": "Assessment criteria for one skill (DRAFT)",
+  "type": "object",
+  "required": ["criteria"],
+  "properties": {
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "dimension", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "dimension": { "$ref": "common.schema.json#/$defs/dimension" },
+          "description": { "$ref": "common.schema.json#/$defs/adultText" },
+          "probeExercises": {
+            "description": "Exercise ids that can be used to check this criterion.",
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/id" }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "masteryRule": {
+      "description": "Declarative rule over evidence events. The engine decides how to read it; this file only fixes the vocabulary.",
+      "type": "object",
+      "required": ["minCorrectUnaided", "minDistinctDays"],
+      "properties": {
+        "minCorrectUnaided": {
+          "description": "Correct without hint or shown answer.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "minDistinctDays": { "type": "integer", "minimum": 1 },
+        "minDistinctRepresentations": { "type": "integer", "minimum": 1 },
+        "minDistinctProblems": { "type": "integer", "minimum": 1 },
+        "maxHintRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "requiresExplanation": { "type": "boolean" },
+        "timeMayRaiseButNeverLower": {
+          "description": "Fluency only. Time can move a fact from derivable to recalled; it never counts as an error and never lowers a state.",
+          "type": "boolean"
+        },
+        "minDaysSinceFirstSuccess": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

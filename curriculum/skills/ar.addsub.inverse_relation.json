@@ -1,0 +1,167 @@
+{
+  "id": "ar.addsub.inverse_relation",
+  "status": "draft",
+  "type": "concept",
+  "domain": "arithmetic",
+  "subdomain": "add_sub_meaning",
+  "name": {
+    "es": "Restar es sumar al revés",
+    "en": "Subtraction is addition in reverse"
+  },
+  "description": {
+    "es": "Ver que cada resta se puede pensar como una suma con parte desconocida y que sumar y restar se deshacen.",
+    "en": "Seeing that every subtraction can be thought of as an addition with a missing part, and that adding and subtracting undo each other."
+  },
+  "age": {
+    "typical": [6, 8]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Escribir una suma que corresponde a una resta."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Resolver una resta pensando en la suma."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.addsub.part_part_whole",
+      "strength": "hard",
+      "rationale": {
+        "es": "La relación aparece al ver todo y partes."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Pensar «12 − 5» como «5 más cuánto es 12» permite usar los hechos de suma para restar (VdW p. 219, Figura 10.1; p. 328, tabla de propiedades: relación inversa)."
+  },
+  "misconceptions": [
+    {
+      "id": "separate_only",
+      "description": {
+        "es": "Solo ve la resta como quitar."
+      },
+      "signals": {
+        "es": "No sabe resolver «5 + □ = 12» como resta."
+      },
+      "response": {
+        "es": "Modelar la misma historia como quitar y como completar."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica por qué una resta se puede resolver con una suma."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["bar_model", "number_line", "equation", "story_context"],
+  "strategies": [
+    {
+      "es": "Misma historia, dos ecuaciones."
+    },
+    {
+      "es": "Recta numérica: saltar hacia arriba para restar."
+    }
+  ],
+  "activityTypes": ["story_problem", "explain_your_way"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica por qué una resta se puede resolver con una suma."
+        },
+        "probeExercises": ["ex.addsub.inverse_relation"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, p. 219 (restar con hechos de suma conocidos)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 14, p. 328 (relación inversa entre suma y resta)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

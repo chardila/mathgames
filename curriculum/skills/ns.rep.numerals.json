@@ -1,0 +1,200 @@
+{
+  "id": "ns.rep.numerals",
+  "status": "draft",
+  "type": "skill",
+  "domain": "number-sense",
+  "subdomain": "representation",
+  "name": {
+    "es": "Leer y escribir los números",
+    "en": "Reading and writing numerals"
+  },
+  "description": {
+    "es": "Reconocer y escribir las cifras del 0 al 20 y unir cada una con su cantidad.",
+    "en": "Recognizing and writing the numerals 0 to 20 and matching each with its quantity."
+  },
+  "age": {
+    "typical": [4, 7]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Escribir 0 a 20 con la forma correcta."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Unir una cifra con una cantidad y a la inversa."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Explicar qué significa el cero."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.cardinality",
+      "strength": "hard",
+      "rationale": {
+        "es": "Una cifra representa una cantidad, no solo una forma."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Escribir cifras se parece a aprender letras y no es por sí mismo un concepto (VdW p. 172), pero hace falta para todo lo que sigue. El cero cuesta: al contar tocando objetos, el cero a veces se omite."
+  },
+  "misconceptions": [
+    {
+      "id": "reversal",
+      "description": {
+        "es": "Escribe cifras invertidas."
+      },
+      "signals": {
+        "es": "Aparecen 3 o 5 al revés."
+      },
+      "response": {
+        "es": "Dibujar en arena o con plastilina; no corregir con presión de tiempo."
+      }
+    },
+    {
+      "id": "zero_missing",
+      "description": {
+        "es": "No incluye el cero como cantidad."
+      },
+      "signals": {
+        "es": "Dice que «no hay número» para un conjunto vacío."
+      },
+      "response": {
+        "es": "Platos de puntos con un plato vacío; hablar del cero."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Une cifras con cantidades en ambos sentidos."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Escribe las cifras del 0 al 20."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["numeral_symbol", "objects", "dot_pattern"],
+  "strategies": [
+    {
+      "es": "Actividades táctiles (arcilla, aire, teclado)."
+    },
+    {
+      "es": "Etiquetar recipientes con la cantidad que contienen."
+    }
+  ],
+  "activityTypes": ["sort_and_match", "count_and_tell"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Une cifras con cantidades en ambos sentidos."
+        },
+        "probeExercises": ["ex.rep.numerals"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Escribe las cifras del 0 al 20."
+        },
+        "probeExercises": ["ex.rep.numerals"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, pp. 172-173 (escribir y reconocer cifras; el cero)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

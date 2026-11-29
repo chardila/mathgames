@@ -1,0 +1,34 @@
+{
+  "id": "ex.cmp.more_less_same",
+  "status": "draft",
+  "skills": ["ns.cmp.more_less_same"],
+  "activityType": "compare_sets",
+  "representations": ["objects", "dot_pattern"],
+  "prompt": {
+    "es": "¿Qué grupo tiene menos tesoros?",
+    "en": "Which group has fewer treasures?"
+  },
+  "parameters": {
+    "left": {
+      "min": 2,
+      "max": 12
+    },
+    "right": {
+      "min": 2,
+      "max": 12
+    }
+  },
+  "responses": ["choose_one"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "objects"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.cmp.more_less_same",
+      "evidence": "e_conc"
+    }
+  ]
+}

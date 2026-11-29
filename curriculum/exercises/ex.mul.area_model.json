@@ -1,0 +1,34 @@
+{
+  "id": "ex.mul.area_model",
+  "status": "draft",
+  "skills": ["ar.mul.area_model"],
+  "activityType": "build_and_break_apart",
+  "representations": ["array", "base_ten_blocks"],
+  "prompt": {
+    "es": "Parte el rectángulo de 12 × 14 en decenas y unidades. ¿Cuántas gemas hay en total?",
+    "en": "Split the 12 × 14 rectangle into tens and ones. How many gems are there in total?"
+  },
+  "parameters": {
+    "a": {
+      "min": 11,
+      "max": 25
+    },
+    "b": {
+      "min": 11,
+      "max": 25
+    }
+  },
+  "responses": ["build_set", "type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "array"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.area_model",
+      "evidence": "e_proc"
+    }
+  ]
+}
