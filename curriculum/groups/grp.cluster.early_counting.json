@@ -1,0 +1,17 @@
+{
+  "id": "grp.cluster.early_counting",
+  "status": "draft",
+  "kind": "cluster",
+  "name": {
+    "es": "Conteo temprano",
+    "en": "Early counting"
+  },
+  "description": {
+    "es": "Las tres bases del conteo, que se trabajan juntas sin orden fijo."
+  },
+  "members": [
+    "ns.count.one_to_one",
+    "ns.count.cardinality",
+    "ns.count.sequence"
+  ]
+}

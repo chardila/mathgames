@@ -1,0 +1,34 @@
+{
+  "id": "ex.mul.facts_derived",
+  "status": "draft",
+  "skills": ["ar.mul.facts_derived"],
+  "activityType": "fact_practice",
+  "representations": ["array", "equation"],
+  "prompt": {
+    "es": "¿Cuánto es 7 × 8?",
+    "en": "How much is 7 × 8?"
+  },
+  "parameters": {
+    "a": {
+      "min": 3,
+      "max": 9
+    },
+    "b": {
+      "min": 3,
+      "max": 9
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "array"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.facts_derived",
+      "evidence": "e_proc"
+    }
+  ]
+}

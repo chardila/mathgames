@@ -1,0 +1,189 @@
+{
+  "id": "ns.comp.parts_of_ten",
+  "status": "draft",
+  "type": "fact_set",
+  "domain": "number-sense",
+  "subdomain": "composition",
+  "name": {
+    "es": "Las parejas del diez",
+    "en": "The pairs that make ten"
+  },
+  "description": {
+    "es": "Conocer las parejas de números que suman 10 (1 y 9, 2 y 8…) y decir cuánto falta para 10.",
+    "en": "Knowing the pairs of numbers that make 10 (1 and 9, 2 and 8…) and saying how much is missing to reach 10."
+  },
+  "age": {
+    "typical": [5, 7]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Decir la pareja de cada número hasta 10."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Usar el marco de diez para ver la pareja."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.comp.part_whole",
+      "strength": "hard",
+      "rationale": {
+        "es": "Las parejas del diez son las partes de un total conocido."
+      }
+    },
+    {
+      "skill": "ns.rep.five_and_ten",
+      "strength": "hard",
+      "rationale": {
+        "es": "Se apoyan en el marco de diez."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Saber cuánto falta para 10 es la base de «hacer diez» para sumar y restar con cantidades mayores (VdW p. 222: hace falta antes de las sumas que pasan de 10)."
+  },
+  "misconceptions": [
+    {
+      "id": "rote_pairs",
+      "description": {
+        "es": "Memoriza parejas sin ver la relación."
+      },
+      "signals": {
+        "es": "Acierta algunas y no sabe derivar otra."
+      },
+      "response": {
+        "es": "Usar el marco de diez y mover una ficha a la vez."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Explica por qué dos números forman 10 con el marco de diez."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Dice la pareja de cualquier número hasta 10."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_flu",
+      "dimension": "fluency",
+      "description": {
+        "es": "Dice la pareja de cualquier número hasta 10 sin ayuda, en varios días; la rapidez solo ayuda a distinguir recuerdo de cálculo."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["ten_frame", "objects", "number_line"],
+  "strategies": [
+    {
+      "es": "Juego con baraja y marco de diez: sin contar, decir cuántos faltan."
+    },
+    {
+      "es": "Sin tiempo; pedir explicación."
+    }
+  ],
+  "activityTypes": ["hidden_part", "fact_practice"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Explica por qué dos números forman 10 con el marco de diez."
+        },
+        "probeExercises": ["ex.comp.parts_of_ten"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Dice la pareja de cualquier número hasta 10."
+        },
+        "probeExercises": ["ex.comp.parts_of_ten"]
+      },
+      {
+        "id": "c_flue",
+        "dimension": "fluency",
+        "description": {
+          "es": "Dice la pareja de cualquier número hasta 10 sin ayuda, en varios días; la rapidez solo ayuda a distinguir recuerdo de cálculo."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "fluency": {
+      "minCorrectUnaided": 3,
+      "minDistinctDays": 3,
+      "timeMayRaiseButNeverLower": true
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 14
+    }
+  },
+  "review": {
+    "intervalsDays": [1, 3, 7, 14],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, p. 222 (combinaciones de diez antes de las sumas mayores que 10)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

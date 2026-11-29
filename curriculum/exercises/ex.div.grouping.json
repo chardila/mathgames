@@ -1,0 +1,34 @@
+{
+  "id": "ex.div.grouping",
+  "status": "draft",
+  "skills": ["ar.div.grouping"],
+  "activityType": "story_problem",
+  "representations": ["equal_groups", "objects"],
+  "prompt": {
+    "es": "Tenemos 24 gemas y las ponemos en bolsas de 6. ¿Cuántas bolsas hacemos?",
+    "en": "We have 24 gems and put them in bags of 6. How many bags do we make?"
+  },
+  "parameters": {
+    "total": {
+      "min": 6,
+      "max": 36
+    },
+    "size": {
+      "min": 2,
+      "max": 6
+    }
+  },
+  "responses": ["type_number", "build_set"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "equal_groups"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.div.grouping",
+      "evidence": "e_conc"
+    }
+  ]
+}

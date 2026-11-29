@@ -101,5 +101,5 @@ Ambas obras citan, entre otras, a Clements y Sarama (trayectorias de aprendizaje
 
 ## 5. Pendientes de esta etapa
 
-- Leer VdW pp. 306–316 (algoritmos de multiplicación y división) y F&D cap. 8 desde la p. 130 antes de escribir las habilidades de cálculo mental y de algoritmos (Etapa 6).
+- Leídos en la Etapa 6: VdW pp. 306–313 y F&D pp. 133–140. Pendientes: VdW pp. 314–316 (división larga) y F&D desde la p. 141 (intercambio, diferencia constante).
 - Verificar con el padre/madre qué criterio de dominio quiere para Belén (ver `docs/PLANNING_LOG.md`).

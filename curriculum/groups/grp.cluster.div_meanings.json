@@ -1,0 +1,13 @@
+{
+  "id": "grp.cluster.div_meanings",
+  "status": "draft",
+  "kind": "cluster",
+  "name": {
+    "es": "Dos significados de dividir",
+    "en": "Two meanings of division"
+  },
+  "description": {
+    "es": "Repartir y formar grupos son la misma operación vista de dos modos."
+  },
+  "members": ["ar.div.sharing", "ar.div.grouping"]
+}

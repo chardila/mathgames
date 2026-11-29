@@ -1,0 +1,34 @@
+{
+  "id": "ex.addsub.facts_to_20",
+  "status": "draft",
+  "skills": ["ar.addsub.facts_to_20"],
+  "activityType": "fact_practice",
+  "representations": ["ten_frame", "equation"],
+  "prompt": {
+    "es": "¿Cuánto es 8 + 6?",
+    "en": "How much is 8 + 6?"
+  },
+  "parameters": {
+    "a": {
+      "min": 2,
+      "max": 9
+    },
+    "b": {
+      "min": 2,
+      "max": 9
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "ten_frame"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.addsub.facts_to_20",
+      "evidence": "e_proc"
+    }
+  ]
+}

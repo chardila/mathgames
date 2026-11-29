@@ -1,0 +1,173 @@
+{
+  "id": "ar.mul.arrays",
+  "status": "draft",
+  "type": "concept",
+  "domain": "arithmetic",
+  "subdomain": "mul_foundations",
+  "name": {
+    "es": "Arreglos de filas y columnas",
+    "en": "Arrays of rows and columns"
+  },
+  "description": {
+    "es": "Ver la multiplicación como filas y columnas y como el área de un rectángulo de cuadros.",
+    "en": "Seeing multiplication as rows and columns and as the area of a rectangle of squares."
+  },
+  "age": {
+    "typical": [7, 9]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Dibujar un arreglo para un problema de grupos iguales."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Decir las filas y las columnas."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Contar el total por filas."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ar.mul.equal_groups",
+      "strength": "hard",
+      "rationale": {
+        "es": "El arreglo es una forma de organizar grupos iguales."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Un arreglo muestra filas iguales y se puede mirar de dos maneras. Es una herramienta para ver las propiedades y derivar hechos (VdW pp. 205, 236; el modelo de área, pp. 307-308)."
+  },
+  "misconceptions": [
+    {
+      "id": "count_squares",
+      "description": {
+        "es": "Cuenta los cuadros de uno en uno."
+      },
+      "signals": {
+        "es": "No usa las filas para contar de a saltos."
+      },
+      "response": {
+        "es": "Cubrir un arreglo con una tarjeta y mostrar una fila a la vez."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Describe un arreglo con filas y columnas y las relaciona con la historia."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["array", "equal_groups", "story_context"],
+  "strategies": [
+    {
+      "es": "Arreglos con objetos y papel cuadriculado."
+    },
+    {
+      "es": "Girar el arreglo para ver «filas de» y «columnas de»."
+    }
+  ],
+  "activityTypes": ["build_and_break_apart", "story_problem"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Describe un arreglo con filas y columnas y las relaciona con la historia."
+        },
+        "probeExercises": ["ex.mul.arrays"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 9, p. 205 (arreglos y área)",
+      "pageVerified": true
+    },
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 10, p. 236 (arreglos para derivar hechos)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

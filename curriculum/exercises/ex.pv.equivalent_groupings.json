@@ -1,0 +1,30 @@
+{
+  "id": "ex.pv.equivalent_groupings",
+  "status": "draft",
+  "skills": ["ns.pv.equivalent_groupings"],
+  "activityType": "build_and_break_apart",
+  "representations": ["base_ten_blocks"],
+  "prompt": {
+    "es": "Cambia una decena por diez unidades. ¿Cuántas decenas y unidades quedan en 53?",
+    "en": "Trade one ten for ten ones. How many tens and ones are left in 53?"
+  },
+  "parameters": {
+    "n": {
+      "min": 20,
+      "max": 99
+    }
+  },
+  "responses": ["build_set", "type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "base_ten_blocks"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.pv.equivalent_groupings",
+      "evidence": "e_conc"
+    }
+  ]
+}

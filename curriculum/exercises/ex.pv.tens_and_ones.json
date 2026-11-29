@@ -1,0 +1,30 @@
+{
+  "id": "ex.pv.tens_and_ones",
+  "status": "draft",
+  "skills": ["ns.pv.tens_and_ones"],
+  "activityType": "build_and_break_apart",
+  "representations": ["base_ten_blocks", "numeral_symbol"],
+  "prompt": {
+    "es": "Arma 53 con decenas y unidades. ¿Cuántas decenas usaste?",
+    "en": "Build 53 with tens and ones. How many tens did you use?"
+  },
+  "parameters": {
+    "n": {
+      "min": 11,
+      "max": 99
+    }
+  },
+  "responses": ["build_set", "type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "base_ten_blocks"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.pv.tens_and_ones",
+      "evidence": "e_conc"
+    }
+  ]
+}

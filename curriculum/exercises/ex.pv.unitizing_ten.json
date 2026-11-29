@@ -1,0 +1,34 @@
+{
+  "id": "ex.pv.unitizing_ten",
+  "status": "draft",
+  "skills": ["ns.pv.unitizing_ten"],
+  "activityType": "count_and_tell",
+  "representations": ["objects", "base_ten_blocks"],
+  "prompt": {
+    "es": "Llenamos bolsas de diez tesoros. Hay 4 bolsas y 3 sueltos. ¿Cuántos tesoros hay?",
+    "en": "We fill bags with ten treasures. There are 4 bags and 3 loose. How many treasures are there?"
+  },
+  "parameters": {
+    "bags": {
+      "min": 1,
+      "max": 9
+    },
+    "loose": {
+      "min": 0,
+      "max": 9
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "objects"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.pv.unitizing_ten",
+      "evidence": "e_conc"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "ex.count.on_and_back",
+  "status": "draft",
+  "skills": ["ns.count.on_and_back"],
+  "activityType": "count_and_tell",
+  "representations": ["number_line", "objects"],
+  "prompt": {
+    "es": "Empieza en 7 y cuenta 4 más. ¿Dónde llegas?",
+    "en": "Start at 7 and count 4 more. Where do you land?"
+  },
+  "parameters": {
+    "start": {
+      "min": 3,
+      "max": 20
+    },
+    "steps": {
+      "min": 2,
+      "max": 6
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "number_line"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.count.on_and_back",
+      "evidence": "e_proc"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "ex.rep.numerals",
+  "status": "draft",
+  "skills": ["ns.rep.numerals"],
+  "activityType": "sort_and_match",
+  "representations": ["numeral_symbol", "objects"],
+  "prompt": {
+    "es": "Une cada cifra con el grupo que tiene esa cantidad.",
+    "en": "Match each numeral to the group with that quantity."
+  },
+  "parameters": {
+    "quantity": {
+      "min": 0,
+      "max": 20
+    }
+  },
+  "responses": ["choose_one"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "numeral_symbol"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.rep.numerals",
+      "evidence": "e_conc"
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "id": "ns.cmp.more_less_same",
+  "status": "draft",
+  "type": "concept",
+  "domain": "number-sense",
+  "subdomain": "comparing",
+  "name": {
+    "es": "Más, menos y lo mismo",
+    "en": "More, less and the same"
+  },
+  "description": {
+    "es": "Comparar dos cantidades diciendo cuál tiene más, cuál menos o si son iguales, con y sin contar.",
+    "en": "Comparing two quantities, saying which has more, which has less, or whether they are the same, with and without counting."
+  },
+  "age": {
+    "typical": [3, 6]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Decir cuál de dos grupos tiene más y cuál menos."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Hacer un grupo con más, menos o lo mismo que otro."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Decidir cuál es mayor usando correspondencia uno a uno."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.cardinality",
+      "strength": "hard",
+      "rationale": {
+        "es": "Comparar cantidades grandes exige saber cuántos hay en cada una."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "«Más» es intuitivo; «menos» cuesta más porque se usa menos (VdW p. 174). Los niños comparan cantidades pequeñas sin contar, pero la comparación fiable de cantidades mayores exige correspondencia o conteo (F&D p. 35)."
+  },
+  "misconceptions": [
+    {
+      "id": "size_over_number",
+      "description": {
+        "es": "Elige el grupo que ocupa más espacio."
+      },
+      "signals": {
+        "es": "Dice que hay más en el que está más esparcido."
+      },
+      "response": {
+        "es": "Alinear los objetos uno a uno para comparar."
+      }
+    },
+    {
+      "id": "less_confusion",
+      "description": {
+        "es": "Confunde «menos» con «más»."
+      },
+      "signals": {
+        "es": "Responde igual a «¿cuál tiene más?» y «¿cuál tiene menos?»."
+      },
+      "response": {
+        "es": "Alternar ambas preguntas con el mismo par de grupos."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Compara dos grupos y dice cuál tiene más, menos o lo mismo."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["objects", "dot_pattern", "numeral_symbol"],
+  "strategies": [
+    {
+      "es": "Alternar «más» y «menos» sobre los mismos grupos."
+    },
+    {
+      "es": "Pedir «enséñame cómo sabes que este tiene menos»."
+    }
+  ],
+  "activityTypes": ["compare_sets", "make_a_set"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Compara dos grupos y dice cuál tiene más, menos o lo mismo."
+        },
+        "probeExercises": ["ex.cmp.more_less_same"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, p. 174 (más, menos e igual; «menos» es más difícil)",
+      "pageVerified": true
+    },
+    {
+      "source": "F&D",
+      "kind": "source-supported",
+      "location": "cap. 3, p. 35 (comparar cantidades pequeñas sin contar)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

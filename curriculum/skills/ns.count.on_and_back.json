@@ -1,0 +1,207 @@
+{
+  "id": "ns.count.on_and_back",
+  "status": "draft",
+  "type": "skill",
+  "domain": "number-sense",
+  "subdomain": "counting",
+  "name": {
+    "es": "Contar hacia delante y hacia atrás desde cualquier número",
+    "en": "Counting on and back from any number"
+  },
+  "description": {
+    "es": "Empezar a contar desde un número que no es el uno, hacia delante y hacia atrás, y decir el número anterior y el siguiente.",
+    "en": "Starting to count from a number other than one, forward and backward, and naming the number before and after."
+  },
+  "age": {
+    "typical": [4, 7]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Contar desde cualquier número menor que 120."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Contar hacia atrás desde cualquier número hasta 20 al menos."
+      }
+    },
+    {
+      "id": "o3",
+      "text": {
+        "es": "Decir el número antes y después de uno dado sin empezar desde uno."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.count.cardinality",
+      "strength": "hard",
+      "rationale": {
+        "es": "Hay que entender cantidad para contar desde un número y saber qué representa."
+      }
+    },
+    {
+      "skill": "ns.count.sequence",
+      "strength": "hard",
+      "rationale": {
+        "es": "Se necesita la secuencia de palabras en ambos sentidos."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "Contar hacia atrás y desde un número cualquiera es más difícil que contar desde uno. Es un hito en el camino hacia la suma y la resta: contar hacia delante es sumar y contar hacia atrás es restar (VdW p. 173; F&D lo llama «hito»)."
+  },
+  "misconceptions": [
+    {
+      "id": "restart",
+      "description": {
+        "es": "Siempre vuelve a empezar desde uno."
+      },
+      "signals": {
+        "es": "Para decir qué número va después del 7, cuenta desde uno."
+      },
+      "response": {
+        "es": "Esconder objetos y contar a partir de los que se ven (juego del vaso)."
+      }
+    },
+    {
+      "id": "back_confusion",
+      "description": {
+        "es": "Se confunde al contar hacia atrás."
+      },
+      "signals": {
+        "es": "Se equivoca de sentido o repite el número inicial."
+      },
+      "response": {
+        "es": "Cuenta atrás con objetos que se van quitando; usar la recta."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Dice el número siguiente y el anterior sin contar desde uno."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_proc",
+      "dimension": "procedural",
+      "description": {
+        "es": "Cuenta hacia delante y atrás desde un número dado."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["number_line", "objects", "hundreds_chart"],
+  "strategies": [
+    {
+      "es": "Esconder una parte de los objetos y contar desde la cantidad escondida."
+    },
+    {
+      "es": "Usar la recta numérica y saltos hacia atrás."
+    }
+  ],
+  "activityTypes": ["count_and_tell", "hidden_part"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Dice el número siguiente y el anterior sin contar desde uno."
+        },
+        "probeExercises": ["ex.count.on_and_back"]
+      },
+      {
+        "id": "c_proc",
+        "dimension": "procedural",
+        "description": {
+          "es": "Cuenta hacia delante y atrás desde un número dado."
+        },
+        "probeExercises": ["ex.count.on_and_back"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "procedural": {
+      "minCorrectUnaided": 5,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 4
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 8, pp. 173-174 (contar hacia delante y hacia atrás)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

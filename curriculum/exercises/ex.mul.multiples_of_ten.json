@@ -1,0 +1,34 @@
+{
+  "id": "ex.mul.multiples_of_ten",
+  "status": "draft",
+  "skills": ["ar.mul.multiples_of_ten"],
+  "activityType": "number_string",
+  "representations": ["base_ten_blocks", "equation"],
+  "prompt": {
+    "es": "Si 4 × 12 = 48, ¿cuánto es 400 × 12? Explica por qué.",
+    "en": "If 4 × 12 = 48, how much is 400 × 12? Explain why."
+  },
+  "parameters": {
+    "a": {
+      "min": 2,
+      "max": 9
+    },
+    "b": {
+      "min": 10,
+      "max": 19
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "base_ten_blocks"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.multiples_of_ten",
+      "evidence": "e_proc"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "ex.addsub.doubles_near_doubles",
+  "status": "draft",
+  "skills": ["ar.addsub.doubles_near_doubles"],
+  "activityType": "number_string",
+  "representations": ["ten_frame", "objects"],
+  "prompt": {
+    "es": "¿Cuánto es 6 + 7? Usa el doble de 6.",
+    "en": "How much is 6 + 7? Use the double of 6."
+  },
+  "parameters": {
+    "n": {
+      "min": 3,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "ten_frame"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.addsub.doubles_near_doubles",
+      "evidence": "e_proc"
+    }
+  ]
+}

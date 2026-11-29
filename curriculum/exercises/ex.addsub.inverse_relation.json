@@ -1,0 +1,34 @@
+{
+  "id": "ex.addsub.inverse_relation",
+  "status": "draft",
+  "skills": ["ar.addsub.inverse_relation"],
+  "activityType": "explain_your_way",
+  "representations": ["equation", "bar_model"],
+  "prompt": {
+    "es": "Si 5 + 7 = 12, ¿cuánto es 12 − 5?",
+    "en": "If 5 + 7 = 12, what is 12 − 5?"
+  },
+  "parameters": {
+    "a": {
+      "min": 1,
+      "max": 9
+    },
+    "b": {
+      "min": 1,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "equation"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.addsub.inverse_relation",
+      "evidence": "e_conc"
+    }
+  ]
+}

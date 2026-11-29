@@ -1,0 +1,168 @@
+{
+  "id": "ar.addsub.part_part_whole",
+  "status": "draft",
+  "type": "concept",
+  "domain": "arithmetic",
+  "subdomain": "add_sub_meaning",
+  "name": {
+    "es": "Partes y total",
+    "en": "Parts and whole"
+  },
+  "description": {
+    "es": "Resolver problemas en los que se conoce el total y una parte, o las dos partes, sin que haya una acción.",
+    "en": "Solving problems where the whole and one part are known, or both parts, with no action involved."
+  },
+  "age": {
+    "typical": [6, 8]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "text": {
+        "es": "Resolver el total o una parte desconocida."
+      }
+    },
+    {
+      "id": "o2",
+      "text": {
+        "es": "Decir todas las formas de partir un total."
+      }
+    }
+  ],
+  "prerequisites": [
+    {
+      "skill": "ns.comp.part_whole",
+      "strength": "hard",
+      "rationale": {
+        "es": "Es el mismo concepto aplicado a historias."
+      }
+    },
+    {
+      "skill": "ar.addsub.join_separate",
+      "strength": "hard",
+      "rationale": {
+        "es": "Parte de entender historias de cambio."
+      }
+    }
+  ],
+  "related": [],
+  "concept": {
+    "es": "En parte-parte-todo no hay acción: dos partes forman un todo en la mente. Cuando se conoce el total, hay muchas formas de partirlo (VdW p. 194)."
+  },
+  "misconceptions": [
+    {
+      "id": "whole_means_big",
+      "description": {
+        "es": "Cree que el total siempre es el último número del enunciado."
+      },
+      "signals": {
+        "es": "Suma las dos cantidades cuando una es el total."
+      },
+      "response": {
+        "es": "Dibujar el todo y las partes."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_conc",
+      "dimension": "conceptual",
+      "description": {
+        "es": "Identifica qué es el total y qué son las partes en una historia."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_trans",
+      "dimension": "transfer",
+      "description": {
+        "es": "Lo logra con un problema, una historia o una representación que no había visto antes."
+      },
+      "observedBy": "app"
+    },
+    {
+      "id": "e_ret",
+      "dimension": "retention",
+      "description": {
+        "es": "Repite el logro sin ayuda unos días después, dentro de otra actividad."
+      },
+      "observedBy": "app"
+    }
+  ],
+  "representations": ["bar_model", "objects", "story_context"],
+  "strategies": [
+    {
+      "es": "Modelo de barras para ver todo y partes."
+    },
+    {
+      "es": "Pedir otra forma de partir el mismo total."
+    }
+  ],
+  "activityTypes": ["story_problem", "hidden_part"],
+  "assessment": {
+    "criteria": [
+      {
+        "id": "c_conc",
+        "dimension": "conceptual",
+        "description": {
+          "es": "Identifica qué es el total y qué son las partes en una historia."
+        },
+        "probeExercises": ["ex.addsub.part_part_whole"]
+      },
+      {
+        "id": "c_tran",
+        "dimension": "transfer",
+        "description": {
+          "es": "Lo logra con un problema o una representación nuevos."
+        }
+      },
+      {
+        "id": "c_rete",
+        "dimension": "retention",
+        "description": {
+          "es": "Lo mantiene unos días después sin ayuda."
+        }
+      }
+    ]
+  },
+  "mastery": {
+    "conceptual": {
+      "minCorrectUnaided": 4,
+      "minDistinctDays": 2,
+      "minDistinctProblems": 3,
+      "minDistinctRepresentations": 2
+    },
+    "transfer": {
+      "minCorrectUnaided": 2,
+      "minDistinctDays": 1,
+      "minDistinctRepresentations": 2
+    },
+    "retention": {
+      "minCorrectUnaided": 1,
+      "minDistinctDays": 1,
+      "minDaysSinceFirstSuccess": 7
+    }
+  },
+  "review": {
+    "intervalsDays": [3, 7, 14, 30],
+    "advice": {
+      "es": "Se repasa de forma indirecta dentro de actividades de habilidades posteriores; basta con que siga acertando sin ayuda."
+    }
+  },
+  "references": [
+    {
+      "source": "VdW",
+      "kind": "source-supported",
+      "location": "cap. 9, p. 194 (parte-parte-todo)",
+      "pageVerified": true
+    },
+    {
+      "source": "other",
+      "kind": "design-proposal",
+      "location": "propio",
+      "note": {
+        "es": "Ubicación en el grafo, edades, reglas de dominio y actividades son propuesta nuestra; los umbrales se ajustan con observación familiar."
+      }
+    }
+  ]
+}

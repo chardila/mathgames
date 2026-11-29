@@ -1,0 +1,34 @@
+{
+  "id": "ex.addsub.make_ten",
+  "status": "draft",
+  "skills": ["ar.addsub.make_ten"],
+  "activityType": "story_problem",
+  "representations": ["ten_frame", "objects"],
+  "prompt": {
+    "es": "Tienes 8 y llegan 5. Llena el diez primero. ¿Cuánto es?",
+    "en": "You have 8 and 5 arrive. Fill the ten first. How much is it?"
+  },
+  "parameters": {
+    "a": {
+      "min": 6,
+      "max": 9
+    },
+    "b": {
+      "min": 3,
+      "max": 9
+    }
+  },
+  "responses": ["type_number", "pick_strategy"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "ten_frame"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.addsub.make_ten",
+      "evidence": "e_proc"
+    }
+  ]
+}

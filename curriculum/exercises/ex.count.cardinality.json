@@ -1,5 +1,5 @@
 {
-  "id": "ex.count.how_many_after_counting",
+  "id": "ex.count.cardinality",
   "status": "draft",
   "skills": ["ns.count.cardinality"],
   "activityType": "count_and_tell",
@@ -18,17 +18,13 @@
   "hints": [
     {
       "level": 1,
-      "representation": "ten_frame"
-    },
-    {
-      "level": 2,
       "representation": "objects"
     }
   ],
   "evidenceMap": [
     {
       "skill": "ns.count.cardinality",
-      "evidence": "e_conc_total"
+      "evidence": "e_conc"
     }
   ],
   "distractorErrors": [
@@ -38,7 +34,7 @@
     },
     {
       "rule": "answer = quantity + 1",
-      "misconception": "double_tag"
+      "misconception": "recount"
     }
   ]
 }

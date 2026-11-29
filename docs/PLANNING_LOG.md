@@ -21,6 +21,8 @@
 | D8  | 2026-11-29 | La multiplicación en columnas va al final del recorrido, tras estrategias de partir/duplicar y valor posicional. | Usted (Q5)     |
 | D9  | 2026-11-29 | No hay etiqueta «apoya el colegio»: el currículo no se ata al colegio.                                           | Usted (Q6)     |
 | D10 | 2026-11-29 | El panel de padres muestra lo «inferido, sin comprobar» separado de lo demostrado.                               | Usted (Q7)     |
+| D11 | 2026-11-29 | Ritmo inicial: Belén `gentle`, Simón `standard`.                                                                 | Usted (Q8)     |
+| D12 | 2026-11-29 | Ventana de recuerdo: 5 s fijos hasta tener 3 hechos de calibración.                                              | Usted (Q9)     |
 | D6  | 2026-11-29 | Simón: primero profundizar (problemas abiertos, otras representaciones) y después acelerar, con evidencia.       | Usted (Q4)     |
 
 ## Etapa 1: estado actual (`docs/CURRENT_STATE_ASSESSMENT.md`)
@@ -71,6 +73,13 @@
 
 **Comprobado con un prototipo desechable** en cinco escenarios; encontró un hueco (no bajaba de nivel tras un fallo) que se corrigió antes de escribir los ejemplos.
 
+## Etapa 6: recorrido inicial (`docs/INITIAL_LEARNING_JOURNEY.md`, `curriculum/`)
+
+- 40 habilidades, 40 ejercicios de ejemplo y 6 grupos, todos `draft`; validados con un validador de referencia desechable (esquema, referencias, ciclos, `requires`, simetría de `alternative_to`).
+- Se leyeron VdW pp. 306-313 y F&D pp. 133-140; quedan sin leer VdW pp. 314-316 y F&D desde la p. 141.
+- Corrección durante la etapa: se añadió `ns.count.group_as_unit` para que multiplicar no dependa de entender decenas.
+- Supuestos S10-S11 y pregunta Q10 (quién revisa pedagógicamente los nodos) en el documento del recorrido.
+
 ## Preguntas abiertas para usted
 
 | #   | Pregunta                                                                                                                                                                                                                                                                                                                                 | Cambia                                    |
@@ -82,5 +91,5 @@
 | Q5  | ~~Resuelta: al final (D8).~~ Multiplicación en columnas (tarea 3): ¿como habilidad final del recorrido, tras estrategias de partir y duplicar, o antes?                                                                                                                                                                                  | Orden en el grafo (Etapas 4 y 6).         |
 | Q6  | ~~Resuelta: no (D9).~~ ¿Etiqueta opcional «apoya el colegio»? Propongo no atar el currículo al colegio.                                                                                                                                                                                                                                  | Metadatos de habilidad.                   |
 | Q7  | ~~Resuelta: sí (D10).~~ ¿Se muestra al padre lo «inferido, sin comprobar» separado de lo demostrado? Recomiendo que sí.                                                                                                                                                                                                                  | Panel de padres y regla de inferencia.    |
-| Q8  | Ritmo inicial: `gentle` para Belén (8 actividades por sesión, 2 habilidades a la vez) y `standard` para Simón. ¿De acuerdo, o prefiere sesiones más cortas o largas para alguno?                                                                                                                                                         | Valores por defecto de los perfiles.      |
-| Q9  | Ventana de tiempo personal: empezar con 5 s fijos y calibrarla cuando haya al menos 3 hechos de calibración. ¿Acepta?                                                                                                                                                                                                                    | Criterio de `recalled` la primera semana. |
+| Q8  | ~~Resuelta: de acuerdo (D11).~~ Ritmo inicial: `gentle` para Belén (8 actividades por sesión, 2 habilidades a la vez) y `standard` para Simón. ¿De acuerdo, o prefiere sesiones más cortas o largas para alguno?                                                                                                                         | Valores por defecto de los perfiles.      |
+| Q9  | ~~Resuelta: de acuerdo (D12).~~ Ventana de tiempo personal: empezar con 5 s fijos y calibrarla cuando haya al menos 3 hechos de calibración. ¿Acepta?                                                                                                                                                                                    | Criterio de `recalled` la primera semana. |

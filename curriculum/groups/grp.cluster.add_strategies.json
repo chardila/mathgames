@@ -1,0 +1,17 @@
+{
+  "id": "grp.cluster.add_strategies",
+  "status": "draft",
+  "kind": "cluster",
+  "name": {
+    "es": "Estrategias de suma",
+    "en": "Addition strategies"
+  },
+  "description": {
+    "es": "Estrategias para llegar a un hecho de suma; basta con dominar una para empezar."
+  },
+  "members": [
+    "ar.addsub.counting_on",
+    "ar.addsub.doubles_near_doubles",
+    "ar.addsub.make_ten"
+  ]
+}

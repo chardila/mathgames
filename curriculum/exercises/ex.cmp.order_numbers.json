@@ -1,0 +1,34 @@
+{
+  "id": "ex.cmp.order_numbers",
+  "status": "draft",
+  "skills": ["ns.cmp.order_numbers"],
+  "activityType": "sort_and_match",
+  "representations": ["number_line", "numeral_symbol"],
+  "prompt": {
+    "es": "Pon estos números en orden de menor a mayor.",
+    "en": "Put these numbers in order from least to greatest."
+  },
+  "parameters": {
+    "a": {
+      "min": 0,
+      "max": 100
+    },
+    "b": {
+      "min": 0,
+      "max": 100
+    }
+  },
+  "responses": ["choose_one"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "number_line"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.cmp.order_numbers",
+      "evidence": "e_proc"
+    }
+  ]
+}

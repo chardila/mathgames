@@ -1,0 +1,34 @@
+{
+  "id": "ex.mul.repeated_addition",
+  "status": "draft",
+  "skills": ["ar.mul.repeated_addition"],
+  "activityType": "count_and_tell",
+  "representations": ["number_line"],
+  "prompt": {
+    "es": "4 grupos de 5: salta de cinco en cinco. ¿Dónde llegas?",
+    "en": "4 groups of 5: jump by fives. Where do you land?"
+  },
+  "parameters": {
+    "groups": {
+      "min": 2,
+      "max": 6
+    },
+    "size": {
+      "min": 2,
+      "max": 5
+    }
+  },
+  "responses": ["type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "number_line"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ar.mul.repeated_addition",
+      "evidence": "e_proc"
+    }
+  ]
+}
