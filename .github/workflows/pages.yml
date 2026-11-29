@@ -31,11 +31,14 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble site (app files only)
+        run: node scripts/build-site.js _site
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          # Deploy the whole repository root (the app is a static site).
-          path: "."
+          # Only what the app needs; docs, tests and tooling stay out.
+          path: "_site"
 
       - name: Deploy to GitHub Pages
         id: deployment

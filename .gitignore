@@ -34,3 +34,4 @@ build/
 
 # Claude Code personal settings
 .claude/settings.local.json
+_site/
