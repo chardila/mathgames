@@ -745,4 +745,113 @@ assert.deepEqual(
   );
 }
 
+// ---- recordTablesAnswer keeps the attempt (M1) ----
+{
+  const recDetail = (
+    t,
+    key,
+    outcome,
+    day,
+    detail,
+    kind = "practice",
+    ms = 1000,
+    extra = {},
+  ) =>
+    T.recordTablesAnswer(
+      t,
+      Object.assign({ key, kind }, extra),
+      outcome,
+      ms,
+      day,
+      detail,
+    );
+  let t0 = rec(T.normalizeTables(), "7-9", "fast", "2026-11-02");
+  assert.deepEqual(t0.facts["7-9"].recent, [
+    {
+      day: "2026-11-02",
+      mode: "type",
+      outcome: "fast",
+      wrong: 0,
+      typed: null,
+      ms: 1000,
+    },
+  ]);
+  t0 = recDetail(T.normalizeTables(), "7-9", "hint", "2026-11-02", {
+    wrong: 2,
+    typed: 54,
+  });
+  assert.deepEqual(t0.facts["7-9"].recent[0], {
+    day: "2026-11-02",
+    mode: "type",
+    outcome: "hint",
+    wrong: 2,
+    typed: 54,
+    ms: 1000,
+  });
+  let six = T.normalizeTables();
+  for (let i = 0; i < 6; i++)
+    six = rec(six, "7-9", "fast", "2026-11-02", "practice", 100 * (i + 1));
+  assert.deepEqual(
+    six.facts["7-9"].recent.map((a) => a.ms),
+    [200, 300, 400, 500, 600],
+  );
+  const seq = [
+    ["fast", "2026-11-02"],
+    ["slow", "2026-11-02"],
+    ["hint", "2026-11-03"],
+    ["answer", "2026-11-03"],
+    ["fast", "2026-11-04"],
+    ["fast", "2026-11-04"],
+    ["fast", "2026-11-05"],
+    ["fast", "2026-11-12"],
+  ];
+  let plain = T.normalizeTables();
+  let rich = T.normalizeTables();
+  seq.forEach(([o, d], i) => {
+    plain = rec(plain, "7-9", o, d, "practice", 900 + i * 700);
+    rich = recDetail(
+      rich,
+      "7-9",
+      o,
+      d,
+      { wrong: i % 3, typed: i % 3 ? 40 + i : null },
+      "practice",
+      900 + i * 700,
+    );
+  });
+  const state = (f) => ({
+    state: f.state,
+    fast: f.fast,
+    fastDays: f.fastDays,
+    avgMs: f.avgMs,
+    reviewStep: f.reviewStep,
+    nextReview: f.nextReview,
+    everMastered: f.everMastered,
+    seen: f.seen,
+    lastSeen: f.lastSeen,
+  });
+  assert.deepEqual(state(rich.facts["7-9"]), state(plain.facts["7-9"]));
+  assert.deepEqual(rich.probes, plain.probes);
+  const probe = recDetail(
+    T.normalizeTables(),
+    "7-9",
+    "answer",
+    "2026-11-02",
+    { wrong: 1, typed: 12 },
+    "probe",
+    1000,
+    { retry: true },
+  );
+  check(
+    probe.facts["7-9"].recent.length === 1 &&
+      probe.facts["7-9"].recent[0].wrong === 1,
+    "retry probe leaves an attempt",
+  );
+  const big = recDetail(T.normalizeTables(), "7-9", "hint", "2026-11-02", {
+    wrong: 50,
+    typed: 1,
+  });
+  check(big.facts["7-9"].recent[0].wrong === T.WRONG_MAX, "wrong capped at 9");
+}
+
 console.log(checks + " tables engine checks passed.");

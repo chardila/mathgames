@@ -210,7 +210,8 @@ function isDue(fact, today) {
 }
 
 // Record one answer; returns new tables.
-function recordTablesAnswer(tables, item, outcome, elapsedMs, today) {
+// detail (optional): { wrong, typed } = wrong answers typed before this one.
+function recordTablesAnswer(tables, item, outcome, elapsedMs, today, detail) {
   var next = JSON.parse(JSON.stringify(tables));
   var fact = next.facts[item.key];
   var due = isDue(fact, today);
@@ -261,6 +262,18 @@ function recordTablesAnswer(tables, item, outcome, elapsedMs, today) {
       if (probe.fail >= PROBE_FAILS_TO_INTRODUCE) probe.introduce = true;
     }
   }
+
+  // Record only: nothing above reads `recent`.
+  var info = isObject(detail) ? detail : {};
+  var attempt = normalizeAttempt({
+    day: today,
+    mode: "type",
+    outcome: outcome,
+    wrong: info.wrong,
+    typed: info.typed,
+    ms: elapsedMs,
+  });
+  if (attempt) fact.recent = fact.recent.concat([attempt]).slice(-RECENT_MAX);
   return next;
 }
 
