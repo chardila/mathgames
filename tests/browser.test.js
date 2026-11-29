@@ -820,6 +820,13 @@ const server = http.createServer((request, response) => {
       await pressAnswer(q.answer);
       await page.clock.runFor(800);
       check((await fact(factOf(q))).fast === 1, "fast answer recorded");
+      {
+        const first = (await fact(factOf(q))).recent[0];
+        check(
+          first.outcome === "fast" && first.wrong === 0 && first.typed === null,
+          "fast attempt recorded without errors",
+        );
+      }
       // 2) silence: no hint before 5 s, hint at 5 s with a×b blocks
       q = await current();
       await page.clock.runFor(4900);
@@ -865,6 +872,15 @@ const server = http.createServer((request, response) => {
         (await fact(factOf(q))).fast === 0,
         "needed answer resets fast count",
       );
+      {
+        const last = (await fact(factOf(q))).recent.slice(-1)[0];
+        check(
+          last.outcome === "answer" &&
+            last.wrong === 1 &&
+            last.typed === (q.answer === 1 ? 2 : 1),
+          "wrong entry in answer stage recorded in the attempt",
+        );
+      }
       const upcoming = [];
       for (let i = 0; i < 4; i++) {
         const n = await current();
