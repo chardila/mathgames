@@ -1,0 +1,45 @@
+# Registro de planificación: currículo y motor adaptativo
+
+> **Estado:** BORRADOR vivo. Recoge, etapa por etapa, los supuestos, las decisiones y las preguntas abiertas. Las decisiones de la columna "Quién" marcadas con **Usted** necesitan su respuesta.
+
+## Contexto aportado por la familia (2026-11-29)
+
+- **Belén, 8 años, 3.º.** Entiende los conceptos del curso, pero no ha podido memorizar las tablas. La barrera es la atención y la retención. Los temporizadores la ponen nerviosa (ya anotado en el diseño de tablas).
+- **Simón, 6 años, 1.º.** Muy avanzado. Entiende multiplicar y dividir por conversar en casa y por escuchar los temas de 3.º de su hermana, pero sigue el currículo del colegio.
+- El diagnóstico y las capacidades de cada niño **no se usan** para decidir pedagogía; se usa lo que el motor observe (ver REFERENCES §3).
+
+## Decisiones tomadas
+
+| #   | Fecha      | Decisión                                                                                                       | Quién   |
+| --- | ---------- | -------------------------------------------------------------------------------------------------------------- | ------- |
+| D1  | 2026-11-29 | Trabajo por etapas, con commit al final de cada una y parada para revisión.                                    | Usted   |
+| D2  | 2026-11-29 | Solo documentación y ejemplos de currículo: no se toca el código de la aplicación.                             | Usted   |
+| D3  | 2026-11-29 | Los documentos van en español; identificadores y nombres de archivo, en inglés.                                | Propuesta (S2) |
+| D4  | 2026-11-29 | El trabajo ocurre en la rama `docs/curriculum-architecture`. `Books/` no se versiona.                          | Propuesta (P2) |
+
+## Etapa 1: estado actual (`docs/CURRENT_STATE_ASSESSMENT.md`)
+
+**Hallazgos clave:** el motor existente es sólido pero solo conoce 55 hechos de ×; el dominio se define por rapidez; los errores no se registran; el almacén por perfil ya permite añadir campos.
+
+**Abiertas:** P1 (¿dónde viven los textos del currículo?), P2 (`.gitignore` para `Books/`).
+
+## Etapa 2: investigación en los libros (`docs/REFERENCES.md`)
+
+**Hallazgos clave que condicionan el diseño:**
+
+1. **Entender no basta para automatizar** (F&D cap. 6): Belén encaja exactamente en ese caso. El motor necesita separar comprensión de automaticidad.
+2. **Los libros desaconsejan el cronómetro como criterio y como presión** (VdW pp. 219, 243). El criterio actual de `tables.js` (≤ 3 s para contar como rápido) **entra en tensión** con esto. No es un error: es una decisión a revisar para Belén.
+3. **Ante un fallo repetido, cambiar de estrategia o de representación**, no repetir más (VdW p. 218, 242).
+4. **Las rutas son no lineales** (F&D pp. 16–18): el grafo necesita prerrequisitos duros y recomendaciones blandas.
+5. **El orden `1, 2, 5, 10, 3, 4, 9, 6, 7, 8` de `TABLE_ORDER` ya coincide con el enfoque de hechos fundamentales y derivados** (VdW pp. 232–237). Se conserva.
+
+**Limitación:** los cap. 12–13 de VdW y 4, 5, 7, 8 de F&D solo se vieron en el índice; se leerán antes de escribir las habilidades de valor posicional y cálculo mental (ver REFERENCES §5).
+
+## Preguntas abiertas para usted
+
+| #   | Pregunta                                                                                                                                                                                         | Cambia                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Q1  | **Dominio de un hecho para Belén.** Hoy es "3 respuestas en menos de 3 s en 2 días distintos". Los libros recomiendan no fiarse del tiempo. ¿Quiere que, para ella, el dominio se base en **respuesta correcta sin pista ni ayuda** en varios días, y que el tiempo solo se registre en silencio? | Criterio de dominio de la Etapa 5.                           |
+| Q2  | ¿Los textos del currículo viven en el JSON (en es y en) o en `I18N`? Recomiendo el JSON, porque así el currículo no depende de la interfaz.                                                     | Esquema de habilidad (Etapa 3).                              |
+| Q3  | ¿Añado `Books/` al `.gitignore`? Son 49 MB con derechos de autor y hoy aparecen como "sin seguir".                                                                                              | Higiene del repositorio.                                     |
+| Q4  | Para Simón: ¿prefiere que el motor le proponga **saltar** lo que demuestre dominar (compactar) o que **profundice** primero (problemas abiertos) antes de acelerar?                              | Rutas aceleradas (Etapas 6 y 7).                             |
