@@ -60,6 +60,7 @@ La regla `mastery.<dimensión>` del currículo se interpreta así sobre los even
 - Se cumple si hay al menos `minCorrectUnaided` éxitos sin ayuda, en `minDistinctDays` días distintos, y, si la regla lo pide, en `minDistinctRepresentations` representaciones y `minDistinctProblems` problemas.
 - `maxHintRatio`: de los últimos 8 eventos, la proporción con pista no puede superar el valor.
 - `requiresExplanation`: debe haber un éxito sin ayuda con `responseMode: explain`.
+- **Cobertura (`fluency` de un `fact_set` con `coverage`):** `minCorrectUnaided` y `minDistinctDays` se leen **por hecho**. La dimensión se cumple cuando hay `minTables` tablas por factor cubiertas; una tabla está cubierta cuando todos los hechos del nodo que tienen ese factor están en el nivel `factLevel`. `missing` lista las tablas que faltan.
 - **Retención:** cuenta cuando hay `minCorrectUnaided` éxitos sin ayuda fechados al menos `minDaysSinceFirstSuccess` días después del primer éxito sin ayuda de la habilidad.
 
 El resultado es siempre `{met, missing[]}`, donde `missing` lista lo que falta con números («sin ayuda 2/4, días 1/2»). Eso es lo que lee el padre.
@@ -81,6 +82,7 @@ Reglas de transición:
 
 - **Estar vencido no baja el estado.** Un repaso atrasado se marca `due: true`; no pasa a `needs_review` por no haberse hecho.
 - **Un fallo aislado no baja nada.** Hacen falta dos fallos sin ayuda en los últimos 5 eventos.
+- **Un `fact_set` con `coverage`:** la fluidez cumplida **no se retira**; si un hecho baja de nivel, se repasa pero no cierra la puerta de los dependientes. Los «2 fallos sin ayuda en los últimos 5 eventos» para `needs_review` cuentan solo eventos de hechos de tablas cubiertas.
 - **Se vuelve a `mastered`** cuando las reglas se cumplen otra vez con evidencia posterior al fallo.
 - **`inferred`** es una marca aparte (Etapa 4, §8), no un estado: la habilidad sigue `not_started` pero se considera conocida **para abrir puertas**. El padre la ve como «inferida, sin comprobar» (D10).
 
@@ -93,6 +95,8 @@ Los 55 hechos de multiplicación ya tienen su propio motor, `tables.js`, que **s
 | `counting`  | Aún no llega a `derivable`.                                                                                                                                       |
 | `derivable` | **3 éxitos sin ayuda en al menos 2 días distintos**, sin límite de tiempo.                                                                                        |
 | `recalled`  | `derivable` y, de los últimos 5 eventos tras el último fallo, **3 sin ayuda, escribiendo (`type`), dentro de la ventana de tiempo personal, en al menos 2 días**. |
+
+**Qué hace `derivable` a un hecho:** 3 aciertos **a la primera, sin pista vista y sin límite de tiempo**, en al menos 2 días distintos. La pista solo aparece si la niña la pide, y ese intento no cuenta como «sin ayuda». Si el hecho se pide en las dos orientaciones (3×8 y 8×3), un éxito en una sola no basta (marca `tied_to_form`, §7). Hoy el modo tablas muestra la pista sola a los 5 s: ver H-29 en `BACKLOG.md`.
 
 **Bajar de nivel.** Un fallo (cualquier evento que no sea correcto, a la primera, sin ayuda) baja un nivel: `recalled → derivable`. **Dos fallos seguidos** bajan a `counting`. Para volver a `recalled` hay que reunir otra vez los 3 éxitos rápidos **después** del último fallo. Hoy `tables.js` reinicia el hecho a `practicing` con cualquier pista o respuesta mostrada; el cambio es más suave y pertenece a la implementación.
 

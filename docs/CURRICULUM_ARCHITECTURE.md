@@ -47,6 +47,7 @@ Un archivo JSON por habilidad en `curriculum/skills/<id>.json`, validado por `cu
 | `strategies`          | Cómo enseñar y aprender.                                                                    | Para adultos y para diseñar actividades.                   |
 | `activityTypes`       | Tipos de actividad que sirven (vocabulario cerrado).                                        |                                                            |
 | `assessment`          | Criterios por dimensión, con ejercicios que sirven de sonda.                                |                                                            |
+| `factSet`             | Solo `fact_set` de multiplicar: qué tablas de origen (`TABLE_ORDER`) forman el nodo.        | Ver `coverage` en §5.                                      |
 | `mastery`             | Regla declarativa por dimensión.                                                            | Ver §5.                                                    |
 | `review`              | Intervalos de repaso y consejo.                                                             |                                                            |
 | `references`          | Fuente, ubicación y **tipo** (`source-supported` o `design-proposal`).                      | No se mezclan.                                             |
@@ -77,7 +78,7 @@ Cada dimensión declara una regla de datos, no código. Vocabulario (ver `assess
 
 | Nivel       | Qué significa                                                           | Evidencia                                                                         | Relación con las tres fases (P12) |
 | ----------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| `derivable` | Llega a la respuesta correcta con una estrategia, sin límite de tiempo. | Correcto sin ayuda o con la pista de estrategia, en varios días.                  | Fase 2: razonar                   |
+| `derivable` | Llega a la respuesta correcta con una estrategia, sin límite de tiempo. | Correcto a la primera, sin ayuda, en varios días.                                 | Fase 2: razonar                   |
 | `recalled`  | La recupera directamente, sin pasos visibles.                           | Correcto sin ayuda en varios días **y** dentro de una ventana de tiempo personal. | Fase 3: dominar                   |
 
 Regla: el tiempo (`ms`) solo puede **subir** un hecho de `derivable` a `recalled`. Nunca cuenta como error ni baja un nivel. Lo que baja un nivel es fallar sin ayuda (volver a contar o a derivar). La ventana personal (por ejemplo, una proporción de la mediana de ese niño) se define en la Etapa 5. Un hecho que no ha llegado a `derivable` queda en la fase de contar.
@@ -87,7 +88,7 @@ Ejemplo ilustrativo, **no** archivo del currículo (los hechos se tratarán en l
 ```json
 "mastery": {
   "conceptual":  { "minCorrectUnaided": 4, "minDistinctDays": 2, "minDistinctRepresentations": 2 },
-  "fluency":     { "minCorrectUnaided": 3, "minDistinctDays": 3, "timeMayRaiseButNeverLower": true },
+  "fluency":     { "minCorrectUnaided": 3, "minDistinctDays": 2, "timeMayRaiseButNeverLower": true },
   "retention":   { "minCorrectUnaided": 1, "minDistinctDays": 1, "minDaysSinceFirstSuccess": 14 }
 }
 ```

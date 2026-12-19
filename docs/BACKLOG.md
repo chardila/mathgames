@@ -284,7 +284,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-28 · Evaluar `facts_derived` por tabla
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (esquema `factSet` y `coverage`, regla V20 y los dos JSON; diseño en `docs/superpowers/specs/2026-12-19-cobertura-por-tabla-design.md`, plan en `docs/superpowers/plans/2026-12-19-cobertura-por-tabla.md`). El cálculo en el motor queda para su hito; depende de H-29.
 - **Dónde:** `mastery.fluency` de `ar.mul.facts_derived`, esquema `common.schema.json`, motor (`ADAPTIVE_LEARNING_ENGINE.md` §6)
 - **Qué pasa:** decidido en D14.11. Hoy 3 aciertos sin ayuda en 2 días cierran todo el conjunto. A Belén le salen ×2, ×3, ×4, ×5 y ×9 y le cuestan ×6, ×7 y ×8, y en bloque esa diferencia no se vería. Lo mismo vale para los otros `fact_set`.
 - **A analizar:** cómo declarar la cobertura por tabla en el esquema, cómo la lee el motor y cómo la muestra el panel de padres. Encaja con `tables.js`, que ya registra por operación.
