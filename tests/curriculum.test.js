@@ -298,14 +298,13 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(has(v20(b), "V20"), "V20 coverage only in fluency");
 
   const c1 = clone(real());
-  const d1 = skill(c1, "ar.mul.facts_derived");
-  d1.mastery.fluency.coverage = {
-    unit: "factor_table",
-    tables: [3, 4],
-    minTables: 1,
-    factLevel: "derivable",
-  };
-  check(has(v20(c1), "V20"), "V20 coverage needs factSet");
+  delete skill(c1, "ar.mul.facts_derived").factSet;
+  check(
+    v20(c1).errors.some(
+      (x) => x.rule === "V20" && x.message.includes("coverage needs a factSet"),
+    ),
+    "V20 coverage needs factSet",
+  );
 
   const e = withFactSets();
   skill(e, "ar.mul.facts_derived").mastery.fluency.coverage.minTables = 7;
@@ -337,6 +336,48 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   const m = withFactSets();
   skill(m, "ar.mul.facts_foundational").factSet.homeTables = [1, 2, 5, 10, 3];
   check(has(v20(m), "V20"), "V20 homeTables overlap");
+}
+
+// Coverage declared on the real multiplication fact sets.
+{
+  const Tables = require("../tables.js");
+  const c = real();
+  const derived = skill(c, "ar.mul.facts_derived");
+  const found = skill(c, "ar.mul.facts_foundational");
+  check(
+    JSON.stringify(derived.factSet.homeTables) ===
+      JSON.stringify([3, 4, 9, 6, 7, 8]),
+    "facts_derived home tables",
+  );
+  const dc = derived.mastery.fluency.coverage;
+  check(
+    dc.minTables === 4 &&
+      JSON.stringify(dc.tables) === JSON.stringify([3, 4, 6, 7, 8, 9]),
+    "facts_derived covers 4 of 6 factor tables",
+  );
+  check(
+    JSON.stringify(found.factSet.homeTables) === JSON.stringify([1, 2, 5, 10]),
+    "facts_foundational home tables",
+  );
+  check(
+    found.mastery.fluency.coverage.minTables === 4,
+    "facts_foundational needs all 4 tables",
+  );
+  const r = V.validateCurriculum(c);
+  check(r.errors.length === 0, "declared coverage has no errors");
+  check(
+    r.warnings.every((w) => w.rule === "V16"),
+    "declared coverage adds no warnings",
+  );
+  const keys = Tables.factKeys();
+  const inNode = (n) =>
+    keys.filter((k) => n.factSet.homeTables.includes(Tables.homeTable(k)));
+  check(
+    inNode(found).length === 34 &&
+      inNode(derived).length === 21 &&
+      inNode(found).length + inNode(derived).length === keys.length,
+    "the two nodes split the 55 facts 34 + 21",
+  );
 }
 
 // Nothing the validator does mutates its input.

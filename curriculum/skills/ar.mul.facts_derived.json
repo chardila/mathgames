@@ -12,6 +12,10 @@
     "es": "Resolver con estrategias y con el tiempo recordar los hechos que no son fundamentales.",
     "en": "Solving with strategies and over time recalling the facts that are not foundational."
   },
+  "factSet": {
+    "operation": "multiplication",
+    "homeTables": [3, 4, 9, 6, 7, 8]
+  },
   "age": {
     "typical": [7, 10],
     "note": {
@@ -50,7 +54,7 @@
   ],
   "related": [],
   "concept": {
-    "es": "Con la conmutatividad quedan unos 15 hechos por derivar a partir de los fundamentales (VdW p. 235). El nueve se puede derivar del diez (×10 menos un grupo, VdW p. 234). No hay que aprenderlos como hechos sueltos: la derivación es lo que permite recordarlos."
+    "es": "Quedan 21 hechos por derivar a partir de los fundamentales: 15 con 3, 4, 6, 7 y 8 (con la conmutatividad, VdW p. 235) y 6 con el nueve, que se deriva del diez (×10 menos un grupo, VdW p. 234). No hay que aprenderlos como hechos sueltos: la derivación es lo que permite recordarlos."
   },
   "misconceptions": [
     {
@@ -162,6 +166,12 @@
     "fluency": {
       "minCorrectUnaided": 3,
       "minDistinctDays": 2,
+      "coverage": {
+        "unit": "factor_table",
+        "tables": [3, 4, 6, 7, 8, 9],
+        "minTables": 4,
+        "factLevel": "derivable"
+      },
       "timeMayRaiseButNeverLower": true
     },
     "retention": {
