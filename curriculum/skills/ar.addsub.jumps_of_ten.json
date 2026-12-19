@@ -31,6 +31,13 @@
   ],
   "prerequisites": [
     {
+      "skill": "ar.addsub.join_separate",
+      "strength": "hard",
+      "rationale": {
+        "es": "Hay que entender juntar y quitar antes de dar saltos."
+      }
+    },
+    {
       "skill": "ns.pv.ten_more_less",
       "strength": "hard",
       "rationale": {
@@ -53,10 +60,10 @@
     {
       "id": "splits_all",
       "description": {
-        "es": "Parte los dos números y suma cifra con cifra."
+        "es": "Parte los dos números y opera cifra con cifra, también al restar."
       },
       "signals": {
-        "es": "Para 28 + 44 suma 20 + 40 y 8 + 4 sin ver otras formas."
+        "es": "En 42 − 18 resta cifra con cifra (40 − 10 y 8 − 2) y obtiene 36."
       },
       "response": {
         "es": "Mostrar el salto desde un número entero en la recta vacía."

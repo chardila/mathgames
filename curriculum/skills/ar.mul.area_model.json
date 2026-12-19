@@ -37,6 +37,13 @@
   ],
   "prerequisites": [
     {
+      "skill": "ar.addsub.jumps_of_ten",
+      "strength": "soft",
+      "rationale": {
+        "es": "Sumar los productos parciales usa sumas de dos y tres cifras."
+      }
+    },
+    {
       "skill": "ar.mul.multiples_of_ten",
       "strength": "hard",
       "rationale": {

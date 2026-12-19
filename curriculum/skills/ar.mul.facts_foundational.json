@@ -199,7 +199,7 @@
     },
     "fluency": {
       "minCorrectUnaided": 3,
-      "minDistinctDays": 3,
+      "minDistinctDays": 2,
       "timeMayRaiseButNeverLower": true
     },
     "retention": {

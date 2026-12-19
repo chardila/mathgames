@@ -35,7 +35,8 @@
       "strength": "hard",
       "rationale": {
         "es": "Se usa la pareja del diez."
-      }
+      },
+      "requires": ["fluency"]
     },
     {
       "skill": "ar.addsub.join_separate",

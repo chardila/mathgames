@@ -46,7 +46,7 @@
     },
     {
       "skill": "ar.prop.commutative",
-      "strength": "hard",
+      "strength": "soft",
       "rationale": {
         "es": "Duplicar usa que el orden no importa."
       }

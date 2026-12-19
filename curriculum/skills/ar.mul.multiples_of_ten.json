@@ -57,7 +57,7 @@
         "es": "Añade ceros sin entender por qué."
       },
       "signals": {
-        "es": "Dice «añade un cero» y se equivoca en 2,5 × 10."
+        "es": "Dice «añade un cero» y se equivoca en 40 × 50 (da 200 en vez de 2000)."
       },
       "response": {
         "es": "Decir «cuatro decenas por tres decenas son doce centenas» con base diez."
