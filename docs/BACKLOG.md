@@ -255,7 +255,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
   - Umbrales más ligeros para `subitize`, `sequence`, `area_model` y `column_algorithm`; más estrictos para los `fact_set` (cobertura por hecho, `transfer`) y la retención de las ideas grandes (7 → 14 días).
   - Terminología («arreglo» → «filas y columnas», «hechos», «acarreo»), edades de `facts_derived` y de los productos de 2 cifras, y representaciones nuevas (`multiplication_chart`, `place_value_chart`, `number_bond`, `area_model`).
   - Qué tema excluido incluir primero (la IA sugiere centenas, estimación y problemas de comparar).
-- **A analizar:** llevar la lista corta al profesor y decidir con él qué entra.
+- **A analizar:** llevar la lista corta al profesor y decidir con él qué entra. Sin profesor, el grupo 1 de [DECISIONS_DRAFT_D14.md](DECISIONS_DRAFT_D14.md) ya se aplicó (D14.1–D14.6); el grupo 2 (D14.7–D14.14) se decide con las señales observadas en Belén y Simón.
 
 #### H-25 · Ejercicios de ejemplo con poca evidencia y errores de distractor
 

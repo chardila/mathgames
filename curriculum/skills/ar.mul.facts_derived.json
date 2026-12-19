@@ -107,6 +107,9 @@
     },
     {
       "es": "Inventariar qué hechos «ya sabe» y cuáles requieren pensar."
+    },
+    {
+      "es": "Apoyarse en los cuadrados (6 × 6, 7 × 7, 8 × 8) para derivar los vecinos: 7 × 8 es 7 × 7 más 7."
     }
   ],
   "activityTypes": ["fact_practice", "number_string"],

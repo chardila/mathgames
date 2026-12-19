@@ -5,7 +5,7 @@
   "activityType": "build_and_break_apart",
   "representations": ["array"],
   "prompt": {
-    "es": "Parte el arreglo de 7 × 6 en 5 × 6 y otra parte. ¿Cuánto es 7 × 6?",
+    "es": "Parte la cuadrícula de 7 × 6 en 5 × 6 y otra parte. ¿Cuánto es 7 × 6?",
     "en": "Split the array of 7 × 6 into 5 × 6 and another part. How much is 7 × 6?"
   },
   "parameters": {

@@ -5,7 +5,7 @@
   "activityType": "build_and_break_apart",
   "representations": ["array"],
   "prompt": {
-    "es": "Dibuja un arreglo de 3 filas con 5 gemas en cada una. ¿Cuántas gemas hay?",
+    "es": "Dibuja 3 filas con 5 gemas en cada una. ¿Cuántas gemas hay?",
     "en": "Draw an array of 3 rows with 5 gems in each. How many gems are there?"
   },
   "parameters": {
