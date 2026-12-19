@@ -163,13 +163,13 @@
   },
   "mastery": {
     "conceptual": {
-      "minCorrectUnaided": 4,
+      "minCorrectUnaided": 3,
       "minDistinctDays": 2,
       "minDistinctProblems": 3,
       "minDistinctRepresentations": 2
     },
     "procedural": {
-      "minCorrectUnaided": 5,
+      "minCorrectUnaided": 4,
       "minDistinctDays": 2,
       "minDistinctProblems": 4
     },

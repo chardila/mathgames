@@ -1,6 +1,6 @@
 # Borrador de decisiones D14: currículo sin revisión docente
 
-> **Estado:** grupo 1 APROBADO y aplicado el 2026-12-19 (D14.1–D14.6 en `docs/PLANNING_LOG.md`); grupo 2 sigue como BORRADOR, a probar con los niños. Si se aprueba, cada fila pasa a `docs/PLANNING_LOG.md` como D14.x con la nota «decidido por la familia, sin revisión docente», y los cambios de JSON se hacen en un commit aparte.
+> **Estado:** grupo 1 APROBADO y aplicado el 2026-12-19 (D14.1–D14.6 en `docs/PLANNING_LOG.md`); grupo 2 respondido por la familia el 2026-12-19 (D14.7–D14.14 en `docs/PLANNING_LOG.md`); quedan pendientes de diseño H-27 (centenas) y H-28 (hechos por tabla). Si se aprueba, cada fila pasa a `docs/PLANNING_LOG.md` como D14.x con la nota «decidido por la familia, sin revisión docente», y los cambios de JSON se hacen en un commit aparte.
 > **Origen:** las 17 preguntas de [TEACHER_FOLLOWUP_QUESTIONS.md](TEACHER_FOLLOWUP_QUESTIONS.md), por si no se consigue la revisión de un profesor (D13).
 > **Criterio:** decidir ahora lo que es reversible y de bajo riesgo; probar con Belén y Simón lo que cambia el orden del recorrido. Mientras no haya revisión docente, ninguna habilidad pasa a `reviewed` (la regla V9 de [KNOWLEDGE_GRAPH_DESIGN.md](KNOWLEDGE_GRAPH_DESIGN.md) trata ese estado como garantía).
 

@@ -31,10 +31,17 @@
   ],
   "prerequisites": [
     {
-      "anyOf": ["ar.div.sharing", "ar.div.grouping"],
+      "skill": "ar.div.sharing",
       "strength": "hard",
       "rationale": {
-        "es": "Basta uno de los dos significados de dividir para ver la relación."
+        "es": "Repartir es uno de los dos significados que hay que haber visto."
+      }
+    },
+    {
+      "skill": "ar.div.grouping",
+      "strength": "hard",
+      "rationale": {
+        "es": "Formar grupos es el otro significado, necesario para estimar cocientes."
       }
     },
     {

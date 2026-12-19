@@ -275,6 +275,20 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Qué pasa:** algunas respuestas son consejos para un adulto con material físico («dibujar en arena»), no acciones que la app pueda ofrecer, o son demasiado genéricas («volver a las estrategias»).
 - **A analizar:** separar la acción en pantalla de la sugerencia al padre en el esquema del currículo.
 
+#### H-27 · Nodo de centenas antes de `multiples_of_ten`
+
+- **Estado:** `por-analizar`
+- **Dónde:** `curriculum/skills/` (nodo nuevo), `ar.mul.multiples_of_ten`, `docs/INITIAL_LEARNING_JOURNEY.md`
+- **Qué pasa:** decidido en D14.7. El valor posicional llega a 99, pero `multiples_of_ten` usa 400 × 12 y «doce centenas». Belén ya trabaja centenas en el colegio.
+- **A analizar:** prerrequisitos (probablemente `equivalent_groupings`), umbral ligero, ejercicio, capa del mapa, grupo al que pertenece y edad orientativa.
+
+#### H-28 · Evaluar `facts_derived` por tabla
+
+- **Estado:** `por-analizar`
+- **Dónde:** `mastery.fluency` de `ar.mul.facts_derived`, esquema `common.schema.json`, motor (`ADAPTIVE_LEARNING_ENGINE.md` §6)
+- **Qué pasa:** decidido en D14.11. Hoy 3 aciertos sin ayuda en 2 días cierran todo el conjunto. A Belén le salen ×2, ×3, ×4, ×5 y ×9 y le cuestan ×6, ×7 y ×8, y en bloque esa diferencia no se vería. Lo mismo vale para los otros `fact_set`.
+- **A analizar:** cómo declarar la cobertura por tabla en el esquema, cómo la lee el motor y cómo la muestra el panel de padres. Encaja con `tables.js`, que ya registra por operación.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador

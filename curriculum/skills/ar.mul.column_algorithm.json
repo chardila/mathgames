@@ -48,17 +48,18 @@
     },
     {
       "skill": "ar.addsub.jumps_of_ten",
-      "strength": "soft",
+      "strength": "hard",
       "rationale": {
-        "es": "Las estrategias de sumar y restar con decenas apoyan los acarreos."
+        "es": "Sumar con paso de decena es necesario para los productos parciales y lo que se lleva."
       }
     },
     {
       "skill": "ar.mul.facts_derived",
-      "strength": "soft",
+      "strength": "hard",
       "rationale": {
-        "es": "Agiliza los pasos."
-      }
+        "es": "Sacar cada hecho con una estrategia, sin rapidez, evita perder el hilo del algoritmo."
+      },
+      "requires": ["fluency"]
     }
   ],
   "related": [],
@@ -178,13 +179,13 @@
   },
   "mastery": {
     "conceptual": {
-      "minCorrectUnaided": 4,
+      "minCorrectUnaided": 3,
       "minDistinctDays": 2,
       "minDistinctProblems": 3,
       "minDistinctRepresentations": 2
     },
     "procedural": {
-      "minCorrectUnaided": 5,
+      "minCorrectUnaided": 4,
       "minDistinctDays": 2,
       "minDistinctProblems": 4
     },

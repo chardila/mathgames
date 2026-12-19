@@ -13,7 +13,7 @@
     "en": "Solving with strategies and over time recalling the facts that are not foundational."
   },
   "age": {
-    "typical": [8, 10],
+    "typical": [7, 10],
     "note": {
       "es": "Los hechos concretos los gestiona el modo tablas existente (tables.js)."
     }
