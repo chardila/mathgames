@@ -37,6 +37,20 @@
       "description": "big_idea: a structuring idea (cardinality, unitizing). concept: an understanding. skill: something the child does. strategy: a reasoning method. fact_set: a group of number facts.",
       "enum": ["big_idea", "concept", "skill", "strategy", "fact_set"]
     },
+    "factSet": {
+      "description": "Only for fact_set nodes of multiplication: which home tables of tables.js (TABLE_ORDER) belong to this node.",
+      "type": "object",
+      "required": ["operation", "homeTables"],
+      "properties": {
+        "operation": { "enum": ["multiplication"] },
+        "homeTables": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
     "domain": {
       "type": "string"
     },

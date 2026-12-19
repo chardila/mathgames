@@ -245,6 +245,100 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(has(V.validateCurriculum(c), "V19"), "V19 empty text");
 }
 
+// V20 fact sets.
+{
+  const FLUENCY = {
+    minCorrectUnaided: 3,
+    minDistinctDays: 2,
+    timeMayRaiseButNeverLower: true,
+  };
+  const withFactSets = () => {
+    const c = clone(real());
+    const f = skill(c, "ar.mul.facts_foundational");
+    f.factSet = { operation: "multiplication", homeTables: [1, 2, 5, 10] };
+    f.mastery.fluency = {
+      ...FLUENCY,
+      coverage: {
+        unit: "factor_table",
+        tables: [1, 2, 5, 10],
+        minTables: 4,
+        factLevel: "derivable",
+      },
+    };
+    const d = skill(c, "ar.mul.facts_derived");
+    d.factSet = { operation: "multiplication", homeTables: [3, 4, 9, 6, 7, 8] };
+    d.mastery.fluency = {
+      ...FLUENCY,
+      coverage: {
+        unit: "factor_table",
+        tables: [3, 4, 6, 7, 8, 9],
+        minTables: 4,
+        factLevel: "derivable",
+      },
+    };
+    return c;
+  };
+  const v20 = (c) => V.validateCurriculum(c);
+
+  const ok = v20(withFactSets());
+  check(!has(ok, "V20") && !has(ok, "V1"), "V20 valid fact sets are clean");
+
+  const a = withFactSets();
+  skill(a, "ns.count.one_to_one").factSet = {
+    operation: "multiplication",
+    homeTables: [3],
+  };
+  check(has(v20(a), "V20"), "V20 factSet only on fact_set");
+
+  const b = withFactSets();
+  const retention = skill(b, "ar.mul.facts_derived").mastery.retention;
+  retention.coverage = clone(
+    skill(b, "ar.mul.facts_derived").mastery.fluency.coverage,
+  );
+  check(has(v20(b), "V20"), "V20 coverage only in fluency");
+
+  const c1 = clone(real());
+  const d1 = skill(c1, "ar.mul.facts_derived");
+  d1.mastery.fluency.coverage = {
+    unit: "factor_table",
+    tables: [3, 4],
+    minTables: 1,
+    factLevel: "derivable",
+  };
+  check(has(v20(c1), "V20"), "V20 coverage needs factSet");
+
+  const e = withFactSets();
+  skill(e, "ar.mul.facts_derived").mastery.fluency.coverage.minTables = 7;
+  check(has(v20(e), "V20"), "V20 minTables above tables");
+
+  const g = withFactSets();
+  skill(g, "ar.mul.facts_derived").mastery.fluency.coverage.tables = [
+    3, 3, 4, 6,
+  ];
+  check(has(v20(g), "V20"), "V20 repeated coverage tables");
+
+  const h = withFactSets();
+  skill(h, "ar.mul.facts_derived").factSet.homeTables = [3, 3, 4, 9, 6, 7, 8];
+  check(has(v20(h), "V20"), "V20 repeated homeTables");
+
+  const i = withFactSets();
+  skill(i, "ar.mul.facts_derived").mastery.fluency.coverage.tables = [0, 3];
+  check(has(v20(i), "V1"), "V1 coverage table out of range");
+
+  const j = withFactSets();
+  skill(j, "ar.mul.facts_derived").factSet.homeTables = [3, 4, 9, 6, 7];
+  check(has(v20(j), "V20"), "V20 homeTables must add up to TABLE_ORDER");
+
+  const k = withFactSets();
+  delete skill(k, "ar.mul.facts_foundational").factSet;
+  delete skill(k, "ar.mul.facts_foundational").mastery.fluency.coverage;
+  check(has(v20(k), "V20"), "V20 only one multiplication fact set declared");
+
+  const m = withFactSets();
+  skill(m, "ar.mul.facts_foundational").factSet.homeTables = [1, 2, 5, 10, 3];
+  check(has(v20(m), "V20"), "V20 homeTables overlap");
+}
+
 // Nothing the validator does mutates its input.
 {
   const c = real();
