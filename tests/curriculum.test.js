@@ -284,11 +284,18 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(!has(ok, "V20") && !has(ok, "V1"), "V20 valid fact sets are clean");
 
   const a = withFactSets();
-  skill(a, "ns.count.one_to_one").factSet = {
-    operation: "multiplication",
-    homeTables: [3],
-  };
-  check(has(v20(a), "V20"), "V20 factSet only on fact_set");
+  skill(a, "ns.count.one_to_one").factSet = skill(
+    a,
+    "ar.mul.facts_derived",
+  ).factSet;
+  delete skill(a, "ar.mul.facts_derived").factSet;
+  delete skill(a, "ar.mul.facts_derived").mastery.fluency.coverage;
+  check(
+    v20(a).errors.some(
+      (x) => x.rule === "V20" && x.message.includes("factSet only belongs on"),
+    ),
+    "V20 factSet only on fact_set",
+  );
 
   const b = withFactSets();
   const retention = skill(b, "ar.mul.facts_derived").mastery.retention;
