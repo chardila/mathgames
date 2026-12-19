@@ -237,6 +237,44 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
   - (M-7) `#hint` no tiene `aria-live`: el truco y "7 × 9 = 63. ¡Escríbelo!" no se anuncian a un lector de pantalla (el loro está en `aria-hidden`). Relacionado con H-18.
 - **A analizar:** si la tienda de tablas debe ofrecer potenciadores para "Otros juegos"; `aria-live="polite"` en la pista.
 
+### Salidos de la revisión asistida por IA del currículo (2026-12-19)
+
+Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de contraste que no sustituye al profesor (D13). Las correcciones objetivas ya se aplicaron en `3b7aaaf`. Lo de abajo no está aprobado: hay que analizarlo, y lo pedagógico lo decide el profesor.
+
+#### H-24 · Pendientes pedagógicos para el profesor (D13)
+
+- **Estado:** `por-analizar`
+- **Dónde:** `curriculum/skills/` (ver las secciones A–G de la revisión)
+- **Qué pasa:** la IA propone, sin acuerdo todavía:
+  - Un puente de centenas: `multiples_of_ten` usa 400 × 12 = 4800 y `column_algorithm` da 282, pero el valor posicional llega a 99.
+  - Separar 2×1 de 2×2 cifras (`area_model` pide 12 × 14; `column_algorithm`, 47 × 6).
+  - Sacar `counting_on` del `anyOf` de `facts_to_20` y añadir `inverse_relation` como `soft`; hoy no hay estrategias de resta hasta 20.
+  - Incluir compensar («un grupo menos», ×9 = ×10 − ×1) y los cuadrados como anclas en `derive_by_partitioning` o `facts_derived`.
+  - Exigir `facts_derived` en `derivable` para `column_algorithm`, o acotar su primera etapa.
+  - Decidir si el resto va en `ar.div.grouping`; y que `inverse_of_mult` asegure ver ambos significados de la división.
+  - Umbrales más ligeros para `subitize`, `sequence`, `area_model` y `column_algorithm`; más estrictos para los `fact_set` (cobertura por hecho, `transfer`) y la retención de las ideas grandes (7 → 14 días).
+  - Terminología («arreglo» → «filas y columnas», «hechos», «acarreo»), edades de `facts_derived` y de los productos de 2 cifras, y representaciones nuevas (`multiplication_chart`, `place_value_chart`, `number_bond`, `area_model`).
+  - Qué tema excluido incluir primero (la IA sugiere centenas, estimación y problemas de comparar).
+- **A analizar:** llevar la lista corta al profesor y decidir con él qué entra.
+
+#### H-25 · Ejercicios de ejemplo con poca evidencia y errores de distractor
+
+- **Estado:** `por-analizar`
+- **Dónde:** `curriculum/exercises/*.json`, `assessment.criteria[].probeExercises`
+- **Qué pasa:**
+  - Solo `ex.count.cardinality` y `ex.mul.equal_groups` tienen `distractorErrors`; en el resto el paso 1 de remediación del motor (`ADAPTIVE_LEARNING_ENGINE.md` §10) no tiene a qué responder.
+  - La revisión afirma que unos 17 ejercicios solo dan evidencia procedimental aunque la habilidad los cita como sonda conceptual (regla V14 al salir de `draft`). Falta verificarlo.
+  - En `ex.count.cardinality`, `n + 1` se mapea a `recount`, que es una conducta y no una respuesta.
+  - Varios enunciados hacen dos preguntas a la vez (`count.group_as_unit`, `pv.equivalent_groupings`, `mul.column_algorithm`) o suenan poco naturales («¿Dónde llegas?»).
+- **A analizar:** comprobar el recuento de `evidenceMap`, y decidir si se completan antes de implementar los ejercicios o al salir de `draft`.
+
+#### H-26 · Respuestas de concepciones erróneas escritas para un adulto
+
+- **Estado:** `por-analizar`
+- **Dónde:** `misconceptions[].response` de `ns.rep.numerals`, `ns.count.one_to_one`, `ar.mul.facts_derived`
+- **Qué pasa:** algunas respuestas son consejos para un adulto con material físico («dibujar en arena»), no acciones que la app pueda ofrecer, o son demasiado genéricas («volver a las estrategias»).
+- **A analizar:** separar la acción en pantalla de la sugerencia al padre en el esquema del currículo.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
