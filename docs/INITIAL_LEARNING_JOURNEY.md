@@ -1,15 +1,15 @@
 # Recorrido inicial: del conteo a los fundamentos de la aritmética (Etapa 6)
 
-> **Estado:** BORRADOR. Es el documento D del encargo. Describe los 40 nodos de `curriculum/skills/` (todos `status: "draft"`) y cómo se recorren. **Nada de esto ha sido revisado pedagógicamente por una persona**; la lista de decisiones que necesitan revisión está en §9. Las citas son `source-supported` solo donde el libro lo dice; el resto (ubicación en el grafo, edades, umbrales, actividades) es propuesta nuestra.
+> **Estado:** BORRADOR. Es el documento D del encargo. Describe los 41 nodos de `curriculum/skills/` (todos `status: "draft"`) y cómo se recorren. **Nada de esto ha sido revisado pedagógicamente por una persona**; la lista de decisiones que necesitan revisión está en §9. Las citas son `source-supported` solo donde el libro lo dice; el resto (ubicación en el grafo, edades, umbrales, actividades) es propuesta nuestra.
 
 ## 1. Qué es y cómo leerlo
 
-El recorrido **no es una secuencia**: es el grafo de 40 habilidades, con 3 puntos de entrada (`one_to_one`, `sequence`, `subitize`), 9 capas de profundidad y varias rutas posibles. Los «tramos» de §4 son una forma de explicarlo, no un orden obligatorio, y se solapan (el valor posicional avanza junto a la suma y la resta). Las edades son orientativas y no intervienen en ninguna regla (CURRICULUM_ARCHITECTURE §6).
+El recorrido **no es una secuencia**: es el grafo de 41 habilidades, con 3 puntos de entrada (`one_to_one`, `sequence`, `subitize`), 10 capas de profundidad y varias rutas posibles. Los «tramos» de §4 son una forma de explicarlo, no un orden obligatorio, y se solapan (el valor posicional avanza junto a la suma y la resta). Las edades son orientativas y no intervienen en ninguna regla (CURRICULUM_ARCHITECTURE §6).
 
 | Qué                   | Cuántos                                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| Habilidades           | **40**: 14 `concept`, 11 `skill`, 7 `strategy`, 4 `big_idea`, 4 `fact_set`                            |
-| Ejercicios de ejemplo | 40 (uno por habilidad; solo plantillas)                                                               |
+| Habilidades           | **41**: 15 `concept`, 11 `skill`, 7 `strategy`, 4 `big_idea`, 4 `fact_set`                            |
+| Ejercicios de ejemplo | 41 (uno por habilidad; solo plantillas)                                                               |
 | Grupos                | 6: 4 `cluster` y 2 `path` (`grp.path.counting_to_multiplication`, `grp.path.toward_column_algorithm`) |
 | Dominios activos      | `number-sense` y `arithmetic`                                                                         |
 
@@ -54,13 +54,14 @@ El recorrido **no es una secuencia**: es el grafo de 40 habilidades, con 3 punto
 | 6    | `ar.prop.commutative` El orden no cambia el producto                             | concept  | 7–9          | `mul.arrays`                                                             | —                                                                     |
 | 6    | `ns.pv.equivalent_groupings` Formas distintas de formar el mismo número          | concept  | 6–9          | `pv.tens_and_ones`                                                       | —                                                                     |
 | 6    | `ns.pv.ten_more_less` Diez más y diez menos                                      | skill    | 6–8          | `pv.tens_and_ones`                                                       | `count.skip_count`                                                    |
+| 7    | `ns.pv.hundreds` Centenas                                                        | concept  | 7–9          | `pv.equivalent_groupings`                                                | —                                                                     |
 | 7    | `ar.addsub.jumps_of_ten` Saltos de diez en la recta                              | strategy | 7–9          | `addsub.join_separate`; `pv.ten_more_less`                               | `addsub.make_ten`                                                     |
 | 7    | `ar.mul.derive_by_doubling` Duplicar para llegar a otro hecho                    | strategy | 8–10         | `mul.facts_foundational`                                                 | `mul.arrays`; `prop.commutative`                                      |
 | 7    | `ar.mul.derive_by_partitioning` Partir un factor en hechos conocidos             | strategy | 8–10         | `mul.facts_foundational`; `mul.arrays`                                   | —                                                                     |
-| 7    | `ar.mul.multiples_of_ten` Multiplicar por decenas y centenas                     | skill    | 9–11         | `mul.facts_foundational`; `pv.equivalent_groupings`                      | —                                                                     |
-| 8    | `ar.mul.area_model` Modelo de área y productos parciales                         | skill    | 9–11         | `mul.multiples_of_ten`; `mul.derive_by_partitioning`                     | `mul.arrays`; `addsub.jumps_of_ten`                                   |
+| 8    | `ar.mul.multiples_of_ten` Multiplicar por decenas y centenas                     | skill    | 9–11         | `mul.facts_foundational` (conceptual, procedural); `pv.hundreds`         | —                                                                     |
+| 9    | `ar.mul.area_model` Modelo de área y productos parciales                         | skill    | 9–11         | `mul.multiples_of_ten`; `mul.derive_by_partitioning`                     | `mul.arrays`; `addsub.jumps_of_ten`                                   |
 | 8    | `ar.mul.facts_derived` Hechos derivados: ×3, ×4, ×6, ×7, ×8 y ×9                 | fact_set | 7–10         | `[mul.derive_by_doubling` o `mul.derive_by_partitioning]`                | `prop.commutative`                                                    |
-| 9    | `ar.mul.column_algorithm` Multiplicación en columnas, paso a paso                | skill    | 9–12         | `mul.area_model`; `addsub.jumps_of_ten`; `mul.facts_derived` (derivable) | —                                                                     |
+| 10   | `ar.mul.column_algorithm` Multiplicación en columnas, paso a paso                | skill    | 9–12         | `mul.area_model`; `addsub.jumps_of_ten`; `mul.facts_derived` (derivable) | —                                                                     |
 
 ## 3. Representaciones y actividades
 
@@ -95,10 +96,10 @@ Cada habilidad lista sus representaciones y tipos de actividad en su JSON. Las r
 
 ### D. Valor posicional
 
-- **Habilidades:** `unitizing_ten`, `tens_and_ones`, `equivalent_groupings`, `ten_more_less`, `jumps_of_ten`.
+- **Habilidades:** `unitizing_ten`, `tens_and_ones`, `equivalent_groupings`, `ten_more_less`, `hundreds`, `jumps_of_ten`.
 - **Representaciones:** bloques de base diez, tabla de cien, recta vacía.
 - **Qué observar:** si habla de «cinco decenas y tres» o solo de «cinco y tres» (VdW p. 248).
-- **Criterio de avance:** `equivalent_groupings` y `ten_more_less` antes de `multiples_of_ten` y de `jumps_of_ten`.
+- **Criterio de avance:** `equivalent_groupings` y `ten_more_less` antes de `jumps_of_ten`; `equivalent_groupings` y `hundreds` antes de `multiples_of_ten`.
 - **Si no avanza:** volver a empaquetar (paquetes de diez y sueltos) y a `group_as_unit`.
 
 ### E. Multiplicación y división

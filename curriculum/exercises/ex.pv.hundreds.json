@@ -1,0 +1,30 @@
+{
+  "id": "ex.pv.hundreds",
+  "status": "draft",
+  "skills": ["ns.pv.hundreds"],
+  "activityType": "build_and_break_apart",
+  "representations": ["base_ten_blocks", "numeral_symbol"],
+  "prompt": {
+    "es": "Arma 345 con centenas, decenas y unidades. ¿Cuántas centenas usaste?",
+    "en": "Build 345 with hundreds, tens and ones. How many hundreds did you use?"
+  },
+  "parameters": {
+    "n": {
+      "min": 101,
+      "max": 999
+    }
+  },
+  "responses": ["build_set", "type_number"],
+  "hints": [
+    {
+      "level": 1,
+      "representation": "base_ten_blocks"
+    }
+  ],
+  "evidenceMap": [
+    {
+      "skill": "ns.pv.hundreds",
+      "evidence": "e_conc"
+    }
+  ]
+}

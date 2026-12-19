@@ -277,7 +277,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-27 · Nodo de centenas antes de `multiples_of_ten`
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (nodo `ns.pv.hundreds` y ejercicio `ex.pv.hundreds`, en `draft`; los errores, la edad y el umbral son propuesta nuestra y se ajustan con observación familiar)
 - **Dónde:** `curriculum/skills/` (nodo nuevo), `ar.mul.multiples_of_ten`, `docs/INITIAL_LEARNING_JOURNEY.md`
 - **Qué pasa:** decidido en D14.7. El valor posicional llega a 99, pero `multiples_of_ten` usa 400 × 12 y «doce centenas». Belén ya trabaja centenas en el colegio.
 - **A analizar:** prerrequisitos (probablemente `equivalent_groupings`), umbral ligero, ejercicio, capa del mapa, grupo al que pertenece y edad orientativa.
