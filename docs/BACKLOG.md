@@ -289,6 +289,13 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Qué pasa:** decidido en D14.11. Hoy 3 aciertos sin ayuda en 2 días cierran todo el conjunto. A Belén le salen ×2, ×3, ×4, ×5 y ×9 y le cuestan ×6, ×7 y ×8, y en bloque esa diferencia no se vería. Lo mismo vale para los otros `fact_set`.
 - **A analizar:** cómo declarar la cobertura por tabla en el esquema, cómo la lee el motor y cómo la muestra el panel de padres. Encaja con `tables.js`, que ya registra por operación.
 
+#### H-29 · La pista automática del modo tablas impide observar «derivable»
+
+- **Estado:** `por-analizar`
+- **Dónde:** `HINT_DELAY_MS` y `enterHintStage` en `app.js`; `classifyOutcome` en `tables.js`; `ADAPTIVE_LEARNING_ENGINE.md` §6
+- **Qué pasa:** la pista sale sola a los 5 s y la respuesta pasa a contar como `hint`. Un acierto lento sin ayuda no se registra aparte, así que «sin ayuda» equivale a «en menos de 5 s». Una niña que deriva despacio no puede llegar a «derivable», y la cobertura por tabla (H-28) no sería observable.
+- **A analizar:** que la pista salga solo a petición en las actividades que alimentan la regla, y registrar por separado los aciertos lentos sin ayuda (cambios 1 a 3 de ENGINE §6). Hay que cuidar el equilibrio con el modo tablas actual, que usa la pista como ayuda visual.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
