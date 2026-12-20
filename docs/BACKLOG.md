@@ -114,7 +114,7 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-09 · Las pruebas de navegador dependen de textos de la interfaz
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: las pruebas de navegador usan `data-lang`, `data-buddy`, `data-powerup`, `data-station` y `data-total` en lugar de textos de la interfaz; quedan los nombres de perfil, que son datos del usuario).
 - **Dónde:** `tests/browser.test.js` (busca por texto como "Español", "Comodín", "Escudo", "Estación 2", " de 25")
 - **Qué pasa:** cada cambio de redacción en `I18N` puede romper pruebas. Ya pasó al pasar del alemán al español.
 - **A analizar:** usar atributos estables (`data-*`, ids) en lugar de texto.

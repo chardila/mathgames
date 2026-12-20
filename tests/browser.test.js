@@ -125,10 +125,7 @@ const server = http.createServer((request, response) => {
         () => document.documentElement.scrollWidth <= window.innerWidth,
       );
     await page.goto(url);
-    await page
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await page.locator('#language-grid [data-lang="es"]').click();
     await page.evaluate(() => {
       localStorage.removeItem("ms_profiles");
       localStorage.setItem(
@@ -247,10 +244,7 @@ const server = http.createServer((request, response) => {
     );
     await page.locator('[data-action="back-parents"]').click();
     check(await isActive("#screen-parents"), "back to parents without gate");
-    await page
-      .locator("#settings-language-grid button")
-      .filter({ hasText: "English" })
-      .click();
+    await page.locator('#settings-language-grid [data-lang="en"]').click();
     check(
       (await page.locator("html").getAttribute("lang")) === "en",
       "language navigation",
@@ -271,10 +265,7 @@ const server = http.createServer((request, response) => {
         (await page.locator("#numpad .key[data-key]").count()) === 12,
       "hint is announced and numpad keys have stable attributes",
     );
-    await page
-      .locator("#settings-language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await page.locator('#settings-language-grid [data-lang="es"]').click();
     // add + rename + avatar
     await page.locator('[data-action="add-profile"]').click();
     await page.locator("#edit-name").fill("Ana");
@@ -337,7 +328,7 @@ const server = http.createServer((request, response) => {
         (await page.evaluate(() => getComputedStyle(document.body).fontFamily)),
       "buddy cards use the app font",
     );
-    await page.locator(".buddy-card").filter({ hasText: "Zorro" }).click();
+    await page.locator('.buddy-card[data-buddy="fox"]').click();
     check((await saved()).buddy === "fox", "buddy purchase and equip");
     await page.locator('[data-action="close-shop"]').click();
 
@@ -407,9 +398,8 @@ const server = http.createServer((request, response) => {
       );
       const total = quick ? 10 : 25;
       check(
-        (await page.locator("#map-progress").textContent()).includes(
-          " de " + total,
-        ),
+        (await page.locator("#map-progress").getAttribute("data-total")) ===
+          String(total),
         "round length",
       );
       const counts = { add: 0, sub: 0, mul: 0, div: 0 };
@@ -612,9 +602,8 @@ const server = http.createServer((request, response) => {
       .first()
       .click();
     check(
-      (await page.locator("#map-progress").textContent()).includes(
-        "Estación 2",
-      ),
+      (await page.locator("#map-progress").getAttribute("data-station")) ===
+        "2",
       "three-station setback",
     );
     check(
@@ -633,13 +622,12 @@ const server = http.createServer((request, response) => {
     );
     await page.locator(".choice--continue").click();
     check(
-      (await page.locator("#map-progress").textContent()).includes(
-        "Estación 3",
-      ),
+      (await page.locator("#map-progress").getAttribute("data-station")) ===
+        "3",
       "continue after explanation",
     );
     for (let i = 0; i < 2; i++) await solve();
-    await page.locator('.powerup[aria-label^="Escudo"]').click();
+    await page.locator('.powerup[data-powerup="shield"]').click();
     const beforeShield = await page.locator("#map-progress").textContent();
     const shieldQ = await current();
     await page
@@ -653,7 +641,7 @@ const server = http.createServer((request, response) => {
     );
     await page.locator(".choice--continue").click();
     const beforeJoker = (await saved()).learning.div.attempts;
-    await page.locator('.powerup[aria-label^="Comodín"]').click();
+    await page.locator('.powerup[data-powerup="joker"]').click();
     await page.clock.runFor(800);
     check(
       (await saved()).learning.div.attempts === beforeJoker,
@@ -704,7 +692,7 @@ const server = http.createServer((request, response) => {
     await start("mul", false, "hard", true);
     let initialTime = Number(await page.locator("#timer-num").textContent());
     check(initialTime >= 6 && initialTime <= 20, "actual multiplication timer");
-    await page.locator('.powerup[aria-label^="50:50"]').click();
+    await page.locator('.powerup[data-powerup="fifty"]').click();
     check((await page.locator("#choices .is-faded").count()) === 2, "50:50");
     const starsBefore = (await saved()).stars;
     await page.locator(".powerup--star").click();
@@ -715,7 +703,7 @@ const server = http.createServer((request, response) => {
         initialTime + 10,
       "star extra time",
     );
-    await page.locator('.powerup[aria-label^="Tiempo extra"]').click();
+    await page.locator('.powerup[data-powerup="time"]').click();
     await page.clock.runFor(100);
     check(
       Number(await page.locator("#timer-num").textContent()) ===
@@ -1536,10 +1524,7 @@ const server = http.createServer((request, response) => {
     const fresh = await browser.newContext();
     const freshPage = await fresh.newPage();
     await freshPage.goto(url);
-    await freshPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await freshPage.locator('#language-grid [data-lang="es"]').click();
     await openParents(freshPage);
     await editProfile("Jugador 1", freshPage);
     check(
@@ -1658,10 +1643,7 @@ const server = http.createServer((request, response) => {
     });
     const privatePage = await privateContext.newPage();
     await privatePage.goto(url);
-    await privatePage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await privatePage.locator('#language-grid [data-lang="es"]').click();
     await pickProfile("Jugador 1", privatePage);
     await activeAction("go-modes", privatePage).click();
     await privatePage
@@ -1685,10 +1667,7 @@ const server = http.createServer((request, response) => {
     charPage.on("pageerror", (error) => charErrors.push(error.message));
     await charPage.clock.install({ time: new Date(2026, 9, 25, 10, 0) });
     await charPage.goto(url);
-    await charPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await charPage.locator('#language-grid [data-lang="es"]').click();
     const charFacts = {};
     for (let a = 1; a <= 10; a++)
       for (let b = a; b <= 10; b++)
@@ -1824,10 +1803,7 @@ const server = http.createServer((request, response) => {
     const albumErrors = [];
     albumPage.on("pageerror", (error) => albumErrors.push(error.message));
     await albumPage.goto(url);
-    await albumPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await albumPage.locator('#language-grid [data-lang="es"]').click();
     await seedProfiles(
       [
         {
@@ -1945,10 +1921,7 @@ const server = http.createServer((request, response) => {
     introPage.on("pageerror", (error) => introErrors.push(error.message));
     await introPage.clock.install({ time: new Date(2026, 9, 25, 10, 0) });
     await introPage.goto(url);
-    await introPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await introPage.locator('#language-grid [data-lang="es"]').click();
     const introFacts = {};
     for (let b = 1; b <= 10; b++)
       introFacts["1-" + b] = {
@@ -2155,10 +2128,7 @@ const server = http.createServer((request, response) => {
     const shopErrors = [];
     shopPage.on("pageerror", (error) => shopErrors.push(error.message));
     await shopPage.goto(url);
-    await shopPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await shopPage.locator('#language-grid [data-lang="es"]').click();
     const realTreasures = require("../app.js").TREASURES;
     const tablesAna = (progress) => ({
       id: "p1",
@@ -2411,10 +2381,7 @@ const server = http.createServer((request, response) => {
         time: new Date("2026-10-27T01:30:00Z"),
       });
       await bogotaPage.goto(url);
-      await bogotaPage
-        .locator("#language-grid button")
-        .filter({ hasText: "Español" })
-        .click();
+      await bogotaPage.locator('#language-grid [data-lang="es"]').click();
       await seedProfiles(
         [
           {

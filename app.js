@@ -1955,6 +1955,7 @@ function startApp() {
     btn.type = "button";
     btn.className = "lang-btn";
     btn.setAttribute("lang", meta.code);
+    btn.setAttribute("data-lang", meta.code);
     if (meta.code === state.lang) btn.classList.add("is-selected");
     var flag = document.createElement("span");
     flag.className = "flag";
@@ -3528,6 +3529,7 @@ function startApp() {
       var card = document.createElement("button");
       card.type = "button";
       card.className = "buddy-card" + (equipped ? " is-equipped" : "");
+      card.setAttribute("data-buddy", b.id);
       if (!owned && state.progress.coins < b.price) {
         card.classList.add("is-locked");
       }
