@@ -127,6 +127,10 @@
               <span class="btn-emoji" aria-hidden="true">💎</span>
               <span data-i18n="btn_treasures">Mis tesoros</span>
             </button>
+            <button class="btn btn--secondary" data-action="go-mascots">
+              <span class="btn-emoji" aria-hidden="true">🐾</span>
+              <span data-i18n="mascot_change">Cambiar mascota</span>
+            </button>
             <button class="btn btn--ghost" data-action="switch-player">
               <span class="btn-emoji" aria-hidden="true">👥</span>
               <span data-i18n="btn_switch_player">Cambiar jugador</span>
@@ -143,7 +147,15 @@
       >
         <div class="card card--centered tables-home">
           <div class="tables-home-hero">
-            <span class="tables-home-mascot" aria-hidden="true">🦜</span>
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="home-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
             <h1 id="home-greeting" class="tables-home-greeting"></h1>
           </div>
           <div class="stat-strip" aria-live="polite">
@@ -162,6 +174,10 @@
             <button class="btn btn--secondary" data-action="go-treasures">
               <span class="btn-emoji" aria-hidden="true">💎</span>
               <span data-i18n="btn_treasures">Mis tesoros</span>
+            </button>
+            <button class="btn btn--secondary" data-action="go-mascots">
+              <span class="btn-emoji" aria-hidden="true">🐾</span>
+              <span data-i18n="mascot_change">Cambiar mascota</span>
             </button>
             <button class="btn btn--ghost" data-action="go-modes">
               <span class="btn-emoji" aria-hidden="true">🎲</span>
@@ -821,6 +837,22 @@
           <h2 id="treasures-title" data-i18n="treasures_title">Mis tesoros</h2>
           <p id="treasure-total" class="treasure-total" aria-live="polite"></p>
           <div id="treasure-grid" class="treasure-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ CHOOSE MASCOT ============ -->
+      <section
+        id="screen-mascots"
+        class="screen screen--mascots"
+        aria-labelledby="mascots-title"
+      >
+        <div class="card">
+          <button class="btn btn--ghost btn--back" data-action="go-menu">
+            <span aria-hidden="true">←</span>
+            <span data-i18n="btn_back">Atrás</span>
+          </button>
+          <h2 id="mascots-title" data-i18n="mascots_title">Elige tu mascota</h2>
+          <div id="mascot-grid" class="mascot-grid" role="group"></div>
         </div>
       </section>
 

@@ -1528,6 +1528,7 @@ h3 {
   .timer-ring.is-low,
   .map-station.is-current,
   #map-walker,
+  .tables-home-mascot,
   .mascot.is-pop,
   .combo-tag.is-pop,
   .float-coin {
@@ -1609,9 +1610,58 @@ h3 {
   gap: 12px;
 }
 .tables-home-mascot {
-  font-size: clamp(3rem, 12vw, 4.5rem);
-  line-height: 1;
+  width: clamp(5rem, 22vw, 7rem);
+  aspect-ratio: 1;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 500% 200%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   animation: bob 3s ease-in-out infinite;
+}
+.tables-home-mascot:focus-visible {
+  outline: 3px solid #0e1b3a;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+/* Choose your mascot: one card per animal, the delighted face. */
+.mascot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .mascot-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.mascot-card {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: var(--card, #fff);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+  border: 3px solid transparent;
+  cursor: pointer;
+}
+.mascot-card[aria-pressed="true"] {
+  border-color: #18b56a;
+}
+.mascot-card-img {
+  width: min(100%, 110px);
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  background-size: 500% 200%;
+}
+.mascot-card-name {
+  font-weight: 700;
 }
 .tables-home-greeting {
   font-size: clamp(1.4rem, 5.5vw, 2rem);

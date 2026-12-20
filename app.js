@@ -288,6 +288,8 @@ function startApp() {
     map: document.querySelector("#screen-game .map"),
     treasureTotal: document.getElementById("treasure-total"),
     treasureGrid: document.getElementById("treasure-grid"),
+    mascotGrid: document.getElementById("mascot-grid"),
+    homeMascot: document.getElementById("home-mascot"),
     homeGreeting: document.getElementById("home-greeting"),
     gameStreak: document.getElementById("game-streak"),
     gameCoins: document.getElementById("game-coins"),
@@ -455,6 +457,9 @@ function startApp() {
     if (state.profile) {
       renderHomeGreeting();
       renderHomeCharacters();
+    }
+    if (els.mascotGrid && els.mascotGrid.childNodes.length) {
+      renderMascotPicker();
     }
   }
 
@@ -2208,6 +2213,43 @@ function startApp() {
     renderTreasures();
     showScreen("screen-treasures");
   }
+  // "Choose your mascot": one card per animal, the chosen one marked.
+  function renderMascotPicker() {
+    var chosen = Mascots.normalizeMascot(state.settings.mascot);
+    els.mascotGrid.innerHTML = "";
+    Mascots.MASCOTS.forEach(function (m) {
+      var name = m[state.lang] || m.en;
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "mascot-card";
+      card.setAttribute("data-action", "choose-mascot");
+      card.setAttribute("data-mascot-id", m.id);
+      card.setAttribute("aria-label", name);
+      card.setAttribute("aria-pressed", m.id === chosen ? "true" : "false");
+      var img = document.createElement("span");
+      img.className = "mascot-card-img";
+      img.setAttribute("aria-hidden", "true");
+      img.style.backgroundImage = "url(" + Mascots.sheetUrl(m.id) + ")";
+      img.style.backgroundPosition = Mascots.cellPosition("delighted");
+      var label = document.createElement("span");
+      label.className = "mascot-card-name";
+      label.setAttribute("aria-hidden", "true");
+      label.textContent = name;
+      card.appendChild(img);
+      card.appendChild(label);
+      els.mascotGrid.appendChild(card);
+    });
+  }
+  function openMascots() {
+    renderMascotPicker();
+    showScreen("screen-mascots");
+  }
+  function chooseMascot(id) {
+    state.settings.mascot = Mascots.normalizeMascot(id);
+    saveProfiles();
+    goHome();
+    showReaction("delighted");
+  }
   // Apply the chosen travelling buddy to the map walker.
   function applyBuddy() {
     var id = state.progress.buddy || "kid";
@@ -2238,6 +2280,7 @@ function startApp() {
   function goHome() {
     hideTableIntro();
     leaveRun();
+    applyMascot();
     refreshMenuStats();
     if (state.settings.mainMode === "tables") {
       renderHomeGreeting();
@@ -2864,6 +2907,9 @@ function startApp() {
       case "go-treasures":
         openTreasures();
         break;
+      case "go-mascots":
+        openMascots();
+        break;
       default:
         break;
     }
@@ -2873,11 +2919,17 @@ function startApp() {
     document.body.addEventListener("click", function (event) {
       var target = event.target.closest("[data-action]");
       if (!target) return;
-      handleAction(target.getAttribute("data-action"));
+      var action = target.getAttribute("data-action");
+      if (action === "choose-mascot") {
+        chooseMascot(target.getAttribute("data-mascot-id"));
+        return;
+      }
+      handleAction(action);
     });
 
     // The mascot is a button, but only to make it react (no data-action).
     els.mascot.addEventListener("click", pokeMascot);
+    els.homeMascot.addEventListener("click", pokeMascot);
 
     // Chest can be opened by tap, click, Enter or Space.
     els.chest.addEventListener("click", openChest);
