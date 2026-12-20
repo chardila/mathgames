@@ -1003,14 +1003,16 @@ const server = http.createServer((request, response) => {
         );
       }
       q = await current();
-      await page.keyboard.type("1");
+      const answerText = String(q.answer);
+      await page.keyboard.type(answerText.slice(0, 1));
       await page.locator('[data-action="tables-help"]').click();
       check(
-        (await page.locator("#answer-display").textContent()).trim() === "_" ||
-          (await page.locator("#answer-display").textContent()).trim() === "",
-        "help clears typed digits",
+        (await hintStage()) === "hint" &&
+          (await page.locator("#answer-display").textContent()).trim() ===
+            answerText.slice(0, 1),
+        "help keeps the digits already typed",
       );
-      await pressAnswer(q.answer);
+      await pressAnswer(answerText.slice(1));
       await page.clock.runFor(800);
       q = await current();
       const unaidedBefore = (await fact(factOf(q))).unaided;

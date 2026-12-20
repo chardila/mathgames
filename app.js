@@ -2210,8 +2210,7 @@ function startApp() {
     var a = activeTask.operands[0];
     var b = activeTask.operands[1];
     state.run.stage = "hint";
-    currentInput = "";
-    renderAnswer();
+    // What she already typed stays: the hint helps her finish it.
     els.hint.textContent = "";
     var grid = document.createElement("div");
     grid.className = "blocks";

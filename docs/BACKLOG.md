@@ -136,11 +136,11 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 - **Estado:** `por-analizar`
 - **Dónde:** `enterHintStage`, `enterAnswerStage`, `nextTablesStation`, `restartTimer`, `computeTimeBudget`
 - **Qué pasa:**
-  - Al aparecer la pista a los 5 s se borra lo que la niña ya estaba tecleando (`currentInput = ""`). Es una decisión de producto: ¿conservarlo?
+  - ~~Al aparecer la pista se borraba lo que la niña ya estaba tecleando.~~ Resuelto el 2026-12-20: la pista conserva lo tecleado.
   - Con el retroceso activado, la ronda puede rebotar entre las estaciones 1 y 2 y crecer sin fin (`Tables.appendRound` añade 5 operaciones cada vez que se agota). Habría que poner un tope.
   - Con el cronómetro visible, 1×1 recibe unos 6 s y la pista se ve ~1 s antes de agotarse. El presupuesto sale de `computeTimeBudget` con las estadísticas del modo clásico, que el modo tablas no actualiza.
   - Desde H-29 la pista sale a los 30 s, y el cronómetro visible da de 6 a 20 s en multiplicación. Con el cronómetro activo, si no pide ayuda, el tiempo agotado muestra la respuesta (y retrocede con `setbacks`) sin pasar por la pista. Solo afecta a quien active el cronómetro.
-- **A analizar:** si se conserva lo tecleado; tope de estaciones extra con retroceso; presupuesto propio para el modo tablas o no mostrar cronómetro durante la pista; cómo encaja la pista a petición con el cronómetro visible.
+- **A analizar:** tope de estaciones extra con retroceso; presupuesto propio para el modo tablas o no mostrar cronómetro durante la pista; cómo encaja la pista a petición con el cronómetro visible.
 
 #### H-15 · Premios, contadores y potenciadores en la pantalla de juego
 
