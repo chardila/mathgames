@@ -59,6 +59,12 @@
       },
       "response": {
         "es": "Dibujar en arena o con plastilina; no corregir con presión de tiempo."
+      },
+      "screenAction": {
+        "es": "Mostrar el numeral junto a dedos o fichas y pedir que lo arme, sin cronómetro."
+      },
+      "parentTip": {
+        "es": "Dibujar el número en arena o con plastilina; no corregir con presión de tiempo."
       }
     },
     {
@@ -71,6 +77,12 @@
       },
       "response": {
         "es": "Platos de puntos con un plato vacío; hablar del cero."
+      },
+      "screenAction": {
+        "es": "Platos de puntos en pantalla con un plato vacío y la cifra 0 al lado."
+      },
+      "parentTip": {
+        "es": "Hablar del cero con platos reales: «¿cuántas galletas hay en este plato vacío?»."
       }
     }
   ],

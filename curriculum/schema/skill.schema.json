@@ -183,7 +183,15 @@
             "$ref": "common.schema.json#/$defs/adultText"
           },
           "response": {
-            "description": "What the system or the parent can do next.",
+            "description": "What the system or the parent can do next, in one summary line.",
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "screenAction": {
+            "description": "What the app can offer on screen (a representation, a lighter task). Separate from the parent's tip so the engine knows which part it can carry out.",
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "parentTip": {
+            "description": "What an adult can do with physical material or by talking, away from the screen.",
             "$ref": "common.schema.json#/$defs/adultText"
           }
         },

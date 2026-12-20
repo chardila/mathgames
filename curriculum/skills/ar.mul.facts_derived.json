@@ -67,6 +67,12 @@
       },
       "response": {
         "es": "Volver a las estrategias y a los fundamentales; no más repetición."
+      },
+      "screenAction": {
+        "es": "Volver a las estrategias y a los hechos fundamentales; sin más repetición del mismo hecho."
+      },
+      "parentTip": {
+        "es": "Preguntar «¿cómo lo sacaste?» y pedir que explique la estrategia, no solo el resultado."
       }
     }
   ],

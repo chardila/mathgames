@@ -64,13 +64,13 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-03 · No se puede elegir una tabla concreta
 
-- **Estado:** `por-analizar`
+- **Estado:** `descartado` (2026-12-20): el modo tablas elige las operaciones de cada ronda según el orden de presentación y el dominio de cada tabla (H-01, H-16). Un selector manual de tabla compite con esa ponderación y con la idea de que la app guíe el orden. Si hace falta practicar una tabla, la presentación a petición desde el inicio ya la repite. Se puede reabrir si el profesor lo pide.
 - **Dónde:** `wireModeSelection` (`app.js:2564`), `createRoundModes`, pantalla de modos en `index.html`
 - **Qué pasa:** solo hay suma, resta, multiplicación, división y mixto. No existe "solo la del 7".
 - **Por qué importa:** es la forma natural de estudiar tablas: una a la vez, luego varias.
 - **Ideas (sin decidir):** selector de tablas (1–10, una o varias) que acote `a` o `b` en el generador.
 - **A analizar:** relación con H-01 (el selector y la ponderación se pisan) y con la división inversa.
-- **Nota (2026-10-26):** el modo tablas (rama `feature/perfiles-y-tablas`) elige solo las operaciones de cada ronda según el orden de presentación de las tablas y el dominio de cada una; no hay selector manual de tabla. **Pregunta para el usuario:** ¿pasa a `descartado`?
+- **Nota (2026-10-26):** el modo tablas (rama `feature/perfiles-y-tablas`) elige solo las operaciones de cada ronda según el orden de presentación de las tablas y el dominio de cada una; no hay selector manual de tabla.
 
 #### H-04 · Los fallos no se conservan entre partidas
 
@@ -130,6 +130,8 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 ### Salidos al implementar perfiles y modo tablas (2026-10-26)
 
 Referencias por nombre de función, no por línea. Ninguno está aprobado: hay que analizarlos.
+
+- **Nota (2026-12-20):** revisado en la pasada autónoma y aplazado: es un cambio de estructura sin efecto visible, con riesgo alto (clausura única de unas 4300 líneas con `state`/`els`/`t` compartidos) y sin necesidad inmediata. Conviene hacerlo solo, en su propia rama y con las pruebas de navegador como red, no mezclado con otros cambios.
 
 #### H-14 · Ritmo del modo tablas: pista, retroceso y cronómetro
 
@@ -257,6 +259,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
   - Terminología («arreglo» → «filas y columnas», «hechos», «acarreo»), edades de `facts_derived` y de los productos de 2 cifras, y representaciones nuevas (`multiplication_chart`, `place_value_chart`, `number_bond`, `area_model`).
   - Qué tema excluido incluir primero (la IA sugiere centenas, estimación y problemas de comparar).
 - **A analizar:** llevar la lista corta al profesor y decidir con él qué entra. Sin profesor, el grupo 1 de [DECISIONS_DRAFT_D14.md](DECISIONS_DRAFT_D14.md) ya se aplicó (D14.1–D14.6); el grupo 2 (D14.7–D14.14) se decide con las señales observadas en Belén y Simón.
+- **Nota (2026-12-20):** son decisiones pedagógicas que dependen del profesor (D13), todavía sin revisión. No se tocan sin esa revisión; el borrador de decisiones D14 ya cubre lo que la familia pudo contestar.
 
 #### H-25 · Ejercicios de ejemplo con poca evidencia y errores de distractor
 
@@ -268,10 +271,11 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
   - En `ex.count.cardinality`, `n + 1` se mapea a `recount`, que es una conducta y no una respuesta.
   - Varios enunciados hacen dos preguntas a la vez (`count.group_as_unit`, `pv.equivalent_groupings`, `mul.column_algorithm`) o suenan poco naturales («¿Dónde llegas?»).
 - **A analizar:** comprobar el recuento de `evidenceMap`, y decidir si se completan antes de implementar los ejercicios o al salir de `draft`.
+- **Nota (2026-12-20):** verificado: 17 habilidades citan como sonda conceptual un ejercicio cuyo `evidenceMap` solo aporta evidencia procedimental (`ex.mul.repeated_addition`, `area_model`, `facts_derived`, `derive_by_doubling`, `derive_by_partitioning`, `column_algorithm`, `facts_foundational`, `multiples_of_ten`, `ex.addsub.jumps_of_ten`, `make_ten`, `counting_on`, `doubles_near_doubles`, `facts_to_20`, `ex.pv.ten_more_less`, `ex.cmp.one_two_more_less`, `order_numbers`, `ex.count.on_and_back`). Cada uno pide redactar o cambiar un ejercicio, así que se completan al salir de `draft` y con la revisión del profesor, no en bloque.
 
 #### H-26 · Respuestas de concepciones erróneas escritas para un adulto
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: el esquema separa `screenAction` (lo que ofrece la app) de `parentTip` (lo que hace un adulto con material); las cinco concepciones existentes los tienen y `response` queda como resumen).
 - **Dónde:** `misconceptions[].response` de `ns.rep.numerals`, `ns.count.one_to_one`, `ar.mul.facts_derived`
 - **Qué pasa:** algunas respuestas son consejos para un adulto con material físico («dibujar en arena»), no acciones que la app pueda ofrecer, o son demasiado genéricas («volver a las estrategias»).
 - **A analizar:** separar la acción en pantalla de la sugerencia al padre en el esquema del currículo.
