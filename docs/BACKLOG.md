@@ -121,7 +121,7 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-13 · `app.js` mezcla toda la interfaz en un solo archivo
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` en parte (2026-12-20): lo puro salió de `app.js` a `i18n.js` (textos) y `logic.js` (lógica y catálogos); `app.js` pasó de 4664 a unas 2900 líneas y es solo interfaz. Queda la clausura de `startApp()` (145 funciones con `state`/`els` compartidos); partirla por áreas se aplaza hasta que moleste de verdad.
 - **Dónde:** `startApp()` en `app.js`: unas 1600 de sus 2800 líneas, con la tienda, el mapa, la ronda, los ajustes y, cuando se implemente el plan, los perfiles.
 - **Qué pasa:** cualquier cambio en la interfaz obliga a moverse dentro de un archivo enorme que comparte `state` y `els` en una sola clausura. Leerlo cuesta mucho contexto y es fácil pisar algo sin querer.
 - **Ideas (sin decidir):** separar la interfaz en archivos por área (`shop.js`, `map.js`, `profiles.js`…) con el mismo patrón que `tables.js` (variable global más `module.exports`, sin build). Habría que añadir cada archivo a `index.html` y a la caché de `service-worker.js`.
@@ -130,8 +130,6 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 ### Salidos al implementar perfiles y modo tablas (2026-10-26)
 
 Referencias por nombre de función, no por línea. Ninguno está aprobado: hay que analizarlos.
-
-- **Nota (2026-12-20):** revisado en la pasada autónoma y aplazado: es un cambio de estructura sin efecto visible, con riesgo alto (clausura única de unas 4300 líneas con `state`/`els`/`t` compartidos) y sin necesidad inmediata. Conviene hacerlo solo, en su propia rama y con las pruebas de navegador como red, no mezclado con otros cambios.
 
 #### H-14 · Ritmo del modo tablas: pista, retroceso y cronómetro
 

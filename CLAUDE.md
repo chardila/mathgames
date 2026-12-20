@@ -8,14 +8,17 @@ Fork de AllesSuper/math-treasure-quest (MIT), en español e inglés, para que un
 - **Hallazgos y backlog: `docs/BACKLOG.md`.** Los hallazgos `por-analizar` no son trabajo aprobado: no los implementes sin que el usuario los analice y acepte. Al encontrar algo nuevo, añádelo allí.
 - **Hoja de ruta y diseños en curso:** sección "Hoja de ruta" de `docs/BACKLOG.md` y `docs/superpowers/specs/`. Un diseño en estado BORRADOR no está aprobado: retoma la conversación desde su sección "Pendiente de decidir".
 
-## Mapa de `app.js`
+## Mapa del código
 
-Son unas 4300 líneas. No lo leas entero: busca la función con grep y lee solo ese tramo con `offset`/`limit`. El orden, de arriba abajo:
+`app.js` (unas 2900 líneas) es solo la interfaz; no lo leas entero: busca la función con grep y lee solo ese tramo con `offset`/`limit`. Lo puro vive en archivos aparte, cada uno con una variable global y `module.exports` (sin build), y `app.js` los usa por alias y vuelve a exportarlos para las pruebas:
 
-1. **Textos:** `LANGUAGES`, `I18N` (`en`, `es`), `LEARNING_TEXT`, `BADGE_LABELS`.
-2. **Lógica pura** (exportada para las pruebas). Al principio, los alias `Tables` (de `tables.js`) y `Characters` (de `characters.js`). Luego `randInt`, `clamp`, niveles `MIN_LEVEL`/`MAX_LEVEL`/`START_LEVEL`. Generadores: `generateAddition`, `generateSubtraction`, `generateMultiplication`, `generateDivision`, `createRoundModes`, `generateTask`. Validación y ayuda: `validateTask`, `buildHint`, `generateChoices`, `choiceCountForLevel`, `computeTimeBudget`, `answerRange`, `validateAnswer`. Nivel adaptativo: `updateAvgMs`, `normalizeLearning`, `migrateLearningStart`. Perfiles: `DEFAULT_SETTINGS`, `TABLE_STATION_OPTIONS`, `MAIN_MODES`, `PROFILE_AVATARS`, `isPlainObject`, `defaultProgress`, `defaultEquipped`, `normalizeCosmetics`, `normalizeSettings`, `cleanProfileName`, `nextProfileId`, `createProfile`, `normalizeProfile`, `normalizeProfileStore`, `migrateLegacyStorage`, `parentChallenge`. Después `updateLearning` y `buildSolution`.
-3. **Catálogo:** `TREASURE_PALETTES`, `TREASURE_SHAPES`, `buildTreasures`/`TREASURES`, `dailyTreasureIndex`, `taskDifficultyScore`, `vibrationForTask`, `extraTimeForTask`, `SHOP_POWERUPS`, `SHOP_BUDDIES`, `SHOP_COSMETICS` (temas, accesorios y melodías), `VICTORY_MELODIES`.
-4. **`startApp()`**, la interfaz (solo en el navegador), en este orden:
+- `i18n.js` (`TextCatalog`): `LANGUAGES`, `I18N` (`en`, `es`), `LEARNING_TEXT`, `BADGE_LABELS`.
+- `logic.js` (`GameLogic`), de arriba abajo: `randInt`, `clamp`, niveles `MIN_LEVEL`/`MAX_LEVEL`/`START_LEVEL`; generadores `generateAddition`, `generateSubtraction`, `generateMultiplication`, `generateDivision`, `createRoundModes`, `generateTask`; validación y ayuda `validateTask`, `buildHint`, `generateChoices`, `choiceCountForLevel`, `computeTimeBudget`, `answerRange`, `validateAnswer`; nivel adaptativo `updateAvgMs`, `normalizeLearning`, `migrateLearningStart`; perfiles `DEFAULT_SETTINGS`, `TABLE_STATION_OPTIONS`, `MAIN_MODES`, `PROFILE_AVATARS`, `isPlainObject`, `defaultProgress`, `defaultEquipped`, `normalizeCosmetics`, `normalizeSettings`, `cleanProfileName`, `nextProfileId`, `createProfile`, `normalizeProfile`, `normalizeProfileStore`, `migrateLegacyStorage`, `buildBackup`/`parseBackup`, `planStorageLoad`, `parentChallenge`; `updateLearning`, `buildSolution`; catálogo `TREASURE_PALETTES`, `TREASURE_SHAPES`, `buildTreasures`/`TREASURES`, `dailyTreasureIndex`, `countTreasures`, `taskDifficultyScore`, `vibrationForTask`, `extraTimeForTask`, `SHOP_POWERUPS`, `SHOP_BUDDIES`, `SHOP_COSMETICS`, `avatarAccessory`, `VICTORY_MELODIES`, `earnedBadges`.
+- Un archivo nuevo de lógica o de textos va en `PRECACHE_URLS` de `service-worker.js` (sube `CACHE_VERSION`), en `index.html` antes de `app.js`, en `npm run validate` y en el flujo de CI.
+
+Dentro de `app.js`, arriba están los alias `Tables` (de `tables.js`) y `Characters` (de `characters.js`) y, de arriba abajo:
+
+1. **`startApp()`**, la interfaz (solo en el navegador), en este orden:
    - almacenamiento: `STORAGE_KEYS` (`ms_lang` y `ms_profiles`, que guarda todos los perfiles; `ms_settings` y `ms_progress` son las claves antiguas que migra `migrateLegacyStorage`), `storageGet`, `storageSet`, `saveProfiles`;
    - estado y textos: `state` (`state.profile` es el perfil activo; `state.settings` y `state.progress` apuntan a él), `t`, `applyI18n`, `showScreen`, `els`, `beep`;
    - menú e idioma: `refreshMenuStats`, `renderLanguageGrids`, `setLanguage`, `refreshDynamicText`;
@@ -36,6 +39,6 @@ Son unas 4300 líneas. No lo leas entero: busca la función con grep y lee solo 
    - álbum (zona de padres): `albumCell`, `albumHead`, `renderAlbum`, `openAlbum`;
    - ajustes del perfil: `syncToggles`, `buildEditorSelects`, `wireToggles`, `resetProgress`;
    - acciones y arranque: `handleAction` (un `switch` sobre `data-action`), `wireActions`, `registerServiceWorker`, `init`.
-5. **Final del archivo:** arranque en el navegador y `module.exports` para Node.
+2. **Final del archivo:** arranque en el navegador y `module.exports` para Node.
 
 Otros archivos: `index.html` (una `section` por pantalla, con id `screen-*`), `styles.css`, `service-worker.js` (`CACHE_VERSION`), `tables.js` (motor puro del modo tablas: registro por operación, dominio, repaso y composición de la ronda; global `TablesEngine`), `characters.js` (un personaje y una melodía por tabla; global `TableCharacters`) y `tests/*.test.js` (`browser.test.js` es Playwright).
