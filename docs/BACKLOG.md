@@ -316,6 +316,13 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Por observar con Belén y Simón** (`docs/OBSERVATION_SHEET.md`): que `sleepy` al agotarse el tiempo no se lea como «te dormiste» y que las caras de fallo (`surprised`, `bashful`) sean suaves; si piden más personajes.
 - **Límites conocidos:** el arte procede de page-mascot (MIT) y no se ha verificado su procedencia más allá de esa licencia (aviso en `mascots/LICENSE`); la casilla `special` es guiño o estrellas según el personaje.
 
+#### H-32 · Las mascotas no miran al cursor en un PC
+
+- **Estado:** `aceptado` (el usuario lo pidió y aprobó el diseño: solo con ratón, sin precaché; diseño en `docs/superpowers/specs/2026-12-20-mascotas-miran-al-cursor-design.md`).
+- **Dónde:** `mascots.js`, `showReaction`/`applyMascot` en `app.js`, `tools/build-mascots.sh`
+- **Qué pasa:** en escritorio la mascota está quieta; page-mascot trae una hoja de 9 direcciones que se descartó para tablets.
+- **A analizar:** cabeza que sigue al cursor solo con ratón; las reacciones tienen prioridad.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
