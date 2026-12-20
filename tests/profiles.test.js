@@ -134,6 +134,31 @@ check(np.name.length > 0, "nameless profile gets a name");
     "the bare store (copied from storage) is also accepted",
   );
 }
+// progress fields of the wrong type are repaired (review of PR 7)
+{
+  const fixed = app.normalizeProfile({
+    id: "p1",
+    progress: {
+      coins: "x",
+      badges: "x",
+      inventory: null,
+      collection: 5,
+      buddy: 7,
+      customFutureField: "keep",
+    },
+  });
+  check(
+    fixed.progress.coins === 0 &&
+      Array.isArray(fixed.progress.badges) &&
+      app.defaultProgress().inventory !== undefined &&
+      typeof fixed.progress.inventory === "object" &&
+      fixed.progress.inventory !== null &&
+      Array.isArray(fixed.progress.collection) &&
+      typeof fixed.progress.buddy === "string" &&
+      fixed.progress.customFutureField === "keep",
+    "wrong-typed progress fields fall back to their defaults",
+  );
+}
 // storage load plan (H-21)
 {
   const good = JSON.stringify({ profiles: [] });

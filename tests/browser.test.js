@@ -1593,6 +1593,97 @@ const server = http.createServer((request, response) => {
       );
       await sharedContext.close();
     }
+    // A change made in another tab during a round survives this tab's saves
+    // (review of PR 7).
+    {
+      const midContext = await browser.newContext();
+      const midA = await midContext.newPage();
+      const midB = await midContext.newPage();
+      await midA.goto(url);
+      await midA.locator('#language-grid [data-lang="es"]').click();
+      await midB.goto(url);
+      await pickProfile("Jugador 1", midA);
+      await midA.locator('[data-action="start-tables"]').click();
+      await midB.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].name = "Cambio ajeno";
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await midA.waitForTimeout(300);
+      await midA.locator('#numpad [data-key="1"]').click();
+      await midA.locator('[data-action="check"]').click();
+      await midA.waitForTimeout(300);
+      const merged = await midA.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        const seen = Object.keys(s.profiles[0].tables.facts || {}).length;
+        return { name: s.profiles[0].name, seen };
+      });
+      check(
+        merged.name === "Cambio ajeno" && merged.seen > 0,
+        "a change from another tab survives saves made during a round",
+      );
+      await midContext.close();
+    }
+    // A restore that cannot be written says so and does not reload.
+    {
+      const failContext = await browser.newContext();
+      const failPage = await failContext.newPage();
+      await failPage.goto(url);
+      await failPage.locator('#language-grid [data-lang="es"]').click();
+      await openParents(failPage);
+      const good = await failPage.evaluate(() =>
+        localStorage.getItem("ms_profiles"),
+      );
+      await failPage.evaluate(() => {
+        window.__reloaded = true;
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k) {
+          if (k === "ms_profiles") throw new Error("quota");
+          return real.apply(this, arguments);
+        };
+      });
+      failPage.once("dialog", (dialog) => dialog.accept());
+      await failPage.setInputFiles("#backup-file", {
+        name: "buena.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(good),
+      });
+      await failPage.waitForFunction(
+        () => document.getElementById("backup-status").textContent !== "",
+      );
+      check(
+        (await failPage.evaluate(() => window.__reloaded)) === true &&
+          (await failPage.locator("#backup-status").textContent()).includes(
+            "No se pudo",
+          ),
+        "a restore that cannot be written warns and does not reload",
+      );
+      await failContext.close();
+    }
+    // A damaged store whose copy cannot be kept is not overwritten.
+    {
+      const fullContext = await browser.newContext();
+      const fullPage = await fullContext.newPage();
+      await fullPage.addInitScript(() => {
+        if (sessionStorage.getItem("armed")) return;
+        sessionStorage.setItem("armed", "1");
+        localStorage.setItem("ms_profiles", "{broken");
+        localStorage.setItem("ms_migrated", "1");
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k) {
+          if (k === "ms_profiles_corrupt") throw new Error("quota");
+          return real.apply(this, arguments);
+        };
+      });
+      await fullPage.goto(url);
+      check(
+        (await fullPage.evaluate(() => localStorage.getItem("ms_profiles"))) ===
+          "{broken",
+        "a damaged store is kept when its copy cannot be saved",
+      );
+      await fullContext.close();
+    }
+    // Backups: a restored file with the wrong field types is repaired.
     // Backup: save every profile to a file and load it back (H-10).
     {
       const backupContext = await browser.newContext({

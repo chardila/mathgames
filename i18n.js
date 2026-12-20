@@ -88,6 +88,7 @@ var TextCatalog = (function () {
       backup_confirm:
         "This replaces every player on this device with the copy. Continue?",
       backup_bad: "That file is not a valid copy.",
+      backup_failed: "The copy could not be saved on this device.",
       backup_saved: "Copy saved.",
       set_reset: "Reset progress",
       reset_confirm: "Really delete all progress?",
@@ -256,6 +257,7 @@ var TextCatalog = (function () {
       backup_confirm:
         "Esto reemplaza a todos los jugadores de este dispositivo por los de la copia. \u00bfContinuar?",
       backup_bad: "Ese archivo no es una copia v\u00e1lida.",
+      backup_failed: "No se pudo guardar la copia en este dispositivo.",
       backup_saved: "Copia guardada.",
       set_reset: "Reiniciar progreso",
       reset_confirm: "\u00bfBorrar todo el progreso?",

@@ -479,6 +479,38 @@ var GameLogic = (function () {
     };
   }
 
+  // Saved progress with every known field forced to the type of its default
+  // (a number, a list, an object, a text); unknown fields are kept. A damaged
+  // store or a hand-edited backup then cannot crash the app at start-up.
+  function coerceProgress(saved) {
+    var base = defaultProgress();
+    var out = Object.assign({}, isPlainObject(saved) ? saved : {});
+    Object.keys(base).forEach(function (key) {
+      var def = base[key];
+      var val = out[key];
+      if (val === undefined) {
+        out[key] = def;
+      } else if (typeof def === "number") {
+        if (typeof val !== "number" || !isFinite(val)) out[key] = def;
+      } else if (typeof def === "string") {
+        if (typeof val !== "string") out[key] = def;
+      } else if (Array.isArray(def)) {
+        if (!Array.isArray(val)) out[key] = def;
+      } else if (!isPlainObject(val)) {
+        out[key] = def;
+      } else if (key === "inventory") {
+        out[key] = Object.assign({}, def, val);
+        Object.keys(def).forEach(function (item) {
+          var count = out[key][item];
+          if (typeof count !== "number" || !isFinite(count) || count < 0) {
+            out[key][item] = def[item];
+          }
+        });
+      }
+    });
+    return out;
+  }
+
   function defaultEquipped() {
     return { theme: "classic", accessory: "none", melody: "classic" };
   }
@@ -567,12 +599,7 @@ var GameLogic = (function () {
           : saved.avatar,
       settings: normalizeSettings(saved.settings),
       progress: normalizeCosmetics(
-        migrateLearningStart(
-          Object.assign(
-            defaultProgress(),
-            isPlainObject(saved.progress) ? saved.progress : {},
-          ),
-        ),
+        migrateLearningStart(coerceProgress(saved.progress)),
       ),
       tables: Tables.normalizeTables(saved.tables),
     };
@@ -611,9 +638,7 @@ var GameLogic = (function () {
       defaultName,
     );
     if (isPlainObject(legacyProgress)) {
-      profile.progress = migrateLearningStart(
-        Object.assign(defaultProgress(), legacyProgress),
-      );
+      profile.progress = migrateLearningStart(coerceProgress(legacyProgress));
     }
     if (isPlainObject(legacySettings)) {
       profile.settings = normalizeSettings(legacySettings);

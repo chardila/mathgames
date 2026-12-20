@@ -119,11 +119,14 @@ function startApp() {
       return fallback;
     }
   }
+  // True when the value was written; false when storage refused it (full,
+  // blocked, private mode). Callers that must be sure check the result.
   function storageSet(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      return true;
     } catch (e) {
-      /* Storage may be unavailable in private mode; fail silently. */
+      return false;
     }
   }
 
@@ -159,12 +162,19 @@ function startApp() {
     /* Storage unavailable: start empty. */
   }
   var loadPlan = planStorageLoad(rawProfiles, wasMigrated);
+  // When a damaged store could not be copied aside, it is left untouched
+  // rather than replaced: the unreadable data may still be recoverable.
+  var keepDamaged = false;
   if (loadPlan.damaged) {
-    // Keep what could not be read, so an adult can recover it.
     try {
-      localStorage.setItem(STORAGE_KEYS.corrupt, rawProfiles);
+      // Never overwrite an earlier damaged copy.
+      var corruptKey = STORAGE_KEYS.corrupt;
+      if (localStorage.getItem(corruptKey) !== null) {
+        corruptKey += "_" + Date.now();
+      }
+      localStorage.setItem(corruptKey, rawProfiles);
     } catch (e) {
-      /* Nothing more to do. */
+      keepDamaged = true;
     }
   }
   state.store = migrateLegacyStorage(
@@ -176,7 +186,25 @@ function startApp() {
 
   // Persist the whole profile store (settings and progress of every child).
   function saveProfiles() {
-    storageSet(STORAGE_KEYS.profiles, state.store);
+    if (keepDamaged) return false;
+    if (state.storeStale)
+      return storageSet(STORAGE_KEYS.profiles, mergedStore());
+    return storageSet(STORAGE_KEYS.profiles, state.store);
+  }
+  // Another tab changed the store during this round: write its version with
+  // only this tab's active profile replaced, so neither side loses its work.
+  function mergedStore() {
+    var other = normalizeProfileStore(storageGet(STORAGE_KEYS.profiles, null));
+    var mine = state.profile;
+    if (!mine) return other;
+    var found = false;
+    other.profiles = other.profiles.map(function (p) {
+      if (p.id !== mine.id) return p;
+      found = true;
+      return mine;
+    });
+    if (!found) other.profiles.push(mine);
+    return other;
   }
   saveProfiles();
   // From now on the pre-profile keys are never read again.
@@ -2361,7 +2389,11 @@ function startApp() {
       }
       if (!window.confirm(t("backup_confirm"))) return;
       state.store = result.store;
-      saveProfiles();
+      state.storeStale = false;
+      if (!saveProfiles()) {
+        els.backupStatus.textContent = t("backup_failed");
+        return;
+      }
       window.location.reload();
     };
     reader.onerror = function () {
