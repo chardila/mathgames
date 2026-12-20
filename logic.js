@@ -24,6 +24,13 @@ var GameLogic = (function () {
         ? require("./mascots.js")
         : null;
 
+  // Without mascots.js the app shows its load error (app.js); logic.js must
+  // still load, so these two fall back to the fox.
+  var DEFAULT_MASCOT = Mascots ? Mascots.DEFAULT_MASCOT : "fox";
+  function normalizeMascot(id) {
+    return Mascots ? Mascots.normalizeMascot(id) : DEFAULT_MASCOT;
+  }
+
   // Inclusive random integer in [min, max].
   function randInt(min, max) {
     min = Math.ceil(min);
@@ -442,7 +449,7 @@ var GameLogic = (function () {
     setbacks: false,
     tableStations: 15,
     mainMode: "tables",
-    mascot: Mascots.DEFAULT_MASCOT,
+    mascot: DEFAULT_MASCOT,
   };
   var TABLE_STATION_OPTIONS = [10, 15, 20, 25];
   var MAIN_MODES = ["tables", "add", "sub", "mul", "div", "mix"];
@@ -565,7 +572,7 @@ var GameLogic = (function () {
     if (MAIN_MODES.indexOf(out.mainMode) === -1) {
       out.mainMode = DEFAULT_SETTINGS.mainMode;
     }
-    out.mascot = Mascots.normalizeMascot(src.mascot);
+    out.mascot = normalizeMascot(src.mascot);
     return out;
   }
 

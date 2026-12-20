@@ -82,7 +82,8 @@ check(
     M.reactionFor("help", 0) === "special" &&
     M.reactionFor("timeout", 0) === "sleepy" &&
     M.reactionFor("milestone", 0) === "delighted" &&
-    M.reactionFor("start", 0) === "neutral",
+    M.reactionFor("start", 0) === "neutral" &&
+    !M.EVENTS.includes("start"),
   "correct and wrong cycle",
 );
 
@@ -98,6 +99,12 @@ check(
   "poke dizzy after 4 quick pokes",
 );
 check(M.nextPoke(poke, 1200 + 1600).count === 1, "slow poke starts over");
+check(
+  [1, 2, 3, 4].map((n) => M.reactionFor("poke", n)).join() ===
+    "blink,heart,sparkle,dizzy" &&
+    M.reactionFor("poke", M.nextPoke(null, 9000).count) === "blink",
+  "a single poke starts the cycle at blink",
+);
 
 check(
   M.cellPosition("neutral") === "0% 0%" &&

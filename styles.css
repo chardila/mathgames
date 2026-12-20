@@ -1334,6 +1334,12 @@ h3 {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* Tables rounds give the mascot a fixed-height row: fit it to that row. */
+.screen--game[data-kind="tables"] .mascot {
+  width: auto;
+  height: 100%;
+  max-height: 72px;
+}
 .mascot:focus-visible {
   outline: 3px solid #0e1b3a;
   outline-offset: 2px;
@@ -2085,7 +2091,7 @@ h3 {
 .app:has(> .screen--game.is-active[data-kind="tables"]) {
   align-items: flex-start;
 }
-/* Fixed parrot row (a long milestone message never pushes the loop), and
+/* Fixed mascot row (a long milestone message never pushes the loop), and
    the optional timer ring out of the flow, in the question card's corner. */
 .screen--game[data-kind="tables"] .mascot-wrap {
   height: 56px;
@@ -2102,7 +2108,7 @@ h3 {
 }
 
 /* Tables mode on a tablet (>= 720 px wide, either orientation): two
-   columns. Map, parrot, question and hint on the left; the typed answer,
+   columns. Map, mascot, question and hint on the left; the typed answer,
    numpad and Check on the right, all on one screen. */
 @media (min-width: 720px) {
   .screen--game.is-active[data-kind="tables"] {

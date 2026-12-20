@@ -97,15 +97,14 @@ Archivo nuevo, sin DOM ni almacenamiento, con `module.exports`, como `characters
 - `REACTIONS`: nombre de reacción → índice de casilla.
 - `reactionFor(event)`: evento → nombre de reacción. Los eventos y su cara (propuesta mía, a ajustar mirando jugar a los niños):
 
-  | Evento                     | Reacción                                                    |
-  | -------------------------- | ----------------------------------------------------------- |
-  | acierto                    | rota entre `heart`, `sparkle` y `delighted`                 |
-  | hito o racha               | `delighted`                                                 |
-  | fallo                      | rota entre `surprised` y `bashful`                          |
-  | tiempo agotado             | `sleepy`                                                    |
-  | pista o comodín            | `special`                                                   |
-  | mensaje de inicio de ronda | `neutral`                                                   |
-  | toque                      | `blink`, y luego una de acierto; 4 toques en 1,6 s: `dizzy` |
+  | Evento          | Reacción                                                                                                     |
+  | --------------- | ------------------------------------------------------------------------------------------------------------ |
+  | acierto         | rota entre `heart`, `sparkle` y `delighted`                                                                  |
+  | hito o racha    | `delighted`                                                                                                  |
+  | fallo           | rota entre `surprised` y `bashful`                                                                           |
+  | tiempo agotado  | `sleepy`                                                                                                     |
+  | pista o comodín | `special`                                                                                                    |
+  | toque           | `blink`, `heart` y `sparkle` en un mismo grupo de toques (el primero es `blink`); 4 toques en 1,6 s: `dizzy` |
 
 - `cellStyle(index)`: posición de fondo para una casilla de la hoja de 5×2.
 

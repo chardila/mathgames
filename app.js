@@ -1413,6 +1413,7 @@ function startApp() {
     // Tables mode: time up first offers the hint, like asking for help, then
     // the answer; no miss is recorded.
     if (state.run && state.run.kind === "tables") {
+      showReaction(Mascots.reactionFor("timeout", 0));
       if (state.run.stage === "ask") enterHintStage(true);
       else enterAnswerStage();
       return;
@@ -3053,7 +3054,7 @@ function showLoadError() {
 }
 
 if (typeof document !== "undefined") {
-  var bootApp = Tables && Characters ? startApp : showLoadError;
+  var bootApp = Tables && Characters && Mascots ? startApp : showLoadError;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootApp);
   } else {

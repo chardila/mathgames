@@ -1497,6 +1497,11 @@ const server = http.createServer((request, response) => {
           !(await page.locator("#timer-ring").isVisible()),
         "time up: the hint comes first and the ring stops (H-14)",
       );
+      check(
+        (await page.locator("#mascot").getAttribute("data-reaction")) ===
+          "sleepy",
+        "time up: the mascot gets sleepy while the hint shows",
+      );
       await page.clock.runFor(10100);
       check(
         (await hintStage()) === "answer" &&
@@ -1886,6 +1891,29 @@ const server = http.createServer((request, response) => {
         (await mp.locator("#mascot").getAttribute("data-mascot")) === "panda",
         "the round uses the chosen mascot",
       );
+      // In tables mode the mascot fits its row at every width (no overlap).
+      for (const [width, height] of [
+        [360, 740],
+        [390, 844],
+        [800, 700],
+        [1200, 800],
+      ]) {
+        await mp.setViewportSize({ width, height });
+        const fit = await mp.evaluate(() => {
+          const m = document.getElementById("mascot").getBoundingClientRect();
+          const w = document.querySelector("#screen-game .mascot-wrap");
+          const r = w.getBoundingClientRect();
+          return { mascot: m.height, wrap: r.height, top: m.top - r.top };
+        });
+        check(
+          fit.mascot > 20 && fit.mascot <= fit.wrap + 0.5 && fit.top >= -0.5,
+          "the tables mascot fits its row at " +
+            width +
+            " px: " +
+            JSON.stringify(fit),
+        );
+      }
+      await mp.setViewportSize({ width: 1024, height: 768 });
       await mp.reload();
       await pickProfile("Ana", mp);
       check(
@@ -1932,6 +1960,20 @@ const server = http.createServer((request, response) => {
         "a damaged mascot id falls back to the fox: " + mascotErrors.join("; "),
       );
       await mascotContext.close();
+      // Without mascots.js the app says so instead of showing a blank page.
+      const brokenContext = await browser.newContext();
+      const broken = await brokenContext.newPage();
+      const brokenErrors = [];
+      broken.on("pageerror", (error) => brokenErrors.push(error.message));
+      await broken.route("**/mascots.js", (route) => route.abort());
+      await broken.goto(url);
+      check(
+        (await broken.locator("#load-error").count()) === 1 &&
+          brokenErrors.length === 0,
+        "a missing mascots.js shows the load error, no crash: " +
+          brokenErrors.join("; "),
+      );
+      await brokenContext.close();
     }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();
