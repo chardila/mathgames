@@ -310,7 +310,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-31 · Mascotas que reaccionan y que cada niño elige
 
-- **Estado:** `aceptado` (el usuario eligió: elegible por perfil y tocable; diseño en BORRADOR en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`).
+- **Estado:** `aceptado` (el usuario eligió: elegible por perfil y tocable; diseño APROBADO en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`).
 - **Dónde:** `mascotSay` y `#mascot` en `app.js` e `index.html`; `.tables-home-mascot`; `DEFAULT_SETTINGS` en `logic.js`; arte de `nilbuild/page-mascot` (MIT)
 - **Qué pasa:** la única mascota que habla es el loro 🦜 (emoji) y no cambia de cara. A Belén y a Simón les gustan los personajes y miran con atención lo que hacen.
 - **A analizar:** 8 animales con cara neutra y 9 reacciones (acierto, fallo, tiempo agotado, pista…), elegibles por perfil y tocables. No reabre D14.19 (la tienda de tablas no vende compañeros).

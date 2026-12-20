@@ -1,6 +1,6 @@
 # Mascotas que reaccionan (H-31): diseño
 
-**Estado:** BORRADOR (2026-12-20). Pendiente de aprobación del usuario.
+**Estado:** APROBADO (2026-12-20).
 **Fecha:** 2026-12-20. **Hallazgo:** H-31 en `docs/BACKLOG.md`.
 
 ## 1. Intención
