@@ -70,6 +70,8 @@ Los campos nuevos son aditivos. Los perfiles guardados siguen cargando y los con
 3. Tras pedir la pista siguen los 10 s hasta que sale la respuesta. No lo toco en este cambio. Si resulta apresurado para Belén, se analiza aparte.
 4. Si el anillo de tiempo está activo en el perfil, su tiempo agotado sigue mostrando la respuesta. Es independiente de la pista y no cambia.
 
+5. Efecto no previsto, aceptado tras la revisión final: un acierto sin ayuda entre 5 y 30 s antes contaba como `hint` y ahora cuenta como `slow`. Ya no baja un hecho dominado a `practicing`, ni suma fallos de sonda, ni programa reintento. Es la consecuencia buscada (no penalizar la lentitud), pero cambia el dominio y el repaso. Conviene vigilarlo con datos reales de Belén.
+
 ## 6. Pruebas
 
 - `tests/tables.test.js`: aciertos `fast` y `slow` suman `unaided` y `unaidedDays`; `hint` y `answer` los reinician; normalizar un hecho antiguo siembra desde `fast`; normalizar basura da 0 y `[]`; `classifyOutcome` sigue igual.
