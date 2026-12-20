@@ -244,7 +244,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-24 · Pendientes pedagógicos para el profesor (D13)
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20): todos los puntos quedaron decididos en D14.1–D14.15; los dos que faltaban se cierran en D14.21 (retención de ideas grandes sigue en 7 días) y D14.22 (sin `transfer` en los `fact_set`). La revisión del profesor (D13) sigue pendiente y puede reabrir cualquiera.
 - **Dónde:** `curriculum/skills/` (ver las secciones A–G de la revisión)
 - **Qué pasa:** la IA propone, sin acuerdo todavía:
   - Un puente de centenas: `multiples_of_ten` usa 400 × 12 = 4800 y `column_algorithm` da 282, pero el valor posicional llega a 99.
@@ -257,7 +257,6 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
   - Terminología («arreglo» → «filas y columnas», «hechos», «acarreo»), edades de `facts_derived` y de los productos de 2 cifras, y representaciones nuevas (`multiplication_chart`, `place_value_chart`, `number_bond`, `area_model`).
   - Qué tema excluido incluir primero (la IA sugiere centenas, estimación y problemas de comparar).
 - **A analizar:** llevar la lista corta al profesor y decidir con él qué entra. Sin profesor, el grupo 1 de [DECISIONS_DRAFT_D14.md](DECISIONS_DRAFT_D14.md) ya se aplicó (D14.1–D14.6); el grupo 2 (D14.7–D14.14) se decide con las señales observadas en Belén y Simón.
-- **Nota (2026-12-20):** son decisiones pedagógicas que dependen del profesor (D13), todavía sin revisión. No se tocan sin esa revisión; el borrador de decisiones D14 ya cubre lo que la familia pudo contestar.
 
 #### H-25 · Ejercicios de ejemplo con poca evidencia y errores de distractor
 
