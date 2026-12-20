@@ -459,10 +459,18 @@ function buildTablesRound(tables, today, total) {
     return facts[k].state === "practicing";
   });
   if (practicing.length < MAX_PRACTICING_FOR_NEW) {
+    // At most one table to present per round: facts of any other table not
+    // presented yet wait for a later round.
+    var introTable = 0;
     for (var n = 0; n < keys.length; n++) {
       if (newKeys.length >= NEW_PER_ROUND || room() < NEW_REPEATS) break;
       var nk = keys[n];
-      if (isUnseen(facts[nk]) && tables.probes[homeTable(nk)].introduce) {
+      var home = homeTable(nk);
+      if (isUnseen(facts[nk]) && tables.probes[home].introduce) {
+        if (tables.presented.indexOf(home) === -1) {
+          if (introTable && introTable !== home) continue;
+          introTable = home;
+        }
         newKeys.push(nk);
         count[nk] = NEW_REPEATS;
       }

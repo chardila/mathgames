@@ -581,6 +581,37 @@ assert.deepEqual(
   [],
 );
 
+// one introduction per round (H-16)
+{
+  // Table 2 has one fact left to meet and table 3 is next: two new tables
+  // would fall in one round without the limit.
+  const two = stateWith({ masteredCount: 18, introduce: [2, 3] });
+  const round = T.buildTablesRound(two, "2026-11-01", 15);
+  const newTables = [
+    ...new Set(
+      round.filter((i) => i.kind === "new").map((i) => T.homeTable(i.key)),
+    ),
+  ];
+  assert.deepEqual(T.tablesToPresent(round, two), [2]);
+  assert.deepEqual(newTables, [2], "new facts of one unpresented table only");
+  const afterTwo = T.markPresented(two, 2);
+  const next = T.buildTablesRound(afterTwo, "2026-11-01", 15);
+  assert.deepEqual(
+    T.tablesToPresent(next, afterTwo),
+    [3],
+    "the table that waited is presented next",
+  );
+  assert.ok(
+    next.some((i) => i.kind === "new" && T.homeTable(i.key) === 3),
+    "table 3 facts enter once it is its turn",
+  );
+  // presented tables keep contributing new facts without limit
+  const both = T.markPresented(afterTwo, 3);
+  const later = T.buildTablesRound(both, "2026-11-01", 15);
+  assert.deepEqual(T.tablesToPresent(later, both), []);
+  checks += 5;
+}
+
 // tricks, album, fill (Task 7)
 {
   function masterFacts(tables, keys) {

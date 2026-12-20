@@ -1943,6 +1943,57 @@ const server = http.createServer((request, response) => {
       "without music the count still runs, silently",
     );
     await introDone();
+    // Two tables to meet in one round: only one is introduced (H-16).
+    {
+      const masteredFact = {
+        state: "mastered",
+        everMastered: true,
+        seen: 5,
+        fast: 3,
+        fastDays: ["2026-10-01", "2026-10-02"],
+        lastSeen: "2026-10-02",
+        reviewStep: 3,
+        nextReview: "2999-01-01",
+      };
+      const twoFacts = Object.assign({}, introFacts);
+      for (let b = 2; b <= 9; b++) twoFacts["2-" + b] = masteredFact;
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: false,
+            },
+            tables: {
+              facts: twoFacts,
+              probes: { 2: { introduce: true }, 3: { introduce: true } },
+              presented: [1],
+            },
+          },
+        ],
+        "p1",
+        introPage,
+      );
+      await pickProfile("Ana", introPage);
+      await introPage.locator('[data-action="start-tables"]').click();
+      check(
+        (await introOverlay.isVisible()) &&
+          (await introOverlay.getAttribute("data-table")) === "2",
+        "two new tables: the first one is introduced",
+      );
+      await introDone();
+      check(
+        !(await introOverlay.isVisible()) &&
+          (await isActive("#screen-game", introPage)) &&
+          (await presented()).join() === "1,2",
+        "two new tables: only one introduction in the round",
+      );
+    }
     check(
       introErrors.length === 0,
       "no browser errors (intro): " + introErrors.join("; "),
