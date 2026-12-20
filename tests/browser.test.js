@@ -900,9 +900,24 @@ const server = http.createServer((request, response) => {
           "10" && (await station()) === 1,
         "profile station count",
       );
+      const mascotView = async () => ({
+        id: await page.locator("#mascot").getAttribute("data-mascot"),
+        reaction: await page.locator("#mascot").getAttribute("data-reaction"),
+      });
+      check(
+        (await mascotView()).id === "fox" &&
+          (await mascotView()).reaction === "neutral",
+        "mascot starts as the neutral fox",
+      );
       // 1) fast answer is recorded as fast
       let q = await current();
       await pressAnswer(q.answer);
+      check(
+        ["heart", "sparkle", "delighted"].includes(
+          (await mascotView()).reaction,
+        ),
+        "mascot celebrates a correct answer",
+      );
       await page.clock.runFor(800);
       check((await fact(factOf(q))).fast === 1, "fast answer recorded");
       {
@@ -993,12 +1008,20 @@ const server = http.createServer((request, response) => {
           (await hintStage()) === "hint",
         "wrong answer shows hint immediately",
       );
+      check(
+        ["surprised", "bashful"].includes((await mascotView()).reaction),
+        "mascot reacts gently to a wrong answer",
+      );
       for (const d of String(q.answer))
         await page
           .locator("#numpad .key", { hasText: new RegExp("^" + d + "$") })
           .click();
       await page.clock.runFor(3000);
       check((await current()).text === q.text, "no auto-submit");
+      check(
+        (await mascotView()).reaction === "neutral",
+        "mascot goes back to neutral after a moment",
+      );
       await page.locator('[data-action="check"]').click();
       await page.clock.runFor(800);
       // 5) pause freezes the 30 s wait and is not counted as slowness
@@ -1011,6 +1034,18 @@ const server = http.createServer((request, response) => {
         !(await page.locator("#hint").isVisible()),
         "pause freezes hint wait",
       );
+      {
+        // Poking the mascot only changes its face: 4 quick pokes make it dizzy.
+        const before = { text: q.text, station: await station() };
+        for (let i = 0; i < 4; i++) await page.locator("#mascot").click();
+        check(
+          (await mascotView()).reaction === "dizzy" &&
+            (await current()).text === before.text &&
+            (await station()) === before.station &&
+            !(await page.locator("#hint").isVisible()),
+          "poking the mascot is only a reaction (dizzy after 4)",
+        );
+      }
       const fastBefore = (await fact(factOf(q))).fast;
       await pressAnswer(q.answer);
       await page.clock.runFor(800);

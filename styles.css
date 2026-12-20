@@ -1321,10 +1321,23 @@ h3 {
   margin: 4px 0 6px;
   min-height: 44px;
 }
+/* The mascot is one cell of a 5x2 sprite sheet (mascots/<id>.webp). */
 .mascot {
-  font-size: 2.2rem;
-  line-height: 1;
-  display: inline-block;
+  width: clamp(56px, 14vw, 72px);
+  aspect-ratio: 1;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 500% 200%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mascot:focus-visible {
+  outline: 3px solid #0e1b3a;
+  outline-offset: 2px;
+  border-radius: 12px;
 }
 .mascot.is-pop {
   animation: mascot-pop 0.5s ease;

@@ -397,9 +397,21 @@
         </div>
 
         <!-- Friendly mascot that cheers the player on -->
-        <div class="mascot-wrap" aria-hidden="true">
-          <span class="mascot" id="mascot">🦜</span>
-          <span class="mascot-bubble" id="mascot-bubble"></span>
+        <div class="mascot-wrap">
+          <button
+            type="button"
+            class="mascot"
+            id="mascot"
+            data-mascot-view
+            data-mascot="fox"
+            data-reaction="neutral"
+            data-i18n-aria="mascot_poke_label"
+          ></button>
+          <span
+            class="mascot-bubble"
+            id="mascot-bubble"
+            aria-hidden="true"
+          ></span>
         </div>
 
         <!-- Task card -->
