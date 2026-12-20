@@ -222,7 +222,7 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
 
 #### H-22 · Pausa y sonido al esconder o salir de la ronda
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: ocultar la página pausa la ronda con la pausa existente; `leaveRun` y `resetRunTimers` paran la melodía; pruebas con `visibilitychange` y con la melodía de victoria).
 - **Dónde:** `nextTablesStation`, `startStageTimer`, `leaveRun`, `goHome`, `stopMelody`
 - **Qué pasa:**
   - (M-5) No hay `visibilitychange`: si deja la tablet a mitad de una operación, la pista y la respuesta avanzan solas y la operación cuenta como "necesitó respuesta" (pierde sus rápidas y, si estaba dominada, vuelve a "practicando" en el álbum).

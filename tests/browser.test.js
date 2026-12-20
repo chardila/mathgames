@@ -489,21 +489,24 @@ const server = http.createServer((request, response) => {
         (await page.locator('#powerups [data-powerup="fifty"]').count()) === 0,
       "no 50:50 button when typing",
     );
-    for (let i = 0; i < 10; i++) {
-      // half with on-screen keys + Check, half with keyboard digits + Enter
-      const q = await current();
-      if (i % 2) {
-        await page.keyboard.type(String(q.answer));
-        await page.keyboard.press("Enter");
-      } else {
-        for (const d of String(q.answer))
-          await page
-            .locator("#numpad .key", { hasText: new RegExp("^" + d + "$") })
-            .click();
-        await page.locator('[data-action="check"]').click();
+    const typedRound = async () => {
+      for (let i = 0; i < 10; i++) {
+        // half with on-screen keys + Check, half with keyboard digits + Enter
+        const q = await current();
+        if (i % 2) {
+          await page.keyboard.type(String(q.answer));
+          await page.keyboard.press("Enter");
+        } else {
+          for (const d of String(q.answer))
+            await page
+              .locator("#numpad .key", { hasText: new RegExp("^" + d + "$") })
+              .click();
+          await page.locator('[data-action="check"]').click();
+        }
+        await page.clock.runFor(800);
       }
-      await page.clock.runFor(800);
-    }
+    };
+    await typedRound();
     check(
       (await page.locator("#sum-accuracy").textContent()) === "100%",
       "typed round completes",
@@ -522,8 +525,20 @@ const server = http.createServer((request, response) => {
       (await page.evaluate(() => window.__osc)) >= 3,
       "victory tune plays with music off and sound on",
     );
-    // wrong typed answer at station 5 with setbacks off: stays on 5, continue -> 6
+    // leaving the summary mid-tune silences it (H-22)
     await page.locator('#screen-summary [data-action="go-menu"]').click();
+    await start("mul", true);
+    await typedRound();
+    await page.evaluate(() => {
+      window.__osc = 0;
+    });
+    await page.locator('#screen-summary [data-action="go-menu"]').click();
+    await page.clock.runFor(3000);
+    check(
+      (await page.evaluate(() => window.__osc)) === 0,
+      "the victory tune stops when leaving the summary",
+    );
+    // wrong typed answer at station 5 with setbacks off: stays on 5, continue -> 6
     await start("mul", true);
     for (let i = 0; i < 4; i++) {
       const q = await current();
@@ -1090,6 +1105,37 @@ const server = http.createServer((request, response) => {
           "slow unaided success counts as unaided, not fast",
         );
       }
+      await quit();
+      // 6c) hiding the page pauses the round: a stage wait never runs on its
+      // own while the tablet is put down (H-22)
+      await page.locator('[data-action="start-tables"]').click();
+      await page.clock.runFor(20000);
+      await page.evaluate(() => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => true,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await page.clock.runFor(60000);
+      check(
+        (await page.locator("#pause-overlay").isVisible()) &&
+          !(await page.locator("#hint").isVisible()),
+        "a hidden page pauses the tables round",
+      );
+      await page.evaluate(() => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => false,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await page.locator('[data-action="resume"]').click();
+      await page.clock.runFor(9000);
+      check(
+        !(await page.locator("#hint").isVisible()),
+        "20 s + 9 s awake is still before the 30 s hint",
+      );
       await quit();
       // 7) a full round: never moves back, summary shows progress not accuracy
       const beforeRound = await saved();

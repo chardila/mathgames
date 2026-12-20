@@ -2091,6 +2091,7 @@ function startApp() {
 
   // Stop every timer and pending transition before a new round starts.
   function resetRunTimers() {
+    stopMelody();
     stopTimer();
     clearStageTimer();
     state.pausedStage = null;
@@ -3712,6 +3713,7 @@ function startApp() {
   /* ---------------- Navigation helpers ---------------- */
   // Stop timers and any pending task transition before leaving a round.
   function leaveRun() {
+    stopMelody();
     stopTimer();
     clearStageTimer();
     state.pausedStage = null;
@@ -4350,8 +4352,24 @@ function startApp() {
     }
   }
 
+  // A hidden page (tablet put down, tab switched) pauses the round, so the
+  // hint and the answer never run on their own and nothing is recorded as
+  // "needed the answer".
+  function wireVisibilityPause() {
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden || !state.run) return;
+      if (
+        !document.getElementById("screen-game").classList.contains("is-active")
+      )
+        return;
+      if (!els.pauseOverlay.hidden || !els.introOverlay.hidden) return;
+      handleAction("pause");
+    });
+  }
+
   /* ---------------- Boot ---------------- */
   function init() {
+    wireVisibilityPause();
     buildNumpad();
     wireModeSelection();
     buildEditorSelects();
