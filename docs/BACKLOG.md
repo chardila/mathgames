@@ -284,14 +284,14 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-28 · Evaluar `facts_derived` por tabla
 
-- **Estado:** `hecho` (esquema `factSet` y `coverage`, regla V20 y los dos JSON; diseño en `docs/superpowers/specs/2026-12-19-cobertura-por-tabla-design.md`, plan en `docs/superpowers/plans/2026-12-19-cobertura-por-tabla.md`). El cálculo en el motor queda para su hito; depende de H-29.
+- **Estado:** `hecho` (esquema `factSet` y `coverage`, regla V20 y los dos JSON; diseño en `docs/superpowers/specs/2026-12-19-cobertura-por-tabla-design.md`, plan en `docs/superpowers/plans/2026-12-19-cobertura-por-tabla.md`). El cálculo en el motor queda para su hito; H-29 ya permite observar «derivable».
 - **Dónde:** `mastery.fluency` de `ar.mul.facts_derived`, esquema `common.schema.json`, motor (`ADAPTIVE_LEARNING_ENGINE.md` §6)
 - **Qué pasa:** decidido en D14.11. Hoy 3 aciertos sin ayuda en 2 días cierran todo el conjunto. A Belén le salen ×2, ×3, ×4, ×5 y ×9 y le cuestan ×6, ×7 y ×8, y en bloque esa diferencia no se vería. Lo mismo vale para los otros `fact_set`.
 - **A analizar:** cómo declarar la cobertura por tabla en el esquema, cómo la lee el motor y cómo la muestra el panel de padres. Encaja con `tables.js`, que ya registra por operación.
 
 #### H-29 · La pista automática del modo tablas impide observar «derivable»
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (botón «Ayuda» y respaldo a los 30 s; `unaided` y `unaidedDays` por hecho; diseño en `docs/superpowers/specs/2026-12-20-pista-a-peticion-design.md`, plan en `docs/superpowers/plans/2026-12-20-pista-a-peticion.md`; decisión D14.16). Quedan pendientes los cambios 2 y 3 de ENGINE §6.
 - **Dónde:** `HINT_DELAY_MS` y `enterHintStage` en `app.js`; `classifyOutcome` en `tables.js`; `ADAPTIVE_LEARNING_ENGINE.md` §6
 - **Qué pasa:** la pista sale sola a los 5 s y la respuesta pasa a contar como `hint`. Un acierto lento sin ayuda no se registra aparte, así que «sin ayuda» equivale a «en menos de 5 s». Una niña que deriva despacio no puede llegar a «derivable», y la cobertura por tabla (H-28) no sería observable.
 - **A analizar:** que la pista salga solo a petición en las actividades que alimentan la regla, y registrar por separado los aciertos lentos sin ayuda (cambios 1 a 3 de ENGINE §6). Hay que cuidar el equilibrio con el modo tablas actual, que usa la pista como ayuda visual.

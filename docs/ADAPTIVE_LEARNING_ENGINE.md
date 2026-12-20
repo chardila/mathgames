@@ -110,7 +110,7 @@ recallWindowMs = clamp( 2 × mediana(avgMs de esos hechos), 3000, 8000 )   // 50
 
 **Cambios mínimos que esto pide a `tables.js`** (aditivos; el resto de su interfaz no cambia, y las pruebas actuales deben seguir pasando):
 
-1. Guardar por hecho cuántos éxitos sin ayuda hay y en qué días (`unaided`, `unaidedDays`), porque hoy `slow` no se cuenta aparte.
+1. **Hecho (H-29, 2026-12-20).** Guardar por hecho cuántos éxitos sin ayuda hay y en qué días (`unaided`, `unaidedDays`; cuentan `fast` y `slow`, y una pista o respuesta mostrada los reinicia). Los datos antiguos se siembran desde `fast`. La pista del modo tablas sale a petición (botón «Ayuda») o, como respaldo, a los 30 s (`HINT_FALLBACK_MS`).
 2. Guardar el modo de respuesta (`choose` o `type`). Hoy el modo tablas siempre escribe.
 3. Guardar los últimos tiempos para calcular la mediana de la calibración.
 
