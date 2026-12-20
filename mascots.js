@@ -107,6 +107,66 @@ var MascotKit = (function () {
     return "mascots/" + normalizeMascot(id) + ".webp";
   }
 
+  // Looking at the cursor (desktop only): mascots/<id>-look.webp is a 3x3 sheet
+  // of head directions, in this order.
+  var LOOKS = [
+    "up-left",
+    "up",
+    "up-right",
+    "left",
+    "center",
+    "right",
+    "down-left",
+    "down",
+    "down-right",
+  ];
+  // Clockwise from the right, matching atan2 with y pointing down.
+  var CLOCKWISE = [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right",
+  ];
+  var SECTOR = (Math.PI * 2) / CLOCKWISE.length;
+  var HYSTERESIS = 0.12;
+  var DEAD_ZONE_PX = 70;
+
+  function wrapAngle(angle) {
+    return Math.atan2(Math.sin(angle), Math.cos(angle));
+  }
+
+  // Where to look, given the cursor's offset (dx, dy) from the mascot's
+  // centre. Near the centre it looks ahead; near the edge of the current
+  // sector it keeps looking the same way so the head does not flicker.
+  function directionFor(dx, dy, prev) {
+    if (Math.hypot(dx, dy) < DEAD_ZONE_PX) return "center";
+    var angle = Math.atan2(dy, dx);
+    var current = CLOCKWISE.indexOf(prev);
+    if (
+      current !== -1 &&
+      Math.abs(wrapAngle(angle - current * SECTOR)) < SECTOR / 2 + HYSTERESIS
+    ) {
+      return prev;
+    }
+    var sector =
+      (Math.round(angle / SECTOR) + CLOCKWISE.length) % CLOCKWISE.length;
+    return CLOCKWISE[sector];
+  }
+
+  function lookPosition(direction) {
+    var index = LOOKS.indexOf(direction);
+    if (index === -1) index = LOOKS.indexOf("center");
+    return (index % 3) * 50 + "% " + Math.floor(index / 3) * 50 + "%";
+  }
+
+  function lookUrl(id) {
+    return "mascots/" + normalizeMascot(id) + "-look.webp";
+  }
+
   return {
     MASCOTS: MASCOTS,
     DEFAULT_MASCOT: DEFAULT_MASCOT,
@@ -120,6 +180,9 @@ var MascotKit = (function () {
     nextPoke: nextPoke,
     cellPosition: cellPosition,
     sheetUrl: sheetUrl,
+    directionFor: directionFor,
+    lookPosition: lookPosition,
+    lookUrl: lookUrl,
   };
 })();
 

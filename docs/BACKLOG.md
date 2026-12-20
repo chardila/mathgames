@@ -318,10 +318,10 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-32 · Las mascotas no miran al cursor en un PC
 
-- **Estado:** `aceptado` (el usuario lo pidió y aprobó el diseño: solo con ratón, sin precaché; diseño en `docs/superpowers/specs/2026-12-20-mascotas-miran-al-cursor-design.md`).
-- **Dónde:** `mascots.js`, `showReaction`/`applyMascot` en `app.js`, `tools/build-mascots.sh`
-- **Qué pasa:** en escritorio la mascota está quieta; page-mascot trae una hoja de 9 direcciones que se descartó para tablets.
-- **A analizar:** cabeza que sigue al cursor solo con ratón; las reacciones tienen prioridad.
+- **Estado:** `hecho` (la cabeza sigue al cursor en 8 direcciones solo con ratón; hojas `mascots/<id>-look.webp` fuera del precaché; `directionFor`, `lookPosition`, `lookUrl` en `mascots.js` y `paintMascot`/`aimMascots` en `app.js`; diseño en `docs/superpowers/specs/2026-12-20-mascotas-miran-al-cursor-design.md`).
+- **Dónde:** `mascots.js`, `paintMascot`, `aimMascots`, `ensureLook` en `app.js`, `tools/build-mascots.sh`
+- **Qué pasaba:** en escritorio la mascota estaba quieta; page-mascot trae una hoja de 9 direcciones que se había descartado para tablets.
+- **Límites conocidos:** sin conexión, la hoja de direcciones solo está disponible si ya se usó con conexión (el service worker la guarda al primer uso); mientras no llega, la mascota mira al frente.
 
 ### Limitaciones de diseño heredadas
 

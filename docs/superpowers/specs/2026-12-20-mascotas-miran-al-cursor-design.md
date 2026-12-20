@@ -1,6 +1,6 @@
 # Mascotas que miran al cursor (H-32): diseño
 
-**Estado:** APROBADO (2026-12-20).
+**Estado:** IMPLEMENTADO (2026-12-20).
 **Fecha:** 2026-12-20. **Hallazgo:** H-32 en `docs/BACKLOG.md`. Amplía `2026-12-20-mascotas-que-reaccionan-design.md`.
 
 ## 1. Intención

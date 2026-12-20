@@ -34,6 +34,22 @@ const refs = [...html.matchAll(/(?:src|href)="([^"#?]+)"/g)]
 check(refs.length > 0, "index.html references local files");
 refs.forEach((r) => check(exists(r), "index.html reference is served: " + r));
 
+// The look sheets are not precached, but the app requests them with a mouse:
+// the site must still serve them (otherwise they would 404 in production).
+const looks = fs
+  .readdirSync(path.join(root, "mascots"))
+  .filter((f) => /-look\.webp$/.test(f));
+check(looks.length >= 21, "the repository has the look sheets");
+looks.forEach((f) =>
+  check(exists("mascots/" + f), "site serves the look sheet " + f),
+);
+check(
+  !precacheUrls(
+    fs.readFileSync(path.join(root, "service-worker.js"), "utf8"),
+  ).some((u) => u.includes("-look")),
+  "look sheets stay out of the precache",
+);
+
 // Planning notes, tests and tooling are not published.
 [
   "docs",
