@@ -1967,6 +1967,9 @@ function startApp() {
       .querySelector('[data-action="pause"]')
       .setAttribute("aria-label", t("paused"));
     if (state.run) updateMapProgressLabel();
+    if (els.introOverlay && !els.introOverlay.hidden) {
+      els.introTitle.textContent = t("intro_title", { n: intro.table });
+    }
     if (state.profile) {
       renderHomeGreeting();
       renderHomeCharacters();
@@ -3139,6 +3142,11 @@ function startApp() {
   }
   function playMelody(notes) {
     if (!state.settings.music) return;
+    playNotes(notes);
+  }
+  // A new tune cuts the one that is playing, on purpose, so they never mix.
+  // Only `sound` (checked by beep) applies: the victory tune uses this too.
+  function playNotes(notes) {
     stopMelody();
     var delay = 0;
     notes.forEach(function (note) {
@@ -3153,7 +3161,7 @@ function startApp() {
 
   // A short, cheerful tune when the goal is reached: the equipped one.
   function playVictoryMelody() {
-    playMelody(VICTORY_MELODIES[equipped().melody] || VICTORY_MELODIES.classic);
+    playNotes(VICTORY_MELODIES[equipped().melody] || VICTORY_MELODIES.classic);
   }
 
   /* ---------------- Table introduction song ---------------- */
@@ -3204,6 +3212,7 @@ function startApp() {
       table,
       fill,
       equipped().accessory,
+      true,
     );
     els.introOverlay.hidden = false;
     var done = els.introOverlay.querySelector('[data-action="intro-done"]');

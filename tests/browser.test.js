@@ -442,7 +442,12 @@ const server = http.createServer((request, response) => {
       await solve();
       await quit();
     }
-    await setProfileSettings({ choices: false, setbacks: false });
+    await setProfileSettings({
+      choices: false,
+      setbacks: false,
+      music: false,
+      sound: true,
+    });
     await start("mul", true);
     check(
       (await page.locator("#numpad .key").count()) === 12 &&
@@ -472,6 +477,20 @@ const server = http.createServer((request, response) => {
     check(
       (await page.locator("#sum-accuracy").textContent()) === "100%",
       "typed round completes",
+    );
+    // The victory tune needs only sound, not music (H-16).
+    await page.evaluate(() => {
+      window.__osc = 0;
+      const orig = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        window.__osc++;
+        return orig.apply(this, arguments);
+      };
+    });
+    await page.clock.runFor(3000);
+    check(
+      (await page.evaluate(() => window.__osc)) >= 3,
+      "victory tune plays with music off and sound on",
     );
     // wrong typed answer at station 5 with setbacks off: stays on 5, continue -> 6
     await page.locator('#screen-summary [data-action="go-menu"]').click();
@@ -1941,6 +1960,27 @@ const server = http.createServer((request, response) => {
       (await introPage.evaluate(() => window.__osc)) === 0 &&
         (await introNumber()) === "70",
       "without music the count still runs, silently",
+    );
+    await introDone();
+    // The introduction shows short characters at a useful size and follows the
+    // language (H-16).
+    await introPage.locator('.char-card[data-table="1"]').click();
+    check(
+      (await introPage
+        .locator("#intro-character .cb--empty")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().height)) >= 35,
+      "the table 1 character is not tiny in the introduction",
+    );
+    await introPage.evaluate(() => {
+      [...document.querySelectorAll("#settings-language-grid button")]
+        .find((b) => b.textContent.includes("English"))
+        .click();
+    });
+    check(
+      (await introPage.locator("#intro-title").textContent()) ===
+        "Meet the 1 times table",
+      "the introduction title follows the language",
     );
     await introDone();
     // Two tables to meet in one round: only one is introduced (H-16).
