@@ -9,7 +9,7 @@
 // Order in which the tables are introduced.
 var TABLE_ORDER = [1, 2, 5, 10, 3, 4, 9, 6, 7, 8];
 var FAST_MS = 3000;
-var HINT_DELAY_MS = 5000;
+var HINT_FALLBACK_MS = 30000;
 var ANSWER_DELAY_MS = 10000;
 var REVIEW_INTERVALS = [1, 3, 7, 14];
 var PROBE_FAILS_TO_INTRODUCE = 2;
@@ -83,8 +83,24 @@ function nonNegInt(value) {
     : 0;
 }
 
+// "2026-02-30" has the right shape but is not a day: round-trip through Date.
+function isRealDate(text) {
+  var parts = text.split("-");
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var d = Number(parts[2]);
+  var date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  );
+}
+
 function dateOrEmpty(value) {
-  return typeof value === "string" && DATE_RE.test(value) ? value : "";
+  return typeof value === "string" && DATE_RE.test(value) && isRealDate(value)
+    ? value
+    : "";
 }
 
 function isObject(value) {
@@ -97,6 +113,8 @@ function defaultFact() {
     seen: 0,
     fast: 0,
     fastDays: [],
+    unaided: 0,
+    unaidedDays: [],
     lastSeen: "",
     avgMs: 0,
     everMastered: false,
@@ -141,6 +159,22 @@ function normalizeFact(saved) {
     }
   }
   fact.fastDays = days.slice(-3);
+  // Successes without help, fast or slow. Saves from before H-29 lack them:
+  // every fast success was unaided, so they are seeded from `fast`.
+  if (saved.unaided === undefined && saved.unaidedDays === undefined) {
+    fact.unaided = fact.fast;
+    fact.unaidedDays = fact.fastDays.slice();
+  } else {
+    fact.unaided = nonNegInt(saved.unaided);
+    var uDays = [];
+    if (Array.isArray(saved.unaidedDays)) {
+      for (var u = 0; u < saved.unaidedDays.length; u++) {
+        var ud = dateOrEmpty(saved.unaidedDays[u]);
+        if (ud && uDays.indexOf(ud) === -1) uDays.push(ud);
+      }
+    }
+    fact.unaidedDays = uDays.slice(-3);
+  }
   fact.lastSeen = dateOrEmpty(saved.lastSeen);
   fact.avgMs = nonNegInt(saved.avgMs);
   fact.everMastered = saved.everMastered === true;
@@ -214,6 +248,7 @@ function isDue(fact, today) {
 function recordTablesAnswer(tables, item, outcome, elapsedMs, today, detail) {
   var next = JSON.parse(JSON.stringify(tables));
   var fact = next.facts[item.key];
+  if (!fact) return next; // unknown operation: nothing to record
   var due = isDue(fact, today);
   var wasMastered = fact.state === "mastered";
 
@@ -224,6 +259,15 @@ function recordTablesAnswer(tables, item, outcome, elapsedMs, today, detail) {
   fact.seen++;
   fact.lastSeen = today;
   if (fact.state === "new") fact.state = "practicing";
+
+  if (outcome === "fast" || outcome === "slow") {
+    fact.unaided++;
+    if (fact.unaidedDays.indexOf(today) === -1) fact.unaidedDays.push(today);
+    fact.unaidedDays = fact.unaidedDays.slice(-3);
+  } else {
+    fact.unaided = 0;
+    fact.unaidedDays = [];
+  }
 
   if (outcome === "fast") {
     fact.fast++;
@@ -432,10 +476,18 @@ function buildTablesRound(tables, today, total) {
     return facts[k].state === "practicing";
   });
   if (practicing.length < MAX_PRACTICING_FOR_NEW) {
+    // At most one table to present per round: facts of any other table not
+    // presented yet wait for a later round.
+    var introTable = 0;
     for (var n = 0; n < keys.length; n++) {
       if (newKeys.length >= NEW_PER_ROUND || room() < NEW_REPEATS) break;
       var nk = keys[n];
-      if (isUnseen(facts[nk]) && tables.probes[homeTable(nk)].introduce) {
+      var home = homeTable(nk);
+      if (isUnseen(facts[nk]) && tables.probes[home].introduce) {
+        if (tables.presented.indexOf(home) === -1) {
+          if (introTable && introTable !== home) continue;
+          introTable = home;
+        }
         newKeys.push(nk);
         count[nk] = NEW_REPEATS;
       }
@@ -716,7 +768,7 @@ function newlyMastered(before, after) {
 var TablesEngine = {
   TABLE_ORDER: TABLE_ORDER,
   FAST_MS: FAST_MS,
-  HINT_DELAY_MS: HINT_DELAY_MS,
+  HINT_FALLBACK_MS: HINT_FALLBACK_MS,
   ANSWER_DELAY_MS: ANSWER_DELAY_MS,
   REVIEW_INTERVALS: REVIEW_INTERVALS,
   PROBE_FAILS_TO_INTRODUCE: PROBE_FAILS_TO_INTRODUCE,

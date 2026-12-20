@@ -1,6 +1,6 @@
 {
   "id": "ar.addsub.facts_to_20",
-  "status": "draft",
+  "status": "approved",
   "type": "fact_set",
   "domain": "arithmetic",
   "subdomain": "add_sub_strategies",
@@ -31,14 +31,24 @@
   ],
   "prerequisites": [
     {
-      "anyOf": [
-        "ar.addsub.counting_on",
-        "ar.addsub.make_ten",
-        "ar.addsub.doubles_near_doubles"
-      ],
+      "anyOf": ["ar.addsub.make_ten", "ar.addsub.doubles_near_doubles"],
       "strength": "hard",
       "rationale": {
-        "es": "Basta una estrategia de razonamiento para empezar con los hechos."
+        "es": "Basta una estrategia de razonamiento (hacer diez o dobles) para empezar con los hechos; contar no basta."
+      }
+    },
+    {
+      "skill": "ar.addsub.counting_on",
+      "strength": "soft",
+      "rationale": {
+        "es": "Contar desde el mayor sirve para sumar 1, 2 y 3, pero no pasa de la fase de contar."
+      }
+    },
+    {
+      "skill": "ar.addsub.inverse_relation",
+      "strength": "soft",
+      "rationale": {
+        "es": "Restar como sumar al revés permite usar los hechos de suma para los de resta."
       }
     }
   ],
@@ -152,7 +162,7 @@
     },
     "fluency": {
       "minCorrectUnaided": 3,
-      "minDistinctDays": 3,
+      "minDistinctDays": 2,
       "timeMayRaiseButNeverLower": true
     },
     "retention": {

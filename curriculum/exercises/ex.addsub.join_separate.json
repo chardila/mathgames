@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.join_separate",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.join_separate"],
   "activityType": "story_problem",
   "representations": ["story_context", "objects"],

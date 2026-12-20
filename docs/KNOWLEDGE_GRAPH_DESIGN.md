@@ -99,27 +99,29 @@ Este diseño se apoya en que los trayectos de aprendizaje son **hipotéticos y n
 
 Gravedad: **E** = error (falla la prueba); **A** = aviso (se imprime); **E\*** = error solo si la habilidad no está en `draft`.
 
-| #   | Regla                                                                                                                  | Gravedad |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
-| V1  | Cada archivo cumple su esquema.                                                                                        | E        |
-| V2  | `id` único en todo el currículo; el nombre del archivo es `<id>.json`.                                                 | E        |
-| V3  | Toda referencia (`prerequisites`, `anyOf`, `related`, grupos, ejercicios, `probeExercises`) apunta a un id que existe. | E        |
-| V4  | Ningún nodo es su propio prerrequisito, ni aparece repetido en la misma lista.                                         | E        |
-| V5  | **El grafo de prerrequisitos (`hard` y `soft`, incluyendo los `anyOf`) no tiene ciclos.** El error imprime el camino.  | E        |
-| V6  | `extends` no tiene ciclos.                                                                                             | E        |
-| V7  | `alternative_to` es simétrica: si A lo declara, B también.                                                             | E        |
-| V8  | `domain` y `subdomain` existen y el dominio está en fase `active`.                                                     | E        |
-| V9  | Un nodo `approved` no depende de uno `draft` o `deprecated` con fuerza `hard`.                                         | E\*      |
-| V10 | `requires` solo menciona dimensiones que el prerrequisito define en `mastery`.                                         | E        |
-| V11 | Cada dimensión de `mastery` tiene al menos una evidencia de esa dimensión en `evidence`.                               | E        |
-| V12 | Cada `evidenceMap` de un ejercicio nombra un `evidence.id` que existe en la habilidad indicada.                        | E        |
-| V13 | Cada `errorTag`/`distractorErrors.misconception` existe en `misconceptions` de alguna habilidad del ejercicio.         | E        |
-| V14 | Cada habilidad no `deprecated` tiene al menos un ejercicio que le da evidencia de comprensión.                         | A (E\*)  |
-| V15 | Prerrequisitos redundantes (ya implicados por otro camino `hard`).                                                     | A        |
-| V16 | Habilidad sin prerrequisitos que no es una raíz declarada (conteo básico).                                             | A        |
-| V17 | `age.typical` de un prerrequisito `hard` es claramente posterior a la del dependiente.                                 | A        |
-| V18 | Dos entradas `anyOf` con el mismo conjunto, o `anyOf` con un miembro que es ancestro de otro.                          | A        |
-| V19 | Texto: `es` y `en` presentes donde el esquema los exige; nombres y descripciones distintos de vacío.                   | E        |
+| #   | Regla                                                                                                                                                                                                                                               | Gravedad |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| V1  | Cada archivo cumple su esquema.                                                                                                                                                                                                                     | E        |
+| V2  | `id` único en todo el currículo; el nombre del archivo es `<id>.json`.                                                                                                                                                                              | E        |
+| V3  | Toda referencia (`prerequisites`, `anyOf`, `related`, grupos, ejercicios, `probeExercises`) apunta a un id que existe.                                                                                                                              | E        |
+| V4  | Ningún nodo es su propio prerrequisito, ni aparece repetido en la misma lista.                                                                                                                                                                      | E        |
+| V5  | **El grafo de prerrequisitos (`hard` y `soft`, incluyendo los `anyOf`) no tiene ciclos.** El error imprime el camino.                                                                                                                               | E        |
+| V6  | `extends` no tiene ciclos.                                                                                                                                                                                                                          | E        |
+| V7  | `alternative_to` es simétrica: si A lo declara, B también.                                                                                                                                                                                          | E        |
+| V8  | `domain` y `subdomain` existen y el dominio está en fase `active`.                                                                                                                                                                                  | E        |
+| V9  | Un nodo `approved` no depende de uno `draft` o `deprecated` con fuerza `hard`.                                                                                                                                                                      | E\*      |
+| V10 | `requires` solo menciona dimensiones que el prerrequisito define en `mastery`.                                                                                                                                                                      | E        |
+| V11 | Cada dimensión de `mastery` tiene al menos una evidencia de esa dimensión en `evidence`.                                                                                                                                                            | E        |
+| V12 | Cada `evidenceMap` de un ejercicio nombra un `evidence.id` que existe en la habilidad indicada.                                                                                                                                                     | E        |
+| V13 | Cada `errorTag`/`distractorErrors.misconception` existe en `misconceptions` de alguna habilidad del ejercicio.                                                                                                                                      | E        |
+| V14 | Cada habilidad no `deprecated` tiene al menos un ejercicio que le da evidencia de comprensión.                                                                                                                                                      | A (E\*)  |
+| V15 | Prerrequisitos redundantes (ya implicados por otro camino `hard`).                                                                                                                                                                                  | A        |
+| V16 | Habilidad sin prerrequisitos que no es una raíz declarada (conteo básico).                                                                                                                                                                          | A        |
+| V17 | `age.typical` de un prerrequisito `hard` es claramente posterior a la del dependiente.                                                                                                                                                              | A        |
+| V18 | Dos entradas `anyOf` con el mismo conjunto, o `anyOf` con un miembro que es ancestro de otro.                                                                                                                                                       | A        |
+| V19 | Un ejercicio sonda de un criterio da evidencia de la dimensión que sondea (aviso en `draft`, error en `approved`). El campo opcional `followUp` del ejercicio es una segunda pregunta corta, de cómo o por qué, que aporta la evidencia conceptual. | W/E      |
+| V20 | Un `fact_set` de multiplicar declara `factSet` y `coverage` coherentes: `coverage` solo en `fluency` y con `factSet`; sin repeticiones; `minTables` ≤ número de tablas; las `homeTables` de todos suman `TABLE_ORDER` de `tables.js` sin solaparse. | E        |
+| V19 | Texto: `es` y `en` presentes donde el esquema los exige; nombres y descripciones distintos de vacío.                                                                                                                                                | E        |
 
 **Detección de ciclos (V5, V6).** Búsqueda en profundidad con tres colores (sin visitar, en la pila, terminado). Si se alcanza un nodo «en la pila», se devuelve el tramo de la pila como camino. Coste lineal en nodos y aristas. Un ciclo inyectado a propósito en el prototipo dio:
 
@@ -189,7 +191,7 @@ Mini-grafo de **13 nodos con ids ilustrativos** (la mayoría no son archivos tod
 | Pieza                     | Contenido                                                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `buildGraph(files)`       | Recibe los objetos JSON ya leídos y devuelve el grafo con índices (`byId`, `dependents`, profundidad). Sin `fetch` ni `localStorage`. |
-| `validateGraph(graph)`    | Aplica V1–V19 y devuelve `{errors, warnings}`.                                                                                        |
+| `validateGraph(graph)`    | Aplica V1–V20 y devuelve `{errors, warnings}`.                                                                                        |
 | Consultas de §8           | Funciones puras que reciben `known`.                                                                                                  |
 | Cargador (en otro módulo) | Lee `curriculum/index.json` con `fetch` y llama a `buildGraph`. Es lo único que depende del navegador.                                |
 
@@ -211,7 +213,7 @@ Mini-grafo de **13 nodos con ids ilustrativos** (la mayoría no son archivos tod
 
 ## 11. Consecuencias de las decisiones ya tomadas
 
-- **D7 (regla D):** `requires: ["fluency"]` significa nivel `derivable`; nunca `recalled`.
+- **D7 (regla D):** `requires: ["fluency"]` significa nivel `derivable`; nunca `recalled`. Sobre un `fact_set` con `coverage` se cumple cuando la cobertura se cumple, y una vez cumplida se mantiene (H-28).
 - **Q5 (columnas al final, decidido hoy):** la multiplicación en columnas se modela como habilidad `ar.mul.column_algorithm` con prerrequisitos `hard` en las estrategias de partir y duplicar y en el valor posicional, y se pone como destino de una ruta `path` («hacia el algoritmo»). No se recomienda antes de que esos nodos estén demostrados. Esta decisión se conserva aunque el padre quiera practicar las columnas antes: el padre puede pedirla («probar») sin que el grafo la proponga sola.
 - **D6 (profundizar antes de acelerar):** la inferencia hacia atrás solo acelera tras transferencia en más de una representación (§8).
 

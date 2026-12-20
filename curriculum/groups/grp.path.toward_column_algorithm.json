@@ -1,6 +1,6 @@
 {
   "id": "grp.path.toward_column_algorithm",
-  "status": "draft",
+  "status": "approved",
   "kind": "path",
   "name": {
     "es": "Hacia la multiplicación en columnas",
@@ -14,6 +14,7 @@
     "ar.mul.derive_by_partitioning",
     "ns.pv.tens_and_ones",
     "ns.pv.equivalent_groupings",
+    "ns.pv.hundreds",
     "ar.mul.multiples_of_ten",
     "ar.mul.area_model",
     "ar.mul.column_algorithm"

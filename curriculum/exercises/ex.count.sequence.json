@@ -1,17 +1,21 @@
 {
   "id": "ex.count.sequence",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.sequence"],
   "activityType": "count_and_tell",
   "representations": ["words", "numeral_symbol"],
   "prompt": {
-    "es": "Cuenta con el loro hasta donde llegue el tesoro.",
-    "en": "Count with the parrot up to the treasure."
+    "es": "Cuenta con el loro desde 17 hasta donde llegue el tesoro.",
+    "en": "Count with the parrot from 17 up to where the treasure is."
   },
   "parameters": {
     "limit": {
       "min": 10,
       "max": 100
+    },
+    "start": {
+      "min": 2,
+      "max": 90
     }
   },
   "responses": ["type_number"],
@@ -25,6 +29,10 @@
     {
       "skill": "ns.count.sequence",
       "evidence": "e_conc"
+    },
+    {
+      "skill": "ns.count.sequence",
+      "evidence": "e_proc"
     }
   ]
 }

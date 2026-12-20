@@ -1,6 +1,6 @@
 {
   "id": "ar.div.grouping",
-  "status": "draft",
+  "status": "approved",
   "type": "concept",
   "domain": "arithmetic",
   "subdomain": "div_foundations",
@@ -9,8 +9,8 @@
     "en": "How many groups fit"
   },
   "description": {
-    "es": "Saber cuántos grupos de un tamaño dado se pueden formar con una cantidad y cuánto sobra.",
-    "en": "Knowing how many groups of a given size can be made from a quantity and how much is left over."
+    "es": "Saber cuántos grupos de un tamaño dado se pueden formar con una cantidad.",
+    "en": "Knowing how many groups of a given size can be made from a quantity."
   },
   "age": {
     "typical": [7, 9]
@@ -25,7 +25,7 @@
     {
       "id": "o2",
       "text": {
-        "es": "Explicar el sobrante."
+        "es": "Explicar cuántos grupos caben y por qué."
       }
     }
   ],

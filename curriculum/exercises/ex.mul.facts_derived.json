@@ -1,12 +1,16 @@
 {
   "id": "ex.mul.facts_derived",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.facts_derived"],
   "activityType": "fact_practice",
   "representations": ["array", "equation"],
   "prompt": {
     "es": "¿Cuánto es 7 × 8?",
     "en": "How much is 7 × 8?"
+  },
+  "followUp": {
+    "es": "¿Cómo lo sacaste? Cuéntame los pasos.",
+    "en": "How did you get it? Tell me the steps."
   },
   "parameters": {
     "a": {
@@ -18,7 +22,7 @@
       "max": 9
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "tell_parent"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.facts_derived",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.facts_derived",
+      "evidence": "e_conc"
     }
   ]
 }

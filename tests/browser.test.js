@@ -125,12 +125,10 @@ const server = http.createServer((request, response) => {
         () => document.documentElement.scrollWidth <= window.innerWidth,
       );
     await page.goto(url);
-    await page
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await page.locator('#language-grid [data-lang="es"]').click();
     await page.evaluate(() => {
       localStorage.removeItem("ms_profiles");
+      localStorage.removeItem("ms_migrated"); // as before the upgrade
       localStorage.setItem(
         "ms_settings",
         JSON.stringify({
@@ -221,6 +219,18 @@ const server = http.createServer((request, response) => {
           .evaluate((el) => el.classList.contains("is-active"))),
       "gate rejects wrong answer",
     );
+    // Escape closes the gate and gives the focus back (H-19)
+    await page.locator("#gate-input").press("Escape");
+    check(
+      (await page.locator("#parent-gate").isHidden()) &&
+        (await page.evaluate(
+          () =>
+            document.activeElement.getAttribute("data-action") ===
+            "open-parents",
+        )),
+      "Escape closes the gate and returns the focus",
+    );
+    await page.locator('[data-action="open-parents"]').click();
     await passGate(); // -> #screen-parents active
     check(
       (await isActive("#screen-parents")) &&
@@ -235,21 +245,35 @@ const server = http.createServer((request, response) => {
     );
     await page.locator('[data-action="back-parents"]').click();
     check(await isActive("#screen-parents"), "back to parents without gate");
-    await page
-      .locator("#settings-language-grid button")
-      .filter({ hasText: "English" })
-      .click();
+    await page.locator('#settings-language-grid [data-lang="en"]').click();
     check(
       (await page.locator("html").getAttribute("lang")) === "en",
       "language navigation",
     );
-    await page
-      .locator("#settings-language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    check(
+      (await page.locator("#chest").getAttribute("aria-label")) ===
+        "Open the chest" &&
+        (await page.locator("#powerups").getAttribute("aria-label")) ===
+          "Power-ups" &&
+        (await page.locator("#game-streak-chip").getAttribute("title")) ===
+          "Streak" &&
+        (await page.locator("#game-timer-chip").getAttribute("title")) ===
+          "Time",
+      "static accessible names follow the language",
+    );
+    check(
+      (await page.locator("#hint").getAttribute("aria-live")) === "polite" &&
+        (await page.locator("#numpad .key[data-key]").count()) === 12,
+      "hint is announced and numpad keys have stable attributes",
+    );
+    await page.locator('#settings-language-grid [data-lang="es"]').click();
     // add + rename + avatar
     await page.locator('[data-action="add-profile"]').click();
     await page.locator("#edit-name").fill("Ana");
+    check(
+      (await store()).profiles.some((p) => p.name === "Ana"),
+      "the name is saved while typing",
+    );
     await page.locator("#edit-name").blur();
     await page.locator('#edit-avatars [data-avatar="🐼"]').click();
     await page
@@ -297,7 +321,15 @@ const server = http.createServer((request, response) => {
       (await saved()).coins < oldCoins && (await saved()).inventory.joker === 3,
       "shop purchase",
     );
-    await page.locator(".buddy-card").filter({ hasText: "Zorro" }).click();
+    check(
+      (await page
+        .locator(".buddy-card")
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontFamily)) ===
+        (await page.evaluate(() => getComputedStyle(document.body).fontFamily)),
+      "buddy cards use the app font",
+    );
+    await page.locator('.buddy-card[data-buddy="fox"]').click();
     check((await saved()).buddy === "fox", "buddy purchase and equip");
     await page.locator('[data-action="close-shop"]').click();
 
@@ -367,9 +399,8 @@ const server = http.createServer((request, response) => {
       );
       const total = quick ? 10 : 25;
       check(
-        (await page.locator("#map-progress").textContent()).includes(
-          " de " + total,
-        ),
+        (await page.locator("#map-progress").getAttribute("data-total")) ===
+          String(total),
         "round length",
       );
       const counts = { add: 0, sub: 0, mul: 0, div: 0 };
@@ -406,6 +437,12 @@ const server = http.createServer((request, response) => {
         await page.locator("#treasure-reveal").isVisible(),
         "treasure reveal",
       );
+      check(
+        /^1 (of|de) 50 /.test(
+          await page.locator("#treasure-reveal .treasure-count").textContent(),
+        ),
+        "treasure count ignores the orphan id",
+      );
     }
     check(
       (await saved()).collection.includes("existing-treasure"),
@@ -414,6 +451,13 @@ const server = http.createServer((request, response) => {
     check(
       (await saved()).badges.includes("first_treasure"),
       "old badge retained",
+    );
+    check(
+      (await page.locator("#sum-streak-tile").isVisible()) &&
+        (await page
+          .locator("#game-streak-chip")
+          .evaluate((el) => getComputedStyle(el).display)) !== "none",
+      "classic round keeps the streak tile and chip",
     );
     await page.locator('#screen-summary [data-action="go-menu"]').click();
     for (const factor of [1, 10]) {
@@ -435,34 +479,73 @@ const server = http.createServer((request, response) => {
       await solve();
       await quit();
     }
-    await setProfileSettings({ choices: false, setbacks: false });
+    await setProfileSettings({
+      choices: false,
+      setbacks: false,
+      music: false,
+      sound: true,
+    });
     await start("mul", true);
     check(
       (await page.locator("#numpad .key").count()) === 12 &&
         !(await page.locator("#choices").isVisible()),
       "typing mode",
     );
-    for (let i = 0; i < 10; i++) {
-      // half with on-screen keys + Check, half with keyboard digits + Enter
-      const q = await current();
-      if (i % 2) {
-        await page.keyboard.type(String(q.answer));
-        await page.keyboard.press("Enter");
-      } else {
-        for (const d of String(q.answer))
-          await page
-            .locator("#numpad .key", { hasText: new RegExp("^" + d + "$") })
-            .click();
-        await page.locator('[data-action="check"]').click();
+    check(
+      (await page.locator('#powerups [data-powerup="joker"]').count()) === 1 &&
+        (await page.locator('#powerups [data-powerup="fifty"]').count()) === 0,
+      "no 50:50 button when typing",
+    );
+    const typedRound = async () => {
+      for (let i = 0; i < 10; i++) {
+        // half with on-screen keys + Check, half with keyboard digits + Enter
+        const q = await current();
+        if (i % 2) {
+          await page.keyboard.type(String(q.answer));
+          await page.keyboard.press("Enter");
+        } else {
+          for (const d of String(q.answer))
+            await page
+              .locator("#numpad .key", { hasText: new RegExp("^" + d + "$") })
+              .click();
+          await page.locator('[data-action="check"]').click();
+        }
+        await page.clock.runFor(800);
       }
-      await page.clock.runFor(800);
-    }
+    };
+    await typedRound();
     check(
       (await page.locator("#sum-accuracy").textContent()) === "100%",
       "typed round completes",
     );
-    // wrong typed answer at station 5 with setbacks off: stays on 5, continue -> 6
+    // The victory tune needs only sound, not music (H-16).
+    await page.evaluate(() => {
+      window.__osc = 0;
+      const orig = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        window.__osc++;
+        return orig.apply(this, arguments);
+      };
+    });
+    await page.clock.runFor(3000);
+    check(
+      (await page.evaluate(() => window.__osc)) >= 3,
+      "victory tune plays with music off and sound on",
+    );
+    // leaving the summary mid-tune silences it (H-22)
     await page.locator('#screen-summary [data-action="go-menu"]').click();
+    await start("mul", true);
+    await typedRound();
+    await page.evaluate(() => {
+      window.__osc = 0;
+    });
+    await page.locator('#screen-summary [data-action="go-menu"]').click();
+    await page.clock.runFor(3000);
+    check(
+      (await page.evaluate(() => window.__osc)) === 0,
+      "the victory tune stops when leaving the summary",
+    );
+    // wrong typed answer at station 5 with setbacks off: stays on 5, continue -> 6
     await start("mul", true);
     for (let i = 0; i < 4; i++) {
       const q = await current();
@@ -520,9 +603,8 @@ const server = http.createServer((request, response) => {
       .first()
       .click();
     check(
-      (await page.locator("#map-progress").textContent()).includes(
-        "Estación 2",
-      ),
+      (await page.locator("#map-progress").getAttribute("data-station")) ===
+        "2",
       "three-station setback",
     );
     check(
@@ -541,13 +623,12 @@ const server = http.createServer((request, response) => {
     );
     await page.locator(".choice--continue").click();
     check(
-      (await page.locator("#map-progress").textContent()).includes(
-        "Estación 3",
-      ),
+      (await page.locator("#map-progress").getAttribute("data-station")) ===
+        "3",
       "continue after explanation",
     );
     for (let i = 0; i < 2; i++) await solve();
-    await page.locator('.powerup[aria-label^="Escudo"]').click();
+    await page.locator('.powerup[data-powerup="shield"]').click();
     const beforeShield = await page.locator("#map-progress").textContent();
     const shieldQ = await current();
     await page
@@ -561,7 +642,7 @@ const server = http.createServer((request, response) => {
     );
     await page.locator(".choice--continue").click();
     const beforeJoker = (await saved()).learning.div.attempts;
-    await page.locator('.powerup[aria-label^="Comodín"]').click();
+    await page.locator('.powerup[data-powerup="joker"]').click();
     await page.clock.runFor(800);
     check(
       (await saved()).learning.div.attempts === beforeJoker,
@@ -612,7 +693,7 @@ const server = http.createServer((request, response) => {
     await start("mul", false, "hard", true);
     let initialTime = Number(await page.locator("#timer-num").textContent());
     check(initialTime >= 6 && initialTime <= 20, "actual multiplication timer");
-    await page.locator('.powerup[aria-label^="50:50"]').click();
+    await page.locator('.powerup[data-powerup="fifty"]').click();
     check((await page.locator("#choices .is-faded").count()) === 2, "50:50");
     const starsBefore = (await saved()).stars;
     await page.locator(".powerup--star").click();
@@ -623,7 +704,7 @@ const server = http.createServer((request, response) => {
         initialTime + 10,
       "star extra time",
     );
-    await page.locator('.powerup[aria-label^="Tiempo extra"]').click();
+    await page.locator('.powerup[data-powerup="time"]').click();
     await page.clock.runFor(100);
     check(
       Number(await page.locator("#timer-num").textContent()) ===
@@ -641,6 +722,10 @@ const server = http.createServer((request, response) => {
     );
     await page.clock.runFor(40000);
     check(await page.locator("#hint").isVisible(), "timeout shows solution");
+    check(
+      !(await page.locator('[data-action="tables-help"]').isVisible()),
+      "no help button in the classic round",
+    );
     await quit();
     // Cancel a pending task transition when navigating away immediately.
     await start("add", true);
@@ -827,16 +912,24 @@ const server = http.createServer((request, response) => {
           "fast attempt recorded without errors",
         );
       }
-      // 2) silence: no hint before 5 s, hint at 5 s with a×b blocks
+      // 2) silence: no hint at 5 s or 29.9 s, the fallback hint at 30 s
       q = await current();
-      await page.clock.runFor(4900);
-      check(!(await page.locator("#hint").isVisible()), "no hint before 5 s");
+      check(
+        (await page.locator('[data-action="tables-help"]').isVisible()) &&
+          (await hintStage()) === "ask",
+        "help button visible in the ask stage",
+      );
+      await page.clock.runFor(5100);
+      check(!(await page.locator("#hint").isVisible()), "no hint at 5 s");
+      await page.clock.runFor(24800);
+      check(!(await page.locator("#hint").isVisible()), "no hint at 29.9 s");
       await page.clock.runFor(200);
       check(
         (await page.locator("#hint").isVisible()) &&
           (await hintStage()) === "hint" &&
-          (await page.locator("#hint .block").count()) === q.answer,
-        "hint blocks at 5 s",
+          (await page.locator("#hint .block").count()) === q.answer &&
+          !(await page.locator('[data-action="tables-help"]').isVisible()),
+        "fallback hint blocks at 30 s, help button gone",
       );
       // pausing during the 10 s wait freezes it
       await page.clock.runFor(4000);
@@ -908,11 +1001,11 @@ const server = http.createServer((request, response) => {
       check((await current()).text === q.text, "no auto-submit");
       await page.locator('[data-action="check"]').click();
       await page.clock.runFor(800);
-      // 5) pause freezes the 5 s wait and is not counted as slowness
+      // 5) pause freezes the 30 s wait and is not counted as slowness
       q = await current();
       await page.clock.runFor(1000);
       await page.locator('[data-action="pause"]').click();
-      await page.clock.runFor(20000);
+      await page.clock.runFor(40000);
       await page.locator('[data-action="resume"]').click();
       check(
         !(await page.locator("#hint").isVisible()),
@@ -952,7 +1045,105 @@ const server = http.createServer((request, response) => {
         "no stray timers after quit",
       );
       await quit();
+      // 6b) help on request, and the 30 s wait frozen by a pause (H-29)
+      await page.locator('[data-action="start-tables"]').click();
+      q = await current();
+      await page.clock.runFor(25000);
+      await page.locator('[data-action="pause"]').click();
+      await page.clock.runFor(20000);
+      await page.locator('[data-action="resume"]').click();
+      await page.clock.runFor(4000);
+      check(
+        !(await page.locator("#hint").isVisible()),
+        "25 s + pause + 4 s: still no hint",
+      );
+      await page.clock.runFor(1500);
+      check(
+        (await page.locator("#hint").isVisible()) &&
+          (await hintStage()) === "hint",
+        "fallback hint comes after the paused wait",
+      );
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      // 2b) the help button and a slow unaided success (H-29)
+      q = await current();
+      await page.locator('[data-action="tables-help"]').click();
+      check(
+        (await hintStage()) === "hint" &&
+          (await page.locator("#hint .block").count()) === q.answer &&
+          !(await page.locator('[data-action="tables-help"]').isVisible()),
+        "help button shows the hint and hides itself",
+      );
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      {
+        const helped = await fact(factOf(q));
+        check(
+          helped.recent.slice(-1)[0].outcome === "hint" && helped.unaided === 0,
+          "asked-for hint counts as hint, not unaided",
+        );
+      }
+      q = await current();
+      const answerText = String(q.answer);
+      await page.keyboard.type(answerText.slice(0, 1));
+      await page.locator('[data-action="tables-help"]').click();
+      check(
+        (await hintStage()) === "hint" &&
+          (await page.locator("#answer-display").textContent()).trim() ===
+            answerText.slice(0, 1),
+        "help keeps the digits already typed",
+      );
+      await pressAnswer(answerText.slice(1));
+      await page.clock.runFor(800);
+      q = await current();
+      const unaidedBefore = (await fact(factOf(q))).unaided;
+      const fastBeforeSlow = (await fact(factOf(q))).fast;
+      await page.clock.runFor(8000);
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      {
+        const slowOne = await fact(factOf(q));
+        check(
+          slowOne.recent.slice(-1)[0].outcome === "slow" &&
+            slowOne.unaided === unaidedBefore + 1 &&
+            slowOne.fast === fastBeforeSlow,
+          "slow unaided success counts as unaided, not fast",
+        );
+      }
+      await quit();
+      // 6c) hiding the page pauses the round: a stage wait never runs on its
+      // own while the tablet is put down (H-22)
+      await page.locator('[data-action="start-tables"]').click();
+      await page.clock.runFor(20000);
+      await page.evaluate(() => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => true,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await page.clock.runFor(60000);
+      check(
+        (await page.locator("#pause-overlay").isVisible()) &&
+          !(await page.locator("#hint").isVisible()),
+        "a hidden page pauses the tables round",
+      );
+      await page.evaluate(() => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => false,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await page.locator('[data-action="resume"]').click();
+      await page.clock.runFor(9000);
+      check(
+        !(await page.locator("#hint").isVisible()),
+        "20 s + 9 s awake is still before the 30 s hint",
+      );
+      await quit();
       // 7) a full round: never moves back, summary shows progress not accuracy
+      const beforeRound = await saved();
       await page.locator('[data-action="start-tables"]').click();
       let lastStation = 0;
       let neverBack = true;
@@ -961,7 +1152,15 @@ const server = http.createServer((request, response) => {
         if (s < lastStation) neverBack = false;
         lastStation = s;
         const n = await current();
-        if (i % 4 === 1) await page.clock.runFor(5100);
+        if (i === 7) {
+          check(
+            !(await page.locator("#combo-tag").isVisible()) &&
+              !(await page.locator("#game-streak-chip").isVisible()),
+            "tables: no combo tag and no streak chip",
+          );
+        }
+        if (i % 4 === 1)
+          await page.locator('[data-action="tables-help"]').click();
         if (i % 2) await pressAnswer(n.answer);
         else await typeAnswer(n.answer);
         await page.clock.runFor(800);
@@ -978,16 +1177,37 @@ const server = http.createServer((request, response) => {
           (await page.locator("#sum-progress-line").isVisible()),
         "tables summary",
       );
+      {
+        const afterRound = await saved();
+        const pressure = ["streak5", "streak10", "combo_master", "speedy"];
+        check(
+          pressure.every((id) => !afterRound.badges.includes(id)) &&
+            !afterRound.badges.includes("perfect") &&
+            afterRound.bestStreak === beforeRound.bestStreak &&
+            (afterRound.bestCombo || 0) === (beforeRound.bestCombo || 0) &&
+            (afterRound.blitzWins || 0) === (beforeRound.blitzWins || 0),
+          "tables round leaves no streak, combo or speed record",
+        );
+        check(
+          !(await page.locator("#sum-streak-tile").isVisible()),
+          "tables summary hides the streak tile",
+        );
+      }
       // 8) phone width, with the hint blocks on screen
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('[data-action="play-again"]').click();
+      check(
+        (await page.locator("#game-streak").textContent()) === "0" &&
+          (await page.locator("#game-coins").textContent()) === "0",
+        "counters restart with the round",
+      );
       check(
         (await isActive("#screen-game")) &&
           (await page.locator("#numpad .key").count()) === 12 &&
           (await noOverflow()),
         "tables game fits 390 px",
       );
-      await page.clock.runFor(5100);
+      await page.locator('[data-action="tables-help"]').click();
       check(
         (await page.locator("#hint .block").count()) > 0 &&
           (await noOverflow()),
@@ -1111,7 +1331,7 @@ const server = http.createServer((request, response) => {
       await tabletStage("ask");
       check(await fitsViewport(), "10 × 10 ask stage fits 390 × 844");
       const phoneAsk = await loopRects();
-      await page.clock.runFor(5100);
+      await page.locator('[data-action="tables-help"]').click();
       check(
         (await page.locator("#hint .block").count()) === 100 &&
           (await noOverflow()) &&
@@ -1186,7 +1406,7 @@ const server = http.createServer((request, response) => {
       }
       check((await station()) === 5, "setbacks: four stations answered");
       q = await current();
-      await page.clock.runFor(15100);
+      await page.clock.runFor(40100);
       check(
         (await hintStage()) === "answer" &&
           (await station()) === 2 &&
@@ -1209,7 +1429,22 @@ const server = http.createServer((request, response) => {
       );
       check((await seenTotal()) > 10, "setbacks round asked more than 10");
       await page.locator('#screen-summary [data-action="go-menu"]').click();
-      // 11) visible timer: ring and chip; time up only shows the answer
+      // 10b) setbacks cannot keep a round going forever (H-14): after two
+      // extra chunks the answer stage stops sending her back
+      await seedLeo({ setbacks: true });
+      let stations = 0;
+      for (let i = 0; i < 80 && (await isActive("#screen-game")); i++) {
+        await page.clock.runFor(40100);
+        await pressAnswer((await current()).answer);
+        await page.clock.runFor(800);
+        stations++;
+      }
+      check(
+        (await isActive("#screen-summary")) && stations <= 40,
+        "a round that always needs the answer still ends",
+      );
+      await page.locator('#screen-summary [data-action="go-menu"]').click();
+      // 11) visible timer: ring and chip; time up shows the hint first
       await seedLeo({ timer: true });
       check(
         (await page.locator("#timer-ring").isVisible()) &&
@@ -1222,6 +1457,13 @@ const server = http.createServer((request, response) => {
       const budget = Number(await page.locator("#timer-num").textContent());
       await page.clock.runFor(budget * 1000 + 200);
       check(
+        (await hintStage()) === "hint" &&
+          (await page.locator("#hint .block").count()) === q.answer &&
+          !(await page.locator("#timer-ring").isVisible()),
+        "time up: the hint comes first and the ring stops (H-14)",
+      );
+      await page.clock.runFor(10100);
+      check(
         (await hintStage()) === "answer" &&
           (await page.locator("#hint .hint-answer").count()) === 1 &&
           (await page.locator("#hint .hint-answer").textContent()).includes(
@@ -1230,7 +1472,7 @@ const server = http.createServer((request, response) => {
           (await page.locator("#feedback").textContent()) === "" &&
           (await station()) === 1 &&
           !(await page.locator("#timer-ring").isVisible()),
-        "time up: answer stage only, ring stops",
+        "then the answer, with no miss recorded",
       );
       // pausing in the answer stage does not restart the ring
       await page.locator('[data-action="pause"]').click();
@@ -1260,6 +1502,10 @@ const server = http.createServer((request, response) => {
       check(
         (await fact(factOf(q))).fast === fastWas + 1,
         "timer on: quick answer still fast",
+      );
+      check(
+        (await page.locator("#game-coins").textContent()) === "1",
+        "timer on in tables: no time bonus",
       );
       await quit();
       await page.clock.resume();
@@ -1297,14 +1543,220 @@ const server = http.createServer((request, response) => {
     );
     check(errors.length === 0, "no browser errors: " + errors.join("; "));
     await context.close();
+    // A damaged profile store is kept aside and never replaced by old data
+    // (H-21).
+    {
+      const damagedContext = await browser.newContext();
+      const damagedPage = await damagedContext.newPage();
+      await damagedPage.goto(url);
+      await damagedPage.evaluate(() => {
+        localStorage.setItem("ms_progress", JSON.stringify({ coins: 77 }));
+        localStorage.setItem("ms_profiles", "{broken");
+        localStorage.setItem("ms_migrated", "1");
+      });
+      await damagedPage.reload();
+      const kept = await damagedPage.evaluate(() => ({
+        corrupt: localStorage.getItem("ms_profiles_corrupt"),
+        coins: JSON.parse(localStorage.getItem("ms_profiles")).profiles[0]
+          .progress.coins,
+      }));
+      check(
+        kept.corrupt === "{broken" && kept.coins === 0,
+        "a damaged store is saved aside and old progress does not come back",
+      );
+      await damagedContext.close();
+    }
+    // Two tabs of the same app: a change in one reloads the other (H-21).
+    {
+      const sharedContext = await browser.newContext();
+      const tabA = await sharedContext.newPage();
+      const tabB = await sharedContext.newPage();
+      await tabA.goto(url);
+      await tabA.locator('#language-grid [data-lang="es"]').click();
+      await tabB.goto(url);
+      await tabA.evaluate(() => {
+        window.__same = true;
+      });
+      await tabB.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].name = "Otra";
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await tabA.waitForFunction(() => window.__same !== true, null, {
+        timeout: 5000,
+      });
+      check(
+        (
+          await tabA.locator("#profile-grid .profile-btn").first().textContent()
+        ).includes("Otra"),
+        "another tab's change reaches this one",
+      );
+      await sharedContext.close();
+    }
+    // A change made in another tab during a round survives this tab's saves
+    // (review of PR 7).
+    {
+      const midContext = await browser.newContext();
+      const midA = await midContext.newPage();
+      const midB = await midContext.newPage();
+      await midA.goto(url);
+      await midA.locator('#language-grid [data-lang="es"]').click();
+      await midB.goto(url);
+      await pickProfile("Jugador 1", midA);
+      await midA.locator('[data-action="start-tables"]').click();
+      await midB.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].name = "Cambio ajeno";
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await midA.waitForTimeout(300);
+      const q = (await midA.locator("#game-question").textContent())
+        .match(/\d+/g)
+        .map(Number);
+      for (const d of String(q[0] * q[1]))
+        await midA.locator('#numpad [data-key="' + d + '"]').click();
+      await midA.locator('[data-action="check"]').click();
+      await midA.waitForTimeout(500);
+      const merged = await midA.evaluate((q) => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        const key = Math.min(...q) + "-" + Math.max(...q);
+        return {
+          name: s.profiles[0].name,
+          seen: s.profiles[0].tables.facts[key].seen,
+        };
+      }, q);
+      check(
+        merged.name === "Cambio ajeno" && merged.seen === 1,
+        "a change from another tab survives saves made during a round",
+      );
+      await midContext.close();
+    }
+    // A restore that cannot be written says so and does not reload.
+    {
+      const failContext = await browser.newContext();
+      const failPage = await failContext.newPage();
+      await failPage.goto(url);
+      await failPage.locator('#language-grid [data-lang="es"]').click();
+      await openParents(failPage);
+      const good = await failPage.evaluate(() =>
+        localStorage.getItem("ms_profiles"),
+      );
+      await failPage.evaluate(() => {
+        window.__reloaded = true;
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k) {
+          if (k === "ms_profiles") throw new Error("quota");
+          return real.apply(this, arguments);
+        };
+      });
+      failPage.once("dialog", (dialog) => dialog.accept());
+      await failPage.setInputFiles("#backup-file", {
+        name: "buena.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(good),
+      });
+      await failPage.waitForFunction(
+        () => document.getElementById("backup-status").textContent !== "",
+      );
+      check(
+        (await failPage.evaluate(() => window.__reloaded)) === true &&
+          (await failPage.locator("#backup-status").textContent()).includes(
+            "No se pudo",
+          ),
+        "a restore that cannot be written warns and does not reload",
+      );
+      await failContext.close();
+    }
+    // A damaged store whose copy cannot be kept is not overwritten.
+    {
+      const fullContext = await browser.newContext();
+      const fullPage = await fullContext.newPage();
+      await fullPage.addInitScript(() => {
+        if (sessionStorage.getItem("armed")) return;
+        sessionStorage.setItem("armed", "1");
+        localStorage.setItem("ms_profiles", "{broken");
+        localStorage.setItem("ms_migrated", "1");
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k) {
+          if (k === "ms_profiles_corrupt") throw new Error("quota");
+          return real.apply(this, arguments);
+        };
+      });
+      await fullPage.goto(url);
+      check(
+        (await fullPage.evaluate(() => localStorage.getItem("ms_profiles"))) ===
+          "{broken",
+        "a damaged store is kept when its copy cannot be saved",
+      );
+      await fullContext.close();
+    }
+    // Backups: a restored file with the wrong field types is repaired.
+    // Backup: save every profile to a file and load it back (H-10).
+    {
+      const backupContext = await browser.newContext({
+        acceptDownloads: true,
+      });
+      const backupPage = await backupContext.newPage();
+      await backupPage.goto(url);
+      await backupPage.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [{ id: "p1", name: "Ana", progress: { coins: 42 } }],
+        "p1",
+        backupPage,
+      );
+      await openParents(backupPage);
+      const [download] = await Promise.all([
+        backupPage.waitForEvent("download"),
+        backupPage.locator('[data-action="backup-export"]').click(),
+      ]);
+      const copy = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+      check(
+        /^tablas-del-tesoro-\d{4}-\d{2}-\d{2}\.json$/.test(
+          download.suggestedFilename(),
+        ) &&
+          copy.app === "tablas-del-tesoro" &&
+          copy.store.profiles[0].name === "Ana" &&
+          copy.store.profiles[0].progress.coins === 42,
+        "the backup file holds every profile",
+      );
+      await backupPage.setInputFiles("#backup-file", {
+        name: "mala.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("esto no es una copia"),
+      });
+      await backupPage.waitForFunction(
+        () => document.getElementById("backup-status").textContent !== "",
+      );
+      check(
+        (await backupPage.locator("#backup-status").textContent()).includes(
+          "no es una copia",
+        ) && (await store(backupPage)).profiles[0].name === "Ana",
+        "a bad file is refused and nothing changes",
+      );
+      copy.store.profiles[0].name = "Copia";
+      copy.store.profiles[0].progress.coins = 7;
+      backupPage.once("dialog", (dialog) => dialog.accept());
+      await backupPage.setInputFiles("#backup-file", {
+        name: "buena.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(copy)),
+      });
+      await backupPage.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("ms_profiles")).profiles[0].name ===
+          "Copia",
+      );
+      check(
+        (await store(backupPage)).profiles[0].progress.coins === 7,
+        "loading a copy replaces the profiles",
+      );
+      await backupContext.close();
+    }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();
     const freshPage = await fresh.newPage();
     await freshPage.goto(url);
-    await freshPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await freshPage.locator('#language-grid [data-lang="es"]').click();
     await openParents(freshPage);
     await editProfile("Jugador 1", freshPage);
     check(
@@ -1319,6 +1771,7 @@ const server = http.createServer((request, response) => {
       );
       localStorage.setItem("ms_progress", "{broken");
       localStorage.removeItem("ms_profiles");
+      localStorage.removeItem("ms_migrated"); // an upgrade from before H-21
     });
     await freshPage.reload();
     await pickProfile("Jugador 1", freshPage);
@@ -1423,10 +1876,7 @@ const server = http.createServer((request, response) => {
     });
     const privatePage = await privateContext.newPage();
     await privatePage.goto(url);
-    await privatePage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await privatePage.locator('#language-grid [data-lang="es"]').click();
     await pickProfile("Jugador 1", privatePage);
     await activeAction("go-modes", privatePage).click();
     await privatePage
@@ -1450,10 +1900,7 @@ const server = http.createServer((request, response) => {
     charPage.on("pageerror", (error) => charErrors.push(error.message));
     await charPage.clock.install({ time: new Date(2026, 9, 25, 10, 0) });
     await charPage.goto(url);
-    await charPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await charPage.locator('#language-grid [data-lang="es"]').click();
     const charFacts = {};
     for (let a = 1; a <= 10; a++)
       for (let b = a; b <= 10; b++)
@@ -1589,10 +2036,7 @@ const server = http.createServer((request, response) => {
     const albumErrors = [];
     albumPage.on("pageerror", (error) => albumErrors.push(error.message));
     await albumPage.goto(url);
-    await albumPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await albumPage.locator('#language-grid [data-lang="es"]').click();
     await seedProfiles(
       [
         {
@@ -1632,6 +2076,20 @@ const server = http.createServer((request, response) => {
       albumPage.locator(
         '#album-grid .album-cell[data-a="' + a + '"][data-b="' + b + '"]',
       );
+    check(
+      (await albumPage
+        .locator("#album-grid .album-cell[aria-label]:not([role='img'])")
+        .count()) === 0 &&
+        (await albumPage
+          .locator("#album-grid .album-cell[role='img']")
+          .count()) > 0 &&
+        (await cell(7, 9).evaluate(
+          (el) => parseFloat(getComputedStyle(el).fontSize) >= 8,
+        )) &&
+        (await cell(7, 9).evaluate((el) => getComputedStyle(el).color)) ===
+          "rgb(14, 27, 58)",
+      "album cells are images with a name, readable size and contrast",
+    );
     check(
       (await isActive("#screen-album", albumPage)) &&
         (await albumPage.locator("#album-grid .album-cell").count()) === 100,
@@ -1696,10 +2154,7 @@ const server = http.createServer((request, response) => {
     introPage.on("pageerror", (error) => introErrors.push(error.message));
     await introPage.clock.install({ time: new Date(2026, 9, 25, 10, 0) });
     await introPage.goto(url);
-    await introPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await introPage.locator('#language-grid [data-lang="es"]').click();
     const introFacts = {};
     for (let b = 1; b <= 10; b++)
       introFacts["1-" + b] = {
@@ -1819,6 +2274,78 @@ const server = http.createServer((request, response) => {
       "without music the count still runs, silently",
     );
     await introDone();
+    // The introduction shows short characters at a useful size and follows the
+    // language (H-16).
+    await introPage.locator('.char-card[data-table="1"]').click();
+    check(
+      (await introPage
+        .locator("#intro-character .cb--empty")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().height)) >= 35,
+      "the table 1 character is not tiny in the introduction",
+    );
+    await introPage.evaluate(() => {
+      [...document.querySelectorAll("#settings-language-grid button")]
+        .find((b) => b.textContent.includes("English"))
+        .click();
+    });
+    check(
+      (await introPage.locator("#intro-title").textContent()) ===
+        "Meet the 1 times table",
+      "the introduction title follows the language",
+    );
+    await introDone();
+    // Two tables to meet in one round: only one is introduced (H-16).
+    {
+      const masteredFact = {
+        state: "mastered",
+        everMastered: true,
+        seen: 5,
+        fast: 3,
+        fastDays: ["2026-10-01", "2026-10-02"],
+        lastSeen: "2026-10-02",
+        reviewStep: 3,
+        nextReview: "2999-01-01",
+      };
+      const twoFacts = Object.assign({}, introFacts);
+      for (let b = 2; b <= 9; b++) twoFacts["2-" + b] = masteredFact;
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: false,
+            },
+            tables: {
+              facts: twoFacts,
+              probes: { 2: { introduce: true }, 3: { introduce: true } },
+              presented: [1],
+            },
+          },
+        ],
+        "p1",
+        introPage,
+      );
+      await pickProfile("Ana", introPage);
+      await introPage.locator('[data-action="start-tables"]').click();
+      check(
+        (await introOverlay.isVisible()) &&
+          (await introOverlay.getAttribute("data-table")) === "2",
+        "two new tables: the first one is introduced",
+      );
+      await introDone();
+      check(
+        !(await introOverlay.isVisible()) &&
+          (await isActive("#screen-game", introPage)) &&
+          (await presented()).join() === "1,2",
+        "two new tables: only one introduction in the round",
+      );
+    }
     check(
       introErrors.length === 0,
       "no browser errors (intro): " + introErrors.join("; "),
@@ -1834,10 +2361,7 @@ const server = http.createServer((request, response) => {
     const shopErrors = [];
     shopPage.on("pageerror", (error) => shopErrors.push(error.message));
     await shopPage.goto(url);
-    await shopPage
-      .locator("#language-grid button")
-      .filter({ hasText: "Español" })
-      .click();
+    await shopPage.locator('#language-grid [data-lang="es"]').click();
     const realTreasures = require("../app.js").TREASURES;
     const tablesAna = (progress) => ({
       id: "p1",
@@ -1857,13 +2381,41 @@ const server = http.createServer((request, response) => {
         tablesAna({
           coins: 200,
           // Already played today: no daily bonus to blur the coin counts.
-          lastPlayed: new Date().toISOString().slice(0, 10),
+          lastPlayed: require("../tables.js").localDateKey(new Date()),
         }),
       ],
       "p1",
       shopPage,
     );
     await pickProfile("Ana", shopPage);
+    // "How to play" opens from the tables home too (H-20)
+    await activeAction("go-howto", shopPage).click();
+    check(
+      (await isActive("#screen-howto", shopPage)) &&
+        !(await shopPage.locator(".howto-list").isVisible()) &&
+        (await shopPage.locator("#howto-title").isVisible()),
+      "tables home opens the how-to without the other-games list",
+    );
+    await shopPage.locator('#screen-howto [data-action="go-menu"]').click();
+    check(
+      await isActive("#screen-tables-home", shopPage),
+      "the how-to goes back to the tables home",
+    );
+    // A classic profile reads the generic text, not the tables journey.
+    await setProfileSettings({ mainMode: "mix" }, shopPage);
+    await activeAction("go-howto", shopPage).click();
+    check(
+      (await shopPage.locator(".howto-list").isVisible()) &&
+        !(await shopPage.locator(".howto-body").textContent()).includes(
+          "Ayuda",
+        ) &&
+        !(await shopPage.locator(".howto-body").textContent()).includes(
+          "personaje",
+        ),
+      "a classic profile reads the generic how-to text",
+    );
+    await shopPage.locator('#screen-howto [data-action="go-menu"]').click();
+    await setProfileSettings({ mainMode: "tables" }, shopPage);
     const cosmetic = (id) =>
       shopPage.locator('.cosmetic-card[data-cosmetic-id="' + id + '"]');
     await activeAction("go-shop", shopPage).click();
@@ -1874,6 +2426,12 @@ const server = http.createServer((request, response) => {
         (await shopPage.locator("#shop-cosmetics .cosmetic-card").count()) ===
           10,
       "tables shop hides power-ups and sells cosmetics",
+    );
+    check(
+      ((await shopPage.locator(".buddy-card").count()) === 0 ||
+        !(await shopPage.locator(".buddy-card").first().isVisible())) &&
+        !(await shopPage.locator(".shop-h-buddy").isVisible()),
+      "tables shop does not sell buddies",
     );
     check(
       (await cosmetic("theme-ocean").getAttribute("data-owned")) === "false" &&
@@ -1967,7 +2525,7 @@ const server = http.createServer((request, response) => {
         [
           tablesAna({
             coins: 0,
-            lastPlayed: new Date().toISOString().slice(0, 10),
+            lastPlayed: require("../tables.js").localDateKey(new Date()),
             cosmetics: allThemes.map((name) => "theme-" + name),
             equipped: { theme },
           }),
@@ -2059,6 +2617,40 @@ const server = http.createServer((request, response) => {
       "no browser errors (shop): " + shopErrors.join("; "),
     );
     await shopContext.close();
+    // Daily bonus follows the local date (H-06): at 20:30 in Bogotá it is already
+    // the next day in UTC, but today's bonus was given.
+    {
+      const bogota = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        timezoneId: "America/Bogota",
+      });
+      const bogotaPage = await bogota.newPage();
+      await bogotaPage.clock.install({
+        time: new Date("2026-10-27T01:30:00Z"),
+      });
+      await bogotaPage.goto(url);
+      await bogotaPage.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false, timer: false },
+            progress: { coins: 10, lastPlayed: "2026-10-26" },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ],
+        "p1",
+        bogotaPage,
+      );
+      await pickProfile("Ana", bogotaPage);
+      await bogotaPage.locator('[data-action="start-tables"]').click();
+      check(
+        (await saved(bogotaPage)).coins === 10,
+        "no second daily bonus on the same local day in UTC-5",
+      );
+      await bogota.close();
+    }
     console.log(
       checks +
         " browser checks passed in " +

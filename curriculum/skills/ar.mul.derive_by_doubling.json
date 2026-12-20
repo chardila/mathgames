@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.derive_by_doubling",
-  "status": "draft",
+  "status": "approved",
   "type": "strategy",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",
@@ -46,7 +46,7 @@
     },
     {
       "skill": "ar.prop.commutative",
-      "strength": "hard",
+      "strength": "soft",
       "rationale": {
         "es": "Duplicar usa que el orden no importa."
       }

@@ -1,12 +1,16 @@
 {
   "id": "ex.mul.multiples_of_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.multiples_of_ten"],
   "activityType": "number_string",
   "representations": ["base_ten_blocks", "equation"],
   "prompt": {
-    "es": "Si 4 × 12 = 48, ¿cuánto es 400 × 12? Explica por qué.",
-    "en": "If 4 × 12 = 48, how much is 400 × 12? Explain why."
+    "es": "Si 4 × 12 = 48, ¿cuánto es 400 × 12?",
+    "en": "If 4 × 12 = 48, how much is 400 × 12?"
+  },
+  "followUp": {
+    "es": "¿Por qué el resultado tiene más ceros?",
+    "en": "Why does the result have more zeros?"
   },
   "parameters": {
     "a": {
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.multiples_of_ten",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.multiples_of_ten",
+      "evidence": "e_conc"
     }
   ]
 }

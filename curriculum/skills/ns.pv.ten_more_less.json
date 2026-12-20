@@ -1,6 +1,6 @@
 {
   "id": "ns.pv.ten_more_less",
-  "status": "draft",
+  "status": "approved",
   "type": "skill",
   "domain": "number-sense",
   "subdomain": "place_value",
@@ -53,13 +53,13 @@
     {
       "id": "digit_rule",
       "description": {
-        "es": "Aplica «añade un cero» o cambia la cifra equivocada."
+        "es": "Cambia la cifra equivocada o escribe un cero al final."
       },
       "signals": {
-        "es": "Dice que 47 + 10 es 407."
+        "es": "Dice que 47 + 10 es 407, 48 o 470."
       },
       "response": {
-        "es": "Mostrarlo con decenas y unidades; la regla «añade un cero» expira con decimales (VdW p. 304)."
+        "es": "Mostrarlo con decenas y unidades; «añade un cero» es una regla de multiplicar por diez que no sirve para sumar."
       }
     }
   ],

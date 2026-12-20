@@ -1,6 +1,6 @@
 {
   "id": "ex.count.cardinality",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.cardinality"],
   "activityType": "count_and_tell",
   "representations": ["objects", "dot_pattern"],
@@ -31,10 +31,6 @@
     {
       "rule": "answer = quantity - 1",
       "misconception": "last_is_label"
-    },
-    {
-      "rule": "answer = quantity + 1",
-      "misconception": "recount"
     }
   ]
 }

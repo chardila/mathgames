@@ -10,7 +10,18 @@ function check(value, message) {
 }
 
 const ROOT = path.join(__dirname, "..", "curriculum");
-const real = () => V.loadCurriculum(ROOT);
+const loaded = () => V.loadCurriculum(ROOT);
+// The rule tests start from a draft curriculum (where gaps are warnings) and
+// raise a status themselves; the real, approved files are checked separately.
+const real = () => {
+  const c = loaded();
+  ["skills", "exercises", "groups", "domains"].forEach((kind) =>
+    (c[kind] || []).forEach((f) => {
+      f.data.status = "draft";
+    }),
+  );
+  return c;
+};
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const skill = (c, id) => c.skills.find((f) => f.data.id === id).data;
 const exercise = (c, id) => c.exercises.find((f) => f.data.id === id).data;
@@ -19,7 +30,24 @@ const rules = (r) => r.errors.map((e) => e.rule).sort();
 const has = (r, rule) => r.errors.some((e) => e.rule === rule);
 const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
 
-// The real curriculum is clean.
+// The real curriculum is clean, and approved as a whole (D14.24).
+{
+  const c = loaded();
+  check(
+    ["skills", "exercises", "groups", "domains"].every((kind) =>
+      c[kind].every((f) => f.data.status === "approved"),
+    ),
+    "every node, exercise, group and domain is approved",
+  );
+  const r = V.validateCurriculum(c);
+  assert.deepEqual(r.errors, []);
+  check(
+    r.warnings.every((w) => w.rule === "V16"),
+    "approved curriculum: only the declared-root warnings remain",
+  );
+}
+
+// The same curriculum as a draft is clean too.
 {
   const r = V.validateCurriculum(real());
   assert.deepEqual(r.errors, []);
@@ -209,6 +237,39 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(has(V.validateCurriculum(c), "V14"), "V14 is an error once approved");
 }
 
+// V19 a probe exercise gives evidence of the dimension it probes (H-25).
+{
+  const c = clone(real());
+  const ex = exercise(c, "ex.mul.repeated_addition");
+  check(
+    !warns(V.validateCurriculum(c), "V19"),
+    "V19 quiet when probes give the evidence they claim",
+  );
+  ex.evidenceMap = ex.evidenceMap.filter((m) => m.evidence !== "e_conc");
+  const r = V.validateCurriculum(c);
+  check(warns(r, "V19") && !has(r, "V19"), "V19 is a warning while draft");
+  skill(c, "ar.mul.repeated_addition").status = "approved";
+  check(has(V.validateCurriculum(c), "V19"), "V19 is an error once approved");
+}
+
+// Every exercise offers at least two representations, as the conceptual
+// threshold asks for two (H-25).
+{
+  const c = real();
+  check(
+    c.exercises.every((f) => f.data.representations.length >= 2),
+    "every exercise has two or more representations",
+  );
+  check(
+    c.skills.every((f) =>
+      f.data.assessment.criteria
+        .filter((cr) => ["conceptual", "procedural"].includes(cr.dimension))
+        .every((cr) => (cr.probeExercises || []).length > 0),
+    ),
+    "every conceptual and procedural criterion has a probe exercise",
+  );
+}
+
 // V15, V16, V17, V18 warnings.
 {
   const c = clone(real());
@@ -243,6 +304,148 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   const c = clone(real());
   skill(c, "ns.count.one_to_one").name.en = "";
   check(has(V.validateCurriculum(c), "V19"), "V19 empty text");
+}
+
+// V20 fact sets.
+{
+  const FLUENCY = {
+    minCorrectUnaided: 3,
+    minDistinctDays: 2,
+    timeMayRaiseButNeverLower: true,
+  };
+  const withFactSets = () => {
+    const c = clone(real());
+    const f = skill(c, "ar.mul.facts_foundational");
+    f.factSet = { operation: "multiplication", homeTables: [1, 2, 5, 10] };
+    f.mastery.fluency = {
+      ...FLUENCY,
+      coverage: {
+        unit: "factor_table",
+        tables: [1, 2, 5, 10],
+        minTables: 4,
+        factLevel: "derivable",
+      },
+    };
+    const d = skill(c, "ar.mul.facts_derived");
+    d.factSet = { operation: "multiplication", homeTables: [3, 4, 9, 6, 7, 8] };
+    d.mastery.fluency = {
+      ...FLUENCY,
+      coverage: {
+        unit: "factor_table",
+        tables: [3, 4, 6, 7, 8, 9],
+        minTables: 4,
+        factLevel: "derivable",
+      },
+    };
+    return c;
+  };
+  const v20 = (c) => V.validateCurriculum(c);
+
+  const ok = v20(withFactSets());
+  check(!has(ok, "V20") && !has(ok, "V1"), "V20 valid fact sets are clean");
+
+  const a = withFactSets();
+  skill(a, "ns.count.one_to_one").factSet = skill(
+    a,
+    "ar.mul.facts_derived",
+  ).factSet;
+  delete skill(a, "ar.mul.facts_derived").factSet;
+  delete skill(a, "ar.mul.facts_derived").mastery.fluency.coverage;
+  check(
+    v20(a).errors.some(
+      (x) => x.rule === "V20" && x.message.includes("factSet only belongs on"),
+    ),
+    "V20 factSet only on fact_set",
+  );
+
+  const b = withFactSets();
+  const retention = skill(b, "ar.mul.facts_derived").mastery.retention;
+  retention.coverage = clone(
+    skill(b, "ar.mul.facts_derived").mastery.fluency.coverage,
+  );
+  check(has(v20(b), "V20"), "V20 coverage only in fluency");
+
+  const c1 = clone(real());
+  delete skill(c1, "ar.mul.facts_derived").factSet;
+  check(
+    v20(c1).errors.some(
+      (x) => x.rule === "V20" && x.message.includes("coverage needs a factSet"),
+    ),
+    "V20 coverage needs factSet",
+  );
+
+  const e = withFactSets();
+  skill(e, "ar.mul.facts_derived").mastery.fluency.coverage.minTables = 7;
+  check(has(v20(e), "V20"), "V20 minTables above tables");
+
+  const g = withFactSets();
+  skill(g, "ar.mul.facts_derived").mastery.fluency.coverage.tables = [
+    3, 3, 4, 6,
+  ];
+  check(has(v20(g), "V20"), "V20 repeated coverage tables");
+
+  const h = withFactSets();
+  skill(h, "ar.mul.facts_derived").factSet.homeTables = [3, 3, 4, 9, 6, 7, 8];
+  check(has(v20(h), "V20"), "V20 repeated homeTables");
+
+  const i = withFactSets();
+  skill(i, "ar.mul.facts_derived").mastery.fluency.coverage.tables = [0, 3];
+  check(has(v20(i), "V1"), "V1 coverage table out of range");
+
+  const j = withFactSets();
+  skill(j, "ar.mul.facts_derived").factSet.homeTables = [3, 4, 9, 6, 7];
+  check(has(v20(j), "V20"), "V20 homeTables must add up to TABLE_ORDER");
+
+  const k = withFactSets();
+  delete skill(k, "ar.mul.facts_foundational").factSet;
+  delete skill(k, "ar.mul.facts_foundational").mastery.fluency.coverage;
+  check(has(v20(k), "V20"), "V20 only one multiplication fact set declared");
+
+  const m = withFactSets();
+  skill(m, "ar.mul.facts_foundational").factSet.homeTables = [1, 2, 5, 10, 3];
+  check(has(v20(m), "V20"), "V20 homeTables overlap");
+}
+
+// Coverage declared on the real multiplication fact sets.
+{
+  const Tables = require("../tables.js");
+  const c = real();
+  const derived = skill(c, "ar.mul.facts_derived");
+  const found = skill(c, "ar.mul.facts_foundational");
+  check(
+    JSON.stringify(derived.factSet.homeTables) ===
+      JSON.stringify([3, 4, 9, 6, 7, 8]),
+    "facts_derived home tables",
+  );
+  const dc = derived.mastery.fluency.coverage;
+  check(
+    dc.minTables === 4 &&
+      JSON.stringify(dc.tables) === JSON.stringify([3, 4, 6, 7, 8, 9]),
+    "facts_derived covers 4 of 6 factor tables",
+  );
+  check(
+    JSON.stringify(found.factSet.homeTables) === JSON.stringify([1, 2, 5, 10]),
+    "facts_foundational home tables",
+  );
+  check(
+    found.mastery.fluency.coverage.minTables === 4,
+    "facts_foundational needs all 4 tables",
+  );
+  const r = V.validateCurriculum(c);
+  check(r.errors.length === 0, "declared coverage has no errors");
+  check(
+    r.warnings.every((w) => w.rule === "V16"),
+    "declared coverage adds no warnings",
+  );
+  const keys = Tables.factKeys();
+  const inNode = (n) =>
+    keys.filter((k) => n.factSet.homeTables.includes(Tables.homeTable(k)));
+  check(
+    inNode(found).length === 34 &&
+      inNode(derived).length === 21 &&
+      inNode(found).length + inNode(derived).length === keys.length,
+    "the two nodes split the 55 facts 34 + 21",
+  );
 }
 
 // Nothing the validator does mutates its input.

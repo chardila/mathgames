@@ -1,9 +1,9 @@
 {
   "id": "ex.rep.five_and_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.rep.five_and_ten"],
   "activityType": "flash_and_say",
-  "representations": ["ten_frame"],
+  "representations": ["ten_frame", "objects"],
   "prompt": {
     "es": "¿Cuántos espacios faltan para llenar los 10?",
     "en": "How many spaces are missing to fill the 10?"

@@ -1,6 +1,6 @@
 {
   "id": "ex.pv.ten_more_less",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.pv.ten_more_less"],
   "activityType": "flash_and_say",
   "representations": ["hundreds_chart", "base_ten_blocks"],
@@ -8,13 +8,17 @@
     "es": "¿Qué número es 10 más que 47?",
     "en": "What number is 10 more than 47?"
   },
+  "followUp": {
+    "es": "¿Qué cambió en el 47 y qué se quedó igual?",
+    "en": "What changed in 47, and what stayed the same?"
+  },
   "parameters": {
     "n": {
       "min": 10,
       "max": 90
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "pick_strategy"],
   "hints": [
     {
       "level": 1,
@@ -25,6 +29,10 @@
     {
       "skill": "ns.pv.ten_more_less",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ns.pv.ten_more_less",
+      "evidence": "e_conc"
     }
   ]
 }

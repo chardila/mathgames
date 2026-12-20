@@ -1,12 +1,16 @@
 {
   "id": "ex.mul.area_model",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.area_model"],
   "activityType": "build_and_break_apart",
   "representations": ["array", "base_ten_blocks"],
   "prompt": {
     "es": "Parte el rectángulo de 12 × 14 en decenas y unidades. ¿Cuántas gemas hay en total?",
     "en": "Split the 12 × 14 rectangle into tens and ones. How many gems are there in total?"
+  },
+  "followUp": {
+    "es": "¿Qué número representa cada parte del rectángulo?",
+    "en": "Which number does each part of the rectangle stand for?"
   },
   "parameters": {
     "a": {
@@ -18,7 +22,7 @@
       "max": 25
     }
   },
-  "responses": ["build_set", "type_number"],
+  "responses": ["build_set", "type_number", "pick_strategy"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.area_model",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.area_model",
+      "evidence": "e_conc"
     }
   ]
 }

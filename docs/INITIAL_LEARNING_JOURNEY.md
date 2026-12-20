@@ -1,15 +1,15 @@
 # Recorrido inicial: del conteo a los fundamentos de la aritmética (Etapa 6)
 
-> **Estado:** BORRADOR. Es el documento D del encargo. Describe los 40 nodos de `curriculum/skills/` (todos `status: "draft"`) y cómo se recorren. **Nada de esto ha sido revisado pedagógicamente por una persona**; la lista de decisiones que necesitan revisión está en §9. Las citas son `source-supported` solo donde el libro lo dice; el resto (ubicación en el grafo, edades, umbrales, actividades) es propuesta nuestra.
+> **Estado:** BORRADOR. Es el documento D del encargo. Describe los 41 nodos de `curriculum/skills/` (todos `status: "draft"`) y cómo se recorren. **Nada de esto ha sido revisado pedagógicamente por una persona**; la lista de decisiones que necesitan revisión está en §9. Las citas son `source-supported` solo donde el libro lo dice; el resto (ubicación en el grafo, edades, umbrales, actividades) es propuesta nuestra.
 
 ## 1. Qué es y cómo leerlo
 
-El recorrido **no es una secuencia**: es el grafo de 40 habilidades, con 3 puntos de entrada (`one_to_one`, `sequence`, `subitize`), 9 capas de profundidad y varias rutas posibles. Los «tramos» de §4 son una forma de explicarlo, no un orden obligatorio, y se solapan (el valor posicional avanza junto a la suma y la resta). Las edades son orientativas y no intervienen en ninguna regla (CURRICULUM_ARCHITECTURE §6).
+El recorrido **no es una secuencia**: es el grafo de 41 habilidades, con 3 puntos de entrada (`one_to_one`, `sequence`, `subitize`), 10 capas de profundidad y varias rutas posibles. Los «tramos» de §4 son una forma de explicarlo, no un orden obligatorio, y se solapan (el valor posicional avanza junto a la suma y la resta). Las edades son orientativas y no intervienen en ninguna regla (CURRICULUM_ARCHITECTURE §6).
 
 | Qué                   | Cuántos                                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| Habilidades           | **40**: 14 `concept`, 11 `skill`, 7 `strategy`, 4 `big_idea`, 4 `fact_set`                            |
-| Ejercicios de ejemplo | 40 (uno por habilidad; solo plantillas)                                                               |
+| Habilidades           | **41**: 15 `concept`, 11 `skill`, 7 `strategy`, 4 `big_idea`, 4 `fact_set`                            |
+| Ejercicios de ejemplo | 41 (uno por habilidad; solo plantillas)                                                               |
 | Grupos                | 6: 4 `cluster` y 2 `path` (`grp.path.counting_to_multiplication`, `grp.path.toward_column_algorithm`) |
 | Dominios activos      | `number-sense` y `arithmetic`                                                                         |
 
@@ -19,48 +19,49 @@ El recorrido **no es una secuencia**: es el grafo de 40 habilidades, con 3 punto
 
 `Capa` = longitud del camino más corto de prerrequisitos duros hasta la raíz. «Depende de» abrevia los ids sin el dominio (`ns.` o `ar.`); `[a o b]` significa que basta uno. Tabla generada desde los JSON.
 
-| Capa | Habilidad (id)                                                                   | Tipo     | Edad orient. | Depende de (hard)                                                          | Blandos                                                               |
-| ---- | -------------------------------------------------------------------------------- | -------- | ------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 1    | `ns.count.one_to_one` Una palabra por objeto                                     | concept  | 3–5          | —                                                                          | —                                                                     |
-| 1    | `ns.count.sequence` La secuencia de números                                      | skill    | 3–6          | —                                                                          | —                                                                     |
-| 1    | `ns.rep.subitize` Ver cuántos hay de un vistazo                                  | skill    | 3–6          | —                                                                          | —                                                                     |
-| 2    | `ns.count.cardinality` El último número dice cuántos hay                         | big_idea | 3–6          | `count.one_to_one`                                                         | —                                                                     |
-| 3    | `ar.addsub.join_separate` Juntar y separar                                       | concept  | 5–7          | `count.cardinality`                                                        | `comp.part_whole`                                                     |
-| 3    | `ns.cmp.more_less_same` Más, menos y lo mismo                                    | concept  | 3–6          | `count.cardinality`                                                        | —                                                                     |
-| 3    | `ns.comp.part_whole` Los números están hechos de otros números                   | big_idea | 4–7          | `count.cardinality`                                                        | —                                                                     |
-| 3    | `ns.count.group_as_unit` Un grupo cuenta como una sola cosa                      | big_idea | 5–8          | `count.cardinality`                                                        | `count.skip_count`                                                    |
-| 3    | `ns.count.on_and_back` Contar hacia delante y hacia atrás desde cualquier número | skill    | 4–7          | `count.cardinality`; `count.sequence`                                      | —                                                                     |
-| 3    | `ns.count.skip_count` Contar de a saltos                                         | skill    | 5–8          | `count.cardinality`; `count.sequence`                                      | —                                                                     |
-| 3    | `ns.rep.five_and_ten` Cerca de cinco y de diez                                   | concept  | 5–7          | `count.cardinality`                                                        | —                                                                     |
-| 3    | `ns.rep.numerals` Leer y escribir los números                                    | skill    | 4–7          | `count.cardinality`                                                        | —                                                                     |
-| 4    | `ar.addsub.counting_on` Contar desde el número mayor                             | strategy | 5–7          | `count.on_and_back`; `addsub.join_separate`                                | —                                                                     |
-| 4    | `ar.addsub.doubles_near_doubles` Dobles y casi dobles                            | strategy | 6–8          | `addsub.join_separate`; `comp.part_whole`                                  | —                                                                     |
-| 4    | `ar.addsub.part_part_whole` Partes y total                                       | concept  | 6–8          | `comp.part_whole`; `addsub.join_separate`                                  | —                                                                     |
-| 4    | `ar.mul.equal_groups` Grupos iguales                                             | concept  | 6–8          | `count.group_as_unit`; `addsub.join_separate`                              | `count.skip_count`                                                    |
-| 4    | `ns.cmp.one_two_more_less` Uno más, dos más, uno menos, dos menos                | skill    | 5–7          | `count.on_and_back`; `cmp.more_less_same`                                  | —                                                                     |
-| 4    | `ns.cmp.order_numbers` Ordenar números                                           | skill    | 5–8          | `cmp.more_less_same`; `rep.numerals`                                       | —                                                                     |
-| 4    | `ns.comp.parts_of_ten` Las parejas del diez                                      | fact_set | 5–7          | `comp.part_whole`; `rep.five_and_ten`                                      | —                                                                     |
-| 4    | `ns.pv.unitizing_ten` Una decena es una unidad                                   | big_idea | 5–8          | `count.group_as_unit`                                                      | `count.skip_count`                                                    |
-| 5    | `ar.addsub.facts_to_20` Hechos de suma y resta hasta 20                          | fact_set | 6–9          | `[addsub.counting_on` o `addsub.make_ten` o `addsub.doubles_near_doubles]` | —                                                                     |
-| 5    | `ar.addsub.inverse_relation` Restar es sumar al revés                            | concept  | 6–8          | `addsub.part_part_whole`                                                   | —                                                                     |
-| 5    | `ar.addsub.make_ten` Hacer diez                                                  | strategy | 6–8          | `comp.parts_of_ten`; `addsub.join_separate`                                | —                                                                     |
-| 5    | `ar.div.grouping` Cuántos grupos caben                                           | concept  | 7–9          | `mul.equal_groups`                                                         | —                                                                     |
-| 5    | `ar.div.sharing` Repartir en partes iguales                                      | concept  | 7–9          | `mul.equal_groups`                                                         | —                                                                     |
-| 5    | `ar.mul.arrays` Arreglos de filas y columnas                                     | concept  | 7–9          | `mul.equal_groups`                                                         | —                                                                     |
-| 5    | `ar.mul.repeated_addition` Sumar grupos iguales y contar de a saltos             | strategy | 7–9          | `mul.equal_groups`; `count.skip_count`                                     | —                                                                     |
-| 5    | `ns.pv.tens_and_ones` Decenas y unidades                                         | concept  | 6–8          | `pv.unitizing_ten`; `rep.numerals`                                         | —                                                                     |
-| 6    | `ar.div.inverse_of_mult` Dividir es buscar el factor que falta                   | concept  | 8–10         | `[div.sharing` o `div.grouping]`                                           | `mul.facts_foundational`                                              |
-| 6    | `ar.mul.facts_foundational` Hechos fundamentales: ×1, ×2, ×5, ×10 y ×0           | fact_set | 7–9          | `[mul.repeated_addition` o `mul.arrays]`                                   | `prop.commutative`; `addsub.doubles_near_doubles`; `pv.ten_more_less` |
-| 6    | `ar.prop.commutative` El orden no cambia el producto                             | concept  | 7–9          | `mul.arrays`                                                               | —                                                                     |
-| 6    | `ns.pv.equivalent_groupings` Formas distintas de formar el mismo número          | concept  | 6–9          | `pv.tens_and_ones`                                                         | —                                                                     |
-| 6    | `ns.pv.ten_more_less` Diez más y diez menos                                      | skill    | 6–8          | `pv.tens_and_ones`                                                         | `count.skip_count`                                                    |
-| 7    | `ar.addsub.jumps_of_ten` Saltos de diez en la recta                              | strategy | 7–9          | `pv.ten_more_less`                                                         | `addsub.make_ten`                                                     |
-| 7    | `ar.mul.derive_by_doubling` Duplicar para llegar a otro hecho                    | strategy | 8–10         | `mul.facts_foundational`; `prop.commutative`                               | `mul.arrays`                                                          |
-| 7    | `ar.mul.derive_by_partitioning` Partir un factor en hechos conocidos             | strategy | 8–10         | `mul.facts_foundational`; `mul.arrays`                                     | —                                                                     |
-| 7    | `ar.mul.multiples_of_ten` Multiplicar por decenas y centenas                     | skill    | 9–11         | `mul.facts_foundational`; `pv.equivalent_groupings`                        | —                                                                     |
-| 8    | `ar.mul.area_model` Modelo de área y productos parciales                         | skill    | 9–11         | `mul.multiples_of_ten`; `mul.derive_by_partitioning`                       | `mul.arrays`                                                          |
-| 8    | `ar.mul.facts_derived` Hechos derivados: ×3, ×4, ×6, ×7, ×8 y ×9                 | fact_set | 8–10         | `[mul.derive_by_doubling` o `mul.derive_by_partitioning]`                  | `prop.commutative`                                                    |
-| 9    | `ar.mul.column_algorithm` Multiplicación en columnas, paso a paso                | skill    | 9–12         | `mul.area_model`                                                           | `addsub.jumps_of_ten`; `mul.facts_derived`                            |
+| Capa | Habilidad (id)                                                                   | Tipo     | Edad orient. | Depende de (hard)                                                        | Blandos                                                               |
+| ---- | -------------------------------------------------------------------------------- | -------- | ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| 1    | `ns.count.one_to_one` Una palabra por objeto                                     | concept  | 3–5          | —                                                                        | —                                                                     |
+| 1    | `ns.count.sequence` La secuencia de números                                      | skill    | 3–6          | —                                                                        | —                                                                     |
+| 1    | `ns.rep.subitize` Ver cuántos hay de un vistazo                                  | skill    | 3–6          | —                                                                        | —                                                                     |
+| 2    | `ns.count.cardinality` El último número dice cuántos hay                         | big_idea | 3–6          | `count.one_to_one`                                                       | —                                                                     |
+| 3    | `ar.addsub.join_separate` Juntar y separar                                       | concept  | 5–7          | `count.cardinality`                                                      | `comp.part_whole`                                                     |
+| 3    | `ns.cmp.more_less_same` Más, menos y lo mismo                                    | concept  | 3–6          | `count.cardinality`                                                      | —                                                                     |
+| 3    | `ns.comp.part_whole` Los números están hechos de otros números                   | big_idea | 4–7          | `count.cardinality`                                                      | —                                                                     |
+| 3    | `ns.count.group_as_unit` Un grupo cuenta como una sola cosa                      | big_idea | 5–8          | `count.cardinality`                                                      | `count.skip_count`                                                    |
+| 3    | `ns.count.on_and_back` Contar hacia delante y hacia atrás desde cualquier número | skill    | 4–7          | `count.cardinality`; `count.sequence`                                    | —                                                                     |
+| 3    | `ns.count.skip_count` Contar de a saltos                                         | skill    | 5–8          | `count.cardinality`; `count.sequence`                                    | —                                                                     |
+| 3    | `ns.rep.five_and_ten` Cerca de cinco y de diez                                   | concept  | 5–7          | `count.cardinality`                                                      | —                                                                     |
+| 3    | `ns.rep.numerals` Leer y escribir los números                                    | skill    | 4–7          | `count.cardinality`                                                      | —                                                                     |
+| 4    | `ar.addsub.counting_on` Contar desde el número mayor                             | strategy | 5–7          | `count.on_and_back`; `addsub.join_separate`                              | —                                                                     |
+| 4    | `ar.addsub.doubles_near_doubles` Dobles y casi dobles                            | strategy | 6–8          | `addsub.join_separate`; `comp.part_whole`                                | —                                                                     |
+| 4    | `ar.addsub.part_part_whole` Partes y total                                       | concept  | 6–8          | `comp.part_whole`; `addsub.join_separate`                                | —                                                                     |
+| 4    | `ar.mul.equal_groups` Grupos iguales                                             | concept  | 6–8          | `count.group_as_unit`; `addsub.join_separate`                            | `count.skip_count`                                                    |
+| 4    | `ns.cmp.one_two_more_less` Uno más, dos más, uno menos, dos menos                | skill    | 5–7          | `count.on_and_back`; `cmp.more_less_same`                                | —                                                                     |
+| 4    | `ns.cmp.order_numbers` Ordenar números                                           | skill    | 5–8          | `cmp.more_less_same`; `rep.numerals`                                     | —                                                                     |
+| 4    | `ns.comp.parts_of_ten` Las parejas del diez                                      | fact_set | 5–7          | `comp.part_whole`; `rep.five_and_ten`                                    | —                                                                     |
+| 4    | `ns.pv.unitizing_ten` Una decena es una unidad                                   | big_idea | 5–8          | `count.group_as_unit`                                                    | `count.skip_count`                                                    |
+| 5    | `ar.addsub.facts_to_20` Hechos de suma y resta hasta 20                          | fact_set | 6–9          | `[addsub.make_ten` o `addsub.doubles_near_doubles]`                      | `addsub.counting_on`; `addsub.inverse_relation`                       |
+| 5    | `ar.addsub.inverse_relation` Restar es sumar al revés                            | concept  | 6–8          | `addsub.part_part_whole`                                                 | —                                                                     |
+| 5    | `ar.addsub.make_ten` Hacer diez                                                  | strategy | 6–8          | `comp.parts_of_ten` (derivable); `addsub.join_separate`                  | —                                                                     |
+| 5    | `ar.div.grouping` Cuántos grupos caben                                           | concept  | 7–9          | `mul.equal_groups`                                                       | —                                                                     |
+| 5    | `ar.div.sharing` Repartir en partes iguales                                      | concept  | 7–9          | `mul.equal_groups`                                                       | —                                                                     |
+| 5    | `ar.mul.arrays` Arreglos de filas y columnas                                     | concept  | 7–9          | `mul.equal_groups`                                                       | —                                                                     |
+| 5    | `ar.mul.repeated_addition` Sumar grupos iguales y contar de a saltos             | strategy | 7–9          | `mul.equal_groups`; `count.skip_count`                                   | —                                                                     |
+| 5    | `ns.pv.tens_and_ones` Decenas y unidades                                         | concept  | 6–8          | `pv.unitizing_ten`; `rep.numerals`                                       | —                                                                     |
+| 6    | `ar.div.inverse_of_mult` Dividir es buscar el factor que falta                   | concept  | 8–10         | `div.sharing`; `div.grouping`                                            | `mul.facts_foundational`                                              |
+| 6    | `ar.mul.facts_foundational` Hechos fundamentales: ×1, ×2, ×5, ×10 y ×0           | fact_set | 7–9          | `[mul.repeated_addition` o `mul.arrays]`                                 | `prop.commutative`; `addsub.doubles_near_doubles`; `pv.ten_more_less` |
+| 6    | `ar.prop.commutative` El orden no cambia el producto                             | concept  | 7–9          | `mul.arrays`                                                             | —                                                                     |
+| 6    | `ns.pv.equivalent_groupings` Formas distintas de formar el mismo número          | concept  | 6–9          | `pv.tens_and_ones`                                                       | —                                                                     |
+| 6    | `ns.pv.ten_more_less` Diez más y diez menos                                      | skill    | 6–8          | `pv.tens_and_ones`                                                       | `count.skip_count`                                                    |
+| 7    | `ns.pv.hundreds` Centenas                                                        | concept  | 7–9          | `pv.equivalent_groupings`                                                | —                                                                     |
+| 7    | `ar.addsub.jumps_of_ten` Saltos de diez en la recta                              | strategy | 7–9          | `addsub.join_separate`; `pv.ten_more_less`                               | `addsub.make_ten`                                                     |
+| 7    | `ar.mul.derive_by_doubling` Duplicar para llegar a otro hecho                    | strategy | 8–10         | `mul.facts_foundational`                                                 | `mul.arrays`; `prop.commutative`                                      |
+| 7    | `ar.mul.derive_by_partitioning` Partir un factor en hechos conocidos             | strategy | 8–10         | `mul.facts_foundational`; `mul.arrays`                                   | —                                                                     |
+| 8    | `ar.mul.multiples_of_ten` Multiplicar por decenas y centenas                     | skill    | 9–11         | `mul.facts_foundational` (conceptual, procedural); `pv.hundreds`         | —                                                                     |
+| 9    | `ar.mul.area_model` Modelo de área y productos parciales                         | skill    | 9–11         | `mul.multiples_of_ten`; `mul.derive_by_partitioning`                     | `mul.arrays`; `addsub.jumps_of_ten`                                   |
+| 8    | `ar.mul.facts_derived` Hechos derivados: ×3, ×4, ×6, ×7, ×8 y ×9                 | fact_set | 7–10         | `[mul.derive_by_doubling` o `mul.derive_by_partitioning]`                | `prop.commutative`                                                    |
+| 10   | `ar.mul.column_algorithm` Multiplicación en columnas, paso a paso                | skill    | 9–12         | `mul.area_model`; `addsub.jumps_of_ten`; `mul.facts_derived` (derivable) | —                                                                     |
 
 ## 3. Representaciones y actividades
 
@@ -90,15 +91,15 @@ Cada habilidad lista sus representaciones y tipos de actividad en su JSON. Las r
 - **Habilidades:** `join_separate`, `part_part_whole`, `inverse_relation`, `counting_on`, `doubles_near_doubles`, `make_ten`, `facts_to_20`.
 - **Representaciones:** historias, objetos, modelo de barras, marcos de diez.
 - **Qué observar:** cómo resuelve (cuenta todo, desde el mayor, usa un doble o un diez); se pregunta «¿cómo lo supiste?» (VdW p. 220).
-- **Criterio de avance:** una estrategia razonada basta para abrir `facts_to_20`; no hace falta que las tres estén cumplidas.
+- **Criterio de avance:** `make_ten` o `doubles_near_doubles` basta para abrir `facts_to_20` (D14.3); contar desde el mayor ya no abre la puerta.
 - **Si no avanza:** **cambiar de estrategia o de representación, no repetir** (VdW p. 218, p. 242). Si cuenta de uno en uno siempre, volver a `counting_on` y `part_whole` (VdW p. 220: los niños están listos para estrategias de razonamiento cuando cuentan desde el mayor y ven que los números se descomponen).
 
 ### D. Valor posicional
 
-- **Habilidades:** `unitizing_ten`, `tens_and_ones`, `equivalent_groupings`, `ten_more_less`, `jumps_of_ten`.
+- **Habilidades:** `unitizing_ten`, `tens_and_ones`, `equivalent_groupings`, `ten_more_less`, `hundreds`, `jumps_of_ten`.
 - **Representaciones:** bloques de base diez, tabla de cien, recta vacía.
 - **Qué observar:** si habla de «cinco decenas y tres» o solo de «cinco y tres» (VdW p. 248).
-- **Criterio de avance:** `equivalent_groupings` y `ten_more_less` antes de `multiples_of_ten` y de `jumps_of_ten`.
+- **Criterio de avance:** `equivalent_groupings` y `ten_more_less` antes de `jumps_of_ten`; `equivalent_groupings` y `hundreds` antes de `multiples_of_ten`.
 - **Si no avanza:** volver a empaquetar (paquetes de diez y sueltos) y a `group_as_unit`.
 
 ### E. Multiplicación y división
@@ -136,12 +137,12 @@ Los pasos 3, 5 y 8 son los que más distinguen entre quien entiende y quien repi
 
 ## 6. Rutas alternativas del grafo
 
-| Habilidad                   | Basta una de estas…                               | Por qué                                                                     |
-| --------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| `ar.addsub.facts_to_20`     | `counting_on`, `make_ten`, `doubles_near_doubles` | Cualquier estrategia razonada abre los hechos; las demás se añaden después. |
-| `ar.mul.facts_foundational` | `repeated_addition`, `arrays`                     | Ver los grupos con saltos o con filas.                                      |
-| `ar.mul.facts_derived`      | `derive_by_doubling`, `derive_by_partitioning`    | Dos formas de llegar al mismo hecho (también `alternative_to`).             |
-| `ar.div.inverse_of_mult`    | `sharing`, `grouping`                             | Repartir o formar grupos: dos puertas al factor que falta.                  |
+| Habilidad                   | Basta una de estas…                            | Por qué                                                                    |
+| --------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `ar.addsub.facts_to_20`     | `make_ten`, `doubles_near_doubles`             | Hacer diez o dobles abren los hechos; contar queda como recomendado.       |
+| `ar.mul.facts_foundational` | `repeated_addition`, `arrays`                  | Ver los grupos con saltos o con filas.                                     |
+| `ar.mul.facts_derived`      | `derive_by_doubling`, `derive_by_partitioning` | Dos formas de llegar al mismo hecho (también `alternative_to`).            |
+| `ar.div.inverse_of_mult`    | `sharing` y `grouping` (ambas, D14.14)         | Los dos significados de dividir son necesarios antes del factor que falta. |
 
 Además, `doubles_near_doubles` y `make_ten` son alternativas entre sí, igual que las dos estrategias de derivación. **Mejora al diseño del grafo detectada aquí:** `facts_foundational` solo declara un `anyOf`, pero ambas ramas necesitan `equal_groups`. El motor debe devolver, junto a las elecciones, lo que es **necesario en todas las rutas** (la intersección de las alternativas); se anota para `engines/graph.js`.
 
@@ -174,10 +175,10 @@ Ilustran cómo el motor usa el grafo; **no son diagnósticos de ningún niño**.
 
 1. **×10 entre los fundamentales.** Van de Walle da 2, 5, 0 y 1 como fundamentales (pp. 232-234) y deriva los 9 desde el 10 (p. 234). Yo puse el 10 entre los fundamentales (coincide con el orden de `tables.js`), pero es decisión nuestra.
 2. **`group_as_unit` separado de `unitizing_ten`.** Lo corregí al revisar: multiplicar no debe exigir entender decenas, solo ver un grupo como unidad.
-3. **`commutative` como prerrequisito duro de `derive_by_doubling`.** Se justifica porque duplicar funciona con cualquier orden (VdW p. 237), pero podría ser solo recomendado.
-4. **`facts_to_20` abre con cualquier estrategia**, incluida `counting_on`, que es la más temprana. Podría exigir una estrategia de razonamiento «real» (doble o diez).
+3. **`commutative` en `derive_by_doubling`.** Pasó a recomendado (2026-12-19).
+4. **`facts_to_20`**: decidido D14.3, exige doble o diez; `counting_on` es recomendado.
 5. **Umbrales uniformes** (4 éxitos en 2 días, etc.). Son valores de partida iguales para todos los nodos; algunos probablemente deban ser distintos.
-6. **`column_algorithm` solo exige `area_model` como duro.** `facts_derived` es solo recomendado. Un niño podría hacer columnas con hechos aún lentos; es coherente con no atar a la rapidez, pero conviene decidirlo.
+6. **`column_algorithm`**: decidido (P3, P6) exigir `jumps_of_ten` y `facts_derived` en nivel `derivable` (sin rapidez, por D7).
 7. **Edades**: orientativas y mías; las fuentes no las fijan.
 8. **Textos para niños**: los enunciados de los ejercicios están en español e inglés, pero son plantillas, no pasaron por revisión de lengua.
 

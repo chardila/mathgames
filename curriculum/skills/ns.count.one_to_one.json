@@ -1,6 +1,6 @@
 {
   "id": "ns.count.one_to_one",
-  "status": "draft",
+  "status": "approved",
   "type": "concept",
   "domain": "number-sense",
   "subdomain": "counting",
@@ -45,6 +45,12 @@
       },
       "response": {
         "es": "Pasar a objetos que se puedan mover a un lado al contarlos, o a una fila con marco."
+      },
+      "screenAction": {
+        "es": "Pasar a objetos que se mueven a un lado al tocarlos, o a una fila con marco."
+      },
+      "parentTip": {
+        "es": "Contar con objetos reales y mover cada uno a un lado al contarlo."
       }
     },
     {
@@ -57,6 +63,12 @@
       },
       "response": {
         "es": "Organizar los objetos en fila o marco de cinco antes de contar."
+      },
+      "screenAction": {
+        "es": "Organizar los objetos en fila o marco de cinco antes de contar."
+      },
+      "parentTip": {
+        "es": "Poner los objetos en fila o en una caja de huevos antes de contarlos."
       }
     }
   ],

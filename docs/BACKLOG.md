@@ -64,13 +64,13 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-03 · No se puede elegir una tabla concreta
 
-- **Estado:** `por-analizar`
+- **Estado:** `descartado` (2026-12-20): el modo tablas elige las operaciones de cada ronda según el orden de presentación y el dominio de cada tabla (H-01, H-16). Un selector manual de tabla compite con esa ponderación y con la idea de que la app guíe el orden. Si hace falta practicar una tabla, la presentación a petición desde el inicio ya la repite. Se puede reabrir si el profesor lo pide.
 - **Dónde:** `wireModeSelection` (`app.js:2564`), `createRoundModes`, pantalla de modos en `index.html`
 - **Qué pasa:** solo hay suma, resta, multiplicación, división y mixto. No existe "solo la del 7".
 - **Por qué importa:** es la forma natural de estudiar tablas: una a la vez, luego varias.
 - **Ideas (sin decidir):** selector de tablas (1–10, una o varias) que acote `a` o `b` en el generador.
 - **A analizar:** relación con H-01 (el selector y la ponderación se pisan) y con la división inversa.
-- **Nota (2026-10-26):** el modo tablas (rama `feature/perfiles-y-tablas`) elige solo las operaciones de cada ronda según el orden de presentación de las tablas y el dominio de cada una; no hay selector manual de tabla. **Pregunta para el usuario:** ¿pasa a `descartado`?
+- **Nota (2026-10-26):** el modo tablas (rama `feature/perfiles-y-tablas`) elige solo las operaciones de cada ronda según el orden de presentación de las tablas y el dominio de cada una; no hay selector manual de tabla.
 
 #### H-04 · Los fallos no se conservan entre partidas
 
@@ -93,35 +93,35 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-06 · El bono diario usa hora UTC
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `grantDailyBonus` usa la fecha local con `Tables.localDateKey`; prueba con zona `America/Bogota`). Quien ya tenía `lastPlayed` en UTC puede recibir o perder un bono el día del cambio; es aceptable.
 - **Dónde:** `grantDailyBonus` (`app.js:1541`) usa `new Date().toISOString().slice(0, 10)`
 - **Qué pasa:** `toISOString()` devuelve fecha UTC. En Colombia (UTC−5) el "día" cambia a las 19:00 locales, así que el bono puede darse dos veces en la tarde-noche o no darse a la mañana siguiente.
 - **A analizar:** usar la fecha local. `dailyTreasureIndex` ya usa fecha local (`getFullYear/getMonth/getDate`), así que ambas quedan inconsistentes. Hay que decidir si cambiarlo afecta a quien ya tiene `lastPlayed` guardado.
 
 #### H-07 · Export duplicado en `module.exports`
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (el duplicado ya no existe: `I18N` aparece una sola vez en `module.exports`).
 - **Dónde:** final de `app.js`, `I18N: I18N,` aparece dos veces
 - **Qué pasa:** inofensivo, pero es ruido. Prettier/ESLint no lo marcan.
 - **A analizar:** probablemente basta con borrar una línea.
 
 #### H-08 · Textos accesibles estáticos solo en español
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: atributos `data-i18n-aria` y `data-i18n-title` que `applyI18n` rellena en el idioma activo).
 - **Dónde:** atributos `aria-label` y `title` fijos en `index.html` (dificultad, racha, monedas, tiempo, respuestas, potenciadores, cofre, pausa)
 - **Qué pasa:** no pasan por `data-i18n`, así que en inglés siguen en español. El original tenía el mismo problema pero en alemán.
 - **A analizar:** si importa para este proyecto; la solución sería un atributo `data-i18n-aria` o asignarlos desde `applyI18n`.
 
 #### H-09 · Las pruebas de navegador dependen de textos de la interfaz
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: las pruebas de navegador usan `data-lang`, `data-buddy`, `data-powerup`, `data-station` y `data-total` en lugar de textos de la interfaz; quedan los nombres de perfil, que son datos del usuario).
 - **Dónde:** `tests/browser.test.js` (busca por texto como "Español", "Comodín", "Escudo", "Estación 2", " de 25")
 - **Qué pasa:** cada cambio de redacción en `I18N` puede romper pruebas. Ya pasó al pasar del alemán al español.
 - **A analizar:** usar atributos estables (`data-*`, ids) en lugar de texto.
 
 #### H-13 · `app.js` mezcla toda la interfaz en un solo archivo
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` en parte (2026-12-20): lo puro salió de `app.js` a `i18n.js` (textos) y `logic.js` (lógica y catálogos); `app.js` pasó de 4664 a unas 2900 líneas y es solo interfaz. Queda la clausura de `startApp()` (145 funciones con `state`/`els` compartidos); partirla por áreas se aplaza hasta que moleste de verdad.
 - **Dónde:** `startApp()` en `app.js`: unas 1600 de sus 2800 líneas, con la tienda, el mapa, la ronda, los ajustes y, cuando se implemente el plan, los perfiles.
 - **Qué pasa:** cualquier cambio en la interfaz obliga a moverse dentro de un archivo enorme que comparte `state` y `els` en una sola clausura. Leerlo cuesta mucho contexto y es fácil pisar algo sin querer.
 - **Ideas (sin decidir):** separar la interfaz en archivos por área (`shop.js`, `map.js`, `profiles.js`…) con el mismo patrón que `tables.js` (variable global más `module.exports`, sin build). Habría que añadir cada archivo a `index.html` y a la caché de `service-worker.js`.
@@ -133,17 +133,18 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-14 · Ritmo del modo tablas: pista, retroceso y cronómetro
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: lo tecleado se conserva al salir la pista; tras dos bloques extra el retroceso deja de mandar atrás y la ronda termina; con el cronómetro visible, agotar el tiempo ofrece primero la pista y luego la respuesta. El presupuesto del cronómetro sigue saliendo de las estadísticas del modo clásico: es opcional, viene apagado y ya no castiga, así que no se rehace).
 - **Dónde:** `enterHintStage`, `enterAnswerStage`, `nextTablesStation`, `restartTimer`, `computeTimeBudget`
 - **Qué pasa:**
-  - Al aparecer la pista a los 5 s se borra lo que la niña ya estaba tecleando (`currentInput = ""`). Es una decisión de producto: ¿conservarlo?
+  - ~~Al aparecer la pista se borraba lo que la niña ya estaba tecleando.~~ Resuelto el 2026-12-20: la pista conserva lo tecleado.
   - Con el retroceso activado, la ronda puede rebotar entre las estaciones 1 y 2 y crecer sin fin (`Tables.appendRound` añade 5 operaciones cada vez que se agota). Habría que poner un tope.
   - Con el cronómetro visible, 1×1 recibe unos 6 s y la pista se ve ~1 s antes de agotarse. El presupuesto sale de `computeTimeBudget` con las estadísticas del modo clásico, que el modo tablas no actualiza.
-- **A analizar:** si se conserva lo tecleado; tope de estaciones extra con retroceso; presupuesto propio para el modo tablas o no mostrar cronómetro durante la pista.
+  - Desde H-29 la pista sale a los 30 s, y el cronómetro visible da de 6 a 20 s en multiplicación. Con el cronómetro activo, si no pide ayuda, el tiempo agotado muestra la respuesta (y retrocede con `setbacks`) sin pasar por la pista. Solo afecta a quien active el cronómetro.
+- **A analizar:** tope de estaciones extra con retroceso; presupuesto propio para el modo tablas o no mostrar cronómetro durante la pista; cómo encaja la pista a petición con el cronómetro visible.
 
 #### H-15 · Premios, contadores y potenciadores en la pantalla de juego
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (el modo tablas premia solo el progreso: sin racha, combo, bono por tiempo ni insignias de velocidad; contadores a 0 al empezar; 50:50 oculto al escribir; diseño en `docs/superpowers/specs/2026-12-20-premios-modo-tablas-design.md`, plan en `docs/superpowers/plans/2026-12-20-premios-modo-tablas.md`; decisión D14.17).
 - **Dónde:** `rewardCorrect`, `evaluateBadges`, `finishRun`, `startRun`/`startTablesRun`, `removeTwoWrong`
 - **Qué pasa:**
   - Con el cronómetro activado, el bono de una moneda por tiempo y `blitzWins` (insignia "speedy") también se suman desde el modo tablas.
@@ -154,7 +155,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-16 · Música y presentación de tablas
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (una presentación de tabla por ronda; melodía de victoria solo con `sound`; título de la presentación al cambiar de idioma; personajes 1 y 2 más grandes con `fit`; las melodías siguen cortándose a propósito; diseño en `docs/superpowers/specs/2026-12-20-musica-y-presentacion-design.md`, plan en `docs/superpowers/plans/2026-12-20-musica-y-presentacion.md`; decisión D14.18).
 - **Dónde:** `playMelody`, `playVictoryMelody`, `showTableIntro`, `presentTables`
 - **Qué pasa:**
   - `playVictoryMelody` pasa por `playMelody`, que ahora exige `music` además de `sound`: en el modo clásico, con la música apagada, ya no suena la melodía de victoria.
@@ -166,7 +167,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-17 · Tesoros y tienda de tablas
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`countTreasures` ignora ids huérfanos; el total sale de `TREASURES.length`; `.buddy-card` con `font: inherit`; la tienda de tablas no vende compañeros y conserva los ya equipados; diseño en `docs/superpowers/specs/2026-12-20-tesoros-y-tienda-design.md`, plan en `docs/superpowers/plans/2026-12-20-tesoros-y-tienda.md`; decisión D14.19).
 - **Dónde:** `revealTreasure`, `renderTreasures`, clave `treasure_count`, `renderShop`/`renderCosmetics`, `.buddy-card` en `styles.css`
 - **Qué pasa:**
   - `revealTreasure` cuenta con `collection.length` y puede no coincidir con "Mis tesoros" si hay ids huérfanos en la colección.
@@ -177,7 +178,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-18 · Accesibilidad de las piezas nuevas
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `data-key` en el teclado; casillas del álbum con `role="img"`; texto del álbum de 8 a 11 px y `.char-count` a 0.8rem; las casillas dominadas usan texto oscuro (contraste 6.3:1); se quitó `attemptsOnCurrent` sin uso en tablas).
 - **Dónde:** `buildNumpad`, `renderAlbum`/`albumCell`, `.char-count` en `styles.css`, `nextTablesStation`
 - **Qué pasa:**
   - Las teclas del numpad no tienen un atributo estable (`data-key`); las pruebas las buscan por texto (relacionado con H-09).
@@ -188,7 +189,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-19 · Robustez de datos y de la zona de padres
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `Object.create(null)` en `seen` y `known`; `DATE_RE` valida días reales; `recordTablesAnswer` ignora claves desconocidas; Escape cierra el control de padres y devuelve el foco; `#edit-name` guarda al escribir).
 - **Dónde:** `normalizeProfileStore` (`seen = {}`), `normalizeCosmetics` (`known = {}`), `DATE_RE` en `tables.js`, `recordTablesAnswer`, `openGate`/`closeGate`, campo `#edit-name`
 - **Qué pasa:**
   - Los objetos `seen` y `known` heredan de `Object.prototype`: un id como "constructor" se trataría como ya visto.
@@ -200,7 +201,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-20 · "Cómo jugar" solo se abre desde el menú clásico
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: botón «Cómo jugar» en el inicio de tablas; el texto menciona el botón «Ayuda» y la lista de otros juegos se oculta en perfiles de tablas).
 - **Dónde:** botón `go-howto` (solo en `#screen-menu`), `howto_body`
 - **Qué pasa:** el texto de "Cómo jugar" describe el modo tablas (escribir, bloques, personajes), pero el botón solo está en el menú de los otros juegos. Un perfil de tablas no llega a esa pantalla, y quien la ve juega con botones por defecto, sin bloques ni personajes.
 - **A analizar:** poner "Cómo jugar" en el inicio de tablas, o tener un texto por modo.
@@ -211,7 +212,7 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
 
 #### H-21 · Almacén de perfiles dañado o compartido entre contextos
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: un almacén dañado se guarda en `ms_profiles_corrupt` y no se reemplaza por datos antiguos; la marca `ms_migrated` impide releer `ms_progress`/`ms_settings`; el evento `storage` recarga la pestaña, o tras la ronda si hay una en marcha. M-3 queda documentado: una instancia v1 que siga abierta guarda en `ms_progress`, que ya no se lee. M-2 se resolvió después, en la revisión del PR 7: durante una ronda, cada guardado toma la versión de la otra pestaña y le superpone solo el progreso y las tablas del perfil activo).
 - **Dónde:** `migrateLegacyStorage`, carga de `ms_profiles` en `startApp`, `saveProfiles`
 - **Qué pasa:**
   - (M-1) Si `ms_profiles` no se puede leer o no trae `profiles` como lista, se reconstruye un único perfil desde `ms_progress` (copia de antes de la migración, que nunca se borra) y `saveProfiles()` sobrescribe el almacén sin avisar. Se pierden los perfiles y el registro de tablas.
@@ -221,7 +222,7 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
 
 #### H-22 · Pausa y sonido al esconder o salir de la ronda
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: ocultar la página pausa la ronda con la pausa existente; `leaveRun` y `resetRunTimers` paran la melodía; pruebas con `visibilitychange` y con la melodía de victoria).
 - **Dónde:** `nextTablesStation`, `startStageTimer`, `leaveRun`, `goHome`, `stopMelody`
 - **Qué pasa:**
   - (M-5) No hay `visibilitychange`: si deja la tablet a mitad de una operación, la pista y la respuesta avanzan solas y la operación cuenta como "necesitó respuesta" (pierde sus rápidas y, si estaba dominada, vuelve a "practicando" en el álbum).
@@ -230,18 +231,86 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
 
 #### H-23 · Potenciadores de "Otros juegos" y anuncio de la pista
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `#hint` con `aria-live="polite"`. Decisión: la tienda de tablas no vende potenciadores de «Otros juegos», coherente con D14.19; se compran cambiando el perfil a modo clásico).
 - **Dónde:** `renderShop`, `#hint` en `index.html`
 - **Qué pasa:**
   - (M-4) La tienda decide los potenciadores por `mainMode`, no por el tipo de ronda: un perfil de tablas no puede comprarlos para "Otros juegos", aunque allí se ven y se pueden usar. El spec dice que siguen disponibles en "Otros juegos". Relacionado con H-17.
   - (M-7) `#hint` no tiene `aria-live`: el truco y "7 × 9 = 63. ¡Escríbelo!" no se anuncian a un lector de pantalla (el loro está en `aria-hidden`). Relacionado con H-18.
 - **A analizar:** si la tienda de tablas debe ofrecer potenciadores para "Otros juegos"; `aria-live="polite"` en la pista.
 
+### Salidos de la revisión asistida por IA del currículo (2026-12-19)
+
+Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de contraste que no sustituye al profesor (D13). Las correcciones objetivas ya se aplicaron en `3b7aaaf`. Lo de abajo no está aprobado: hay que analizarlo, y lo pedagógico lo decide el profesor.
+
+#### H-24 · Pendientes pedagógicos para el profesor (D13)
+
+- **Estado:** `hecho` (2026-12-20): todos los puntos quedaron decididos en D14.1–D14.15; los dos que faltaban se cierran en D14.21 (retención de ideas grandes sigue en 7 días) y D14.22 (sin `transfer` en los `fact_set`). D14.23 aprueba todo sin revisión docente; si el profesor revisa más adelante, puede reabrir cualquiera.
+- **Dónde:** `curriculum/skills/` (ver las secciones A–G de la revisión)
+- **Qué pasa:** la IA propone, sin acuerdo todavía:
+  - Un puente de centenas: `multiples_of_ten` usa 400 × 12 = 4800 y `column_algorithm` da 282, pero el valor posicional llega a 99.
+  - Separar 2×1 de 2×2 cifras (`area_model` pide 12 × 14; `column_algorithm`, 47 × 6).
+  - Sacar `counting_on` del `anyOf` de `facts_to_20` y añadir `inverse_relation` como `soft`; hoy no hay estrategias de resta hasta 20.
+  - Incluir compensar («un grupo menos», ×9 = ×10 − ×1) y los cuadrados como anclas en `derive_by_partitioning` o `facts_derived`.
+  - Exigir `facts_derived` en `derivable` para `column_algorithm`, o acotar su primera etapa.
+  - Decidir si el resto va en `ar.div.grouping`; y que `inverse_of_mult` asegure ver ambos significados de la división.
+  - Umbrales más ligeros para `subitize`, `sequence`, `area_model` y `column_algorithm`; más estrictos para los `fact_set` (cobertura por hecho, `transfer`) y la retención de las ideas grandes (7 → 14 días).
+  - Terminología («arreglo» → «filas y columnas», «hechos», «acarreo»), edades de `facts_derived` y de los productos de 2 cifras, y representaciones nuevas (`multiplication_chart`, `place_value_chart`, `number_bond`, `area_model`).
+  - Qué tema excluido incluir primero (la IA sugiere centenas, estimación y problemas de comparar).
+- **A analizar:** llevar la lista corta al profesor y decidir con él qué entra. Sin profesor, el grupo 1 de [DECISIONS_DRAFT_D14.md](DECISIONS_DRAFT_D14.md) ya se aplicó (D14.1–D14.6); el grupo 2 (D14.7–D14.14) se decide con las señales observadas en Belén y Simón.
+
+#### H-25 · Ejercicios de ejemplo con poca evidencia y errores de distractor
+
+- **Estado:** `hecho` (2026-12-20): nueva regla V19 (la sonda de un criterio debe dar evidencia de su dimensión) y campo `followUp` en el ejercicio. 7 ejercicios centrales ganan una segunda pregunta de comprensión y evidencia `e_conc` (`repeated_addition`, `area_model`, `make_ten`, `facts_derived`, `derive_by_doubling`, `derive_by_partitioning`, `column_algorithm`); a otras 10 habilidades se les quita la sonda conceptual hasta que haya un ejercicio adecuado, y a 5 la procedimental; se quitó el distractor `n + 1 → recount` y se separaron las preguntas dobles. Las preguntas nuevas las aprobó la familia (D14.23). Ampliación (2026-12-20): las 10 habilidades que habían perdido la sonda conceptual la recuperan con su propio `followUp` y evidencia `e_conc`; todos los ejercicios tienen ya al menos dos representaciones. Las 5 sondas procedimentales quitadas también vuelven: `parts_of_ten` (la respuesta escrita ya es la pareja de 10; el `followUp` pide verlo en el marco), `sequence` (empieza desde un número dado, parámetro `start`), `skip_count` (un salto más), `numerals` (escribir la cifra) y `subitize` (armar el patrón con fichas).
+- **Dónde:** `curriculum/exercises/*.json`, `assessment.criteria[].probeExercises`
+- **Qué pasa:**
+  - Solo `ex.count.cardinality` y `ex.mul.equal_groups` tienen `distractorErrors`; en el resto el paso 1 de remediación del motor (`ADAPTIVE_LEARNING_ENGINE.md` §10) no tiene a qué responder.
+  - La revisión afirma que unos 17 ejercicios solo dan evidencia procedimental aunque la habilidad los cita como sonda conceptual (regla V14 al salir de `draft`). Falta verificarlo.
+  - En `ex.count.cardinality`, `n + 1` se mapea a `recount`, que es una conducta y no una respuesta.
+  - Varios enunciados hacen dos preguntas a la vez (`count.group_as_unit`, `pv.equivalent_groupings`, `mul.column_algorithm`) o suenan poco naturales («¿Dónde llegas?»).
+- **A analizar:** comprobar el recuento de `evidenceMap`, y decidir si se completan antes de implementar los ejercicios o al salir de `draft`.
+
+#### H-26 · Respuestas de concepciones erróneas escritas para un adulto
+
+- **Estado:** `hecho` (2026-12-20: el esquema separa `screenAction` (lo que ofrece la app) de `parentTip` (lo que hace un adulto con material); las cinco concepciones existentes los tienen y `response` queda como resumen).
+- **Dónde:** `misconceptions[].response` de `ns.rep.numerals`, `ns.count.one_to_one`, `ar.mul.facts_derived`
+- **Qué pasa:** algunas respuestas son consejos para un adulto con material físico («dibujar en arena»), no acciones que la app pueda ofrecer, o son demasiado genéricas («volver a las estrategias»).
+- **A analizar:** separar la acción en pantalla de la sugerencia al padre en el esquema del currículo.
+
+#### H-27 · Nodo de centenas antes de `multiples_of_ten`
+
+- **Estado:** `hecho` (nodo `ns.pv.hundreds` y ejercicio `ex.pv.hundreds`, hoy `approved` por D14.24; los errores, la edad y el umbral son propuesta nuestra y se ajustan con observación familiar)
+- **Dónde:** `curriculum/skills/` (nodo nuevo), `ar.mul.multiples_of_ten`, `docs/INITIAL_LEARNING_JOURNEY.md`
+- **Qué pasa:** decidido en D14.7. El valor posicional llega a 99, pero `multiples_of_ten` usa 400 × 12 y «doce centenas». Belén ya trabaja centenas en el colegio.
+- **A analizar:** prerrequisitos (probablemente `equivalent_groupings`), umbral ligero, ejercicio, capa del mapa, grupo al que pertenece y edad orientativa.
+
+#### H-28 · Evaluar `facts_derived` por tabla
+
+- **Estado:** `hecho` (esquema `factSet` y `coverage`, regla V20 y los dos JSON; diseño en `docs/superpowers/specs/2026-12-19-cobertura-por-tabla-design.md`, plan en `docs/superpowers/plans/2026-12-19-cobertura-por-tabla.md`). El cálculo en el motor queda para su hito; H-29 ya permite observar «derivable».
+- **Dónde:** `mastery.fluency` de `ar.mul.facts_derived`, esquema `common.schema.json`, motor (`ADAPTIVE_LEARNING_ENGINE.md` §6)
+- **Qué pasa:** decidido en D14.11. Hoy 3 aciertos sin ayuda en 2 días cierran todo el conjunto. A Belén le salen ×2, ×3, ×4, ×5 y ×9 y le cuestan ×6, ×7 y ×8, y en bloque esa diferencia no se vería. Lo mismo vale para los otros `fact_set`.
+- **A analizar:** cómo declarar la cobertura por tabla en el esquema, cómo la lee el motor y cómo la muestra el panel de padres. Encaja con `tables.js`, que ya registra por operación.
+
+#### H-29 · La pista automática del modo tablas impide observar «derivable»
+
+- **Estado:** `hecho` (botón «Ayuda» y respaldo a los 30 s; `unaided` y `unaidedDays` por hecho; diseño en `docs/superpowers/specs/2026-12-20-pista-a-peticion-design.md`, plan en `docs/superpowers/plans/2026-12-20-pista-a-peticion.md`; decisión D14.16). Quedan pendientes los cambios 2 y 3 de ENGINE §6.
+- **Dónde:** `HINT_DELAY_MS` y `enterHintStage` en `app.js`; `classifyOutcome` en `tables.js`; `ADAPTIVE_LEARNING_ENGINE.md` §6
+- **Qué pasa:** la pista sale sola a los 5 s y la respuesta pasa a contar como `hint`. Un acierto lento sin ayuda no se registra aparte, así que «sin ayuda» equivale a «en menos de 5 s». Una niña que deriva despacio no puede llegar a «derivable», y la cobertura por tabla (H-28) no sería observable.
+- **A analizar:** que la pista salga solo a petición en las actividades que alimentan la regla, y registrar por separado los aciertos lentos sin ayuda (cambios 1 a 3 de ENGINE §6). Hay que cuidar el equilibrio con el modo tablas actual, que usa la pista como ayuda visual.
+
+### Salidos de la revisión del PR 7 (2026-12-20)
+
+#### H-30 · Sin forma de recuperar el almacén de perfiles dañado desde la interfaz
+
+- **Estado:** `por-analizar`
+- **Dónde:** `ms_profiles_corrupt` (y las claves `ms_profiles_corrupt_<marca>`) en `app.js`, arranque; zona de padres
+- **Qué pasa:** cuando `ms_profiles` no se puede leer, la app guarda el texto original aparte y arranca con un almacén nuevo (H-21). Pero nada en la interfaz permite ver, descargar ni restaurar esa copia: hoy solo se recupera abriendo el almacén del navegador a mano. Si la copia aparte no se puede escribir, el original se deja intacto y la app no guarda nada en esa sesión, sin avisar.
+- **A analizar:** una sección en la zona de padres que avise de que hay una copia dañada y permita descargarla (como la copia de seguridad de H-10), e intentar repararla antes de descartarla. Decidir también qué decir cuando el almacén no se puede escribir. No se ha dado en la práctica; se registra para decidir si vale la pena.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: la zona de padres guarda y carga una copia JSON de todos los perfiles; `buildBackup`/`parseBackup` puros y probados; sin servidor ni sincronización, coherente con «sin rastreo»).
 - **Dónde:** `localStorage` (`ms_lang`, `ms_settings`, `ms_progress`)
 - **Qué pasa:** no hay copia ni sincronización. Borrar datos del navegador, cambiar de tablet o usar modo privado pierde monedas, tesoros e historial.
 - **Ideas (sin decidir):** exportar/importar el progreso como archivo JSON. Una sincronización en la nube chocaría con "sin servidor ni rastreo".

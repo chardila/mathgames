@@ -1,12 +1,16 @@
 {
   "id": "ex.mul.derive_by_partitioning",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.derive_by_partitioning"],
   "activityType": "build_and_break_apart",
-  "representations": ["array"],
+  "representations": ["array", "equation"],
   "prompt": {
-    "es": "Parte el arreglo de 7 × 6 en 5 × 6 y otra parte. ¿Cuánto es 7 × 6?",
+    "es": "Parte la cuadrícula de 7 × 6 en 5 × 6 y otra parte. ¿Cuánto es 7 × 6?",
     "en": "Split the array of 7 × 6 into 5 × 6 and another part. How much is 7 × 6?"
+  },
+  "followUp": {
+    "es": "¿Qué dos partes sumaste y por qué?",
+    "en": "Which two parts did you add, and why?"
   },
   "parameters": {
     "a": {
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.derive_by_partitioning",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.derive_by_partitioning",
+      "evidence": "e_conc"
     }
   ]
 }

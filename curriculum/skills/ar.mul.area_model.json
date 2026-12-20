@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.area_model",
-  "status": "draft",
+  "status": "approved",
   "type": "skill",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",
@@ -36,6 +36,13 @@
     }
   ],
   "prerequisites": [
+    {
+      "skill": "ar.addsub.jumps_of_ten",
+      "strength": "soft",
+      "rationale": {
+        "es": "Sumar los productos parciales usa sumas de dos y tres cifras."
+      }
+    },
     {
       "skill": "ar.mul.multiples_of_ten",
       "strength": "hard",
@@ -156,13 +163,13 @@
   },
   "mastery": {
     "conceptual": {
-      "minCorrectUnaided": 4,
+      "minCorrectUnaided": 3,
       "minDistinctDays": 2,
       "minDistinctProblems": 3,
       "minDistinctRepresentations": 2
     },
     "procedural": {
-      "minCorrectUnaided": 5,
+      "minCorrectUnaided": 4,
       "minDistinctDays": 2,
       "minDistinctProblems": 4
     },

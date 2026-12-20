@@ -158,6 +158,70 @@ assert(
 assert(app.updateAvgMs(1000, 1) >= 600, "tiny samples are clamped to 600");
 assert(Number.isInteger(moved), "average is an integer");
 
+// ---- badges by kind of round (H-15) ----
+{
+  var rich = { treasures: 5, coins: 100, blitzWins: 10 };
+  var great = { bestStreak: 10, firstTry: 25, total: 25, combo: 4 };
+  var sorted = function (list) {
+    return list.slice().sort().join();
+  };
+  assert(
+    sorted(app.earnedBadges("classic", rich, great)) ===
+      sorted([
+        "first_treasure",
+        "streak5",
+        "streak10",
+        "coins100",
+        "perfect",
+        "explorer",
+        "speedy",
+        "combo_master",
+      ]),
+    "classic round earns all eight badges",
+  );
+  assert(
+    sorted(app.earnedBadges("tables", rich, great)) ===
+      sorted(["first_treasure", "coins100", "explorer"]),
+    "tables round earns only progress badges",
+  );
+  var none = { treasures: 0, coins: 0, blitzWins: 0 };
+  var plain = { bestStreak: 0, firstTry: 3, total: 10, combo: 1 };
+  assert(
+    app.earnedBadges("classic", none, plain).length === 0 &&
+      app.earnedBadges("tables", none, plain).length === 0,
+    "nothing earned without progress",
+  );
+  assert(
+    app
+      .earnedBadges("tables", none, { firstTry: 10, total: 10 })
+      .indexOf("perfect") === -1,
+    "perfect is not earned in tables",
+  );
+}
+
+// ---- treasure count ignores orphan ids (H-17) ----
+{
+  var ids = app.TREASURES.map(function (x) {
+    return x.id;
+  });
+  assert(
+    app.countTreasures([ids[0], ids[0], ids[7], "ghost"]) === 2,
+    "duplicates and unknown ids are not counted",
+  );
+  assert(app.countTreasures(["ghost"]) === 0, "only orphans count as 0");
+  assert(
+    app.countTreasures([]) === 0 &&
+      app.countTreasures(undefined) === 0 &&
+      app.countTreasures(null) === 0 &&
+      app.countTreasures({ length: 3 }) === 0,
+    "no collection counts as 0",
+  );
+  assert(
+    app.countTreasures(ids) === app.TREASURES.length,
+    "the full collection counts every treasure",
+  );
+}
+
 console.log("\n" + (checks - failures) + "/" + checks + " checks passed.");
 if (failures > 0) {
   console.error(failures + " check(s) failed.");

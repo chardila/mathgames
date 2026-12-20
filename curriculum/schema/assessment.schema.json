@@ -45,7 +45,23 @@
           "description": "Fluency only. Time can move a fact from derivable to recalled; it never counts as an error and never lowers a state.",
           "type": "boolean"
         },
-        "minDaysSinceFirstSuccess": { "type": "integer", "minimum": 1 }
+        "minDaysSinceFirstSuccess": { "type": "integer", "minimum": 1 },
+        "coverage": {
+          "description": "Fluency of a fact_set only. The rule is read per fact; the dimension is met when minTables factor tables are covered (every fact of the node that has that factor is at factLevel).",
+          "type": "object",
+          "required": ["unit", "tables", "minTables", "factLevel"],
+          "properties": {
+            "unit": { "enum": ["factor_table"] },
+            "tables": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 1, "maximum": 10 },
+              "minItems": 1
+            },
+            "minTables": { "type": "integer", "minimum": 1 },
+            "factLevel": { "enum": ["derivable"] }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     }

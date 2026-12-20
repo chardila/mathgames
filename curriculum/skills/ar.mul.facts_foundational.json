@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.facts_foundational",
-  "status": "draft",
+  "status": "approved",
   "type": "fact_set",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",
@@ -11,6 +11,10 @@
   "description": {
     "es": "Resolver y con el tiempo recordar los hechos de multiplicar por 1, 2, 5, 10 y 0, entendiendo por qué.",
     "en": "Solving and over time recalling the facts of multiplying by 1, 2, 5, 10 and 0, understanding why."
+  },
+  "factSet": {
+    "operation": "multiplication",
+    "homeTables": [1, 2, 5, 10]
   },
   "age": {
     "typical": [7, 9],
@@ -199,7 +203,13 @@
     },
     "fluency": {
       "minCorrectUnaided": 3,
-      "minDistinctDays": 3,
+      "minDistinctDays": 2,
+      "coverage": {
+        "unit": "factor_table",
+        "tables": [1, 2, 5, 10],
+        "minTables": 4,
+        "factLevel": "derivable"
+      },
       "timeMayRaiseButNeverLower": true
     },
     "retention": {

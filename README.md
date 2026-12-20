@@ -66,7 +66,9 @@ npm run test:browser         # pruebas en navegador real
 ```
 index.html          # pantallas de la app
 styles.css          # tema y animaciones
-app.js              # motor del juego, textos (i18n) y generadores de operaciones
+app.js              # interfaz: pantallas, ronda, tienda y ajustes
+i18n.js             # textos (`I18N`, `es` y `en`), idiomas e insignias
+logic.js            # lógica pura: generadores, perfiles, catálogos y copias
 tables.js           # motor del modo tablas (dominio por operación y repaso)
 characters.js       # un personaje y una melodía por tabla
 manifest.json       # metadatos PWA
@@ -74,7 +76,7 @@ service-worker.js   # caché sin conexión
 tests/              # pruebas
 ```
 
-Los textos están en el objeto `I18N` de `app.js` (`es` y `en`; el inglés es el idioma de respaldo).
+Los textos están en el objeto `I18N` de `i18n.js` (`es` y `en`; el inglés es el idioma de respaldo).
 
 ## 📄 Licencia y créditos
 

@@ -1,12 +1,16 @@
 {
   "id": "ex.addsub.counting_on",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.counting_on"],
   "activityType": "count_and_tell",
   "representations": ["number_line", "objects"],
   "prompt": {
     "es": "Hay 8 tesoros y llegan 3. Cuenta desde 8: ¿cuántos hay?",
     "en": "There are 8 treasures and 3 arrive. Count on from 8: how many are there?"
+  },
+  "followUp": {
+    "es": "¿Por qué no hace falta volver a contar los 8?",
+    "en": "Why is there no need to count the 8 again?"
   },
   "parameters": {
     "a": {
@@ -18,7 +22,7 @@
       "max": 5
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "tell_parent"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.addsub.counting_on",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.addsub.counting_on",
+      "evidence": "e_conc"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "ex.pv.unitizing_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.pv.unitizing_ten"],
   "activityType": "count_and_tell",
   "representations": ["objects", "base_ten_blocks"],

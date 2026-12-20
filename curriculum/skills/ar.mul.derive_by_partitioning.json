@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.derive_by_partitioning",
-  "status": "draft",
+  "status": "approved",
   "type": "strategy",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",
@@ -9,8 +9,8 @@
     "en": "Splitting a factor into known facts"
   },
   "description": {
-    "es": "Resolver un hecho partiendo un factor en partes que ya se conocen (7 × 6 es 5 × 6 y 2 × 6) y sumar.",
-    "en": "Solving a fact by splitting a factor into parts already known (7 × 6 is 5 × 6 and 2 × 6) and adding."
+    "es": "Resolver un hecho partiendo un factor en partes que ya se conocen (7 × 6 es 5 × 6 y 2 × 6) y sumar, o restando un grupo (9 × 6 es 10 × 6 menos 6).",
+    "en": "Solving a fact by splitting a factor into parts already known (7 × 6 is 5 × 6 and 2 × 6) and adding, or taking away a group (9 × 6 is 10 × 6 minus 6)."
   },
   "age": {
     "typical": [8, 10]
@@ -25,7 +25,7 @@
     {
       "id": "o2",
       "text": {
-        "es": "Sumar los dos productos."
+        "es": "Sumar los dos productos, o restar un grupo cuando conviene."
       }
     },
     {
@@ -119,6 +119,9 @@
     },
     {
       "es": "Series: 5 × 6, 2 × 6, 7 × 6."
+    },
+    {
+      "es": "Un grupo menos: 9 × 6 es 10 × 6 menos 6; 4 × 6 es 5 × 6 menos 6."
     }
   ],
   "activityTypes": ["build_and_break_apart", "explain_your_way"],

@@ -581,6 +581,37 @@ assert.deepEqual(
   [],
 );
 
+// one introduction per round (H-16)
+{
+  // Table 2 has one fact left to meet and table 3 is next: two new tables
+  // would fall in one round without the limit.
+  const two = stateWith({ masteredCount: 18, introduce: [2, 3] });
+  const round = T.buildTablesRound(two, "2026-11-01", 15);
+  const newTables = [
+    ...new Set(
+      round.filter((i) => i.kind === "new").map((i) => T.homeTable(i.key)),
+    ),
+  ];
+  assert.deepEqual(T.tablesToPresent(round, two), [2]);
+  assert.deepEqual(newTables, [2], "new facts of one unpresented table only");
+  const afterTwo = T.markPresented(two, 2);
+  const next = T.buildTablesRound(afterTwo, "2026-11-01", 15);
+  assert.deepEqual(
+    T.tablesToPresent(next, afterTwo),
+    [3],
+    "the table that waited is presented next",
+  );
+  assert.ok(
+    next.some((i) => i.kind === "new" && T.homeTable(i.key) === 3),
+    "table 3 facts enter once it is its turn",
+  );
+  // presented tables keep contributing new facts without limit
+  const both = T.markPresented(afterTwo, 3);
+  const later = T.buildTablesRound(both, "2026-11-01", 15);
+  assert.deepEqual(T.tablesToPresent(later, both), []);
+  checks += 5;
+}
+
 // tricks, album, fill (Task 7)
 {
   function masterFacts(tables, keys) {
@@ -852,6 +883,97 @@ assert.deepEqual(
     typed: 1,
   });
   check(big.facts["7-9"].recent[0].wrong === T.WRONG_MAX, "wrong capped at 9");
+}
+
+// ---- unaided successes (H-29) ----
+{
+  const k = "7-8";
+  let t = rec(fresh, k, "fast", "2026-12-01");
+  t = rec(t, k, "slow", "2026-12-02", "practice", 5000);
+  check(
+    t.facts[k].unaided === 2 &&
+      t.facts[k].unaidedDays.join() === "2026-12-01,2026-12-02" &&
+      t.facts[k].fast === 1 &&
+      t.facts[k].state === "practicing",
+    "fast and slow both count as unaided; slow adds no fast",
+  );
+  let s = rec(fresh, k, "slow", "2026-12-01", "practice", 6000);
+  s = rec(s, k, "slow", "2026-12-01", "practice", 6000);
+  s = rec(s, k, "slow", "2026-12-02", "practice", 6000);
+  check(
+    s.facts[k].unaided === 3 &&
+      s.facts[k].unaidedDays.length === 2 &&
+      s.facts[k].state !== "mastered" &&
+      s.facts[k].fast === 0,
+    "three slow unaided successes never master the fact",
+  );
+  check(
+    rec(s, k, "hint", "2026-12-03").facts[k].unaided === 0 &&
+      rec(s, k, "answer", "2026-12-03").facts[k].unaidedDays.length === 0,
+    "a shown hint or answer resets unaided",
+  );
+  let d = fresh;
+  ["01", "02", "03", "04"].forEach((n) => {
+    d = rec(d, k, "slow", "2026-12-" + n, "practice", 6000);
+  });
+  check(
+    d.facts[k].unaidedDays.join() === "2026-12-02,2026-12-03,2026-12-04",
+    "unaidedDays keeps the last 3 distinct days",
+  );
+  const old = T.normalizeTables({
+    facts: {
+      [k]: { fast: 2, fastDays: ["2026-10-01", "2026-10-02"], seen: 2 },
+    },
+  }).facts[k];
+  check(
+    old.unaided === 2 && old.unaidedDays.join() === "2026-10-01,2026-10-02",
+    "old saves seed unaided from fast",
+  );
+  const kept = T.normalizeTables({
+    facts: { [k]: { fast: 2, unaided: 5, unaidedDays: ["2026-10-03"] } },
+  }).facts[k];
+  check(
+    kept.unaided === 5 && kept.unaidedDays.join() === "2026-10-03",
+    "saved unaided is kept",
+  );
+  const junk = T.normalizeTables({
+    facts: { [k]: { unaided: "x", unaidedDays: 7 } },
+  }).facts[k];
+  check(junk.unaided === 0 && junk.unaidedDays.length === 0, "junk repaired");
+  check(
+    T.HINT_FALLBACK_MS === 30000 &&
+      T.ANSWER_DELAY_MS === 10000 &&
+      T.HINT_DELAY_MS === undefined,
+    "hint fallback is 30 s",
+  );
+}
+
+// robustness (H-19)
+{
+  const bad = T.normalizeTables({
+    facts: {
+      "7-8": { lastSeen: "2026-13-45", nextReview: "2026-02-30" },
+      "6-7": { lastSeen: "2026-02-28", nextReview: "2024-02-29" },
+    },
+  });
+  check(
+    bad.facts["7-8"].lastSeen === "" && bad.facts["7-8"].nextReview === "",
+    "impossible dates are dropped",
+  );
+  check(
+    bad.facts["6-7"].lastSeen === "2026-02-28" &&
+      bad.facts["6-7"].nextReview === "2024-02-29",
+    "real dates (also leap days) are kept",
+  );
+  const unknown = T.recordTablesAnswer(
+    fresh,
+    { key: "11-12", kind: "practice" },
+    "fast",
+    1000,
+    "2026-12-01",
+  );
+  assert.deepEqual(unknown, fresh);
+  checks++;
 }
 
 console.log(checks + " tables engine checks passed.");

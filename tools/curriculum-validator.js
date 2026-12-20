@@ -1,10 +1,11 @@
-// Validates the curriculum JSON (rules V1-V19 of docs/KNOWLEDGE_GRAPH_DESIGN.md).
+// Validates the curriculum JSON (rules V1-V20 of docs/KNOWLEDGE_GRAPH_DESIGN.md).
 // Node only: a development tool, not shipped to the browser or precached.
 // Pure core (`validateCurriculum`) plus a loader that reads a folder.
 "use strict";
 
 var fs = require("fs");
 var path = require("path");
+var TABLE_ORDER = require("../tables.js").TABLE_ORDER;
 
 // Skills with no prerequisites are expected only in these subdomains.
 var ROOT_SUBDOMAINS = ["counting", "representation"];
@@ -14,6 +15,66 @@ var SCHEMA_FOR = {
   exercises: "exercise.schema.json",
   groups: "group.schema.json",
 };
+
+// V20: fact sets of multiplication declare their tables coherently.
+function validateFactSets(skills, err) {
+  function dup(list) {
+    return list.some(function (n, i) {
+      return list.indexOf(n) !== i;
+    });
+  }
+  var declared = [];
+  skills.forEach(function (s) {
+    var id = s.id;
+    var fluency = (s.mastery && s.mastery.fluency) || {};
+    if (s.factSet && s.type !== "fact_set") {
+      err("V20", id + ": factSet only belongs on a fact_set");
+    }
+    Object.keys(s.mastery || {}).forEach(function (dim) {
+      if (dim !== "fluency" && s.mastery[dim] && s.mastery[dim].coverage) {
+        err("V20", id + ": coverage belongs to fluency, not " + dim);
+      }
+    });
+    if (fluency.coverage) {
+      if (!s.factSet) err("V20", id + ": coverage needs a factSet");
+      if (dup(fluency.coverage.tables || [])) {
+        err("V20", id + ": coverage tables repeat");
+      }
+      if (fluency.coverage.minTables > (fluency.coverage.tables || []).length) {
+        err("V20", id + ": coverage minTables exceeds its tables");
+      }
+    }
+    if (s.factSet) {
+      if (dup(s.factSet.homeTables || [])) {
+        err("V20", id + ": factSet homeTables repeat");
+      }
+      if (s.factSet.operation === "multiplication") declared.push(s);
+    }
+  });
+  if (!declared.length) return;
+  var seen = [];
+  declared.forEach(function (s) {
+    s.factSet.homeTables.forEach(function (t) {
+      if (seen.indexOf(t) !== -1) {
+        err("V20", s.id + ": home table " + t + " is declared twice");
+      } else seen.push(t);
+    });
+  });
+  var same =
+    seen.length === TABLE_ORDER.length &&
+    TABLE_ORDER.every(function (t) {
+      return seen.indexOf(t) !== -1;
+    });
+  if (!same) {
+    err(
+      "V20",
+      "multiplication fact sets must add up to TABLE_ORDER (" +
+        TABLE_ORDER.join(", ") +
+        "), got " +
+        seen.join(", "),
+    );
+  }
+}
 
 // ---- Loading ----
 
@@ -384,6 +445,27 @@ function validateCurriculum(c) {
       });
     });
 
+    // V19 a probe exercise must give evidence of the dimension it probes.
+    var evidenceDimension = {};
+    (s.evidence || []).forEach(function (ev) {
+      evidenceDimension[ev.id] = ev.dimension;
+    });
+    ((s.assessment && s.assessment.criteria) || []).forEach(function (cr) {
+      (cr.probeExercises || []).forEach(function (e) {
+        if (kindOf[e] !== "exercise") return;
+        var gives = (exercises[e].evidenceMap || []).some(function (m) {
+          return (
+            m.skill === id && evidenceDimension[m.evidence] === cr.dimension
+          );
+        });
+        if (gives) return;
+        var msg =
+          id + ": probe " + e + " gives no " + cr.dimension + " evidence";
+        if (s.status === "approved") err("V19", msg);
+        else warn("V19", msg);
+      });
+    });
+
     // V14 at least one exercise gives evidence.
     var covered = Object.keys(exercises).some(function (e) {
       return (exercises[e].evidenceMap || []).some(function (m) {
@@ -534,6 +616,14 @@ function validateCurriculum(c) {
       });
     });
   });
+
+  // V20 fact sets of multiplication.
+  validateFactSets(
+    Object.keys(skills).map(function (id) {
+      return skills[id];
+    }),
+    err,
+  );
 
   return { errors: errors, warnings: warnings };
 }

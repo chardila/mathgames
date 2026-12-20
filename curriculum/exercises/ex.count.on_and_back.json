@@ -1,12 +1,16 @@
 {
   "id": "ex.count.on_and_back",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.on_and_back"],
   "activityType": "count_and_tell",
   "representations": ["number_line", "objects"],
   "prompt": {
-    "es": "Empieza en 7 y cuenta 4 más. ¿Dónde llegas?",
-    "en": "Start at 7 and count 4 more. Where do you land?"
+    "es": "Empieza en 7 y cuenta 4 más. ¿En qué número acabas?",
+    "en": "Start at 7 and count 4 more. Which number do you end on?"
+  },
+  "followUp": {
+    "es": "¿Qué número va justo antes de 7 y cuál justo después?",
+    "en": "Which number comes right before 7, and which right after?"
   },
   "parameters": {
     "start": {
@@ -29,6 +33,10 @@
     {
       "skill": "ns.count.on_and_back",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ns.count.on_and_back",
+      "evidence": "e_conc"
     }
   ]
 }

@@ -167,6 +167,10 @@
               <span class="btn-emoji" aria-hidden="true">🎲</span>
               <span data-i18n="btn_other_games">Otros juegos</span>
             </button>
+            <button class="btn btn--ghost" data-action="go-howto">
+              <span class="btn-emoji" aria-hidden="true">❓</span>
+              <span data-i18n="btn_howto">Cómo jugar</span>
+            </button>
             <button class="btn btn--ghost" data-action="switch-player">
               <span class="btn-emoji" aria-hidden="true">👥</span>
               <span data-i18n="btn_switch_player">Cambiar jugador</span>
@@ -256,7 +260,12 @@
           </div>
 
           <h3 class="section-label" data-i18n="diff_title">Dificultad</h3>
-          <div class="chip-row" role="radiogroup" aria-label="Dificultad">
+          <div
+            class="chip-row"
+            role="radiogroup"
+            aria-label="Dificultad"
+            data-i18n-aria="diff_title"
+          >
             <button
               class="chip is-selected"
               data-diff="adaptive"
@@ -317,13 +326,22 @@
             ⏸️
           </button>
           <div class="game-stats">
-            <span class="stat-chip" title="Racha"
+            <span
+              class="stat-chip"
+              id="game-streak-chip"
+              title="Racha"
+              data-i18n-title="aria_streak"
               >🔥 <b id="game-streak">0</b></span
             >
-            <span class="stat-chip" title="Monedas"
+            <span class="stat-chip" title="Monedas" data-i18n-title="lbl_coins"
               >🪙 <b id="game-coins">0</b></span
             >
-            <span class="stat-chip" id="game-timer-chip" hidden title="Tiempo"
+            <span
+              class="stat-chip"
+              id="game-timer-chip"
+              hidden
+              title="Tiempo"
+              data-i18n-title="aria_time"
               >⏱️ <b id="game-timer">0</b></span
             >
           </div>
@@ -440,7 +458,18 @@
               role="status"
               aria-live="assertive"
             ></div>
-            <div class="hint" id="hint" hidden></div>
+            <div class="hint-slot">
+              <button
+                class="btn btn--secondary tables-help"
+                id="tables-help"
+                type="button"
+                data-action="tables-help"
+                data-i18n="tables_help_button"
+              >
+                Help
+              </button>
+              <div class="hint" id="hint" aria-live="polite" hidden></div>
+            </div>
           </div>
 
           <!-- Typed answer side (tables mode on a tablet: right column) -->
@@ -464,10 +493,16 @@
             id="choices"
             role="group"
             aria-label="Respuestas"
+            data-i18n-aria="aria_answers"
             hidden
           ></div>
 
-          <div class="powerups" id="powerups" aria-label="Potenciadores"></div>
+          <div
+            class="powerups"
+            id="powerups"
+            aria-label="Potenciadores"
+            data-i18n-aria="aria_powerups"
+          ></div>
         </div>
       </section>
 
@@ -484,6 +519,7 @@
             role="button"
             tabindex="0"
             aria-label="Abrir el cofre"
+            data-i18n-aria="aria_open_chest"
           >
             <div class="chest-emoji">🧰</div>
             <span class="chest-shine" aria-hidden="true"></span>
@@ -518,7 +554,7 @@
                 >Aciertos</span
               >
             </div>
-            <div class="summary-tile">
+            <div class="summary-tile" id="sum-streak-tile">
               <span class="summary-num" id="sum-streak">0</span
               ><span class="summary-lbl" data-i18n="lbl_best_streak"
                 >Mejor racha</span
@@ -589,6 +625,27 @@
             id="settings-language-grid"
             class="language-grid language-grid--compact"
           ></div>
+
+          <h3 class="section-label" data-i18n="backup_title">
+            Copia de seguridad
+          </h3>
+          <div class="backup-row">
+            <button class="btn btn--secondary" data-action="backup-export">
+              <span class="btn-emoji" aria-hidden="true">💾</span>
+              <span data-i18n="backup_export">Guardar copia</span>
+            </button>
+            <button class="btn btn--secondary" data-action="backup-import">
+              <span class="btn-emoji" aria-hidden="true">📂</span>
+              <span data-i18n="backup_import">Cargar copia</span>
+            </button>
+            <input
+              type="file"
+              id="backup-file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+          <p id="backup-status" class="muted" role="status"></p>
         </div>
       </section>
 
@@ -770,7 +827,7 @@
           <p class="howto-body" data-i18n="howto_body">
             Viaja por el mapa y resuelve una multiplicación en cada estación.
             Escribe el resultado con las teclas grandes y pulsa Comprobar. Si
-            tardas, aparecen bloques de colores que te ayudan a contar. El
+            necesitas ayuda, pulsa Ayuda y aparecen bloques de colores. El
             lorito celebra contigo cada acierto. Cada tabla tiene su personaje,
             que se llena de color cuando te la sabes. Con tus monedas compras
             cosas bonitas en la tienda. ¡Al final de cada viaje te espera un
@@ -909,7 +966,9 @@
     <!-- Confetti / reward layer -->
     <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
 
+    <script src="i18n.js" defer></script>
     <script src="tables.js" defer></script>
+    <script src="logic.js" defer></script>
     <script src="characters.js" defer></script>
     <script src="app.js" defer></script>
   </body>

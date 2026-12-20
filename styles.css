@@ -1652,7 +1652,7 @@ h3 {
   white-space: nowrap;
 }
 .char-count {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: var(--c-muted);
   line-height: 1.1;
 }
@@ -1845,6 +1845,7 @@ h3 {
   gap: 10px;
 }
 .buddy-card {
+  font: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1991,6 +1992,33 @@ h3 {
   display: block !important;
   visibility: hidden;
 }
+/* Tables rounds reward progress, not streaks (H-15). */
+.screen--game[data-kind="tables"] #game-streak-chip {
+  display: none;
+}
+/* Help on request (H-29): the button sits over the hint slot while she is
+   asking, so it never moves anything; the hint takes its place. */
+.hint-slot {
+  position: relative;
+}
+.tables-help {
+  display: none;
+}
+.screen--game[data-kind="tables"] .tables-help {
+  display: inline-flex;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-height: 48px;
+  z-index: 1;
+  visibility: hidden;
+}
+.screen--game[data-kind="tables"]
+  .hint-slot:has(> .hint[data-stage="ask"])
+  .tables-help {
+  visibility: visible;
+}
 .app:has(> .screen--game.is-active[data-kind="tables"]) {
   align-items: flex-start;
 }
@@ -2134,7 +2162,7 @@ h3 {
   color: var(--c-muted);
 }
 .album-cell {
-  font-size: clamp(6px, 1.7vw, 9px);
+  font-size: clamp(8px, 2.2vw, 11px);
   font-weight: 700;
   color: rgba(14, 27, 58, 0.75);
   background: #d7dbe6;
@@ -2148,7 +2176,7 @@ h3 {
 }
 .album-cell[data-state="mastered"] {
   background: var(--c-correct);
-  color: #fff;
+  color: var(--c-ink); /* white on this green is only 2.7:1; ink is 6.3:1 */
 }
 .album-legend {
   display: grid;

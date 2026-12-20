@@ -1,6 +1,6 @@
 {
   "id": "ex.rep.numerals",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.rep.numerals"],
   "activityType": "sort_and_match",
   "representations": ["numeral_symbol", "objects"],
@@ -8,13 +8,17 @@
     "es": "Une cada cifra con el grupo que tiene esa cantidad.",
     "en": "Match each numeral to the group with that quantity."
   },
+  "followUp": {
+    "es": "Ahora escribe la cifra de este grupo.",
+    "en": "Now write the digit for this group."
+  },
   "parameters": {
     "quantity": {
       "min": 0,
       "max": 20
     }
   },
-  "responses": ["choose_one"],
+  "responses": ["choose_one", "type_number"],
   "hints": [
     {
       "level": 1,
@@ -25,6 +29,10 @@
     {
       "skill": "ns.rep.numerals",
       "evidence": "e_conc"
+    },
+    {
+      "skill": "ns.rep.numerals",
+      "evidence": "e_proc"
     }
   ]
 }

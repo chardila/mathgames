@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.inverse_relation",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.inverse_relation"],
   "activityType": "explain_your_way",
   "representations": ["equation", "bar_model"],

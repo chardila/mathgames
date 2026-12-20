@@ -115,4 +115,39 @@ check(
   "intro note lengths",
 );
 
+// fitted view box for the introduction (H-16)
+{
+  const box = (svg) => {
+    const m = svg.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
+    return { y: Number(m[2]), w: Number(m[3]), h: Number(m[4]) };
+  };
+  let same = true;
+  let narrow = true;
+  for (let t = 1; t <= 10; t++) {
+    ["none", "hat", "crown", "glasses", "scarf"].forEach((a) => {
+      const plain = (x) => x.replace(/chclip-\d+/g, "chclip");
+      if (
+        plain(C.characterSvg(t, 3, a)) !== plain(C.characterSvg(t, 3, a, false))
+      )
+        same = false;
+      const fit = box(C.characterSvg(t, 3, a, true));
+      if (fit.w !== 40 || fit.y < 0 || fit.y + fit.h > 110) narrow = false;
+    });
+  }
+  check(same, "characterSvg is unchanged without fit");
+  check(narrow, "fit keeps width 40 and stays inside the old box");
+  const h1 = box(C.characterSvg(1, 0, "none", true)).h;
+  const h2 = box(C.characterSvg(2, 0, "none", true)).h;
+  const h10 = box(C.characterSvg(10, 0, "none", true)).h;
+  check(
+    h1 <= 110 / 2.5 && h2 <= 110 / 2 && h1 < h2 && h2 < h10 && h10 <= 110,
+    "tables 1 and 2 are cropped much tighter than table 10",
+  );
+  // hat and crown reach 13 units above the top block (92 for table 1)
+  check(
+    box(C.characterSvg(1, 0, "crown", true)).y <= 92 - 13,
+    "the fitted box leaves room for the hat and the crown",
+  );
+}
+
 console.log(checks + " character checks passed.");

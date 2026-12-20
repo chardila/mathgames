@@ -1,12 +1,16 @@
 {
   "id": "ex.addsub.jumps_of_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.jumps_of_ten"],
   "activityType": "number_string",
-  "representations": ["open_number_line"],
+  "representations": ["open_number_line", "base_ten_blocks"],
   "prompt": {
     "es": "Suma 28 + 44 con saltos en la recta. ¿Dónde llegas?",
     "en": "Add 28 + 44 with jumps on the line. Where do you land?"
+  },
+  "followUp": {
+    "es": "¿Qué saltos diste y por qué?",
+    "en": "Which jumps did you make, and why?"
   },
   "parameters": {
     "a": {
@@ -29,6 +33,10 @@
     {
       "skill": "ar.addsub.jumps_of_ten",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.addsub.jumps_of_ten",
+      "evidence": "e_conc"
     }
   ]
 }

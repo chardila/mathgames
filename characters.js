@@ -269,7 +269,9 @@ function accessorySvg(id, face) {
 }
 
 // SVG for the character of `table` with `fill` of its 10 facts mastered.
-function characterSvg(table, fill, accessory) {
+// `fit` crops the view box to the character's real height (plus room for a
+// hat or crown), so short characters are not tiny in the introduction.
+function characterSvg(table, fill, accessory, fit) {
   var ch = characterFor(table);
   var n = ch.table;
   var f = clampFill(fill);
@@ -297,11 +299,15 @@ function characterSvg(table, fill, accessory) {
   face.eyeR = face.cx + spread;
   var mouth = wide ? 4 : 3.5;
 
+  var boxTop = fit ? Math.max(0, bodyTop - 14) : 0;
+
   return (
-    '<svg class="char-svg" viewBox="0 0 ' +
+    '<svg class="char-svg" viewBox="0 ' +
+    boxTop +
+    " " +
     VIEW_W +
     " " +
-    VIEW_H +
+    (VIEW_H - boxTop) +
     '" aria-hidden="true" focusable="false" data-table="' +
     n +
     '" data-fill="' +

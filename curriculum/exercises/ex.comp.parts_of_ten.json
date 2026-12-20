@@ -1,12 +1,16 @@
 {
   "id": "ex.comp.parts_of_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.comp.parts_of_ten"],
   "activityType": "fact_practice",
-  "representations": ["ten_frame"],
+  "representations": ["ten_frame", "objects"],
   "prompt": {
     "es": "Tengo 6. ¿Cuánto necesito para llegar a 10?",
     "en": "I have 6. How many more to reach 10?"
+  },
+  "followUp": {
+    "es": "¿Cómo lo ves en el marco de diez?",
+    "en": "How do you see it on the ten frame?"
   },
   "parameters": {
     "n": {
@@ -14,7 +18,7 @@
       "max": 9
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "pick_strategy"],
   "hints": [
     {
       "level": 1,
@@ -25,6 +29,10 @@
     {
       "skill": "ns.comp.parts_of_ten",
       "evidence": "e_conc"
+    },
+    {
+      "skill": "ns.comp.parts_of_ten",
+      "evidence": "e_proc"
     }
   ]
 }

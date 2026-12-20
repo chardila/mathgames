@@ -37,6 +37,20 @@
       "description": "big_idea: a structuring idea (cardinality, unitizing). concept: an understanding. skill: something the child does. strategy: a reasoning method. fact_set: a group of number facts.",
       "enum": ["big_idea", "concept", "skill", "strategy", "fact_set"]
     },
+    "factSet": {
+      "description": "Only for fact_set nodes of multiplication: which home tables of tables.js (TABLE_ORDER) belong to this node.",
+      "type": "object",
+      "required": ["operation", "homeTables"],
+      "properties": {
+        "operation": { "enum": ["multiplication"] },
+        "homeTables": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
     "domain": {
       "type": "string"
     },
@@ -169,7 +183,15 @@
             "$ref": "common.schema.json#/$defs/adultText"
           },
           "response": {
-            "description": "What the system or the parent can do next.",
+            "description": "What the system or the parent can do next, in one summary line.",
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "screenAction": {
+            "description": "What the app can offer on screen (a representation, a lighter task). Separate from the parent's tip so the engine knows which part it can carry out.",
+            "$ref": "common.schema.json#/$defs/adultText"
+          },
+          "parentTip": {
+            "description": "What an adult can do with physical material or by talking, away from the screen.",
             "$ref": "common.schema.json#/$defs/adultText"
           }
         },

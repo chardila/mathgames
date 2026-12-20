@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.repeated_addition",
-  "status": "draft",
+  "status": "approved",
   "type": "strategy",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",

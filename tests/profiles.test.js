@@ -72,6 +72,122 @@ check(
   "progress kept + learning normalized",
 );
 check(np.name.length > 0, "nameless profile gets a name");
+// ids and cosmetic names that clash with Object.prototype (H-19)
+{
+  const odd = app.normalizeProfileStore({
+    lastId: "constructor",
+    profiles: [
+      { id: "constructor", name: "A" },
+      { id: "__proto__", name: "B" },
+    ],
+  });
+  check(
+    odd.profiles.length === 2 && odd.lastId === "constructor",
+    "profile ids like constructor are kept",
+  );
+  const cos = app.normalizeProfile({
+    id: "x",
+    name: "X",
+    progress: {
+      cosmetics: ["constructor", "toString"],
+      equipped: { theme: "constructor", accessory: "none", melody: "classic" },
+    },
+  });
+  check(
+    cos.progress.cosmetics.length === 0 &&
+      cos.progress.equipped.theme === "classic",
+    "cosmetic ids like constructor are unknown",
+  );
+}
+// backup file (H-10)
+{
+  const store = app.normalizeProfileStore({
+    lastId: "p1",
+    profiles: [
+      { id: "p1", name: "Ana", progress: { coins: 12, collection: ["a"] } },
+    ],
+  });
+  const text = app.buildBackup(store, "2026-12-20");
+  const file = JSON.parse(text);
+  check(
+    file.app === "tablas-del-tesoro" &&
+      file.exported === "2026-12-20" &&
+      file.store.profiles[0].progress.coins === 12,
+    "backup carries the app, the date and the store",
+  );
+  const back = app.parseBackup(text);
+  assert.deepEqual(back.store, store);
+  check(back.ok, "a backup restores to the same store");
+  check(!app.parseBackup("{broken").ok, "broken text is not a backup");
+  check(
+    !app.parseBackup(JSON.stringify({ app: "other", store })).ok,
+    "another app's file is refused",
+  );
+  check(
+    !app.parseBackup(
+      JSON.stringify({ app: "tablas-del-tesoro", store: { profiles: [] } }),
+    ).ok,
+    "a backup without any profile is refused",
+  );
+  check(
+    app.parseBackup(JSON.stringify(store)).ok,
+    "the bare store (copied from storage) is also accepted",
+  );
+}
+// progress fields of the wrong type are repaired (review of PR 7)
+{
+  const fixed = app.normalizeProfile({
+    id: "p1",
+    progress: {
+      coins: "x",
+      badges: "x",
+      inventory: null,
+      collection: 5,
+      buddy: 7,
+      customFutureField: "keep",
+    },
+  });
+  check(
+    fixed.progress.coins === 0 &&
+      Array.isArray(fixed.progress.badges) &&
+      app.defaultProgress().inventory !== undefined &&
+      typeof fixed.progress.inventory === "object" &&
+      fixed.progress.inventory !== null &&
+      Array.isArray(fixed.progress.collection) &&
+      typeof fixed.progress.buddy === "string" &&
+      fixed.progress.customFutureField === "keep",
+    "wrong-typed progress fields fall back to their defaults",
+  );
+}
+// storage load plan (H-21)
+{
+  const good = JSON.stringify({ profiles: [] });
+  assert.deepEqual(app.planStorageLoad(null, false), {
+    damaged: false,
+    useLegacy: true,
+  });
+  assert.deepEqual(app.planStorageLoad(null, true), {
+    damaged: false,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad(good, false), {
+    damaged: false,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad("{broken", false), {
+    damaged: true,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad('{"profiles":7}', true), {
+    damaged: true,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad('"text"', false), {
+    damaged: true,
+    useLegacy: false,
+  });
+  checks += 6;
+}
 // normalizeProfileStore
 assert.deepEqual(app.normalizeProfileStore("garbage"), {
   version: 1,

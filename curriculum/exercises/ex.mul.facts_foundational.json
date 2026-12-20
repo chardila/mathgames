@@ -1,12 +1,16 @@
 {
   "id": "ex.mul.facts_foundational",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.facts_foundational"],
   "activityType": "fact_practice",
   "representations": ["array", "number_line", "equation"],
   "prompt": {
     "es": "¿Cuánto es 5 × 6?",
     "en": "How much is 5 × 6?"
+  },
+  "followUp": {
+    "es": "¿Cómo sabes que es 30? Puedes usar saltos de cinco o la cuadrícula.",
+    "en": "How do you know it is 30? You can use jumps of five or the grid."
   },
   "parameters": {
     "a": {
@@ -18,7 +22,7 @@
       "max": 10
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "pick_strategy"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.facts_foundational",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.facts_foundational",
+      "evidence": "e_conc"
     }
   ]
 }

@@ -22,7 +22,7 @@ tables.js            sin cambios de contrato; se añaden campos aditivos (M1)
 tests/
   graph.test.js  learner.test.js  curriculum.test.js  (nuevas, en Node)
 tools/
-  validate-curriculum.js   el validador V1-V19, como `npm run validate:curriculum`
+  validate-curriculum.js   el validador V1-V20, como `npm run validate:curriculum`
 ```
 
 Sigue el estilo de `tables.js` (JavaScript puro, funciones puras, global + `module.exports`, sin build). **No** se añade base de datos de grafos, SQLite, ML ni IA generativa; el currículo son archivos JSON (D5).
@@ -31,7 +31,7 @@ Sigue el estilo de `tables.js` (JavaScript puro, funciones puras, global + `modu
 
 | Hito | Nombre                               | Qué entrega                                                                                                                  | Depende de | Complejidad |
 | ---- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
-| M0   | Currículo revisado y validador       | Revisión del profesor aplicada; `tools/validate-curriculum.js` con V1-V19; `npm run validate:curriculum` en CI local         | D13        | Baja        |
+| M0   | Currículo revisado y validador       | Revisión del profesor aplicada; `tools/validate-curriculum.js` con V1-V20; `npm run validate:curriculum` en CI local         | D13        | Baja        |
 | M1   | Mejor evidencia en el modo tablas    | C1 (guardar la respuesta errónea y el modo de respuesta) y C2 (campos aditivos en `tables.facts`), con `normalizeFact`       | —          | Baja        |
 | M2   | Carga offline del currículo          | `curriculum/index.json`, precaché en el service worker, carga con `fetch` y comprobación de versión; `CACHE_VERSION` sube    | M0         | Media       |
 | M3   | Motor del grafo                      | `engines/graph.js`: frontera, cierre duro, inferencia hacia atrás, intersección de rutas necesarias; pruebas en Node         | M0         | Media       |
@@ -73,7 +73,7 @@ Sigue el estilo de `tables.js` (JavaScript puro, funciones puras, global + `modu
 
 ## 5. Detalle técnico clave
 
-**Validador (`tools/validate-curriculum.js`).** Reglas V1-V19 de `docs/KNOWLEDGE_GRAPH_DESIGN.md`: esquema, ids únicos, nombre de archivo igual al id, referencias existentes, sin ciclos (DFS con tres colores), `anyOf` bien formado, simetría de `alternative_to`, coherencia de `requires` y `mastery`, ejercicio con evidencia para cada habilidad, miembros de grupos. Sale con código ≠ 0 si hay errores. El validador desechable de la Etapa 6 es su punto de partida.
+**Validador (`tools/validate-curriculum.js`).** Reglas V1-V20 de `docs/KNOWLEDGE_GRAPH_DESIGN.md`: esquema, ids únicos, nombre de archivo igual al id, referencias existentes, sin ciclos (DFS con tres colores), `anyOf` bien formado, simetría de `alternative_to`, coherencia de `requires` y `mastery`, ejercicio con evidencia para cada habilidad, miembros de grupos. Sale con código ≠ 0 si hay errores. El validador desechable de la Etapa 6 es su punto de partida.
 
 **Precaché.** `curriculum/index.json` lista los archivos y una versión; el service worker los precachea con su lista manual actual y `CACHE_VERSION` sube cada vez que cambian. Un script comprueba que todo archivo de `curriculum/` aparece en el índice (si no, la app falla sin red).
 

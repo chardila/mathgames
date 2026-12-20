@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.multiples_of_ten",
-  "status": "draft",
+  "status": "approved",
   "type": "skill",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",
@@ -39,7 +39,7 @@
       "requires": ["conceptual", "procedural"]
     },
     {
-      "skill": "ns.pv.equivalent_groupings",
+      "skill": "ns.pv.hundreds",
       "strength": "hard",
       "rationale": {
         "es": "Hay que ver decenas y centenas como unidades."
@@ -57,7 +57,7 @@
         "es": "Añade ceros sin entender por qué."
       },
       "signals": {
-        "es": "Dice «añade un cero» y se equivoca en 2,5 × 10."
+        "es": "Dice «añade un cero» y se equivoca en 40 × 50 (da 200 en vez de 2000)."
       },
       "response": {
         "es": "Decir «cuatro decenas por tres decenas son doce centenas» con base diez."

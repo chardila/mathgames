@@ -83,7 +83,7 @@ const vm = require("node:vm");
     },
   });
   await pending;
-  assert.equal(stores.size, 11);
+  assert.equal(stores.size, 13);
   events.activate({
     waitUntil: (promise) => {
       pending = promise;

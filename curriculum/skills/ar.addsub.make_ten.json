@@ -1,6 +1,6 @@
 {
   "id": "ar.addsub.make_ten",
-  "status": "draft",
+  "status": "approved",
   "type": "strategy",
   "domain": "arithmetic",
   "subdomain": "add_sub_strategies",
@@ -35,7 +35,8 @@
       "strength": "hard",
       "rationale": {
         "es": "Se usa la pareja del diez."
-      }
+      },
+      "requires": ["fluency"]
     },
     {
       "skill": "ar.addsub.join_separate",

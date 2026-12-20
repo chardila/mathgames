@@ -1,11 +1,11 @@
 {
   "id": "ex.prop.commutative",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.prop.commutative"],
   "activityType": "explain_your_way",
-  "representations": ["array"],
+  "representations": ["array", "equation"],
   "prompt": {
-    "es": "¿Es verdad que 3 × 7 = 7 × 3? Gira el arreglo para comprobarlo.",
+    "es": "¿Es verdad que 3 × 7 = 7 × 3? Gira la cuadrícula para comprobarlo.",
     "en": "Is it true that 3 × 7 = 7 × 3? Turn the array to check."
   },
   "parameters": {

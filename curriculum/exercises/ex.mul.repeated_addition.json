@@ -1,12 +1,16 @@
 {
   "id": "ex.mul.repeated_addition",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.repeated_addition"],
   "activityType": "count_and_tell",
-  "representations": ["number_line"],
+  "representations": ["number_line", "equal_groups"],
   "prompt": {
     "es": "4 grupos de 5: salta de cinco en cinco. ¿Dónde llegas?",
     "en": "4 groups of 5: jump by fives. Where do you land?"
+  },
+  "followUp": {
+    "es": "¿Cuántos grupos saltaste?",
+    "en": "How many groups did you jump?"
   },
   "parameters": {
     "groups": {
@@ -18,7 +22,7 @@
       "max": 5
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "tell_parent"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.repeated_addition",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.repeated_addition",
+      "evidence": "e_conc"
     }
   ]
 }

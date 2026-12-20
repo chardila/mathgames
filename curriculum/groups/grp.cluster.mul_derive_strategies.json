@@ -1,6 +1,6 @@
 {
   "id": "grp.cluster.mul_derive_strategies",
-  "status": "draft",
+  "status": "approved",
   "kind": "cluster",
   "name": {
     "es": "Estrategias para derivar hechos de ×",
