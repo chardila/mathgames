@@ -1610,16 +1610,23 @@ const server = http.createServer((request, response) => {
         localStorage.setItem("ms_profiles", JSON.stringify(s));
       });
       await midA.waitForTimeout(300);
-      await midA.locator('#numpad [data-key="1"]').click();
+      const q = (await midA.locator("#game-question").textContent())
+        .match(/\d+/g)
+        .map(Number);
+      for (const d of String(q[0] * q[1]))
+        await midA.locator('#numpad [data-key="' + d + '"]').click();
       await midA.locator('[data-action="check"]').click();
-      await midA.waitForTimeout(300);
-      const merged = await midA.evaluate(() => {
+      await midA.waitForTimeout(500);
+      const merged = await midA.evaluate((q) => {
         const s = JSON.parse(localStorage.getItem("ms_profiles"));
-        const seen = Object.keys(s.profiles[0].tables.facts || {}).length;
-        return { name: s.profiles[0].name, seen };
-      });
+        const key = Math.min(...q) + "-" + Math.max(...q);
+        return {
+          name: s.profiles[0].name,
+          seen: s.profiles[0].tables.facts[key].seen,
+        };
+      }, q);
       check(
-        merged.name === "Cambio ajeno" && merged.seen > 0,
+        merged.name === "Cambio ajeno" && merged.seen === 1,
         "a change from another tab survives saves made during a round",
       );
       await midContext.close();

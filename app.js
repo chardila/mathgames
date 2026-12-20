@@ -191,8 +191,9 @@ function startApp() {
       return storageSet(STORAGE_KEYS.profiles, mergedStore());
     return storageSet(STORAGE_KEYS.profiles, state.store);
   }
-  // Another tab changed the store during this round: write its version with
-  // only this tab's active profile replaced, so neither side loses its work.
+  // Another tab changed the store during this round: write its version, and
+  // lay this tab's round results (progress and tables) over its copy of the
+  // active profile, so a rename or a setting changed there is not lost.
   function mergedStore() {
     var other = normalizeProfileStore(storageGet(STORAGE_KEYS.profiles, null));
     var mine = state.profile;
@@ -201,7 +202,10 @@ function startApp() {
     other.profiles = other.profiles.map(function (p) {
       if (p.id !== mine.id) return p;
       found = true;
-      return mine;
+      return Object.assign({}, p, {
+        progress: mine.progress,
+        tables: mine.tables,
+      });
     });
     if (!found) other.profiles.push(mine);
     return other;
