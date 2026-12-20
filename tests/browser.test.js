@@ -2155,6 +2155,19 @@ const server = http.createServer((request, response) => {
       shopPage,
     );
     await pickProfile("Ana", shopPage);
+    // "How to play" opens from the tables home too (H-20)
+    await activeAction("go-howto", shopPage).click();
+    check(
+      (await isActive("#screen-howto", shopPage)) &&
+        !(await shopPage.locator(".howto-list").isVisible()) &&
+        (await shopPage.locator("#howto-title").isVisible()),
+      "tables home opens the how-to without the other-games list",
+    );
+    await shopPage.locator('#screen-howto [data-action="go-menu"]').click();
+    check(
+      await isActive("#screen-tables-home", shopPage),
+      "the how-to goes back to the tables home",
+    );
     const cosmetic = (id) =>
       shopPage.locator('.cosmetic-card[data-cosmetic-id="' + id + '"]');
     await activeAction("go-shop", shopPage).click();

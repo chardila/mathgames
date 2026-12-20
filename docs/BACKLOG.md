@@ -201,7 +201,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-20 · "Cómo jugar" solo se abre desde el menú clásico
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: botón «Cómo jugar» en el inicio de tablas; el texto menciona el botón «Ayuda» y la lista de otros juegos se oculta en perfiles de tablas).
 - **Dónde:** botón `go-howto` (solo en `#screen-menu`), `howto_body`
 - **Qué pasa:** el texto de "Cómo jugar" describe el modo tablas (escribir, bloques, personajes), pero el botón solo está en el menú de los otros juegos. Un perfil de tablas no llega a esa pantalla, y quien la ve juega con botones por defecto, sin bloques ni personajes.
 - **A analizar:** poner "Cómo jugar" en el inicio de tablas, o tener un texto por modo.
