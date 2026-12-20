@@ -2394,6 +2394,21 @@ const server = http.createServer((request, response) => {
       await isActive("#screen-tables-home", shopPage),
       "the how-to goes back to the tables home",
     );
+    // A classic profile reads the generic text, not the tables journey.
+    await setProfileSettings({ mainMode: "mix" }, shopPage);
+    await activeAction("go-howto", shopPage).click();
+    check(
+      (await shopPage.locator(".howto-list").isVisible()) &&
+        !(await shopPage.locator(".howto-body").textContent()).includes(
+          "Ayuda",
+        ) &&
+        !(await shopPage.locator(".howto-body").textContent()).includes(
+          "personaje",
+        ),
+      "a classic profile reads the generic how-to text",
+    );
+    await shopPage.locator('#screen-howto [data-action="go-menu"]').click();
+    await setProfileSettings({ mainMode: "tables" }, shopPage);
     const cosmetic = (id) =>
       shopPage.locator('.cosmetic-card[data-cosmetic-id="' + id + '"]');
     await activeAction("go-shop", shopPage).click();

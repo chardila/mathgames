@@ -2728,8 +2728,11 @@ function startApp() {
         break;
       case "go-howto":
         // The list of other games is for the classic menu only.
-        document.querySelector(".howto-list").hidden =
-          state.settings.mainMode === "tables";
+        var tablesHome = state.settings.mainMode === "tables";
+        document.querySelector(".howto-list").hidden = tablesHome;
+        els.howtoBody.textContent = t(
+          tablesHome ? "howto_body" : "howto_body_classic",
+        );
         showScreen("screen-howto");
         break;
       case "start-run":

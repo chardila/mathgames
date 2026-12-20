@@ -95,6 +95,8 @@ var TextCatalog = (function () {
       howto_title: "How to play",
       howto_body:
         "Travel across the map and solve a multiplication at every station. Type the result with the big keys and tap Check. If you need help, tap Help and coloured blocks appear to help you count. The parrot cheers with you when you get it right. Every table has its own character, and it fills with colour as you learn the table. Spend your coins in the shop on fun things. A treasure waits for you at the end of every journey!",
+      howto_body_classic:
+        "Travel across the map and solve a math problem at every station. Type the result with the big keys, or pick an answer, and tap Check. Collect coins, spend them in the shop and open a treasure chest at the end of every journey! These are the games you can play:",
       play_again: "New journey",
       paused: "Paused",
       station_progress: "Station {n} of {total}",
@@ -264,6 +266,8 @@ var TextCatalog = (function () {
       howto_title: "C\u00f3mo jugar",
       howto_body:
         "Viaja por el mapa y resuelve una multiplicaci\u00f3n en cada estaci\u00f3n. Escribe el resultado con las teclas grandes y pulsa Comprobar. Si necesitas ayuda, pulsa Ayuda y aparecen bloques de colores que te ayudan a contar. El lorito celebra contigo cada acierto. Cada tabla tiene su personaje, que se llena de color cuando te la sabes. Con tus monedas compras cosas bonitas en la tienda. \u00a1Al final de cada viaje te espera un tesoro!",
+      howto_body_classic:
+        "Viaja por el mapa y resuelve una operaci\u00f3n en cada estaci\u00f3n. Escribe el resultado con las teclas grandes, o elige una respuesta, y pulsa Comprobar. Re\u00fane monedas, gasta en la tienda y \u00a1abre un cofre al final de cada viaje! Estos son los juegos que puedes jugar:",
       play_again: "Nuevo viaje",
       paused: "Pausa",
       station_progress: "Estaci\u00f3n {n} de {total}",
