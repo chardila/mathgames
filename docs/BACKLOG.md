@@ -167,7 +167,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-17 · Tesoros y tienda de tablas
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`countTreasures` ignora ids huérfanos; el total sale de `TREASURES.length`; `.buddy-card` con `font: inherit`; la tienda de tablas no vende compañeros y conserva los ya equipados; diseño en `docs/superpowers/specs/2026-12-20-tesoros-y-tienda-design.md`, plan en `docs/superpowers/plans/2026-12-20-tesoros-y-tienda.md`; decisión D14.19).
 - **Dónde:** `revealTreasure`, `renderTreasures`, clave `treasure_count`, `renderShop`/`renderCosmetics`, `.buddy-card` en `styles.css`
 - **Qué pasa:**
   - `revealTreasure` cuenta con `collection.length` y puede no coincidir con "Mis tesoros" si hay ids huérfanos en la colección.
