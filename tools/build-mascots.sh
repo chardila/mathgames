@@ -14,7 +14,7 @@
 #   bash tools/build-mascots.sh
 set -euo pipefail
 
-IDS="fox cat bunny panda penguin otter dino frog"
+IDS="fox cat bunny panda penguin otter dino frog bear deer hamster hedgehog koala mouse owl pug raccoon redpanda sheep sloth tiger"
 BASE="https://raw.githubusercontent.com/nilbuild/page-mascot/main/public/mascots"
 OUT="mascots"
 TMP="$(mktemp -d)"

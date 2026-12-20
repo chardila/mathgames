@@ -18,12 +18,25 @@ const IDS = [
   "otter",
   "dino",
   "frog",
+  "bear",
+  "deer",
+  "hamster",
+  "hedgehog",
+  "koala",
+  "mouse",
+  "owl",
+  "pug",
+  "raccoon",
+  "redpanda",
+  "sheep",
+  "sloth",
+  "tiger",
 ];
 check(
   JSON.stringify(M.MASCOTS.map((m) => m.id)) === JSON.stringify(IDS) &&
     M.DEFAULT_MASCOT === "fox" &&
     M.MASCOTS.every((m) => m.es && m.en),
-  "8 mascots, unique ids, default is the first",
+  "21 mascots, unique ids, default is the first",
 );
 
 check(
