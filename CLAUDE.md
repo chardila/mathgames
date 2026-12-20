@@ -12,6 +12,7 @@ Fork de AllesSuper/math-treasure-quest (MIT), en español e inglés, para que un
 
 `app.js` (unas 2900 líneas) es solo la interfaz; no lo leas entero: busca la función con grep y lee solo ese tramo con `offset`/`limit`. Lo puro vive en archivos aparte, cada uno con una variable global y `module.exports` (sin build), y `app.js` los usa por alias y vuelve a exportarlos para las pruebas:
 
+- `mascots.js` (`MascotKit`): la mascota que reacciona: `MASCOTS` (8 animales), `normalizeMascot`, `reactionFor` (evento → cara), `nextPoke`, `cellPosition`, `sheetUrl`. Las hojas están en `mascots/<id>.webp` (se regeneran con `tools/build-mascots.sh`); la elección vive en `settings.mascot`.
 - `i18n.js` (`TextCatalog`): `LANGUAGES`, `I18N` (`en`, `es`), `LEARNING_TEXT`, `BADGE_LABELS`.
 - `logic.js` (`GameLogic`), de arriba abajo: `randInt`, `clamp`, niveles `MIN_LEVEL`/`MAX_LEVEL`/`START_LEVEL`; generadores `generateAddition`, `generateSubtraction`, `generateMultiplication`, `generateDivision`, `createRoundModes`, `generateTask`; validación y ayuda `validateTask`, `buildHint`, `generateChoices`, `choiceCountForLevel`, `computeTimeBudget`, `answerRange`, `validateAnswer`; nivel adaptativo `updateAvgMs`, `normalizeLearning`, `migrateLearningStart`; perfiles `DEFAULT_SETTINGS`, `TABLE_STATION_OPTIONS`, `MAIN_MODES`, `PROFILE_AVATARS`, `isPlainObject`, `defaultProgress`, `defaultEquipped`, `normalizeCosmetics`, `normalizeSettings`, `cleanProfileName`, `nextProfileId`, `createProfile`, `normalizeProfile`, `normalizeProfileStore`, `migrateLegacyStorage`, `buildBackup`/`parseBackup`, `planStorageLoad`, `parentChallenge`; `updateLearning`, `buildSolution`; catálogo `TREASURE_PALETTES`, `TREASURE_SHAPES`, `buildTreasures`/`TREASURES`, `dailyTreasureIndex`, `countTreasures`, `taskDifficultyScore`, `vibrationForTask`, `extraTimeForTask`, `SHOP_POWERUPS`, `SHOP_BUDDIES`, `SHOP_COSMETICS`, `avatarAccessory`, `VICTORY_MELODIES`, `earnedBadges`.
 - Un archivo nuevo de lógica o de textos va en `PRECACHE_URLS` de `service-worker.js` (sube `CACHE_VERSION`), en `index.html` antes de `app.js`, en `npm run validate` y en el flujo de CI.
@@ -27,12 +28,12 @@ Dentro de `app.js`, arriba están los alias `Tables` (de `tables.js`) y `Charact
    - modo tablas: `startTablesRun`, `presentTables`, `nextStation` (elige entre `nextTablesStation` y `nextTask`), `nextTablesStation`, `startStageTimer`/`clearStageTimer`, `enterHintStage`, `enterAnswerStage`, `submitTablesAnswer`, `announceFillMilestones`;
    - ronda clásica: `grantDailyBonus`, `buildMap`, `moveWalker`, `updateMapProgressLabel`, `nextTask`, `setupAnswerMode`, `renderChoices`, `checkAnswer`, `submitAnswer`, `onCorrect`, `rewardCorrect`, `recordLearning`;
    - fallos: `onWrong`, `recordMiss`, `goBackOnMiss`, `showSolution`, `advanceAfterWrong`;
-   - efectos: `mascotSay`, `showComboTag`, `floatCoins`, `showToast`, `haptic`;
+   - efectos: `mascotSay`, `showReaction`, `applyMascot`, `pokeMascot`, `showComboTag`, `floatCoins`, `showToast`, `haptic`;
    - cronómetro: `restartTimer`, `updateTimerRing`, `onTimeout`, `stopTimer`;
    - final de ronda: `awardBadge`, `evaluateBadges`, `finishRun`, `renderTablesSummary`, `renderReview`, `openChest`, `revealTreasure`;
    - música y presentación de tablas: `stopMelody`, `playMelody`, `playVictoryMelody`, `playTableIntro`, `showTableIntro`, `hideTableIntro`, `finishTableIntro`;
    - potenciadores y tienda: `renderPowerups`, `usePowerup`, `jokerSolve`, `removeTwoWrong`, `addBlitzTime`, `armShield`, `ensureShop`, `openShop`, `renderShop`, `buyPowerup`, `buyOrEquipBuddy`;
-   - cosméticos y tesoros: `equipped`, `ownsCosmetic`, `renderCosmetics`, `buyOrEquipCosmetic`, `applyMapTheme`, `renderTreasures`, `openTreasures` (pantalla "Mis tesoros"), `applyBuddy`;
+   - cosméticos y tesoros: `equipped`, `ownsCosmetic`, `renderCosmetics`, `buyOrEquipCosmetic`, `applyMapTheme`, `renderTreasures`, `openTreasures` (pantalla "Mis tesoros"), `applyBuddy`, `renderMascotPicker`, `openMascots`, `chooseMascot` (pantalla "Elige tu mascota");
    - navegación e inicio: `leaveRun`, `goHome` (inicio de tablas o menú clásico según el perfil), `renderHomeCharacters`, `wireHomeCharacters`, `renderHomeGreeting`;
    - perfiles: `goToProfiles`, `renderProfileGrid`, `useProfile`, `selectModeCard`, `wireModeSelection`;
    - zona de padres: `openGate`, `closeGate`, `checkGate`, `goToParents`, `renderParentProfiles`, `addProfile`, `editingProfile`, `openEditor`, `renderAvatarPicker`, `deleteEditingProfile`;

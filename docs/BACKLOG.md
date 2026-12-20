@@ -310,10 +310,11 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-31 · Mascotas que reaccionan y que cada niño elige
 
-- **Estado:** `aceptado` (el usuario eligió: elegible por perfil y tocable; diseño APROBADO en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`).
-- **Dónde:** `mascotSay` y `#mascot` en `app.js` e `index.html`; `.tables-home-mascot`; `DEFAULT_SETTINGS` en `logic.js`; arte de `nilbuild/page-mascot` (MIT)
-- **Qué pasa:** la única mascota que habla es el loro 🦜 (emoji) y no cambia de cara. A Belén y a Simón les gustan los personajes y miran con atención lo que hacen.
-- **A analizar:** 8 animales con cara neutra y 9 reacciones (acierto, fallo, tiempo agotado, pista…), elegibles por perfil y tocables. No reabre D14.19 (la tienda de tablas no vende compañeros).
+- **Estado:** `hecho` (8 animales de page-mascot con cara neutra y reacciones, elegibles por perfil desde el inicio de tablas y desde el menú clásico, y tocables; `settings.mascot`, `mascots.js`, `mascots/*.webp`, `tools/build-mascots.sh`; diseño en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`, plan en `docs/superpowers/plans/2026-12-20-mascotas-que-reaccionan.md`).
+- **Dónde:** `mascotSay`, `showReaction`, `applyMascot`, `pokeMascot` y `renderMascotPicker` en `app.js`; `#mascot` y `#home-mascot` en `index.html`; `mascots.js`
+- **Qué pasaba:** la única mascota que hablaba era el loro 🦜 (emoji) y no cambiaba de cara. A Belén y a Simón les gustan los personajes y miran con atención lo que hacen.
+- **Por observar con Belén y Simón** (`docs/OBSERVATION_SHEET.md`): que `sleepy` al agotarse el tiempo no se lea como «te dormiste» y que las caras de fallo (`surprised`, `bashful`) sean suaves; si piden más personajes.
+- **Límites conocidos:** el arte procede de page-mascot (MIT) y no se ha verificado su procedencia más allá de esa licencia (aviso en `mascots/LICENSE`); la casilla `special` es guiño o estrellas según el personaje.
 
 ### Limitaciones de diseño heredadas
 

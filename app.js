@@ -832,7 +832,7 @@ function startApp() {
     else if (run.stage === "hint") enterAnswerStage();
   }
 
-  // The parrot announces when a table's character wakes up, is half full,
+  // The mascot announces when a table's character wakes up, is half full,
   // almost full or complete.
   function announceFillMilestones(factTables, fillsBefore) {
     var melodyTable = 0;
@@ -1986,7 +1986,7 @@ function startApp() {
     var noPowerups = state.settings.mainMode === "tables";
     ov.querySelector(".shop-h-pu").hidden = noPowerups;
     els.shopPowerups.hidden = noPowerups;
-    // Nor companions: the parrot and the table characters already accompany
+    // Nor companions: the mascot and the table characters already accompany
     // her, and the coins go to cosmetics. An owned buddy stays equipped.
     ov.querySelector(".shop-h-buddy").hidden = noPowerups;
     els.shopBuddies.hidden = noPowerups;
