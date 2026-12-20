@@ -72,7 +72,7 @@ Con la opción 1, 8 personajes pesan unos 0,5 MB en total y se precachean todos.
 
 Tocar la mascota y cambiar de personaje son dos acciones distintas, y juntarlas en el mismo gesto haría que un niño que solo quiere hacerle cosquillas abra el selector. Por eso:
 
-- En el inicio, la mascota es un botón que reacciona al tocarla, y junto a ella hay un botón pequeño «Cambiar» que abre la pantalla de selección (como «Mis tesoros»).
+- En el inicio, la mascota es un botón que reacciona al tocarla, y junto a ella hay un botón pequeño «Cambiar» que abre la pantalla de selección (como «Mis tesoros»). El menú del modo clásico tiene el mismo botón «Cambiar mascota», para que un perfil clásico también pueda elegir (añadido al escribir el plan).
 - En la ronda, la mascota reacciona a lo que pasa y también se puede tocar, pero no abre nada.
 
 ## 5. Diseño
