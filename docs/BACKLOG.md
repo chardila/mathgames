@@ -107,7 +107,7 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-08 · Textos accesibles estáticos solo en español
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: atributos `data-i18n-aria` y `data-i18n-title` que `applyI18n` rellena en el idioma activo).
 - **Dónde:** atributos `aria-label` y `title` fijos en `index.html` (dificultad, racha, monedas, tiempo, respuestas, potenciadores, cofre, pausa)
 - **Qué pasa:** no pasan por `data-i18n`, así que en inglés siguen en español. El original tenía el mismo problema pero en alemán.
 - **A analizar:** si importa para este proyecto; la solución sería un atributo `data-i18n-aria` o asignarlos desde `applyI18n`.
@@ -178,7 +178,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-18 · Accesibilidad de las piezas nuevas
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `data-key` en el teclado; casillas del álbum con `role="img"`; texto del álbum de 8 a 11 px y `.char-count` a 0.8rem; las casillas dominadas usan texto oscuro (contraste 6.3:1); se quitó `attemptsOnCurrent` sin uso en tablas).
 - **Dónde:** `buildNumpad`, `renderAlbum`/`albumCell`, `.char-count` en `styles.css`, `nextTablesStation`
 - **Qué pasa:**
   - Las teclas del numpad no tienen un atributo estable (`data-key`); las pruebas las buscan por texto (relacionado con H-09).
@@ -231,7 +231,7 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
 
 #### H-23 · Potenciadores de "Otros juegos" y anuncio de la pista
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `#hint` con `aria-live="polite"`. Decisión: la tienda de tablas no vende potenciadores de «Otros juegos», coherente con D14.19; se compran cambiando el perfil a modo clásico).
 - **Dónde:** `renderShop`, `#hint` en `index.html`
 - **Qué pasa:**
   - (M-4) La tienda decide los potenciadores por `mainMode`, no por el tipo de ronda: un perfil de tablas no puede comprarlos para "Otros juegos", aunque allí se ven y se pueden usar. El spec dice que siguen disponibles en "Otros juegos". Relacionado con H-17.

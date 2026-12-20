@@ -255,6 +255,22 @@ const server = http.createServer((request, response) => {
       (await page.locator("html").getAttribute("lang")) === "en",
       "language navigation",
     );
+    check(
+      (await page.locator("#chest").getAttribute("aria-label")) ===
+        "Open the chest" &&
+        (await page.locator("#powerups").getAttribute("aria-label")) ===
+          "Power-ups" &&
+        (await page.locator("#game-streak-chip").getAttribute("title")) ===
+          "Streak" &&
+        (await page.locator("#game-timer-chip").getAttribute("title")) ===
+          "Time",
+      "static accessible names follow the language",
+    );
+    check(
+      (await page.locator("#hint").getAttribute("aria-live")) === "polite" &&
+        (await page.locator("#numpad .key[data-key]").count()) === 12,
+      "hint is announced and numpad keys have stable attributes",
+    );
     await page
       .locator("#settings-language-grid button")
       .filter({ hasText: "Español" })
@@ -1851,6 +1867,20 @@ const server = http.createServer((request, response) => {
       albumPage.locator(
         '#album-grid .album-cell[data-a="' + a + '"][data-b="' + b + '"]',
       );
+    check(
+      (await albumPage
+        .locator("#album-grid .album-cell[aria-label]:not([role='img'])")
+        .count()) === 0 &&
+        (await albumPage
+          .locator("#album-grid .album-cell[role='img']")
+          .count()) > 0 &&
+        (await cell(7, 9).evaluate(
+          (el) => parseFloat(getComputedStyle(el).fontSize) >= 8,
+        )) &&
+        (await cell(7, 9).evaluate((el) => getComputedStyle(el).color)) ===
+          "rgb(14, 27, 58)",
+      "album cells are images with a name, readable size and contrast",
+    );
     check(
       (await isActive("#screen-album", albumPage)) &&
         (await albumPage.locator("#album-grid .album-cell").count()) === 100,

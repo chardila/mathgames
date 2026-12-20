@@ -76,6 +76,11 @@ var I18N = {
     feedback_wrong: "Almost! Take a look at the hint.",
     lbl_stars: "Stars",
     lbl_coins: "Coins",
+    aria_streak: "Streak",
+    aria_time: "Time",
+    aria_answers: "Answers",
+    aria_powerups: "Power-ups",
+    aria_open_chest: "Open the chest",
     lbl_accuracy: "Accuracy",
     lbl_best_streak: "Best streak",
     run_complete: "Journey complete!",
@@ -230,6 +235,11 @@ var I18N = {
     feedback_wrong: "\u00a1Casi! Mira la pista.",
     lbl_stars: "Estrellas",
     lbl_coins: "Monedas",
+    aria_streak: "Racha",
+    aria_time: "Tiempo",
+    aria_answers: "Respuestas",
+    aria_powerups: "Potenciadores",
+    aria_open_chest: "Abrir el cofre",
     lbl_accuracy: "Aciertos",
     lbl_best_streak: "Mejor racha",
     run_complete: "\u00a1Viaje completado!",
@@ -1803,6 +1813,13 @@ function startApp() {
     nodes.forEach(function (node) {
       node.textContent = t(node.getAttribute("data-i18n"));
     });
+    // Accessible names and tooltips that are not visible text.
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (node) {
+      node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (node) {
+      node.setAttribute("title", t(node.getAttribute("data-i18n-title")));
+    });
   }
 
   /* ---------------- Screen routing ---------------- */
@@ -2018,6 +2035,7 @@ function startApp() {
       var key = document.createElement("button");
       key.type = "button";
       key.className = "key";
+      key.setAttribute("data-key", item);
       if (item === "clear" || item === "del") key.className += " key--action";
       if (item === "clear") {
         key.textContent = "C";
@@ -2198,7 +2216,6 @@ function startApp() {
     var item = run.round[run.cursor];
     var a = item.a;
     var b = item.b;
-    run.attemptsOnCurrent = 0;
     run.stage = "ask";
     run.setbackDone = false;
     activeTask = {
@@ -4004,6 +4021,7 @@ function startApp() {
     cell.textContent = label;
     if (title) {
       cell.title = title;
+      cell.setAttribute("role", "img");
       cell.setAttribute("aria-label", title);
     }
     return cell;

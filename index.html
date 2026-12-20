@@ -260,7 +260,12 @@
           </div>
 
           <h3 class="section-label" data-i18n="diff_title">Dificultad</h3>
-          <div class="chip-row" role="radiogroup" aria-label="Dificultad">
+          <div
+            class="chip-row"
+            role="radiogroup"
+            aria-label="Dificultad"
+            data-i18n-aria="diff_title"
+          >
             <button
               class="chip is-selected"
               data-diff="adaptive"
@@ -321,13 +326,22 @@
             ⏸️
           </button>
           <div class="game-stats">
-            <span class="stat-chip" id="game-streak-chip" title="Racha"
+            <span
+              class="stat-chip"
+              id="game-streak-chip"
+              title="Racha"
+              data-i18n-title="aria_streak"
               >🔥 <b id="game-streak">0</b></span
             >
-            <span class="stat-chip" title="Monedas"
+            <span class="stat-chip" title="Monedas" data-i18n-title="lbl_coins"
               >🪙 <b id="game-coins">0</b></span
             >
-            <span class="stat-chip" id="game-timer-chip" hidden title="Tiempo"
+            <span
+              class="stat-chip"
+              id="game-timer-chip"
+              hidden
+              title="Tiempo"
+              data-i18n-title="aria_time"
               >⏱️ <b id="game-timer">0</b></span
             >
           </div>
@@ -454,7 +468,7 @@
               >
                 Help
               </button>
-              <div class="hint" id="hint" hidden></div>
+              <div class="hint" id="hint" aria-live="polite" hidden></div>
             </div>
           </div>
 
@@ -479,10 +493,16 @@
             id="choices"
             role="group"
             aria-label="Respuestas"
+            data-i18n-aria="aria_answers"
             hidden
           ></div>
 
-          <div class="powerups" id="powerups" aria-label="Potenciadores"></div>
+          <div
+            class="powerups"
+            id="powerups"
+            aria-label="Potenciadores"
+            data-i18n-aria="aria_powerups"
+          ></div>
         </div>
       </section>
 
@@ -499,6 +519,7 @@
             role="button"
             tabindex="0"
             aria-label="Abrir el cofre"
+            data-i18n-aria="aria_open_chest"
           >
             <div class="chest-emoji">🧰</div>
             <span class="chest-shine" aria-hidden="true"></span>
