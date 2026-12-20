@@ -854,4 +854,67 @@ assert.deepEqual(
   check(big.facts["7-9"].recent[0].wrong === T.WRONG_MAX, "wrong capped at 9");
 }
 
+// ---- unaided successes (H-29) ----
+{
+  const k = "7-8";
+  let t = rec(fresh, k, "fast", "2026-12-01");
+  t = rec(t, k, "slow", "2026-12-02", "practice", 5000);
+  check(
+    t.facts[k].unaided === 2 &&
+      t.facts[k].unaidedDays.join() === "2026-12-01,2026-12-02" &&
+      t.facts[k].fast === 1 &&
+      t.facts[k].state === "practicing",
+    "fast and slow both count as unaided; slow adds no fast",
+  );
+  let s = rec(fresh, k, "slow", "2026-12-01", "practice", 6000);
+  s = rec(s, k, "slow", "2026-12-01", "practice", 6000);
+  s = rec(s, k, "slow", "2026-12-02", "practice", 6000);
+  check(
+    s.facts[k].unaided === 3 &&
+      s.facts[k].unaidedDays.length === 2 &&
+      s.facts[k].state !== "mastered" &&
+      s.facts[k].fast === 0,
+    "three slow unaided successes never master the fact",
+  );
+  check(
+    rec(s, k, "hint", "2026-12-03").facts[k].unaided === 0 &&
+      rec(s, k, "answer", "2026-12-03").facts[k].unaidedDays.length === 0,
+    "a shown hint or answer resets unaided",
+  );
+  let d = fresh;
+  ["01", "02", "03", "04"].forEach((n) => {
+    d = rec(d, k, "slow", "2026-12-" + n, "practice", 6000);
+  });
+  check(
+    d.facts[k].unaidedDays.join() === "2026-12-02,2026-12-03,2026-12-04",
+    "unaidedDays keeps the last 3 distinct days",
+  );
+  const old = T.normalizeTables({
+    facts: {
+      [k]: { fast: 2, fastDays: ["2026-10-01", "2026-10-02"], seen: 2 },
+    },
+  }).facts[k];
+  check(
+    old.unaided === 2 && old.unaidedDays.join() === "2026-10-01,2026-10-02",
+    "old saves seed unaided from fast",
+  );
+  const kept = T.normalizeTables({
+    facts: { [k]: { fast: 2, unaided: 5, unaidedDays: ["2026-10-03"] } },
+  }).facts[k];
+  check(
+    kept.unaided === 5 && kept.unaidedDays.join() === "2026-10-03",
+    "saved unaided is kept",
+  );
+  const junk = T.normalizeTables({
+    facts: { [k]: { unaided: "x", unaidedDays: 7 } },
+  }).facts[k];
+  check(junk.unaided === 0 && junk.unaidedDays.length === 0, "junk repaired");
+  check(
+    T.HINT_FALLBACK_MS === 30000 &&
+      T.ANSWER_DELAY_MS === 10000 &&
+      T.HINT_DELAY_MS === undefined,
+    "hint fallback is 30 s",
+  );
+}
+
 console.log(checks + " tables engine checks passed.");

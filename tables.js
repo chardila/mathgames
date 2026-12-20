@@ -9,7 +9,7 @@
 // Order in which the tables are introduced.
 var TABLE_ORDER = [1, 2, 5, 10, 3, 4, 9, 6, 7, 8];
 var FAST_MS = 3000;
-var HINT_DELAY_MS = 5000;
+var HINT_FALLBACK_MS = 30000;
 var ANSWER_DELAY_MS = 10000;
 var REVIEW_INTERVALS = [1, 3, 7, 14];
 var PROBE_FAILS_TO_INTRODUCE = 2;
@@ -97,6 +97,8 @@ function defaultFact() {
     seen: 0,
     fast: 0,
     fastDays: [],
+    unaided: 0,
+    unaidedDays: [],
     lastSeen: "",
     avgMs: 0,
     everMastered: false,
@@ -141,6 +143,22 @@ function normalizeFact(saved) {
     }
   }
   fact.fastDays = days.slice(-3);
+  // Successes without help, fast or slow. Saves from before H-29 lack them:
+  // every fast success was unaided, so they are seeded from `fast`.
+  if (saved.unaided === undefined && saved.unaidedDays === undefined) {
+    fact.unaided = fact.fast;
+    fact.unaidedDays = fact.fastDays.slice();
+  } else {
+    fact.unaided = nonNegInt(saved.unaided);
+    var uDays = [];
+    if (Array.isArray(saved.unaidedDays)) {
+      for (var u = 0; u < saved.unaidedDays.length; u++) {
+        var ud = dateOrEmpty(saved.unaidedDays[u]);
+        if (ud && uDays.indexOf(ud) === -1) uDays.push(ud);
+      }
+    }
+    fact.unaidedDays = uDays.slice(-3);
+  }
   fact.lastSeen = dateOrEmpty(saved.lastSeen);
   fact.avgMs = nonNegInt(saved.avgMs);
   fact.everMastered = saved.everMastered === true;
@@ -224,6 +242,15 @@ function recordTablesAnswer(tables, item, outcome, elapsedMs, today, detail) {
   fact.seen++;
   fact.lastSeen = today;
   if (fact.state === "new") fact.state = "practicing";
+
+  if (outcome === "fast" || outcome === "slow") {
+    fact.unaided++;
+    if (fact.unaidedDays.indexOf(today) === -1) fact.unaidedDays.push(today);
+    fact.unaidedDays = fact.unaidedDays.slice(-3);
+  } else {
+    fact.unaided = 0;
+    fact.unaidedDays = [];
+  }
 
   if (outcome === "fast") {
     fact.fast++;
@@ -716,7 +743,7 @@ function newlyMastered(before, after) {
 var TablesEngine = {
   TABLE_ORDER: TABLE_ORDER,
   FAST_MS: FAST_MS,
-  HINT_DELAY_MS: HINT_DELAY_MS,
+  HINT_FALLBACK_MS: HINT_FALLBACK_MS,
   ANSWER_DELAY_MS: ANSWER_DELAY_MS,
   REVIEW_INTERVALS: REVIEW_INTERVALS,
   PROBE_FAILS_TO_INTRODUCE: PROBE_FAILS_TO_INTRODUCE,

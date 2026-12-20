@@ -2181,7 +2181,7 @@ function startApp() {
     run.wrong = 0;
     run.typed = null;
     restartTimer();
-    startStageTimer(Tables.HINT_DELAY_MS, enterHintStage);
+    startStageTimer(Tables.HINT_FALLBACK_MS, enterHintStage);
   }
 
   // One pending stage change (hint, then answer) of the tables cycle.
