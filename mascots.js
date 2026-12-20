@@ -1,0 +1,116 @@
+/*
+ * Tablas del Tesoro - mascots.js
+ * The mascot that cheers the player on: which animal, which face for each
+ * event, and where that face sits on its sprite sheet. Pure: no DOM, no storage.
+ * Each sheet is mascots/<id>.webp, 5 columns x 2 rows, one cell per reaction.
+ */
+"use strict";
+
+var MASCOTS = [
+  { id: "fox", es: "Zorro", en: "Fox" },
+  { id: "cat", es: "Gato", en: "Cat" },
+  { id: "bunny", es: "Conejo", en: "Bunny" },
+  { id: "panda", es: "Panda", en: "Panda" },
+  { id: "penguin", es: "Ping\u00fcino", en: "Penguin" },
+  { id: "otter", es: "Nutria", en: "Otter" },
+  { id: "dino", es: "Dino", en: "Dino" },
+  { id: "frog", es: "Rana", en: "Frog" },
+];
+var DEFAULT_MASCOT = "fox";
+
+// Cell order on every sheet. "special" is a wink or star eyes, depending on
+// the character, so it is only used for "magic" moments.
+var REACTIONS = [
+  "neutral",
+  "blink",
+  "heart",
+  "sparkle",
+  "surprised",
+  "special",
+  "bashful",
+  "sleepy",
+  "dizzy",
+  "delighted",
+];
+var COLUMNS = 5;
+var ROWS = 2;
+var EVENTS = [
+  "correct",
+  "milestone",
+  "wrong",
+  "timeout",
+  "help",
+  "start",
+  "poke",
+];
+
+var REACTION_MS = 1200;
+var DIZZY_AFTER = 4;
+var DIZZY_WINDOW_MS = 1600;
+
+function normalizeMascot(id) {
+  var found = MASCOTS.filter(function (m) {
+    return m.id === id;
+  })[0];
+  return found ? found.id : DEFAULT_MASCOT;
+}
+
+function counter(n) {
+  return typeof n === "number" && isFinite(n) && n >= 0 && n % 1 === 0 ? n : 0;
+}
+
+function reactionFor(event, n) {
+  var i = counter(n);
+  switch (event) {
+    case "correct":
+      return ["heart", "sparkle", "delighted"][i % 3];
+    case "milestone":
+      return "delighted";
+    case "wrong":
+      return ["surprised", "bashful"][i % 2];
+    case "timeout":
+      return "sleepy";
+    case "help":
+      return "special";
+    case "poke":
+      return i >= DIZZY_AFTER ? "dizzy" : ["blink", "heart", "sparkle"][i % 3];
+    default:
+      return "neutral";
+  }
+}
+
+// Counts pokes that follow each other quickly; a slow one starts over.
+function nextPoke(prev, now) {
+  var quick = prev && now - prev.at < DIZZY_WINDOW_MS;
+  return { count: quick ? prev.count + 1 : 1, at: now };
+}
+
+function cellPosition(reaction) {
+  var index = Math.max(0, REACTIONS.indexOf(reaction));
+  var col = index % COLUMNS;
+  var row = Math.floor(index / COLUMNS);
+  return (col * 100) / (COLUMNS - 1) + "% " + (row * 100) / (ROWS - 1) + "%";
+}
+
+function sheetUrl(id) {
+  return "mascots/" + normalizeMascot(id) + ".webp";
+}
+
+var MascotKit = {
+  MASCOTS: MASCOTS,
+  DEFAULT_MASCOT: DEFAULT_MASCOT,
+  REACTIONS: REACTIONS,
+  EVENTS: EVENTS,
+  REACTION_MS: REACTION_MS,
+  DIZZY_AFTER: DIZZY_AFTER,
+  DIZZY_WINDOW_MS: DIZZY_WINDOW_MS,
+  normalizeMascot: normalizeMascot,
+  reactionFor: reactionFor,
+  nextPoke: nextPoke,
+  cellPosition: cellPosition,
+  sheetUrl: sheetUrl,
+};
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = MascotKit;
+}
