@@ -1679,6 +1679,23 @@ var VICTORY_MELODIES = {
   ],
 };
 
+// Badges a finished round earns. Tables rounds reward progress only: no
+// streak, combo or speed badges, and no "perfect" (it would reward never
+// asking for help).
+function earnedBadges(kind, progress, run) {
+  var out = [];
+  if (progress.treasures >= 1) out.push("first_treasure");
+  if (progress.coins >= 100) out.push("coins100");
+  if (progress.treasures >= 5) out.push("explorer");
+  if (kind === "tables") return out;
+  if (run.bestStreak >= 5) out.push("streak5");
+  if (run.bestStreak >= 10) out.push("streak10");
+  if (run.firstTry === run.total) out.push("perfect");
+  if (progress.blitzWins >= 10) out.push("speedy");
+  if (run.combo >= 4) out.push("combo_master");
+  return out;
+}
+
 function startApp() {
   /* ---------------- Storage helpers ---------------- */
   var STORAGE_KEYS = {
@@ -2882,14 +2899,7 @@ function startApp() {
   }
 
   function evaluateBadges() {
-    if (state.progress.treasures >= 1) awardBadge("first_treasure");
-    if (state.run.bestStreak >= 5) awardBadge("streak5");
-    if (state.run.bestStreak >= 10) awardBadge("streak10");
-    if (state.progress.coins >= 100) awardBadge("coins100");
-    if (state.run.firstTry === state.run.total) awardBadge("perfect");
-    if (state.progress.treasures >= 5) awardBadge("explorer");
-    if (state.progress.blitzWins >= 10) awardBadge("speedy");
-    if (state.run.combo >= 4) awardBadge("combo_master");
+    earnedBadges(state.run.kind, state.progress, state.run).forEach(awardBadge);
   }
 
   function badgeLabel(id) {
@@ -4352,6 +4362,7 @@ if (typeof module !== "undefined" && module.exports) {
     generateChoices: generateChoices,
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
+    earnedBadges: earnedBadges,
     updateAvgMs: updateAvgMs,
     TREASURES: TREASURES,
     SHOP_COSMETICS: SHOP_COSMETICS,
