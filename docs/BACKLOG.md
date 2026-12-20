@@ -212,7 +212,7 @@ Menores M-1 a M-7 de la revisión final de la rama `feature/perfiles-y-tablas`. 
 
 #### H-21 · Almacén de perfiles dañado o compartido entre contextos
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: un almacén dañado se guarda en `ms_profiles_corrupt` y no se reemplaza por datos antiguos; la marca `ms_migrated` impide releer `ms_progress`/`ms_settings`; el evento `storage` recarga la pestaña, o tras la ronda si hay una en marcha. M-3 queda documentado: una instancia v1 que siga abierta guarda en `ms_progress`, que ya no se lee. M-2 sigue sin resolver durante una ronda: sus escrituras reemplazan el almacén entero).
 - **Dónde:** `migrateLegacyStorage`, carga de `ms_profiles` en `startApp`, `saveProfiles`
 - **Qué pasa:**
   - (M-1) Si `ms_profiles` no se puede leer o no trae `profiles` como lista, se reconstruye un único perfil desde `ms_progress` (copia de antes de la migración, que nunca se borra) y `saveProfiles()` sobrescribe el almacén sin avisar. Se pierden los perfiles y el registro de tablas.

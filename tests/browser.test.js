@@ -128,6 +128,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#language-grid [data-lang="es"]').click();
     await page.evaluate(() => {
       localStorage.removeItem("ms_profiles");
+      localStorage.removeItem("ms_migrated"); // as before the upgrade
       localStorage.setItem(
         "ms_settings",
         JSON.stringify({
@@ -1520,6 +1521,56 @@ const server = http.createServer((request, response) => {
     );
     check(errors.length === 0, "no browser errors: " + errors.join("; "));
     await context.close();
+    // A damaged profile store is kept aside and never replaced by old data
+    // (H-21).
+    {
+      const damagedContext = await browser.newContext();
+      const damagedPage = await damagedContext.newPage();
+      await damagedPage.goto(url);
+      await damagedPage.evaluate(() => {
+        localStorage.setItem("ms_progress", JSON.stringify({ coins: 77 }));
+        localStorage.setItem("ms_profiles", "{broken");
+        localStorage.setItem("ms_migrated", "1");
+      });
+      await damagedPage.reload();
+      const kept = await damagedPage.evaluate(() => ({
+        corrupt: localStorage.getItem("ms_profiles_corrupt"),
+        coins: JSON.parse(localStorage.getItem("ms_profiles")).profiles[0]
+          .progress.coins,
+      }));
+      check(
+        kept.corrupt === "{broken" && kept.coins === 0,
+        "a damaged store is saved aside and old progress does not come back",
+      );
+      await damagedContext.close();
+    }
+    // Two tabs of the same app: a change in one reloads the other (H-21).
+    {
+      const sharedContext = await browser.newContext();
+      const tabA = await sharedContext.newPage();
+      const tabB = await sharedContext.newPage();
+      await tabA.goto(url);
+      await tabA.locator('#language-grid [data-lang="es"]').click();
+      await tabB.goto(url);
+      await tabA.evaluate(() => {
+        window.__same = true;
+      });
+      await tabB.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].name = "Otra";
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await tabA.waitForFunction(() => window.__same !== true, null, {
+        timeout: 5000,
+      });
+      check(
+        (
+          await tabA.locator("#profile-grid .profile-btn").first().textContent()
+        ).includes("Otra"),
+        "another tab's change reaches this one",
+      );
+      await sharedContext.close();
+    }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();
     const freshPage = await fresh.newPage();
@@ -1539,6 +1590,7 @@ const server = http.createServer((request, response) => {
       );
       localStorage.setItem("ms_progress", "{broken");
       localStorage.removeItem("ms_profiles");
+      localStorage.removeItem("ms_migrated"); // an upgrade from before H-21
     });
     await freshPage.reload();
     await pickProfile("Jugador 1", freshPage);

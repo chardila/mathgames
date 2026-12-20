@@ -99,6 +99,35 @@ check(np.name.length > 0, "nameless profile gets a name");
     "cosmetic ids like constructor are unknown",
   );
 }
+// storage load plan (H-21)
+{
+  const good = JSON.stringify({ profiles: [] });
+  assert.deepEqual(app.planStorageLoad(null, false), {
+    damaged: false,
+    useLegacy: true,
+  });
+  assert.deepEqual(app.planStorageLoad(null, true), {
+    damaged: false,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad(good, false), {
+    damaged: false,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad("{broken", false), {
+    damaged: true,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad('{"profiles":7}', true), {
+    damaged: true,
+    useLegacy: false,
+  });
+  assert.deepEqual(app.planStorageLoad('"text"', false), {
+    damaged: true,
+    useLegacy: false,
+  });
+  checks += 6;
+}
 // normalizeProfileStore
 assert.deepEqual(app.normalizeProfileStore("garbage"), {
   version: 1,

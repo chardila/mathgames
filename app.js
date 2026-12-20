@@ -1019,6 +1019,25 @@ function migrateLegacyStorage(
   return normalizeProfileStore({ lastId: profile.id, profiles: [profile] });
 }
 
+// What to do with the saved profile store at start-up (raw text or null).
+// A damaged store is kept aside and never replaced by pre-profile data; that
+// old data is used only once, when no store has ever been saved.
+function planStorageLoad(rawProfiles, migrated) {
+  if (rawProfiles === null || rawProfiles === undefined) {
+    return { damaged: false, useLegacy: !migrated };
+  }
+  var parsed = null;
+  try {
+    parsed = JSON.parse(rawProfiles);
+  } catch (e) {
+    return { damaged: true, useLegacy: false };
+  }
+  if (isPlainObject(parsed) && Array.isArray(parsed.profiles)) {
+    return { damaged: false, useLegacy: false };
+  }
+  return { damaged: true, useLegacy: false };
+}
+
 // Simple 12-19 multiplication to keep young children out of parent settings.
 function parentChallenge() {
   var a = randInt(12, 19);
@@ -1732,6 +1751,8 @@ function startApp() {
     settings: "ms_settings",
     progress: "ms_progress",
     profiles: "ms_profiles",
+    migrated: "ms_migrated",
+    corrupt: "ms_profiles_corrupt",
   };
 
   function storageGet(key, fallback) {
@@ -1773,10 +1794,27 @@ function startApp() {
   };
 
   var bootDict = I18N[state.lang] || I18N.es;
+  var rawProfiles = null;
+  var wasMigrated = false;
+  try {
+    rawProfiles = localStorage.getItem(STORAGE_KEYS.profiles);
+    wasMigrated = localStorage.getItem(STORAGE_KEYS.migrated) === "1";
+  } catch (e) {
+    /* Storage unavailable: start empty. */
+  }
+  var loadPlan = planStorageLoad(rawProfiles, wasMigrated);
+  if (loadPlan.damaged) {
+    // Keep what could not be read, so an adult can recover it.
+    try {
+      localStorage.setItem(STORAGE_KEYS.corrupt, rawProfiles);
+    } catch (e) {
+      /* Nothing more to do. */
+    }
+  }
   state.store = migrateLegacyStorage(
-    storageGet(STORAGE_KEYS.profiles, null),
-    storageGet(STORAGE_KEYS.progress, null),
-    storageGet(STORAGE_KEYS.settings, null),
+    loadPlan.damaged ? null : storageGet(STORAGE_KEYS.profiles, null),
+    loadPlan.useLegacy ? storageGet(STORAGE_KEYS.progress, null) : null,
+    loadPlan.useLegacy ? storageGet(STORAGE_KEYS.settings, null) : null,
     bootDict.profile_default_name.replace("{n}", "1"),
   );
 
@@ -1785,6 +1823,12 @@ function startApp() {
     storageSet(STORAGE_KEYS.profiles, state.store);
   }
   saveProfiles();
+  // From now on the pre-profile keys are never read again.
+  try {
+    localStorage.setItem(STORAGE_KEYS.migrated, "1");
+  } catch (e) {
+    /* Storage unavailable. */
+  }
 
   /* ---------------- i18n ---------------- */
   function t(key, vars) {
@@ -3732,6 +3776,10 @@ function startApp() {
   /* ---------------- Navigation helpers ---------------- */
   // Stop timers and any pending task transition before leaving a round.
   function leaveRun() {
+    if (state.storeStale) {
+      window.location.reload();
+      return;
+    }
     stopMelody();
     stopTimer();
     clearStageTimer();
@@ -4390,9 +4438,24 @@ function startApp() {
     });
   }
 
+  // Two tabs (or the installed app and a tab) share the store, and each one
+  // writes the whole of it. When the other one changes it, take its version:
+  // reload now if no round is running, and after the round otherwise.
+  function wireStorageSync() {
+    window.addEventListener("storage", function (event) {
+      if (event.key !== STORAGE_KEYS.profiles) return;
+      if (state.run) {
+        state.storeStale = true;
+        return;
+      }
+      window.location.reload();
+    });
+  }
+
   /* ---------------- Boot ---------------- */
   function init() {
     wireVisibilityPause();
+    wireStorageSync();
     buildNumpad();
     wireModeSelection();
     buildEditorSelects();
@@ -4479,6 +4542,7 @@ if (typeof module !== "undefined" && module.exports) {
     generateChoices: generateChoices,
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
+    planStorageLoad: planStorageLoad,
     countTreasures: countTreasures,
     earnedBadges: earnedBadges,
     updateAvgMs: updateAvgMs,
