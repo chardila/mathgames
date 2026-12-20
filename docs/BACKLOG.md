@@ -155,7 +155,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-16 · Música y presentación de tablas
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (una presentación de tabla por ronda; melodía de victoria solo con `sound`; título de la presentación al cambiar de idioma; personajes 1 y 2 más grandes con `fit`; las melodías siguen cortándose a propósito; diseño en `docs/superpowers/specs/2026-12-20-musica-y-presentacion-design.md`, plan en `docs/superpowers/plans/2026-12-20-musica-y-presentacion.md`; decisión D14.18).
 - **Dónde:** `playMelody`, `playVictoryMelody`, `showTableIntro`, `presentTables`
 - **Qué pasa:**
   - `playVictoryMelody` pasa por `playMelody`, que ahora exige `music` además de `sound`: en el modo clásico, con la música apagada, ya no suena la melodía de victoria.
