@@ -8,6 +8,10 @@
     "es": "¿Cuánto es 6 + 7? Usa el doble de 6.",
     "en": "How much is 6 + 7? Use the double of 6."
   },
+  "followUp": {
+    "es": "¿Cómo te ayudó el doble de 6 a sacar 6 + 7?",
+    "en": "How did the double of 6 help you get 6 + 7?"
+  },
   "parameters": {
     "n": {
       "min": 3,
@@ -25,6 +29,10 @@
     {
       "skill": "ar.addsub.doubles_near_doubles",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.addsub.doubles_near_doubles",
+      "evidence": "e_conc"
     }
   ]
 }

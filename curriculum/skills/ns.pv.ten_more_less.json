@@ -114,7 +114,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica qué cambia al sumar diez y qué no."
-        }
+        },
+        "probeExercises": ["ex.pv.ten_more_less"]
       },
       {
         "id": "c_proc",

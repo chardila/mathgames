@@ -8,6 +8,10 @@
     "es": "Pon estos números en orden de menor a mayor.",
     "en": "Put these numbers in order from least to greatest."
   },
+  "followUp": {
+    "es": "¿Cómo supiste cuál va primero?",
+    "en": "How did you know which goes first?"
+  },
   "parameters": {
     "a": {
       "min": 0,
@@ -18,7 +22,7 @@
       "max": 100
     }
   },
-  "responses": ["choose_one"],
+  "responses": ["choose_one", "tell_parent"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ns.cmp.order_numbers",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ns.cmp.order_numbers",
+      "evidence": "e_conc"
     }
   ]
 }

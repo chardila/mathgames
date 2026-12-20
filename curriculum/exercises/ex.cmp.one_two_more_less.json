@@ -8,13 +8,17 @@
     "es": "¿Qué número es dos más que 8?",
     "en": "What number is two more than 8?"
   },
+  "followUp": {
+    "es": "¿Cómo lo supiste sin contar desde uno?",
+    "en": "How did you know without counting from one?"
+  },
   "parameters": {
     "n": {
       "min": 1,
       "max": 18
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "tell_parent"],
   "hints": [
     {
       "level": 1,
@@ -25,6 +29,10 @@
     {
       "skill": "ns.cmp.one_two_more_less",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ns.cmp.one_two_more_less",
+      "evidence": "e_conc"
     }
   ]
 }

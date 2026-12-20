@@ -162,7 +162,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica por qué ×0 y ×1 funcionan y relaciona ×2 con los dobles y ×5 con saltos."
-        }
+        },
+        "probeExercises": ["ex.mul.facts_foundational"]
       },
       {
         "id": "c_proc",

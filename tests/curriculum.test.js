@@ -224,6 +224,24 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(has(V.validateCurriculum(c), "V19"), "V19 is an error once approved");
 }
 
+// Every exercise offers at least two representations, as the conceptual
+// threshold asks for two (H-25).
+{
+  const c = real();
+  check(
+    c.exercises.every((f) => f.data.representations.length >= 2),
+    "every exercise has two or more representations",
+  );
+  check(
+    c.skills.every((f) =>
+      f.data.assessment.criteria
+        .filter((cr) => cr.dimension === "conceptual")
+        .every((cr) => (cr.probeExercises || []).length > 0),
+    ),
+    "every conceptual criterion has a probe exercise",
+  );
+}
+
 // V15, V16, V17, V18 warnings.
 {
   const c = clone(real());

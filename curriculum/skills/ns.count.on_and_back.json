@@ -132,7 +132,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Dice el número siguiente y el anterior sin contar desde uno."
-        }
+        },
+        "probeExercises": ["ex.count.on_and_back"]
       },
       {
         "id": "c_proc",

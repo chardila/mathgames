@@ -3,7 +3,7 @@
   "status": "draft",
   "skills": ["ns.rep.subitize"],
   "activityType": "flash_and_say",
-  "representations": ["dot_pattern"],
+  "representations": ["dot_pattern", "ten_frame"],
   "prompt": {
     "es": "Mira el patrón un momento. ¿Cuántos puntos había?",
     "en": "Look at the pattern for a moment. How many dots were there?"

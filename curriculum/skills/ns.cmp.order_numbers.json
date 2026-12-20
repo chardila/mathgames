@@ -120,7 +120,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Dice cuál de dos números es mayor y explica cómo lo supo."
-        }
+        },
+        "probeExercises": ["ex.cmp.order_numbers"]
       },
       {
         "id": "c_proc",

@@ -3,7 +3,7 @@
   "status": "draft",
   "skills": ["ns.count.skip_count"],
   "activityType": "count_and_tell",
-  "representations": ["number_line"],
+  "representations": ["number_line", "hundreds_chart"],
   "prompt": {
     "es": "Salta de 5 en 5. ¿Cuántos saltos para llegar a 30?",
     "en": "Jump by 5s. How many jumps to reach 30?"

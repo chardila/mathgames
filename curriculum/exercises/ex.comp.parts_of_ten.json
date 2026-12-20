@@ -3,7 +3,7 @@
   "status": "draft",
   "skills": ["ns.comp.parts_of_ten"],
   "activityType": "fact_practice",
-  "representations": ["ten_frame"],
+  "representations": ["ten_frame", "objects"],
   "prompt": {
     "es": "Tengo 6. ¿Cuánto necesito para llegar a 10?",
     "en": "I have 6. How many more to reach 10?"

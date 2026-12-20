@@ -121,7 +121,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica cómo resolvió un hecho con una estrategia."
-        }
+        },
+        "probeExercises": ["ex.addsub.facts_to_20"]
       },
       {
         "id": "c_proc",

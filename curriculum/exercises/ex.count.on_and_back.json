@@ -8,6 +8,10 @@
     "es": "Empieza en 7 y cuenta 4 más. ¿En qué número acabas?",
     "en": "Start at 7 and count 4 more. Which number do you end on?"
   },
+  "followUp": {
+    "es": "¿Qué número va justo antes de 7 y cuál justo después?",
+    "en": "Which number comes right before 7, and which right after?"
+  },
   "parameters": {
     "start": {
       "min": 3,
@@ -29,6 +33,10 @@
     {
       "skill": "ns.count.on_and_back",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ns.count.on_and_back",
+      "evidence": "e_conc"
     }
   ]
 }

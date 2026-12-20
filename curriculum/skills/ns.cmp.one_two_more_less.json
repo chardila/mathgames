@@ -114,7 +114,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Dice uno o dos más o menos sin contar desde uno."
-        }
+        },
+        "probeExercises": ["ex.cmp.one_two_more_less"]
       },
       {
         "id": "c_proc",

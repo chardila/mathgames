@@ -8,6 +8,10 @@
     "es": "¿Cuánto es 8 + 6?",
     "en": "How much is 8 + 6?"
   },
+  "followUp": {
+    "es": "¿Cómo lo sacaste? Cuéntame los pasos.",
+    "en": "How did you get it? Tell me the steps."
+  },
   "parameters": {
     "a": {
       "min": 2,
@@ -18,7 +22,7 @@
       "max": 9
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "pick_strategy"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.addsub.facts_to_20",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.addsub.facts_to_20",
+      "evidence": "e_conc"
     }
   ]
 }

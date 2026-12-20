@@ -114,7 +114,8 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica que no necesita volver a contar el primer número."
-        }
+        },
+        "probeExercises": ["ex.addsub.counting_on"]
       },
       {
         "id": "c_proc",
