@@ -1991,6 +1991,10 @@ h3 {
   display: block !important;
   visibility: hidden;
 }
+/* Tables rounds reward progress, not streaks (H-15). */
+.screen--game[data-kind="tables"] #game-streak-chip {
+  display: none;
+}
 /* Help on request (H-29): the button sits over the hint slot while she is
    asking, so it never moves anything; the hint takes its place. */
 .hint-slot {

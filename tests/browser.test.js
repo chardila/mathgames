@@ -415,6 +415,13 @@ const server = http.createServer((request, response) => {
       (await saved()).badges.includes("first_treasure"),
       "old badge retained",
     );
+    check(
+      (await page.locator("#sum-streak-tile").isVisible()) &&
+        (await page
+          .locator("#game-streak-chip")
+          .evaluate((el) => getComputedStyle(el).display)) !== "none",
+      "classic round keeps the streak tile and chip",
+    );
     await page.locator('#screen-summary [data-action="go-menu"]').click();
     for (const factor of [1, 10]) {
       await page.evaluate((value) => {
@@ -441,6 +448,11 @@ const server = http.createServer((request, response) => {
       (await page.locator("#numpad .key").count()) === 12 &&
         !(await page.locator("#choices").isVisible()),
       "typing mode",
+    );
+    check(
+      (await page.locator('#powerups [data-powerup="joker"]').count()) === 1 &&
+        (await page.locator('#powerups [data-powerup="fifty"]').count()) === 0,
+      "no 50:50 button when typing",
     );
     for (let i = 0; i < 10; i++) {
       // half with on-screen keys + Check, half with keyboard digits + Enter
@@ -1031,6 +1043,7 @@ const server = http.createServer((request, response) => {
       }
       await quit();
       // 7) a full round: never moves back, summary shows progress not accuracy
+      const beforeRound = await saved();
       await page.locator('[data-action="start-tables"]').click();
       let lastStation = 0;
       let neverBack = true;
@@ -1039,6 +1052,13 @@ const server = http.createServer((request, response) => {
         if (s < lastStation) neverBack = false;
         lastStation = s;
         const n = await current();
+        if (i === 7) {
+          check(
+            !(await page.locator("#combo-tag").isVisible()) &&
+              !(await page.locator("#game-streak-chip").isVisible()),
+            "tables: no combo tag and no streak chip",
+          );
+        }
         if (i % 4 === 1)
           await page.locator('[data-action="tables-help"]').click();
         if (i % 2) await pressAnswer(n.answer);
@@ -1057,9 +1077,30 @@ const server = http.createServer((request, response) => {
           (await page.locator("#sum-progress-line").isVisible()),
         "tables summary",
       );
+      {
+        const afterRound = await saved();
+        const pressure = ["streak5", "streak10", "combo_master", "speedy"];
+        check(
+          pressure.every((id) => !afterRound.badges.includes(id)) &&
+            !afterRound.badges.includes("perfect") &&
+            afterRound.bestStreak === beforeRound.bestStreak &&
+            (afterRound.bestCombo || 0) === (beforeRound.bestCombo || 0) &&
+            (afterRound.blitzWins || 0) === (beforeRound.blitzWins || 0),
+          "tables round leaves no streak, combo or speed record",
+        );
+        check(
+          !(await page.locator("#sum-streak-tile").isVisible()),
+          "tables summary hides the streak tile",
+        );
+      }
       // 8) phone width, with the hint blocks on screen
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('[data-action="play-again"]').click();
+      check(
+        (await page.locator("#game-streak").textContent()) === "0" &&
+          (await page.locator("#game-coins").textContent()) === "0",
+        "counters restart with the round",
+      );
       check(
         (await isActive("#screen-game")) &&
           (await page.locator("#numpad .key").count()) === 12 &&
@@ -1339,6 +1380,10 @@ const server = http.createServer((request, response) => {
       check(
         (await fact(factOf(q))).fast === fastWas + 1,
         "timer on: quick answer still fast",
+      );
+      check(
+        (await page.locator("#game-coins").textContent()) === "1",
+        "timer on in tables: no time bonus",
       );
       await quit();
       await page.clock.resume();

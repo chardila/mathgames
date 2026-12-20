@@ -1829,6 +1829,7 @@ function startApp() {
     sumAccuracyLbl: document.getElementById("sum-accuracy-lbl"),
     sumProgressLine: document.getElementById("sum-progress-line"),
     sumStreak: document.getElementById("sum-streak"),
+    sumStreakTile: document.getElementById("sum-streak-tile"),
     badgeShelf: document.getElementById("badge-shelf"),
     treasureLine: document.getElementById("treasure-line"),
     chest: document.getElementById("chest"),
@@ -2086,6 +2087,8 @@ function startApp() {
     state.run.modes = createRoundModes(state.selectedMode, total);
     grantDailyBonus();
     hideComboTag();
+    els.gameStreak.textContent = 0;
+    els.gameCoins.textContent = 0;
     buildMap(total);
     applyBuddy();
     applyMapTheme();
@@ -2113,6 +2116,8 @@ function startApp() {
     state.run.stage = "ask";
     grantDailyBonus();
     hideComboTag();
+    els.gameStreak.textContent = 0;
+    els.gameCoins.textContent = 0;
     buildMap(total);
     applyBuddy();
     applyMapTheme();
@@ -2583,6 +2588,8 @@ function startApp() {
   // Streak, combo, stars, coins, bonuses, messages and effects of a right
   // answer (shared by classic and tables rounds).
   function rewardCorrect(firstTry) {
+    // The tables mode rewards progress: no streak, combo or speed rewards.
+    var classic = state.run.kind !== "tables";
     state.run.correct++;
     if (firstTry) {
       state.run.firstTry++;
@@ -2596,20 +2603,28 @@ function startApp() {
     }
 
     // Combo multiplier grows with the streak (x1 .. x4).
-    state.run.combo = clamp(1 + Math.floor(state.run.streak / 3), 1, 4);
+    state.run.combo = classic
+      ? clamp(1 + Math.floor(state.run.streak / 3), 1, 4)
+      : 1;
 
     // Modest, predictable economy: roughly one Joker per successful run, two
     // when a strong streak is earned, and a new buddy after about 4-5 runs.
     // Coins are only earned on first-try answers.
     var earned = firstTry ? 1 : 0;
-    // Reward sustained, *earned* streaks with a small bonus every 5 in a row.
-    if (firstTry && state.run.streak > 0 && state.run.streak % 5 === 0) {
+    // Reward sustained, *earned* streaks with a small bonus every 5 in a row
+    // (classic only: the tables mode rewards progress, not streaks or speed).
+    if (
+      classic &&
+      firstTry &&
+      state.run.streak > 0 &&
+      state.run.streak % 5 === 0
+    ) {
       earned += 2;
     }
 
     // Beating the Blitz timer earns a single bonus coin.
     var timeBonus = 0;
-    if (activeTask.timed && firstTry && state.timerRemaining > 0) {
+    if (classic && activeTask.timed && firstTry && state.timerRemaining > 0) {
       timeBonus = 1;
       state.run.blitzWins++;
       state.run.timeBonus += timeBonus;
@@ -2915,14 +2930,17 @@ function startApp() {
     // Persist progress.
     state.progress.coins += state.run.coins;
     state.progress.treasures += 1;
-    if (state.run.bestStreak > state.progress.bestStreak) {
-      state.progress.bestStreak = state.run.bestStreak;
+    // Streak, combo and speed records belong to the classic rounds only.
+    if (state.run.kind !== "tables") {
+      if (state.run.bestStreak > state.progress.bestStreak) {
+        state.progress.bestStreak = state.run.bestStreak;
+      }
+      if (state.run.combo > (state.progress.bestCombo || 0)) {
+        state.progress.bestCombo = state.run.combo;
+      }
+      state.progress.blitzWins =
+        (state.progress.blitzWins || 0) + state.run.blitzWins;
     }
-    if (state.run.combo > (state.progress.bestCombo || 0)) {
-      state.progress.bestCombo = state.run.combo;
-    }
-    state.progress.blitzWins =
-      (state.progress.blitzWins || 0) + state.run.blitzWins;
     evaluateBadges();
     saveProfiles();
 
@@ -2930,6 +2948,8 @@ function startApp() {
     els.sumStars.textContent = state.run.stars;
     els.sumCoins.textContent = state.run.coins;
     els.sumStreak.textContent = state.run.bestStreak;
+    if (els.sumStreakTile)
+      els.sumStreakTile.hidden = state.run.kind === "tables";
     if (state.run.kind === "tables") {
       renderTablesSummary();
     } else {
@@ -3266,6 +3286,8 @@ function startApp() {
     els.powerups.appendChild(starBtn);
     SHOP_POWERUPS.forEach(function (pu) {
       if (pu.id === "shield" && !state.settings.setbacks) return;
+      // 50:50 removes answer buttons: nothing to do when she types.
+      if (pu.id === "fifty" && activeTask && !activeTask.choice) return;
       var count = inventoryCount(pu.id);
       var btn = document.createElement("button");
       btn.type = "button";
