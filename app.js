@@ -169,6 +169,7 @@ var I18N = {
     btn_continue_learning: "Keep learning",
     btn_other_games: "Other games",
     tables_hint_intro: "Look at the blocks. You can do it!",
+    tables_help_button: "Help",
     home_characters_label: "Your buddies",
     char_status: "{name} \u00b7 {n} times table \u00b7 {fill} of 10",
     intro_title: "Meet the {n} times table",
@@ -323,6 +324,7 @@ var I18N = {
     btn_continue_learning: "Seguir aprendiendo",
     btn_other_games: "Otros juegos",
     tables_hint_intro: "Mira los bloques. \u00a1T\u00fa puedes!",
+    tables_help_button: "Ayuda",
     home_characters_label: "Tus personajes",
     char_status: "{name} \u00b7 tabla del {n} \u00b7 {fill} de 10",
     intro_title: "Conoce la tabla del {n}",
@@ -4142,6 +4144,17 @@ function startApp() {
         break;
       case "check":
         checkAnswer();
+        break;
+      case "tables-help":
+        // Help on request: same hint as the fallback one, counted as a hint.
+        if (!els.pauseOverlay.hidden || !els.introOverlay.hidden) break;
+        if (
+          state.run &&
+          state.run.kind === "tables" &&
+          state.run.stage === "ask"
+        ) {
+          enterHintStage();
+        }
         break;
       case "pause":
         if (!els.pauseOverlay.hidden || !els.introOverlay.hidden) break;

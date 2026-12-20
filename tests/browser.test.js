@@ -641,6 +641,10 @@ const server = http.createServer((request, response) => {
     );
     await page.clock.runFor(40000);
     check(await page.locator("#hint").isVisible(), "timeout shows solution");
+    check(
+      !(await page.locator('[data-action="tables-help"]').isVisible()),
+      "no help button in the classic round",
+    );
     await quit();
     // Cancel a pending task transition when navigating away immediately.
     await start("add", true);
@@ -827,16 +831,24 @@ const server = http.createServer((request, response) => {
           "fast attempt recorded without errors",
         );
       }
-      // 2) silence: no hint before 5 s, hint at 5 s with a×b blocks
+      // 2) silence: no hint at 5 s or 29.9 s, the fallback hint at 30 s
       q = await current();
-      await page.clock.runFor(4900);
-      check(!(await page.locator("#hint").isVisible()), "no hint before 5 s");
+      check(
+        (await page.locator('[data-action="tables-help"]').isVisible()) &&
+          (await hintStage()) === "ask",
+        "help button visible in the ask stage",
+      );
+      await page.clock.runFor(5100);
+      check(!(await page.locator("#hint").isVisible()), "no hint at 5 s");
+      await page.clock.runFor(24800);
+      check(!(await page.locator("#hint").isVisible()), "no hint at 29.9 s");
       await page.clock.runFor(200);
       check(
         (await page.locator("#hint").isVisible()) &&
           (await hintStage()) === "hint" &&
-          (await page.locator("#hint .block").count()) === q.answer,
-        "hint blocks at 5 s",
+          (await page.locator("#hint .block").count()) === q.answer &&
+          !(await page.locator('[data-action="tables-help"]').isVisible()),
+        "fallback hint blocks at 30 s, help button gone",
       );
       // pausing during the 10 s wait freezes it
       await page.clock.runFor(4000);
@@ -908,11 +920,11 @@ const server = http.createServer((request, response) => {
       check((await current()).text === q.text, "no auto-submit");
       await page.locator('[data-action="check"]').click();
       await page.clock.runFor(800);
-      // 5) pause freezes the 5 s wait and is not counted as slowness
+      // 5) pause freezes the 30 s wait and is not counted as slowness
       q = await current();
       await page.clock.runFor(1000);
       await page.locator('[data-action="pause"]').click();
-      await page.clock.runFor(20000);
+      await page.clock.runFor(40000);
       await page.locator('[data-action="resume"]').click();
       check(
         !(await page.locator("#hint").isVisible()),
@@ -952,6 +964,70 @@ const server = http.createServer((request, response) => {
         "no stray timers after quit",
       );
       await quit();
+      // 6b) help on request, and the 30 s wait frozen by a pause (H-29)
+      await page.locator('[data-action="start-tables"]').click();
+      q = await current();
+      await page.clock.runFor(25000);
+      await page.locator('[data-action="pause"]').click();
+      await page.clock.runFor(20000);
+      await page.locator('[data-action="resume"]').click();
+      await page.clock.runFor(4000);
+      check(
+        !(await page.locator("#hint").isVisible()),
+        "25 s + pause + 4 s: still no hint",
+      );
+      await page.clock.runFor(1500);
+      check(
+        (await page.locator("#hint").isVisible()) &&
+          (await hintStage()) === "hint",
+        "fallback hint comes after the paused wait",
+      );
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      // 2b) the help button and a slow unaided success (H-29)
+      q = await current();
+      await page.locator('[data-action="tables-help"]').click();
+      check(
+        (await hintStage()) === "hint" &&
+          (await page.locator("#hint .block").count()) === q.answer &&
+          !(await page.locator('[data-action="tables-help"]').isVisible()),
+        "help button shows the hint and hides itself",
+      );
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      {
+        const helped = await fact(factOf(q));
+        check(
+          helped.recent.slice(-1)[0].outcome === "hint" && helped.unaided === 0,
+          "asked-for hint counts as hint, not unaided",
+        );
+      }
+      q = await current();
+      await page.keyboard.type("1");
+      await page.locator('[data-action="tables-help"]').click();
+      check(
+        (await page.locator("#answer-display").textContent()).trim() === "_" ||
+          (await page.locator("#answer-display").textContent()).trim() === "",
+        "help clears typed digits",
+      );
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      q = await current();
+      const unaidedBefore = (await fact(factOf(q))).unaided;
+      const fastBeforeSlow = (await fact(factOf(q))).fast;
+      await page.clock.runFor(8000);
+      await pressAnswer(q.answer);
+      await page.clock.runFor(800);
+      {
+        const slowOne = await fact(factOf(q));
+        check(
+          slowOne.recent.slice(-1)[0].outcome === "slow" &&
+            slowOne.unaided === unaidedBefore + 1 &&
+            slowOne.fast === fastBeforeSlow,
+          "slow unaided success counts as unaided, not fast",
+        );
+      }
+      await quit();
       // 7) a full round: never moves back, summary shows progress not accuracy
       await page.locator('[data-action="start-tables"]').click();
       let lastStation = 0;
@@ -961,7 +1037,8 @@ const server = http.createServer((request, response) => {
         if (s < lastStation) neverBack = false;
         lastStation = s;
         const n = await current();
-        if (i % 4 === 1) await page.clock.runFor(5100);
+        if (i % 4 === 1)
+          await page.locator('[data-action="tables-help"]').click();
         if (i % 2) await pressAnswer(n.answer);
         else await typeAnswer(n.answer);
         await page.clock.runFor(800);
@@ -987,7 +1064,7 @@ const server = http.createServer((request, response) => {
           (await noOverflow()),
         "tables game fits 390 px",
       );
-      await page.clock.runFor(5100);
+      await page.locator('[data-action="tables-help"]').click();
       check(
         (await page.locator("#hint .block").count()) > 0 &&
           (await noOverflow()),
@@ -1111,7 +1188,7 @@ const server = http.createServer((request, response) => {
       await tabletStage("ask");
       check(await fitsViewport(), "10 × 10 ask stage fits 390 × 844");
       const phoneAsk = await loopRects();
-      await page.clock.runFor(5100);
+      await page.locator('[data-action="tables-help"]').click();
       check(
         (await page.locator("#hint .block").count()) === 100 &&
           (await noOverflow()) &&
@@ -1186,7 +1263,7 @@ const server = http.createServer((request, response) => {
       }
       check((await station()) === 5, "setbacks: four stations answered");
       q = await current();
-      await page.clock.runFor(15100);
+      await page.clock.runFor(40100);
       check(
         (await hintStage()) === "answer" &&
           (await station()) === 2 &&
