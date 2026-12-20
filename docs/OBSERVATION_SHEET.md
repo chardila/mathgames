@@ -2,7 +2,7 @@
 
 Para anotar mientras juegan. No hace falta llenarla toda: unas pocas anotaciones por sesión sirven. Lo que se anote aquí decide qué ajustar antes de seguir con el motor del currículo.
 
-**Fecha:** \***\*\_\_\_\*\*** **Quién:** Belén · Simón **Duración de la sesión:** **\_** min **Modo:** tablas · clásico
+**Fecha:** ................ **Quién:** Belén · Simón **Duración:** .......... min **Modo:** tablas · clásico
 
 ## Cómo observar
 
@@ -33,19 +33,33 @@ Para anotar mientras juegan. No hace falta llenarla toda: unas pocas anotaciones
 
 Respuestas de Belén:
 
+...............................................................................................
+
+...............................................................................................
+
 Respuestas de Simón:
+
+...............................................................................................
+
+...............................................................................................
 
 ## 3. Problemas de la app
 
 (Textos que no se entienden, botones que no responden, errores, algo que se ve mal. Anota qué estaba pasando.)
 
--
+...............................................................................................
+
+...............................................................................................
+
+...............................................................................................
 
 ## 4. Lo que cambiaría yo
 
 (Una o dos cosas que, tras ver jugar, te gustaría ajustar.)
 
--
+...............................................................................................
+
+...............................................................................................
 
 ## Qué haremos con esto
 
