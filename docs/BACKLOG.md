@@ -297,6 +297,15 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Qué pasa:** la pista sale sola a los 5 s y la respuesta pasa a contar como `hint`. Un acierto lento sin ayuda no se registra aparte, así que «sin ayuda» equivale a «en menos de 5 s». Una niña que deriva despacio no puede llegar a «derivable», y la cobertura por tabla (H-28) no sería observable.
 - **A analizar:** que la pista salga solo a petición en las actividades que alimentan la regla, y registrar por separado los aciertos lentos sin ayuda (cambios 1 a 3 de ENGINE §6). Hay que cuidar el equilibrio con el modo tablas actual, que usa la pista como ayuda visual.
 
+### Salidos de la revisión del PR 7 (2026-12-20)
+
+#### H-30 · Sin forma de recuperar el almacén de perfiles dañado desde la interfaz
+
+- **Estado:** `por-analizar`
+- **Dónde:** `ms_profiles_corrupt` (y las claves `ms_profiles_corrupt_<marca>`) en `app.js`, arranque; zona de padres
+- **Qué pasa:** cuando `ms_profiles` no se puede leer, la app guarda el texto original aparte y arranca con un almacén nuevo (H-21). Pero nada en la interfaz permite ver, descargar ni restaurar esa copia: hoy solo se recupera abriendo el almacén del navegador a mano. Si la copia aparte no se puede escribir, el original se deja intacto y la app no guarda nada en esa sesión, sin avisar.
+- **A analizar:** una sección en la zona de padres que avise de que hay una copia dañada y permita descargarla (como la copia de seguridad de H-10), e intentar repararla antes de descartarla. Decidir también qué decir cuando el almacén no se puede escribir. No se ha dado en la práctica; se registra para decidir si vale la pena.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
