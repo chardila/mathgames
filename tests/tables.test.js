@@ -948,4 +948,32 @@ assert.deepEqual(
   );
 }
 
+// robustness (H-19)
+{
+  const bad = T.normalizeTables({
+    facts: {
+      "7-8": { lastSeen: "2026-13-45", nextReview: "2026-02-30" },
+      "6-7": { lastSeen: "2026-02-28", nextReview: "2024-02-29" },
+    },
+  });
+  check(
+    bad.facts["7-8"].lastSeen === "" && bad.facts["7-8"].nextReview === "",
+    "impossible dates are dropped",
+  );
+  check(
+    bad.facts["6-7"].lastSeen === "2026-02-28" &&
+      bad.facts["6-7"].nextReview === "2024-02-29",
+    "real dates (also leap days) are kept",
+  );
+  const unknown = T.recordTablesAnswer(
+    fresh,
+    { key: "11-12", kind: "practice" },
+    "fast",
+    1000,
+    "2026-12-01",
+  );
+  assert.deepEqual(unknown, fresh);
+  checks++;
+}
+
 console.log(checks + " tables engine checks passed.");

@@ -879,7 +879,7 @@ function defaultEquipped() {
 // Keep only known cosmetic ids, and only equipped items that were bought;
 // anything else goes back to its default.
 function normalizeCosmetics(progress) {
-  var known = {};
+  var known = Object.create(null);
   SHOP_COSMETICS.forEach(function (c) {
     known[c.id] = c;
   });
@@ -976,7 +976,7 @@ function normalizeProfile(saved) {
 function normalizeProfileStore(saved) {
   var store = { version: 1, lastId: "", profiles: [] };
   if (!isPlainObject(saved) || !Array.isArray(saved.profiles)) return store;
-  var seen = {};
+  var seen = Object.create(null);
   saved.profiles.forEach(function (item) {
     var profile = normalizeProfile(item);
     if (!profile || seen[profile.id]) return;
@@ -1458,7 +1458,7 @@ function dailyTreasureIndex(date) {
 // versions or damaged data are ignored, duplicates count once).
 function countTreasures(collection) {
   if (!Array.isArray(collection)) return 0;
-  var seen = {};
+  var seen = Object.create(null);
   var n = 0;
   collection.forEach(function (id) {
     if (seen[id]) return;
@@ -3869,6 +3869,7 @@ function startApp() {
   /* ---------------- Parents area ---------------- */
   // A grown-up gate guards the parents area; it opens only from who-plays.
   function openGate() {
+    state.gateOpener = document.activeElement;
     state.gate = parentChallenge();
     els.gateQuestion.textContent = state.gate.a + " × " + state.gate.b + " = ?";
     els.gateInput.value = "";
@@ -3876,9 +3877,12 @@ function startApp() {
     els.parentGate.hidden = false;
     els.gateInput.focus();
   }
-  function closeGate() {
+  function closeGate(restoreFocus) {
     els.parentGate.hidden = true;
     state.gate = null;
+    var opener = state.gateOpener;
+    state.gateOpener = null;
+    if (restoreFocus && opener && opener.focus) opener.focus();
   }
   function checkGate() {
     if (!state.gate) return;
@@ -4134,6 +4138,13 @@ function startApp() {
     els.editStations.addEventListener("change", function () {
       update("tableStations", parseInt(els.editStations.value, 10));
     });
+    // Saved while typing; a blank name keeps the old one only when leaving.
+    els.editName.addEventListener("input", function () {
+      var profile = editingProfile();
+      if (!profile) return;
+      profile.name = cleanProfileName(els.editName.value, profile.name);
+      saveProfiles();
+    });
     els.editName.addEventListener("blur", function () {
       var profile = editingProfile();
       if (!profile) return;
@@ -4145,6 +4156,9 @@ function startApp() {
       if (event.key === "Enter") {
         event.preventDefault();
         checkGate();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeGate(true);
       }
     });
   }
@@ -4178,7 +4192,7 @@ function startApp() {
         checkGate();
         break;
       case "gate-cancel":
-        closeGate();
+        closeGate(true);
         break;
       case "go-profiles":
         goToProfiles();

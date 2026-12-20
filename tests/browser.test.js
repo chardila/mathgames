@@ -221,6 +221,18 @@ const server = http.createServer((request, response) => {
           .evaluate((el) => el.classList.contains("is-active"))),
       "gate rejects wrong answer",
     );
+    // Escape closes the gate and gives the focus back (H-19)
+    await page.locator("#gate-input").press("Escape");
+    check(
+      (await page.locator("#parent-gate").isHidden()) &&
+        (await page.evaluate(
+          () =>
+            document.activeElement.getAttribute("data-action") ===
+            "open-parents",
+        )),
+      "Escape closes the gate and returns the focus",
+    );
+    await page.locator('[data-action="open-parents"]').click();
     await passGate(); // -> #screen-parents active
     check(
       (await isActive("#screen-parents")) &&
@@ -250,6 +262,10 @@ const server = http.createServer((request, response) => {
     // add + rename + avatar
     await page.locator('[data-action="add-profile"]').click();
     await page.locator("#edit-name").fill("Ana");
+    check(
+      (await store()).profiles.some((p) => p.name === "Ana"),
+      "the name is saved while typing",
+    );
     await page.locator("#edit-name").blur();
     await page.locator('#edit-avatars [data-avatar="🐼"]').click();
     await page

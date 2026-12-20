@@ -189,7 +189,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-19 · Robustez de datos y de la zona de padres
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `Object.create(null)` en `seen` y `known`; `DATE_RE` valida días reales; `recordTablesAnswer` ignora claves desconocidas; Escape cierra el control de padres y devuelve el foco; `#edit-name` guarda al escribir).
 - **Dónde:** `normalizeProfileStore` (`seen = {}`), `normalizeCosmetics` (`known = {}`), `DATE_RE` en `tables.js`, `recordTablesAnswer`, `openGate`/`closeGate`, campo `#edit-name`
 - **Qué pasa:**
   - Los objetos `seen` y `known` heredan de `Object.prototype`: un id como "constructor" se trataría como ya visto.

@@ -72,6 +72,33 @@ check(
   "progress kept + learning normalized",
 );
 check(np.name.length > 0, "nameless profile gets a name");
+// ids and cosmetic names that clash with Object.prototype (H-19)
+{
+  const odd = app.normalizeProfileStore({
+    lastId: "constructor",
+    profiles: [
+      { id: "constructor", name: "A" },
+      { id: "__proto__", name: "B" },
+    ],
+  });
+  check(
+    odd.profiles.length === 2 && odd.lastId === "constructor",
+    "profile ids like constructor are kept",
+  );
+  const cos = app.normalizeProfile({
+    id: "x",
+    name: "X",
+    progress: {
+      cosmetics: ["constructor", "toString"],
+      equipped: { theme: "constructor", accessory: "none", melody: "classic" },
+    },
+  });
+  check(
+    cos.progress.cosmetics.length === 0 &&
+      cos.progress.equipped.theme === "classic",
+    "cosmetic ids like constructor are unknown",
+  );
+}
 // normalizeProfileStore
 assert.deepEqual(app.normalizeProfileStore("garbage"), {
   version: 1,

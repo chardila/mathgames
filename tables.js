@@ -83,8 +83,24 @@ function nonNegInt(value) {
     : 0;
 }
 
+// "2026-02-30" has the right shape but is not a day: round-trip through Date.
+function isRealDate(text) {
+  var parts = text.split("-");
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var d = Number(parts[2]);
+  var date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  );
+}
+
 function dateOrEmpty(value) {
-  return typeof value === "string" && DATE_RE.test(value) ? value : "";
+  return typeof value === "string" && DATE_RE.test(value) && isRealDate(value)
+    ? value
+    : "";
 }
 
 function isObject(value) {
@@ -232,6 +248,7 @@ function isDue(fact, today) {
 function recordTablesAnswer(tables, item, outcome, elapsedMs, today, detail) {
   var next = JSON.parse(JSON.stringify(tables));
   var fact = next.facts[item.key];
+  if (!fact) return next; // unknown operation: nothing to record
   var due = isDue(fact, today);
   var wasMastered = fact.state === "mastered";
 
