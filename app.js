@@ -100,6 +100,14 @@ var Characters =
       ? require("./characters.js")
       : null;
 
+// The mascot that reacts to answers (loaded by index.html in the browser).
+var Mascots =
+  typeof MascotKit !== "undefined"
+    ? MascotKit
+    : typeof require === "function"
+      ? require("./mascots.js")
+      : null;
+
 function startApp() {
   /* ---------------- Storage helpers ---------------- */
   var STORAGE_KEYS = {
@@ -2970,6 +2978,7 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeSettings: normalizeSettings,
     cleanProfileName: cleanProfileName,
     createProfile: createProfile,
+    Mascots: Mascots,
     normalizeProfile: normalizeProfile,
     normalizeProfileStore: normalizeProfileStore,
     migrateLegacyStorage: migrateLegacyStorage,
