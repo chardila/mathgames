@@ -8,6 +8,10 @@
     "es": "Sabes 2 × 7 = 14. ¿Cuánto es 4 × 7?",
     "en": "You know 2 × 7 = 14. How much is 4 × 7?"
   },
+  "followUp": {
+    "es": "¿Por qué sirve duplicar aquí? Míralo en la cuadrícula.",
+    "en": "Why does doubling work here? Look at it on the grid."
+  },
   "parameters": {
     "a": {
       "min": 3,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.derive_by_doubling",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.derive_by_doubling",
+      "evidence": "e_conc"
     }
   ]
 }

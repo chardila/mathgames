@@ -115,8 +115,7 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica con decenas y centenas por qué el resultado tiene más ceros."
-        },
-        "probeExercises": ["ex.mul.multiples_of_ten"]
+        }
       },
       {
         "id": "c_proc",

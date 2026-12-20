@@ -122,8 +122,7 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica cómo usó un doble para un casi doble."
-        },
-        "probeExercises": ["ex.addsub.doubles_near_doubles"]
+        }
       },
       {
         "id": "c_proc",

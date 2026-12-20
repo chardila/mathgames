@@ -445,6 +445,27 @@ function validateCurriculum(c) {
       });
     });
 
+    // V19 a probe exercise must give evidence of the dimension it probes.
+    var evidenceDimension = {};
+    (s.evidence || []).forEach(function (ev) {
+      evidenceDimension[ev.id] = ev.dimension;
+    });
+    ((s.assessment && s.assessment.criteria) || []).forEach(function (cr) {
+      (cr.probeExercises || []).forEach(function (e) {
+        if (kindOf[e] !== "exercise") return;
+        var gives = (exercises[e].evidenceMap || []).some(function (m) {
+          return (
+            m.skill === id && evidenceDimension[m.evidence] === cr.dimension
+          );
+        });
+        if (gives) return;
+        var msg =
+          id + ": probe " + e + " gives no " + cr.dimension + " evidence";
+        if (s.status === "approved") err("V19", msg);
+        else warn("V19", msg);
+      });
+    });
+
     // V14 at least one exercise gives evidence.
     var covered = Object.keys(exercises).some(function (e) {
       return (exercises[e].evidenceMap || []).some(function (m) {

@@ -31,10 +31,6 @@
     {
       "rule": "answer = quantity - 1",
       "misconception": "last_is_label"
-    },
-    {
-      "rule": "answer = quantity + 1",
-      "misconception": "recount"
     }
   ]
 }

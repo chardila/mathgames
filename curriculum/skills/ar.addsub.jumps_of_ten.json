@@ -121,8 +121,7 @@
         "dimension": "conceptual",
         "description": {
           "es": "Explica y dibuja los saltos de una suma de dos cifras."
-        },
-        "probeExercises": ["ex.addsub.jumps_of_ten"]
+        }
       },
       {
         "id": "c_proc",

@@ -107,8 +107,7 @@
         "dimension": "procedural",
         "description": {
           "es": "Arma el mismo patrón con fichas tras verlo unos segundos."
-        },
-        "probeExercises": ["ex.rep.subitize"]
+        }
       },
       {
         "id": "c_tran",

@@ -122,8 +122,7 @@
         "dimension": "procedural",
         "description": {
           "es": "Dice la pareja de cualquier número hasta 10."
-        },
-        "probeExercises": ["ex.comp.parts_of_ten"]
+        }
       },
       {
         "id": "c_flue",

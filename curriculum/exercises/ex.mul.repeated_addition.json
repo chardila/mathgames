@@ -8,6 +8,10 @@
     "es": "4 grupos de 5: salta de cinco en cinco. ¿Dónde llegas?",
     "en": "4 groups of 5: jump by fives. Where do you land?"
   },
+  "followUp": {
+    "es": "¿Cuántos grupos saltaste?",
+    "en": "How many groups did you jump?"
+  },
   "parameters": {
     "groups": {
       "min": 2,
@@ -18,7 +22,7 @@
       "max": 5
     }
   },
-  "responses": ["type_number"],
+  "responses": ["type_number", "tell_parent"],
   "hints": [
     {
       "level": 1,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.mul.repeated_addition",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.mul.repeated_addition",
+      "evidence": "e_conc"
     }
   ]
 }

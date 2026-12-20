@@ -5,8 +5,12 @@
   "activityType": "count_and_tell",
   "representations": ["objects", "equal_groups"],
   "prompt": {
-    "es": "Hay 3 bolsas con 4 gemas cada una. ¿Cuántas bolsas hay y cuántas gemas en total?",
-    "en": "There are 3 bags with 4 gems each. How many bags are there, and how many gems in total?"
+    "es": "Hay 3 bolsas con 4 gemas cada una. ¿Cuántas gemas hay en total?",
+    "en": "There are 3 bags with 4 gems each. How many gems are there in total?"
+  },
+  "followUp": {
+    "es": "¿Cuántas bolsas hay?",
+    "en": "How many bags are there?"
   },
   "parameters": {
     "groups": {

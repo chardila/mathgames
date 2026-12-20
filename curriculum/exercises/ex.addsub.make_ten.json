@@ -8,6 +8,10 @@
     "es": "Tienes 8 y llegan 5. Llena el diez primero. ¿Cuánto es?",
     "en": "You have 8 and 5 arrive. Fill the ten first. How much is it?"
   },
+  "followUp": {
+    "es": "¿Cuánto le diste al 8 para llegar a diez y cuánto sobró?",
+    "en": "How much did you give the 8 to reach ten, and how much was left?"
+  },
   "parameters": {
     "a": {
       "min": 6,
@@ -29,6 +33,10 @@
     {
       "skill": "ar.addsub.make_ten",
       "evidence": "e_proc"
+    },
+    {
+      "skill": "ar.addsub.make_ten",
+      "evidence": "e_conc"
     }
   ]
 }

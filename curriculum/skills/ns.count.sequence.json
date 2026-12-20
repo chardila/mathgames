@@ -119,8 +119,7 @@
         "dimension": "procedural",
         "description": {
           "es": "Continúa la secuencia desde un número dado sin volver a empezar en uno."
-        },
-        "probeExercises": ["ex.count.sequence"]
+        }
       },
       {
         "id": "c_tran",

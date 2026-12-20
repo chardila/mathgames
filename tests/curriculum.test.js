@@ -209,6 +209,21 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(has(V.validateCurriculum(c), "V14"), "V14 is an error once approved");
 }
 
+// V19 a probe exercise gives evidence of the dimension it probes (H-25).
+{
+  const c = clone(real());
+  const ex = exercise(c, "ex.mul.repeated_addition");
+  check(
+    !warns(V.validateCurriculum(c), "V19"),
+    "V19 quiet when probes give the evidence they claim",
+  );
+  ex.evidenceMap = ex.evidenceMap.filter((m) => m.evidence !== "e_conc");
+  const r = V.validateCurriculum(c);
+  check(warns(r, "V19") && !has(r, "V19"), "V19 is a warning while draft");
+  skill(c, "ar.mul.repeated_addition").status = "approved";
+  check(has(V.validateCurriculum(c), "V19"), "V19 is an error once approved");
+}
+
 // V15, V16, V17, V18 warnings.
 {
   const c = clone(real());

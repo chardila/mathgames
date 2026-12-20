@@ -263,7 +263,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-25 · Ejercicios de ejemplo con poca evidencia y errores de distractor
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20): nueva regla V19 (la sonda de un criterio debe dar evidencia de su dimensión) y campo `followUp` en el ejercicio. 7 ejercicios centrales ganan una segunda pregunta de comprensión y evidencia `e_conc` (`repeated_addition`, `area_model`, `make_ten`, `facts_derived`, `derive_by_doubling`, `derive_by_partitioning`, `column_algorithm`); a otras 10 habilidades se les quita la sonda conceptual hasta que haya un ejercicio adecuado, y a 5 la procedimental; se quitó el distractor `n + 1 → recount` y se separaron las preguntas dobles. Las preguntas nuevas son borrador: las revisa el profesor (D13).
 - **Dónde:** `curriculum/exercises/*.json`, `assessment.criteria[].probeExercises`
 - **Qué pasa:**
   - Solo `ex.count.cardinality` y `ex.mul.equal_groups` tienen `distractorErrors`; en el resto el paso 1 de remediación del motor (`ADAPTIVE_LEARNING_ENGINE.md` §10) no tiene a qué responder.
@@ -271,7 +271,6 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
   - En `ex.count.cardinality`, `n + 1` se mapea a `recount`, que es una conducta y no una respuesta.
   - Varios enunciados hacen dos preguntas a la vez (`count.group_as_unit`, `pv.equivalent_groupings`, `mul.column_algorithm`) o suenan poco naturales («¿Dónde llegas?»).
 - **A analizar:** comprobar el recuento de `evidenceMap`, y decidir si se completan antes de implementar los ejercicios o al salir de `draft`.
-- **Nota (2026-12-20):** verificado: 17 habilidades citan como sonda conceptual un ejercicio cuyo `evidenceMap` solo aporta evidencia procedimental (`ex.mul.repeated_addition`, `area_model`, `facts_derived`, `derive_by_doubling`, `derive_by_partitioning`, `column_algorithm`, `facts_foundational`, `multiples_of_ten`, `ex.addsub.jumps_of_ten`, `make_ten`, `counting_on`, `doubles_near_doubles`, `facts_to_20`, `ex.pv.ten_more_less`, `ex.cmp.one_two_more_less`, `order_numbers`, `ex.count.on_and_back`). Cada uno pide redactar o cambiar un ejercicio, así que se completan al salir de `draft` y con la revisión del profesor, no en bloque.
 
 #### H-26 · Respuestas de concepciones erróneas escritas para un adulto
 
