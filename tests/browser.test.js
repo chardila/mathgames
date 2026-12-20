@@ -1429,7 +1429,22 @@ const server = http.createServer((request, response) => {
       );
       check((await seenTotal()) > 10, "setbacks round asked more than 10");
       await page.locator('#screen-summary [data-action="go-menu"]').click();
-      // 11) visible timer: ring and chip; time up only shows the answer
+      // 10b) setbacks cannot keep a round going forever (H-14): after two
+      // extra chunks the answer stage stops sending her back
+      await seedLeo({ setbacks: true });
+      let stations = 0;
+      for (let i = 0; i < 80 && (await isActive("#screen-game")); i++) {
+        await page.clock.runFor(40100);
+        await pressAnswer((await current()).answer);
+        await page.clock.runFor(800);
+        stations++;
+      }
+      check(
+        (await isActive("#screen-summary")) && stations <= 40,
+        "a round that always needs the answer still ends",
+      );
+      await page.locator('#screen-summary [data-action="go-menu"]').click();
+      // 11) visible timer: ring and chip; time up shows the hint first
       await seedLeo({ timer: true });
       check(
         (await page.locator("#timer-ring").isVisible()) &&
@@ -1442,6 +1457,13 @@ const server = http.createServer((request, response) => {
       const budget = Number(await page.locator("#timer-num").textContent());
       await page.clock.runFor(budget * 1000 + 200);
       check(
+        (await hintStage()) === "hint" &&
+          (await page.locator("#hint .block").count()) === q.answer &&
+          !(await page.locator("#timer-ring").isVisible()),
+        "time up: the hint comes first and the ring stops (H-14)",
+      );
+      await page.clock.runFor(10100);
+      check(
         (await hintStage()) === "answer" &&
           (await page.locator("#hint .hint-answer").count()) === 1 &&
           (await page.locator("#hint .hint-answer").textContent()).includes(
@@ -1450,7 +1472,7 @@ const server = http.createServer((request, response) => {
           (await page.locator("#feedback").textContent()) === "" &&
           (await station()) === 1 &&
           !(await page.locator("#timer-ring").isVisible()),
-        "time up: answer stage only, ring stops",
+        "then the answer, with no miss recorded",
       );
       // pausing in the answer stage does not restart the ring
       await page.locator('[data-action="pause"]').click();

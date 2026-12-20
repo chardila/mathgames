@@ -2297,6 +2297,7 @@ function startApp() {
     }
     // Setbacks can run the round out before the last station: add more.
     if (run.cursor >= run.round.length) {
+      run.extraChunks = (run.extraChunks || 0) + 1;
       run.round = Tables.appendRound(
         run.round,
         Tables.buildTablesRound(
@@ -2399,7 +2400,12 @@ function startApp() {
     stopTimer();
     activeTask.timed = false;
     state.run.stage = "answer";
-    if (state.settings.setbacks && !state.run.setbackDone) {
+    // After two extra chunks she is not sent back any more: the round ends.
+    if (
+      state.settings.setbacks &&
+      !state.run.setbackDone &&
+      (state.run.extraChunks || 0) < 2
+    ) {
       goBackOnMiss(3);
       state.run.setbackDone = true;
     }
@@ -3011,9 +3017,11 @@ function startApp() {
     }
   }
   function onTimeout() {
-    // Tables mode: time up just shows the answer; no miss is recorded.
+    // Tables mode: time up first offers the hint, like asking for help, then
+    // the answer; no miss is recorded.
     if (state.run && state.run.kind === "tables") {
-      enterAnswerStage();
+      if (state.run.stage === "ask") enterHintStage();
+      else enterAnswerStage();
       return;
     }
     if (state.run.attemptsOnCurrent === 0) state.run.attemptsOnCurrent = 1;

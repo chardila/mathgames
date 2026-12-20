@@ -133,7 +133,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-14 · Ritmo del modo tablas: pista, retroceso y cronómetro
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: lo tecleado se conserva al salir la pista; tras dos bloques extra el retroceso deja de mandar atrás y la ronda termina; con el cronómetro visible, agotar el tiempo ofrece primero la pista y luego la respuesta. El presupuesto del cronómetro sigue saliendo de las estadísticas del modo clásico: es opcional, viene apagado y ya no castiga, así que no se rehace).
 - **Dónde:** `enterHintStage`, `enterAnswerStage`, `nextTablesStation`, `restartTimer`, `computeTimeBudget`
 - **Qué pasa:**
   - ~~Al aparecer la pista se borraba lo que la niña ya estaba tecleando.~~ Resuelto el 2026-12-20: la pista conserva lo tecleado.
