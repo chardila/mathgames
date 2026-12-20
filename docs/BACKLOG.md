@@ -93,14 +93,14 @@ Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. 
 
 #### H-06 · El bono diario usa hora UTC
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: `grantDailyBonus` usa la fecha local con `Tables.localDateKey`; prueba con zona `America/Bogota`). Quien ya tenía `lastPlayed` en UTC puede recibir o perder un bono el día del cambio; es aceptable.
 - **Dónde:** `grantDailyBonus` (`app.js:1541`) usa `new Date().toISOString().slice(0, 10)`
 - **Qué pasa:** `toISOString()` devuelve fecha UTC. En Colombia (UTC−5) el "día" cambia a las 19:00 locales, así que el bono puede darse dos veces en la tarde-noche o no darse a la mañana siguiente.
 - **A analizar:** usar la fecha local. `dailyTreasureIndex` ya usa fecha local (`getFullYear/getMonth/getDate`), así que ambas quedan inconsistentes. Hay que decidir si cambiarlo afecta a quien ya tiene `lastPlayed` guardado.
 
 #### H-07 · Export duplicado en `module.exports`
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (el duplicado ya no existe: `I18N` aparece una sola vez en `module.exports`).
 - **Dónde:** final de `app.js`, `I18N: I18N,` aparece dos veces
 - **Qué pasa:** inofensivo, pero es ruido. Prettier/ESLint no lo marcan.
 - **A analizar:** probablemente basta con borrar una línea.

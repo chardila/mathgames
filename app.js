@@ -2382,7 +2382,9 @@ function startApp() {
   // The first run of each calendar day grants a small welcome bonus, to gently
   // encourage the "little and often" habit that the research recommends.
   function grantDailyBonus() {
-    var today = new Date().toISOString().slice(0, 10);
+    // Local date, like the treasure of the day: in UTC-5 the day must not
+    // change at 19:00.
+    var today = Tables.localDateKey(new Date());
     if (state.progress.lastPlayed !== today) {
       state.progress.lastPlayed = today;
       var bonus = 3;

@@ -2086,7 +2086,7 @@ const server = http.createServer((request, response) => {
         tablesAna({
           coins: 200,
           // Already played today: no daily bonus to blur the coin counts.
-          lastPlayed: new Date().toISOString().slice(0, 10),
+          lastPlayed: require("../tables.js").localDateKey(new Date()),
         }),
       ],
       "p1",
@@ -2202,7 +2202,7 @@ const server = http.createServer((request, response) => {
         [
           tablesAna({
             coins: 0,
-            lastPlayed: new Date().toISOString().slice(0, 10),
+            lastPlayed: require("../tables.js").localDateKey(new Date()),
             cosmetics: allThemes.map((name) => "theme-" + name),
             equipped: { theme },
           }),
@@ -2294,6 +2294,43 @@ const server = http.createServer((request, response) => {
       "no browser errors (shop): " + shopErrors.join("; "),
     );
     await shopContext.close();
+    // Daily bonus follows the local date (H-06): at 20:30 in Bogotá it is already
+    // the next day in UTC, but today's bonus was given.
+    {
+      const bogota = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        timezoneId: "America/Bogota",
+      });
+      const bogotaPage = await bogota.newPage();
+      await bogotaPage.clock.install({
+        time: new Date("2026-10-27T01:30:00Z"),
+      });
+      await bogotaPage.goto(url);
+      await bogotaPage
+        .locator("#language-grid button")
+        .filter({ hasText: "Español" })
+        .click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false, timer: false },
+            progress: { coins: 10, lastPlayed: "2026-10-26" },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ],
+        "p1",
+        bogotaPage,
+      );
+      await pickProfile("Ana", bogotaPage);
+      await bogotaPage.locator('[data-action="start-tables"]').click();
+      check(
+        (await saved(bogotaPage)).coins === 10,
+        "no second daily bonus on the same local day in UTC-5",
+      );
+      await bogota.close();
+    }
     console.log(
       checks +
         " browser checks passed in " +
