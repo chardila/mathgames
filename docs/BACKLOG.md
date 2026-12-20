@@ -244,7 +244,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-24 · Pendientes pedagógicos para el profesor (D13)
 
-- **Estado:** `hecho` (2026-12-20): todos los puntos quedaron decididos en D14.1–D14.15; los dos que faltaban se cierran en D14.21 (retención de ideas grandes sigue en 7 días) y D14.22 (sin `transfer` en los `fact_set`). La revisión del profesor (D13) sigue pendiente y puede reabrir cualquiera.
+- **Estado:** `hecho` (2026-12-20): todos los puntos quedaron decididos en D14.1–D14.15; los dos que faltaban se cierran en D14.21 (retención de ideas grandes sigue en 7 días) y D14.22 (sin `transfer` en los `fact_set`). D14.23 aprueba todo sin revisión docente; si el profesor revisa más adelante, puede reabrir cualquiera.
 - **Dónde:** `curriculum/skills/` (ver las secciones A–G de la revisión)
 - **Qué pasa:** la IA propone, sin acuerdo todavía:
   - Un puente de centenas: `multiples_of_ten` usa 400 × 12 = 4800 y `column_algorithm` da 282, pero el valor posicional llega a 99.
