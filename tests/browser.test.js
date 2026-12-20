@@ -1831,6 +1831,15 @@ const server = http.createServer((request, response) => {
           (await isActive("#screen-tables-home", mp)),
         "touching the home mascot only changes its face",
       );
+      // A new reaction cancels the previous return to neutral (1.2 s each):
+      // 1.45 s after the first poke the second one is still showing.
+      await mp.waitForTimeout(700);
+      await home.click();
+      await mp.waitForTimeout(750);
+      check(
+        (await home.getAttribute("data-reaction")) !== "neutral",
+        "a new reaction cancels the previous return to neutral",
+      );
       await mp
         .locator('#screen-tables-home [data-action="go-mascots"]')
         .click();
