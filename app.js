@@ -100,6 +100,14 @@ var Characters =
       ? require("./characters.js")
       : null;
 
+// The mascot that reacts to answers (loaded by index.html in the browser).
+var Mascots =
+  typeof MascotKit !== "undefined"
+    ? MascotKit
+    : typeof require === "function"
+      ? require("./mascots.js")
+      : null;
+
 function startApp() {
   /* ---------------- Storage helpers ---------------- */
   var STORAGE_KEYS = {
@@ -141,6 +149,9 @@ function startApp() {
     progress: defaultProgress(),
     selectedMode: "add",
     selectedDiff: "adaptive",
+    mascotTimer: null,
+    mascotCounts: {},
+    lastPoke: null,
     editingId: "",
     gate: null,
     run: null,
@@ -277,6 +288,8 @@ function startApp() {
     map: document.querySelector("#screen-game .map"),
     treasureTotal: document.getElementById("treasure-total"),
     treasureGrid: document.getElementById("treasure-grid"),
+    mascotGrid: document.getElementById("mascot-grid"),
+    homeMascot: document.getElementById("home-mascot"),
     homeGreeting: document.getElementById("home-greeting"),
     gameStreak: document.getElementById("game-streak"),
     gameCoins: document.getElementById("game-coins"),
@@ -444,6 +457,9 @@ function startApp() {
     if (state.profile) {
       renderHomeGreeting();
       renderHomeCharacters();
+    }
+    if (els.mascotGrid && els.mascotGrid.childNodes.length) {
+      renderMascotPicker();
     }
   }
 
@@ -703,7 +719,9 @@ function startApp() {
   }
 
   // Hint stage: a × b blocks plus a trick that never names the result.
-  function enterHintStage() {
+  // keepFace: the hint follows a wrong answer or a timeout, so the mascot keeps
+  // the face that event gave it and only the bubble changes.
+  function enterHintStage(keepFace) {
     if (!state.run || state.run.kind !== "tables" || !activeTask) return;
     var a = activeTask.operands[0];
     var b = activeTask.operands[1];
@@ -729,7 +747,7 @@ function startApp() {
     els.hint.appendChild(line);
     els.hint.setAttribute("data-stage", "hint");
     els.hint.hidden = false;
-    mascotSay(t("tables_hint_intro"), "\uD83E\uDD9C");
+    mascotSay(t("tables_hint_intro"), keepFace ? null : "help");
     startStageTimer(Tables.ANSWER_DELAY_MS, enterAnswerStage);
   }
 
@@ -805,16 +823,16 @@ function startApp() {
     els.gameStreak.textContent = 0;
     els.feedback.textContent = t("feedback_wrong");
     els.feedback.className = "feedback is-wrong";
-    mascotSay(pickEncourage(), "\uD83E\uDD9C");
+    mascotSay(pickEncourage(), "wrong");
     haptic([8, 40, 8]);
     beep(180, 220, "sawtooth");
     currentInput = "";
     renderAnswer();
-    if (run.stage === "ask") enterHintStage();
+    if (run.stage === "ask") enterHintStage(true);
     else if (run.stage === "hint") enterAnswerStage();
   }
 
-  // The parrot announces when a table's character wakes up, is half full,
+  // The mascot announces when a table's character wakes up, is half full,
   // almost full or complete.
   function announceFillMilestones(factTables, fillsBefore) {
     var melodyTable = 0;
@@ -826,7 +844,7 @@ function startApp() {
         name: Characters.characterFor(table).name,
         n: table,
       });
-      mascotSay(message, "\uD83E\uDD9C");
+      mascotSay(message, "milestone");
       var toast = showToast(message, "\uD83C\uDF89");
       if (toast) {
         toast.setAttribute("data-milestone", milestone);
@@ -1125,7 +1143,7 @@ function startApp() {
     if (earned > 0) floatCoins(earned);
     if (timeBonus > 0)
       showToast(t("time_bonus", { n: timeBonus }), "\u23F1\uFE0F");
-    mascotSay(pickPraise(), "\uD83E\uDD9C");
+    mascotSay(pickPraise(), "correct");
     haptic(vibrationForTask(activeTask, state.run.level, firstTry));
     beep(660, 140, "triangle");
 
@@ -1134,7 +1152,7 @@ function startApp() {
       state.run.milestones.indexOf(state.run.correct) === -1
     ) {
       state.run.milestones.push(state.run.correct);
-      mascotSay(t("milestone", { n: state.run.correct }), "🌟");
+      mascotSay(t("milestone", { n: state.run.correct }), "milestone");
     }
   }
 
@@ -1157,7 +1175,7 @@ function startApp() {
     if (els.answerDisplay) els.answerDisplay.classList.add("is-wrong");
     els.feedback.textContent = t("feedback_wrong");
     els.feedback.className = "feedback is-wrong";
-    mascotSay(pickEncourage(), "\uD83E\uDD9C");
+    mascotSay(pickEncourage(), "wrong");
     haptic([8, 40, 8]);
     beep(180, 220, "sawtooth");
     recordMiss();
@@ -1252,13 +1270,46 @@ function startApp() {
   function pickEncourage() {
     return t("encourage_" + randInt(1, 3));
   }
-  function mascotSay(message, face) {
+  // Puts the mascot's face on its sheet; anything but "neutral" goes back to
+  // neutral after a moment. A new reaction cancels the previous return.
+  function showReaction(reaction) {
+    window.clearTimeout(state.mascotTimer);
+    document.querySelectorAll("[data-mascot-view]").forEach(function (node) {
+      node.setAttribute("data-reaction", reaction);
+      node.style.backgroundPosition = Mascots.cellPosition(reaction);
+    });
+    if (reaction !== "neutral") {
+      state.mascotTimer = window.setTimeout(function () {
+        showReaction("neutral");
+      }, Mascots.REACTION_MS);
+    }
+  }
+  // Shows the active profile's mascot on every mascot view, at rest.
+  function applyMascot() {
+    var id = Mascots.normalizeMascot(state.settings && state.settings.mascot);
+    document.querySelectorAll("[data-mascot-view]").forEach(function (node) {
+      node.style.backgroundImage = "url(" + Mascots.sheetUrl(id) + ")";
+      node.setAttribute("data-mascot", id);
+    });
+    showReaction("neutral");
+  }
+  // event: one of Mascots.EVENTS picks the face; null keeps the current face.
+  function mascotSay(message, event) {
     if (!els.mascot || !els.mascotBubble) return;
-    els.mascot.textContent = face || "\uD83E\uDD9C";
+    if (event) {
+      var n = state.mascotCounts[event] || 0;
+      state.mascotCounts[event] = n + 1;
+      showReaction(Mascots.reactionFor(event, n));
+    }
     els.mascotBubble.textContent = message;
     els.mascot.classList.remove("is-pop");
     void els.mascot.offsetWidth; // restart the pop animation
     els.mascot.classList.add("is-pop");
+  }
+  // Touching a mascot only changes its face; it never touches the round.
+  function pokeMascot() {
+    state.lastPoke = Mascots.nextPoke(state.lastPoke, Date.now());
+    showReaction(Mascots.reactionFor("poke", state.lastPoke.count));
   }
   function showComboTag() {
     if (!els.comboTag) return;
@@ -1362,14 +1413,15 @@ function startApp() {
     // Tables mode: time up first offers the hint, like asking for help, then
     // the answer; no miss is recorded.
     if (state.run && state.run.kind === "tables") {
-      if (state.run.stage === "ask") enterHintStage();
+      showReaction(Mascots.reactionFor("timeout", 0));
+      if (state.run.stage === "ask") enterHintStage(true);
       else enterAnswerStage();
       return;
     }
     if (state.run.attemptsOnCurrent === 0) state.run.attemptsOnCurrent = 1;
     els.feedback.textContent = t("timeout_msg");
     els.feedback.className = "feedback is-wrong";
-    mascotSay(pickEncourage(), "\u23F0");
+    mascotSay(pickEncourage(), "timeout");
     haptic([10, 40, 10]);
     beep(160, 240, "sawtooth");
     state.run.streak = 0;
@@ -1835,7 +1887,7 @@ function startApp() {
     }
     els.feedback.textContent = t("joker_used");
     els.feedback.className = "feedback is-correct";
-    mascotSay(t("joker_used"), "🪄");
+    mascotSay(t("joker_used"), "help");
     beep(700, 160, "triangle");
     state.run.index++;
     moveWalker(state.run.index);
@@ -1935,7 +1987,7 @@ function startApp() {
     var noPowerups = state.settings.mainMode === "tables";
     ov.querySelector(".shop-h-pu").hidden = noPowerups;
     els.shopPowerups.hidden = noPowerups;
-    // Nor companions: the parrot and the table characters already accompany
+    // Nor companions: the mascot and the table characters already accompany
     // her, and the coins go to cosmetics. An owned buddy stays equipped.
     ov.querySelector(".shop-h-buddy").hidden = noPowerups;
     els.shopBuddies.hidden = noPowerups;
@@ -2162,6 +2214,43 @@ function startApp() {
     renderTreasures();
     showScreen("screen-treasures");
   }
+  // "Choose your mascot": one card per animal, the chosen one marked.
+  function renderMascotPicker() {
+    var chosen = Mascots.normalizeMascot(state.settings.mascot);
+    els.mascotGrid.innerHTML = "";
+    Mascots.MASCOTS.forEach(function (m) {
+      var name = m[state.lang] || m.en;
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "mascot-card";
+      card.setAttribute("data-action", "choose-mascot");
+      card.setAttribute("data-mascot-id", m.id);
+      card.setAttribute("aria-label", name);
+      card.setAttribute("aria-pressed", m.id === chosen ? "true" : "false");
+      var img = document.createElement("span");
+      img.className = "mascot-card-img";
+      img.setAttribute("aria-hidden", "true");
+      img.style.backgroundImage = "url(" + Mascots.sheetUrl(m.id) + ")";
+      img.style.backgroundPosition = Mascots.cellPosition("delighted");
+      var label = document.createElement("span");
+      label.className = "mascot-card-name";
+      label.setAttribute("aria-hidden", "true");
+      label.textContent = name;
+      card.appendChild(img);
+      card.appendChild(label);
+      els.mascotGrid.appendChild(card);
+    });
+  }
+  function openMascots() {
+    renderMascotPicker();
+    showScreen("screen-mascots");
+  }
+  function chooseMascot(id) {
+    state.settings.mascot = Mascots.normalizeMascot(id);
+    saveProfiles();
+    goHome();
+    showReaction("delighted");
+  }
   // Apply the chosen travelling buddy to the map walker.
   function applyBuddy() {
     var id = state.progress.buddy || "kid";
@@ -2192,6 +2281,7 @@ function startApp() {
   function goHome() {
     hideTableIntro();
     leaveRun();
+    applyMascot();
     refreshMenuStats();
     if (state.settings.mainMode === "tables") {
       renderHomeGreeting();
@@ -2302,6 +2392,7 @@ function startApp() {
     state.store.lastId = id;
     saveProfiles();
     applyBuddy();
+    applyMascot();
     refreshMenuStats();
     goHome();
   }
@@ -2817,6 +2908,9 @@ function startApp() {
       case "go-treasures":
         openTreasures();
         break;
+      case "go-mascots":
+        openMascots();
+        break;
       default:
         break;
     }
@@ -2826,8 +2920,17 @@ function startApp() {
     document.body.addEventListener("click", function (event) {
       var target = event.target.closest("[data-action]");
       if (!target) return;
-      handleAction(target.getAttribute("data-action"));
+      var action = target.getAttribute("data-action");
+      if (action === "choose-mascot") {
+        chooseMascot(target.getAttribute("data-mascot-id"));
+        return;
+      }
+      handleAction(action);
     });
+
+    // The mascot is a button, but only to make it react (no data-action).
+    els.mascot.addEventListener("click", pokeMascot);
+    els.homeMascot.addEventListener("click", pokeMascot);
 
     // Chest can be opened by tap, click, Enter or Space.
     els.chest.addEventListener("click", openChest);
@@ -2951,7 +3054,7 @@ function showLoadError() {
 }
 
 if (typeof document !== "undefined") {
-  var bootApp = Tables && Characters ? startApp : showLoadError;
+  var bootApp = Tables && Characters && Mascots ? startApp : showLoadError;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootApp);
   } else {
@@ -2970,6 +3073,7 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeSettings: normalizeSettings,
     cleanProfileName: cleanProfileName,
     createProfile: createProfile,
+    Mascots: Mascots,
     normalizeProfile: normalizeProfile,
     normalizeProfileStore: normalizeProfileStore,
     migrateLegacyStorage: migrateLegacyStorage,

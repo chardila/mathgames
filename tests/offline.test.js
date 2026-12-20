@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { precacheUrls } = require("../scripts/build-site.js");
 
 (async () => {
   const events = {};
@@ -83,7 +84,12 @@ const vm = require("node:vm");
     },
   });
   await pending;
-  assert.equal(stores.size, 13);
+  // Everything PRECACHE_URLS lists is cached on install (no hard-coded count).
+  assert.equal(
+    stores.size,
+    precacheUrls(fs.readFileSync(path.join(root, "service-worker.js"), "utf8"))
+      .length,
+  );
   events.activate({
     waitUntil: (promise) => {
       pending = promise;

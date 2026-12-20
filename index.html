@@ -127,6 +127,10 @@
               <span class="btn-emoji" aria-hidden="true">💎</span>
               <span data-i18n="btn_treasures">Mis tesoros</span>
             </button>
+            <button class="btn btn--secondary" data-action="go-mascots">
+              <span class="btn-emoji" aria-hidden="true">🐾</span>
+              <span data-i18n="mascot_change">Cambiar mascota</span>
+            </button>
             <button class="btn btn--ghost" data-action="switch-player">
               <span class="btn-emoji" aria-hidden="true">👥</span>
               <span data-i18n="btn_switch_player">Cambiar jugador</span>
@@ -143,7 +147,15 @@
       >
         <div class="card card--centered tables-home">
           <div class="tables-home-hero">
-            <span class="tables-home-mascot" aria-hidden="true">🦜</span>
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="home-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
             <h1 id="home-greeting" class="tables-home-greeting"></h1>
           </div>
           <div class="stat-strip" aria-live="polite">
@@ -162,6 +174,10 @@
             <button class="btn btn--secondary" data-action="go-treasures">
               <span class="btn-emoji" aria-hidden="true">💎</span>
               <span data-i18n="btn_treasures">Mis tesoros</span>
+            </button>
+            <button class="btn btn--secondary" data-action="go-mascots">
+              <span class="btn-emoji" aria-hidden="true">🐾</span>
+              <span data-i18n="mascot_change">Cambiar mascota</span>
             </button>
             <button class="btn btn--ghost" data-action="go-modes">
               <span class="btn-emoji" aria-hidden="true">🎲</span>
@@ -397,9 +413,21 @@
         </div>
 
         <!-- Friendly mascot that cheers the player on -->
-        <div class="mascot-wrap" aria-hidden="true">
-          <span class="mascot" id="mascot">🦜</span>
-          <span class="mascot-bubble" id="mascot-bubble"></span>
+        <div class="mascot-wrap">
+          <button
+            type="button"
+            class="mascot"
+            id="mascot"
+            data-mascot-view
+            data-mascot="fox"
+            data-reaction="neutral"
+            data-i18n-aria="mascot_poke_label"
+          ></button>
+          <span
+            class="mascot-bubble"
+            id="mascot-bubble"
+            aria-hidden="true"
+          ></span>
         </div>
 
         <!-- Task card -->
@@ -812,6 +840,22 @@
         </div>
       </section>
 
+      <!-- ============ CHOOSE MASCOT ============ -->
+      <section
+        id="screen-mascots"
+        class="screen screen--mascots"
+        aria-labelledby="mascots-title"
+      >
+        <div class="card">
+          <button class="btn btn--ghost btn--back" data-action="go-menu">
+            <span aria-hidden="true">←</span>
+            <span data-i18n="btn_back">Atrás</span>
+          </button>
+          <h2 id="mascots-title" data-i18n="mascots_title">Elige tu mascota</h2>
+          <div id="mascot-grid" class="mascot-grid" role="group"></div>
+        </div>
+      </section>
+
       <!-- ============ HOW TO PLAY ============ -->
       <section
         id="screen-howto"
@@ -827,8 +871,8 @@
           <p class="howto-body" data-i18n="howto_body">
             Viaja por el mapa y resuelve una multiplicación en cada estación.
             Escribe el resultado con las teclas grandes y pulsa Comprobar. Si
-            necesitas ayuda, pulsa Ayuda y aparecen bloques de colores. El
-            lorito celebra contigo cada acierto. Cada tabla tiene su personaje,
+            necesitas ayuda, pulsa Ayuda y aparecen bloques de colores. Tu
+            mascota celebra contigo cada acierto. Cada tabla tiene su personaje,
             que se llena de color cuando te la sabes. Con tus monedas compras
             cosas bonitas en la tienda. ¡Al final de cada viaje te espera un
             tesoro!
@@ -968,6 +1012,7 @@
 
     <script src="i18n.js" defer></script>
     <script src="tables.js" defer></script>
+    <script src="mascots.js" defer></script>
     <script src="logic.js" defer></script>
     <script src="characters.js" defer></script>
     <script src="app.js" defer></script>

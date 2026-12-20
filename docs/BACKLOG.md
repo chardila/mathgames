@@ -306,6 +306,16 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Qué pasa:** cuando `ms_profiles` no se puede leer, la app guarda el texto original aparte y arranca con un almacén nuevo (H-21). Pero nada en la interfaz permite ver, descargar ni restaurar esa copia: hoy solo se recupera abriendo el almacén del navegador a mano. Si la copia aparte no se puede escribir, el original se deja intacto y la app no guarda nada en esa sesión, sin avisar.
 - **A analizar:** una sección en la zona de padres que avise de que hay una copia dañada y permita descargarla (como la copia de seguridad de H-10), e intentar repararla antes de descartarla. Decidir también qué decir cuando el almacén no se puede escribir. No se ha dado en la práctica; se registra para decidir si vale la pena.
 
+### Salidos de la conversación del 2026-12-20
+
+#### H-31 · Mascotas que reaccionan y que cada niño elige
+
+- **Estado:** `hecho` (8 animales de page-mascot con cara neutra y reacciones, elegibles por perfil desde el inicio de tablas y desde el menú clásico, y tocables; `settings.mascot`, `mascots.js`, `mascots/*.webp`, `tools/build-mascots.sh`; diseño en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`, plan en `docs/superpowers/plans/2026-12-20-mascotas-que-reaccionan.md`).
+- **Dónde:** `mascotSay`, `showReaction`, `applyMascot`, `pokeMascot` y `renderMascotPicker` en `app.js`; `#mascot` y `#home-mascot` en `index.html`; `mascots.js`
+- **Qué pasaba:** la única mascota que hablaba era el loro 🦜 (emoji) y no cambiaba de cara. A Belén y a Simón les gustan los personajes y miran con atención lo que hacen.
+- **Por observar con Belén y Simón** (`docs/OBSERVATION_SHEET.md`): que `sleepy` al agotarse el tiempo no se lea como «te dormiste» y que las caras de fallo (`surprised`, `bashful`) sean suaves; si piden más personajes.
+- **Límites conocidos:** el arte procede de page-mascot (MIT) y no se ha verificado su procedencia más allá de esa licencia (aviso en `mascots/LICENSE`); la casilla `special` es guiño o estrellas según el personaje.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador

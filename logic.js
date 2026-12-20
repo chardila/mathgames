@@ -3,7 +3,7 @@
  * Pure game logic: generators, validation, adaptive level, profiles and
  * storage planning, backups, and the catalogs (treasures, shop, melodies,
  * badges). No DOM and no storage access, so Node tests run it directly.
- * Loaded by index.html after tables.js and before app.js.
+ * Loaded by index.html after tables.js and mascots.js, and before app.js.
  */
 "use strict";
 
@@ -15,6 +15,21 @@ var GameLogic = (function () {
       : typeof require === "function"
         ? require("./tables.js")
         : null;
+
+  // Mascot ids (loaded by index.html in the browser).
+  var Mascots =
+    typeof MascotKit !== "undefined"
+      ? MascotKit
+      : typeof require === "function"
+        ? require("./mascots.js")
+        : null;
+
+  // Without mascots.js the app shows its load error (app.js); logic.js must
+  // still load, so these two fall back to the fox.
+  var DEFAULT_MASCOT = Mascots ? Mascots.DEFAULT_MASCOT : "fox";
+  function normalizeMascot(id) {
+    return Mascots ? Mascots.normalizeMascot(id) : DEFAULT_MASCOT;
+  }
 
   // Inclusive random integer in [min, max].
   function randInt(min, max) {
@@ -434,6 +449,7 @@ var GameLogic = (function () {
     setbacks: false,
     tableStations: 15,
     mainMode: "tables",
+    mascot: DEFAULT_MASCOT,
   };
   var TABLE_STATION_OPTIONS = [10, 15, 20, 25];
   var MAIN_MODES = ["tables", "add", "sub", "mul", "div", "mix"];
@@ -556,6 +572,7 @@ var GameLogic = (function () {
     if (MAIN_MODES.indexOf(out.mainMode) === -1) {
       out.mainMode = DEFAULT_SETTINGS.mainMode;
     }
+    out.mascot = normalizeMascot(src.mascot);
     return out;
   }
 

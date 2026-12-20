@@ -94,7 +94,7 @@ var TextCatalog = (function () {
       reset_confirm: "Really delete all progress?",
       howto_title: "How to play",
       howto_body:
-        "Travel across the map and solve a multiplication at every station. Type the result with the big keys and tap Check. If you need help, tap Help and coloured blocks appear to help you count. The parrot cheers with you when you get it right. Every table has its own character, and it fills with colour as you learn the table. Spend your coins in the shop on fun things. A treasure waits for you at the end of every journey!",
+        "Travel across the map and solve a multiplication at every station. Type the result with the big keys and tap Check. If you need help, tap Help and coloured blocks appear to help you count. Your mascot cheers with you when you get it right, and you can pet it. Every table has its own character, and it fills with colour as you learn the table. Spend your coins in the shop on fun things. A treasure waits for you at the end of every journey!",
       howto_body_classic:
         "Travel across the map and solve a math problem at every station. Type the result with the big keys, or pick an answer, and tap Check. Collect coins, spend them in the shop and open a treasure chest at the end of every journey! These are the games you can play:",
       play_again: "New journey",
@@ -159,6 +159,9 @@ var TextCatalog = (function () {
       shield_armed: "Shield ready",
       shield_saved: "Shield saved you!",
       review_title: "Let's practice these again",
+      mascot_poke_label: "Pet the mascot",
+      mascot_change: "Change mascot",
+      mascots_title: "Choose your mascot",
       praise_1: "Awesome!",
       praise_2: "Great!",
       praise_3: "Keep going!",
@@ -265,7 +268,7 @@ var TextCatalog = (function () {
       reset_confirm: "\u00bfBorrar todo el progreso?",
       howto_title: "C\u00f3mo jugar",
       howto_body:
-        "Viaja por el mapa y resuelve una multiplicaci\u00f3n en cada estaci\u00f3n. Escribe el resultado con las teclas grandes y pulsa Comprobar. Si necesitas ayuda, pulsa Ayuda y aparecen bloques de colores que te ayudan a contar. El lorito celebra contigo cada acierto. Cada tabla tiene su personaje, que se llena de color cuando te la sabes. Con tus monedas compras cosas bonitas en la tienda. \u00a1Al final de cada viaje te espera un tesoro!",
+        "Viaja por el mapa y resuelve una multiplicaci\u00f3n en cada estaci\u00f3n. Escribe el resultado con las teclas grandes y pulsa Comprobar. Si necesitas ayuda, pulsa Ayuda y aparecen bloques de colores que te ayudan a contar. Tu mascota celebra contigo cada acierto, y puedes acariciarla. Cada tabla tiene su personaje, que se llena de color cuando te la sabes. Con tus monedas compras cosas bonitas en la tienda. \u00a1Al final de cada viaje te espera un tesoro!",
       howto_body_classic:
         "Viaja por el mapa y resuelve una operaci\u00f3n en cada estaci\u00f3n. Escribe el resultado con las teclas grandes, o elige una respuesta, y pulsa Comprobar. Re\u00fane monedas, gasta en la tienda y \u00a1abre un cofre al final de cada viaje! Estos son los juegos que puedes jugar:",
       play_again: "Nuevo viaje",
@@ -330,6 +333,9 @@ var TextCatalog = (function () {
       shield_armed: "Escudo listo",
       shield_saved: "\u00a1El escudo te salv\u00f3!",
       review_title: "Practiquemos estas otra vez",
+      mascot_poke_label: "Acariciar a la mascota",
+      mascot_change: "Cambiar mascota",
+      mascots_title: "Elige tu mascota",
       praise_1: "\u00a1Genial!",
       praise_2: "\u00a1Muy bien!",
       praise_3: "\u00a1Sigue as\u00ed!",

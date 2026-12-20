@@ -28,6 +28,7 @@ jobs:
           node --check logic.js
           node --check tables.js
           node --check characters.js
+          node --check mascots.js
           node --check service-worker.js
 
       - name: Validate JSON files

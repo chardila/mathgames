@@ -27,6 +27,23 @@ check(
     .tableStations === 25,
   "valid stations kept",
 );
+// settings.mascot (H-31)
+check(
+  app.normalizeSettings({}).mascot === "fox" &&
+    app.normalizeSettings({ mascot: "panda" }).mascot === "panda",
+  "mascot default and valid",
+);
+check(
+  ["dragon", "", 7, null, {}].every(
+    (v) => app.normalizeSettings({ mascot: v }).mascot === "fox",
+  ),
+  "invalid mascot -> fox",
+);
+check(
+  app.normalizeProfile({ id: "p9", name: "Eva", settings: { mascot: 3 } })
+    .settings.mascot === "fox",
+  "profile with a broken mascot gets fox",
+);
 // defaultProgress
 const p1 = app.defaultProgress(),
   p2 = app.defaultProgress();

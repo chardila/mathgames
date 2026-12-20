@@ -5,7 +5,7 @@
  */
 
 // Bump this version whenever cached assets change to invalidate old caches.
-const CACHE_VERSION = "tablas-del-tesoro-v21";
+const CACHE_VERSION = "tablas-del-tesoro-v22";
 
 // All files required for the app to run fully offline.
 const PRECACHE_URLS = [
@@ -17,6 +17,15 @@ const PRECACHE_URLS = [
   "./tables.js",
   "./logic.js",
   "./characters.js",
+  "./mascots.js",
+  "./mascots/fox.webp",
+  "./mascots/cat.webp",
+  "./mascots/bunny.webp",
+  "./mascots/panda.webp",
+  "./mascots/penguin.webp",
+  "./mascots/otter.webp",
+  "./mascots/dino.webp",
+  "./mascots/frog.webp",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

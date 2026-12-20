@@ -900,9 +900,24 @@ const server = http.createServer((request, response) => {
           "10" && (await station()) === 1,
         "profile station count",
       );
+      const mascotView = async () => ({
+        id: await page.locator("#mascot").getAttribute("data-mascot"),
+        reaction: await page.locator("#mascot").getAttribute("data-reaction"),
+      });
+      check(
+        (await mascotView()).id === "fox" &&
+          (await mascotView()).reaction === "neutral",
+        "mascot starts as the neutral fox",
+      );
       // 1) fast answer is recorded as fast
       let q = await current();
       await pressAnswer(q.answer);
+      check(
+        ["heart", "sparkle", "delighted"].includes(
+          (await mascotView()).reaction,
+        ),
+        "mascot celebrates a correct answer",
+      );
       await page.clock.runFor(800);
       check((await fact(factOf(q))).fast === 1, "fast answer recorded");
       {
@@ -993,12 +1008,20 @@ const server = http.createServer((request, response) => {
           (await hintStage()) === "hint",
         "wrong answer shows hint immediately",
       );
+      check(
+        ["surprised", "bashful"].includes((await mascotView()).reaction),
+        "mascot reacts gently to a wrong answer",
+      );
       for (const d of String(q.answer))
         await page
           .locator("#numpad .key", { hasText: new RegExp("^" + d + "$") })
           .click();
       await page.clock.runFor(3000);
       check((await current()).text === q.text, "no auto-submit");
+      check(
+        (await mascotView()).reaction === "neutral",
+        "mascot goes back to neutral after a moment",
+      );
       await page.locator('[data-action="check"]').click();
       await page.clock.runFor(800);
       // 5) pause freezes the 30 s wait and is not counted as slowness
@@ -1011,6 +1034,18 @@ const server = http.createServer((request, response) => {
         !(await page.locator("#hint").isVisible()),
         "pause freezes hint wait",
       );
+      {
+        // Poking the mascot only changes its face: 4 quick pokes make it dizzy.
+        const before = { text: q.text, station: await station() };
+        for (let i = 0; i < 4; i++) await page.locator("#mascot").click();
+        check(
+          (await mascotView()).reaction === "dizzy" &&
+            (await current()).text === before.text &&
+            (await station()) === before.station &&
+            !(await page.locator("#hint").isVisible()),
+          "poking the mascot is only a reaction (dizzy after 4)",
+        );
+      }
       const fastBefore = (await fact(factOf(q))).fast;
       await pressAnswer(q.answer);
       await page.clock.runFor(800);
@@ -1462,6 +1497,11 @@ const server = http.createServer((request, response) => {
           !(await page.locator("#timer-ring").isVisible()),
         "time up: the hint comes first and the ring stops (H-14)",
       );
+      check(
+        (await page.locator("#mascot").getAttribute("data-reaction")) ===
+          "sleepy",
+        "time up: the mascot gets sleepy while the hint shows",
+      );
       await page.clock.runFor(10100);
       check(
         (await hintStage()) === "answer" &&
@@ -1751,6 +1791,189 @@ const server = http.createServer((request, response) => {
         "loading a copy replaces the profiles",
       );
       await backupContext.close();
+    }
+    // Choosing a mascot (H-31): each profile keeps its own, it survives a
+    // reload and a progress reset, and a broken id falls back to the fox.
+    {
+      const mascotContext = await browser.newContext({
+        viewport: { width: 1024, height: 768 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const mp = await mascotContext.newPage();
+      const mascotErrors = [];
+      mp.on("pageerror", (error) => mascotErrors.push(error.message));
+      await mp.goto(url);
+      await mp.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+          {
+            id: "p2",
+            name: "Ben",
+            settings: { mainMode: "mix", sound: false },
+          },
+        ],
+        "p1",
+        mp,
+      );
+      await pickProfile("Ana", mp);
+      const home = mp.locator("#home-mascot");
+      check(
+        (await isActive("#screen-tables-home", mp)) &&
+          (await home.getAttribute("data-mascot")) === "fox" &&
+          (await home.getAttribute("data-reaction")) === "neutral",
+        "tables home shows the neutral fox",
+      );
+      await home.click();
+      check(
+        (await home.getAttribute("data-reaction")) !== "neutral" &&
+          (await isActive("#screen-tables-home", mp)),
+        "touching the home mascot only changes its face",
+      );
+      // A new reaction cancels the previous return to neutral (1.2 s each):
+      // 1.45 s after the first poke the second one is still showing.
+      await mp.waitForTimeout(700);
+      await home.click();
+      await mp.waitForTimeout(750);
+      check(
+        (await home.getAttribute("data-reaction")) !== "neutral",
+        "a new reaction cancels the previous return to neutral",
+      );
+      await mp
+        .locator('#screen-tables-home [data-action="go-mascots"]')
+        .click();
+      check(
+        (await isActive("#screen-mascots", mp)) &&
+          (await mp.locator("#mascot-grid .mascot-card").count()) === 8 &&
+          (await mp
+            .locator('.mascot-card[data-mascot-id="fox"]')
+            .getAttribute("aria-pressed")) === "true" &&
+          (await mp
+            .locator('.mascot-card[data-mascot-id="fox"]')
+            .getAttribute("aria-label")) === "Zorro",
+        "picker lists 8 mascots with the fox selected",
+      );
+      // The names follow the language while the picker is open.
+      await mp.evaluate(() =>
+        document
+          .querySelector('#settings-language-grid [data-lang="en"]')
+          .click(),
+      );
+      check(
+        (await mp
+          .locator('.mascot-card[data-mascot-id="fox"]')
+          .getAttribute("aria-label")) === "Fox" &&
+          (await home.getAttribute("aria-label")) === "Pet the mascot",
+        "mascot names and labels follow the language",
+      );
+      await mp.evaluate(() =>
+        document
+          .querySelector('#settings-language-grid [data-lang="es"]')
+          .click(),
+      );
+      await mp.locator('.mascot-card[data-mascot-id="panda"]').click();
+      check(
+        (await isActive("#screen-tables-home", mp)) &&
+          (await home.getAttribute("data-mascot")) === "panda" &&
+          (await home.getAttribute("data-reaction")) === "delighted" &&
+          (await store(mp)).profiles[0].settings.mascot === "panda" &&
+          (await store(mp)).profiles[1].settings.mascot !== "panda",
+        "choosing a mascot saves it in that profile only",
+      );
+      await mp.locator('[data-action="start-tables"]').click();
+      check(
+        (await mp.locator("#mascot").getAttribute("data-mascot")) === "panda",
+        "the round uses the chosen mascot",
+      );
+      // In tables mode the mascot fits its row at every width (no overlap).
+      for (const [width, height] of [
+        [360, 740],
+        [390, 844],
+        [800, 700],
+        [1200, 800],
+      ]) {
+        await mp.setViewportSize({ width, height });
+        const fit = await mp.evaluate(() => {
+          const m = document.getElementById("mascot").getBoundingClientRect();
+          const w = document.querySelector("#screen-game .mascot-wrap");
+          const r = w.getBoundingClientRect();
+          return { mascot: m.height, wrap: r.height, top: m.top - r.top };
+        });
+        check(
+          fit.mascot > 20 && fit.mascot <= fit.wrap + 0.5 && fit.top >= -0.5,
+          "the tables mascot fits its row at " +
+            width +
+            " px: " +
+            JSON.stringify(fit),
+        );
+      }
+      await mp.setViewportSize({ width: 1024, height: 768 });
+      await mp.reload();
+      await pickProfile("Ana", mp);
+      check(
+        (await home.getAttribute("data-mascot")) === "panda",
+        "the choice survives a reload",
+      );
+      // A progress reset keeps the mascot (it is a setting, not progress).
+      await activeAction("switch-player", mp).click();
+      await openParents(mp);
+      await editProfile("Ana", mp);
+      mp.once("dialog", (dialog) => dialog.accept());
+      await mp.locator('[data-action="reset"]').click();
+      check(
+        (await store(mp)).profiles[0].settings.mascot === "panda",
+        "resetting progress keeps the mascot",
+      );
+      // A classic profile reaches the picker from its menu and has its own.
+      await mp.reload();
+      await pickProfile("Ben", mp);
+      check(
+        (await mp.locator("#mascot").getAttribute("data-mascot")) === "fox",
+        "another profile keeps the default",
+      );
+      await mp.locator('#screen-menu [data-action="go-mascots"]').click();
+      await mp.locator('.mascot-card[data-mascot-id="cat"]').click();
+      check(
+        (await isActive("#screen-menu", mp)) &&
+          (await store(mp)).profiles[1].settings.mascot === "cat" &&
+          (await store(mp)).profiles[0].settings.mascot === "panda",
+        "a classic profile can choose too",
+      );
+      // A damaged value falls back to the fox without errors.
+      await mp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].settings.mascot = "dragon";
+        s.lastId = "p1";
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await mp.reload();
+      await pickProfile("Ana", mp);
+      check(
+        (await home.getAttribute("data-mascot")) === "fox" &&
+          mascotErrors.length === 0,
+        "a damaged mascot id falls back to the fox: " + mascotErrors.join("; "),
+      );
+      await mascotContext.close();
+      // Without mascots.js the app says so instead of showing a blank page.
+      const brokenContext = await browser.newContext();
+      const broken = await brokenContext.newPage();
+      const brokenErrors = [];
+      broken.on("pageerror", (error) => brokenErrors.push(error.message));
+      await broken.route("**/mascots.js", (route) => route.abort());
+      await broken.goto(url);
+      check(
+        (await broken.locator("#load-error").count()) === 1 &&
+          brokenErrors.length === 0,
+        "a missing mascots.js shows the load error, no crash: " +
+          brokenErrors.join("; "),
+      );
+      await brokenContext.close();
     }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();
