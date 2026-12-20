@@ -306,6 +306,15 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Qué pasa:** cuando `ms_profiles` no se puede leer, la app guarda el texto original aparte y arranca con un almacén nuevo (H-21). Pero nada en la interfaz permite ver, descargar ni restaurar esa copia: hoy solo se recupera abriendo el almacén del navegador a mano. Si la copia aparte no se puede escribir, el original se deja intacto y la app no guarda nada en esa sesión, sin avisar.
 - **A analizar:** una sección en la zona de padres que avise de que hay una copia dañada y permita descargarla (como la copia de seguridad de H-10), e intentar repararla antes de descartarla. Decidir también qué decir cuando el almacén no se puede escribir. No se ha dado en la práctica; se registra para decidir si vale la pena.
 
+### Salidos de la conversación del 2026-12-20
+
+#### H-31 · Mascotas que reaccionan y que cada niño elige
+
+- **Estado:** `aceptado` (el usuario eligió: elegible por perfil y tocable; diseño en BORRADOR en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`).
+- **Dónde:** `mascotSay` y `#mascot` en `app.js` e `index.html`; `.tables-home-mascot`; `DEFAULT_SETTINGS` en `logic.js`; arte de `nilbuild/page-mascot` (MIT)
+- **Qué pasa:** la única mascota que habla es el loro 🦜 (emoji) y no cambia de cara. A Belén y a Simón les gustan los personajes y miran con atención lo que hacen.
+- **A analizar:** 8 animales con cara neutra y 9 reacciones (acierto, fallo, tiempo agotado, pista…), elegibles por perfil y tocables. No reabre D14.19 (la tienda de tablas no vende compañeros).
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
