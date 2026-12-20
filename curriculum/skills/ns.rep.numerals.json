@@ -145,7 +145,8 @@
         "dimension": "procedural",
         "description": {
           "es": "Escribe las cifras del 0 al 20."
-        }
+        },
+        "probeExercises": ["ex.rep.numerals"]
       },
       {
         "id": "c_tran",

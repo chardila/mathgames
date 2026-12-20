@@ -235,10 +235,10 @@ const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
   check(
     c.skills.every((f) =>
       f.data.assessment.criteria
-        .filter((cr) => cr.dimension === "conceptual")
+        .filter((cr) => ["conceptual", "procedural"].includes(cr.dimension))
         .every((cr) => (cr.probeExercises || []).length > 0),
     ),
-    "every conceptual criterion has a probe exercise",
+    "every conceptual and procedural criterion has a probe exercise",
   );
 }
 

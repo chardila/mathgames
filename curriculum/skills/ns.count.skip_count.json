@@ -140,7 +140,8 @@
         "dimension": "procedural",
         "description": {
           "es": "Continúa la serie de saltos desde un número dado."
-        }
+        },
+        "probeExercises": ["ex.count.skip_count"]
       },
       {
         "id": "c_tran",

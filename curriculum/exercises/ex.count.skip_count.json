@@ -8,6 +8,10 @@
     "es": "Salta de 5 en 5. ¿Cuántos saltos para llegar a 30?",
     "en": "Jump by 5s. How many jumps to reach 30?"
   },
+  "followUp": {
+    "es": "Un salto más: ¿a qué número llegas?",
+    "en": "One more jump: which number do you reach?"
+  },
   "parameters": {
     "step": {
       "min": 2,
@@ -29,6 +33,10 @@
     {
       "skill": "ns.count.skip_count",
       "evidence": "e_conc"
+    },
+    {
+      "skill": "ns.count.skip_count",
+      "evidence": "e_proc"
     }
   ]
 }
