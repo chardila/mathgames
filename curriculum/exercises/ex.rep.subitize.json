@@ -1,6 +1,6 @@
 {
   "id": "ex.rep.subitize",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.rep.subitize"],
   "activityType": "flash_and_say",
   "representations": ["dot_pattern", "ten_frame"],

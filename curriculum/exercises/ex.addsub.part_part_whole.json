@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.part_part_whole",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.part_part_whole"],
   "activityType": "story_problem",
   "representations": ["bar_model", "story_context"],

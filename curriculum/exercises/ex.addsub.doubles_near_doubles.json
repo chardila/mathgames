@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.doubles_near_doubles",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.doubles_near_doubles"],
   "activityType": "number_string",
   "representations": ["ten_frame", "objects"],

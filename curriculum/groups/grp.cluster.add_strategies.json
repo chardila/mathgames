@@ -1,6 +1,6 @@
 {
   "id": "grp.cluster.add_strategies",
-  "status": "draft",
+  "status": "approved",
   "kind": "cluster",
   "name": {
     "es": "Estrategias de suma",

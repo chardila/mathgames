@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.make_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.make_ten"],
   "activityType": "story_problem",
   "representations": ["ten_frame", "objects"],

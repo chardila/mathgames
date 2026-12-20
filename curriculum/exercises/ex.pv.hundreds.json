@@ -1,6 +1,6 @@
 {
   "id": "ex.pv.hundreds",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.pv.hundreds"],
   "activityType": "build_and_break_apart",
   "representations": ["base_ten_blocks", "numeral_symbol"],

@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.derive_by_partitioning",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.derive_by_partitioning"],
   "activityType": "build_and_break_apart",
   "representations": ["array", "equation"],

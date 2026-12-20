@@ -10,7 +10,18 @@ function check(value, message) {
 }
 
 const ROOT = path.join(__dirname, "..", "curriculum");
-const real = () => V.loadCurriculum(ROOT);
+const loaded = () => V.loadCurriculum(ROOT);
+// The rule tests start from a draft curriculum (where gaps are warnings) and
+// raise a status themselves; the real, approved files are checked separately.
+const real = () => {
+  const c = loaded();
+  ["skills", "exercises", "groups", "domains"].forEach((kind) =>
+    (c[kind] || []).forEach((f) => {
+      f.data.status = "draft";
+    }),
+  );
+  return c;
+};
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const skill = (c, id) => c.skills.find((f) => f.data.id === id).data;
 const exercise = (c, id) => c.exercises.find((f) => f.data.id === id).data;
@@ -19,7 +30,24 @@ const rules = (r) => r.errors.map((e) => e.rule).sort();
 const has = (r, rule) => r.errors.some((e) => e.rule === rule);
 const warns = (r, rule) => r.warnings.some((e) => e.rule === rule);
 
-// The real curriculum is clean.
+// The real curriculum is clean, and approved as a whole (D14.24).
+{
+  const c = loaded();
+  check(
+    ["skills", "exercises", "groups", "domains"].every((kind) =>
+      c[kind].every((f) => f.data.status === "approved"),
+    ),
+    "every node, exercise, group and domain is approved",
+  );
+  const r = V.validateCurriculum(c);
+  assert.deepEqual(r.errors, []);
+  check(
+    r.warnings.every((w) => w.rule === "V16"),
+    "approved curriculum: only the declared-root warnings remain",
+  );
+}
+
+// The same curriculum as a draft is clean too.
 {
   const r = V.validateCurriculum(real());
   assert.deepEqual(r.errors, []);

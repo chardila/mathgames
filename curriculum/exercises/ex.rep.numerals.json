@@ -1,6 +1,6 @@
 {
   "id": "ex.rep.numerals",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.rep.numerals"],
   "activityType": "sort_and_match",
   "representations": ["numeral_symbol", "objects"],

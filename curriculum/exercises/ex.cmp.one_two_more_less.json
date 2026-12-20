@@ -1,6 +1,6 @@
 {
   "id": "ex.cmp.one_two_more_less",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.cmp.one_two_more_less"],
   "activityType": "flash_and_say",
   "representations": ["number_line", "ten_frame"],

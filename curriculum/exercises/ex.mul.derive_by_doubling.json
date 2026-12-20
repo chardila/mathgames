@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.derive_by_doubling",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.derive_by_doubling"],
   "activityType": "number_string",
   "representations": ["array", "equation"],

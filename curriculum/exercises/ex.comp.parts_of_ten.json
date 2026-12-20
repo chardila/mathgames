@@ -1,6 +1,6 @@
 {
   "id": "ex.comp.parts_of_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.comp.parts_of_ten"],
   "activityType": "fact_practice",
   "representations": ["ten_frame", "objects"],

@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.repeated_addition",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.repeated_addition"],
   "activityType": "count_and_tell",
   "representations": ["number_line", "equal_groups"],

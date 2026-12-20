@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.equal_groups",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.equal_groups"],
   "activityType": "story_problem",
   "representations": ["equal_groups", "story_context"],

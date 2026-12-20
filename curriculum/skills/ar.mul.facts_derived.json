@@ -1,6 +1,6 @@
 {
   "id": "ar.mul.facts_derived",
-  "status": "draft",
+  "status": "approved",
   "type": "fact_set",
   "domain": "arithmetic",
   "subdomain": "mul_foundations",

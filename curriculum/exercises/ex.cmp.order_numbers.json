@@ -1,6 +1,6 @@
 {
   "id": "ex.cmp.order_numbers",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.cmp.order_numbers"],
   "activityType": "sort_and_match",
   "representations": ["number_line", "numeral_symbol"],

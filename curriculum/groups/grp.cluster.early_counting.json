@@ -1,6 +1,6 @@
 {
   "id": "grp.cluster.early_counting",
-  "status": "draft",
+  "status": "approved",
   "kind": "cluster",
   "name": {
     "es": "Conteo temprano",

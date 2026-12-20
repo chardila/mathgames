@@ -1,6 +1,6 @@
 {
   "id": "ex.rep.five_and_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.rep.five_and_ten"],
   "activityType": "flash_and_say",
   "representations": ["ten_frame", "objects"],

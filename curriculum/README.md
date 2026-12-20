@@ -7,4 +7,4 @@
 - `skills/`: una habilidad por archivo, nombrada con su `id`.
 - `exercises/`: plantillas de ejercicio ligadas a habilidades.
 
-Todo lo que hay aquí está en `status: "draft"` hasta que alguien lo revise pedagógicamente. Las referencias a libros están parafraseadas; no se copia texto de ellos.
+Todo lo que hay aquí está en `status: "approved"` desde 2026-12-20 (D14.24): lo aprobó la familia sin revisión docente, a la espera de probarlo con niños; se ajusta con lo que se observe. Las referencias a libros están parafraseadas; no se copia texto de ellos.

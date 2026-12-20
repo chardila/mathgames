@@ -1,6 +1,6 @@
 {
   "id": "ex.count.on_and_back",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.on_and_back"],
   "activityType": "count_and_tell",
   "representations": ["number_line", "objects"],

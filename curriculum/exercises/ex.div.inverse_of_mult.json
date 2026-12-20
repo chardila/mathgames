@@ -1,6 +1,6 @@
 {
   "id": "ex.div.inverse_of_mult",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.div.inverse_of_mult"],
   "activityType": "explain_your_way",
   "representations": ["equation", "array"],

@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.facts_derived",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.facts_derived"],
   "activityType": "fact_practice",
   "representations": ["array", "equation"],

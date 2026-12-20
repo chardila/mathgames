@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.column_algorithm",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.column_algorithm"],
   "activityType": "explain_your_way",
   "representations": ["equation", "array"],

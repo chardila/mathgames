@@ -1,6 +1,6 @@
 {
   "id": "ex.count.group_as_unit",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.group_as_unit"],
   "activityType": "count_and_tell",
   "representations": ["objects", "equal_groups"],

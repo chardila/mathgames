@@ -1,6 +1,6 @@
 {
   "id": "ex.count.one_to_one",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.one_to_one"],
   "activityType": "count_and_tell",
   "representations": ["objects", "dot_pattern"],

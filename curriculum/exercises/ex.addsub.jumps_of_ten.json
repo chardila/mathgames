@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.jumps_of_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.jumps_of_ten"],
   "activityType": "number_string",
   "representations": ["open_number_line", "base_ten_blocks"],

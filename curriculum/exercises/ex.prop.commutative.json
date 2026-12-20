@@ -1,6 +1,6 @@
 {
   "id": "ex.prop.commutative",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.prop.commutative"],
   "activityType": "explain_your_way",
   "representations": ["array", "equation"],

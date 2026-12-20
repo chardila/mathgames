@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.area_model",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.area_model"],
   "activityType": "build_and_break_apart",
   "representations": ["array", "base_ten_blocks"],

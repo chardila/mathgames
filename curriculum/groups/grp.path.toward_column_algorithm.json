@@ -1,6 +1,6 @@
 {
   "id": "grp.path.toward_column_algorithm",
-  "status": "draft",
+  "status": "approved",
   "kind": "path",
   "name": {
     "es": "Hacia la multiplicación en columnas",

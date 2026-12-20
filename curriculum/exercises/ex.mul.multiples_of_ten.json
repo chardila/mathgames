@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.multiples_of_ten",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.multiples_of_ten"],
   "activityType": "number_string",
   "representations": ["base_ten_blocks", "equation"],

@@ -29,28 +29,28 @@ Los seis dominios existen como archivos en `curriculum/domains/` para que el for
 
 Un archivo JSON por habilidad en `curriculum/skills/<id>.json`, validado por `curriculum/schema/skill.schema.json`. Campos:
 
-| Campo                 | Qué contiene                                                                                | Notas                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `id`                  | Identificador estable, p. ej. `ns.count.cardinality`.                                       | Minúsculas con puntos. **Nunca se renombra ni reutiliza.** |
-| `status`              | `draft` · `reviewed` · `approved` · `deprecated`.                                           | Todo es `draft` hasta revisión pedagógica.                 |
-| `type`                | `big_idea` · `concept` · `skill` · `strategy` · `fact_set`.                                 | El grafo los trata distinto (ver Etapa 4).                 |
-| `domain`, `subdomain` | Ubicación.                                                                                  |                                                            |
-| `name`, `description` | Texto breve en `es` y `en`.                                                                 | Ambos obligatorios (decisión D5).                          |
-| `age.typical`         | Rango orientativo `[desde, hasta]`.                                                         | No se usa para bloquear.                                   |
-| `objectives`          | Qué debe poder hacer el niño.                                                               |                                                            |
-| `prerequisites`       | Lista de `{skill, strength: hard\|soft, rationale}`.                                        | Semántica en `KNOWLEDGE_GRAPH_DESIGN.md`.                  |
-| `related`             | `supports`, `extends`, `contrasts`, `alternative_to`.                                       | No bloquea nada.                                           |
-| `concept`             | Explicación conceptual para un adulto.                                                      |                                                            |
-| `misconceptions`      | Concepción errónea, **cómo se nota** y **qué hacer**.                                       | El `id` se usa para etiquetar errores (`errorTag`).        |
-| `evidence`            | Cosas observables, cada una ligada a **una** dimensión y a quién las observa (app o padre). |                                                            |
-| `representations`     | Vocabulario cerrado (objetos, marco de diez, recta, arreglo…).                              | Ver `common.schema.json`.                                  |
-| `strategies`          | Cómo enseñar y aprender.                                                                    | Para adultos y para diseñar actividades.                   |
-| `activityTypes`       | Tipos de actividad que sirven (vocabulario cerrado).                                        |                                                            |
-| `assessment`          | Criterios por dimensión, con ejercicios que sirven de sonda.                                |                                                            |
-| `factSet`             | Solo `fact_set` de multiplicar: qué tablas de origen (`TABLE_ORDER`) forman el nodo.        | Ver `coverage` en §5.                                      |
-| `mastery`             | Regla declarativa por dimensión.                                                            | Ver §5.                                                    |
-| `review`              | Intervalos de repaso y consejo.                                                             |                                                            |
-| `references`          | Fuente, ubicación y **tipo** (`source-supported` o `design-proposal`).                      | No se mezclan.                                             |
+| Campo                 | Qué contiene                                                                                | Notas                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `id`                  | Identificador estable, p. ej. `ns.count.cardinality`.                                       | Minúsculas con puntos. **Nunca se renombra ni reutiliza.**                     |
+| `status`              | `draft` · `reviewed` · `approved` · `deprecated`.                                           | Todo está `approved` desde D14.24 (aprobación familiar, sin revisión docente). |
+| `type`                | `big_idea` · `concept` · `skill` · `strategy` · `fact_set`.                                 | El grafo los trata distinto (ver Etapa 4).                                     |
+| `domain`, `subdomain` | Ubicación.                                                                                  |                                                                                |
+| `name`, `description` | Texto breve en `es` y `en`.                                                                 | Ambos obligatorios (decisión D5).                                              |
+| `age.typical`         | Rango orientativo `[desde, hasta]`.                                                         | No se usa para bloquear.                                                       |
+| `objectives`          | Qué debe poder hacer el niño.                                                               |                                                                                |
+| `prerequisites`       | Lista de `{skill, strength: hard\|soft, rationale}`.                                        | Semántica en `KNOWLEDGE_GRAPH_DESIGN.md`.                                      |
+| `related`             | `supports`, `extends`, `contrasts`, `alternative_to`.                                       | No bloquea nada.                                                               |
+| `concept`             | Explicación conceptual para un adulto.                                                      |                                                                                |
+| `misconceptions`      | Concepción errónea, **cómo se nota** y **qué hacer**.                                       | El `id` se usa para etiquetar errores (`errorTag`).                            |
+| `evidence`            | Cosas observables, cada una ligada a **una** dimensión y a quién las observa (app o padre). |                                                                                |
+| `representations`     | Vocabulario cerrado (objetos, marco de diez, recta, arreglo…).                              | Ver `common.schema.json`.                                                      |
+| `strategies`          | Cómo enseñar y aprender.                                                                    | Para adultos y para diseñar actividades.                                       |
+| `activityTypes`       | Tipos de actividad que sirven (vocabulario cerrado).                                        |                                                                                |
+| `assessment`          | Criterios por dimensión, con ejercicios que sirven de sonda.                                |                                                                                |
+| `factSet`             | Solo `fact_set` de multiplicar: qué tablas de origen (`TABLE_ORDER`) forman el nodo.        | Ver `coverage` en §5.                                                          |
+| `mastery`             | Regla declarativa por dimensión.                                                            | Ver §5.                                                                        |
+| `review`              | Intervalos de repaso y consejo.                                                             |                                                                                |
+| `references`          | Fuente, ubicación y **tipo** (`source-supported` o `design-proposal`).                      | No se mezclan.                                                                 |
 
 **Qué falta a propósito.** Un campo de texto largo para cada actividad (eso va en `exercises/`) y cualquier dato del niño (eso va en su perfil).
 

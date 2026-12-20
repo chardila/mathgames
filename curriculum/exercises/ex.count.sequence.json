@@ -1,6 +1,6 @@
 {
   "id": "ex.count.sequence",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.sequence"],
   "activityType": "count_and_tell",
   "representations": ["words", "numeral_symbol"],

@@ -1,6 +1,6 @@
 {
   "id": "ex.addsub.counting_on",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.addsub.counting_on"],
   "activityType": "count_and_tell",
   "representations": ["number_line", "objects"],

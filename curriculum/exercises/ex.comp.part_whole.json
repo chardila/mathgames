@@ -1,6 +1,6 @@
 {
   "id": "ex.comp.part_whole",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.comp.part_whole"],
   "activityType": "hidden_part",
   "representations": ["objects", "ten_frame"],

@@ -1,6 +1,6 @@
 {
   "id": "ex.count.skip_count",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.count.skip_count"],
   "activityType": "count_and_tell",
   "representations": ["number_line", "hundreds_chart"],

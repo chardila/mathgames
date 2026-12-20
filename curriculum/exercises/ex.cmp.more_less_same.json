@@ -1,6 +1,6 @@
 {
   "id": "ex.cmp.more_less_same",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ns.cmp.more_less_same"],
   "activityType": "compare_sets",
   "representations": ["objects", "dot_pattern"],

@@ -1,6 +1,6 @@
 {
   "id": "ex.mul.arrays",
-  "status": "draft",
+  "status": "approved",
   "skills": ["ar.mul.arrays"],
   "activityType": "build_and_break_apart",
   "representations": ["array", "objects"],
