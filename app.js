@@ -89,6 +89,13 @@ var I18N = {
     set_timer: "Timer mode",
     set_quick: "Quick run (10 tasks)",
     set_lang: "Language",
+    backup_title: "Backup",
+    backup_export: "Save a copy",
+    backup_import: "Load a copy",
+    backup_confirm:
+      "This replaces every player on this device with the copy. Continue?",
+    backup_bad: "That file is not a valid copy.",
+    backup_saved: "Copy saved.",
     set_reset: "Reset progress",
     reset_confirm: "Really delete all progress?",
     howto_title: "How to play",
@@ -248,6 +255,13 @@ var I18N = {
     set_timer: "Modo tiempo",
     set_quick: "Ronda r\u00e1pida (10 tareas)",
     set_lang: "Idioma",
+    backup_title: "Copia de seguridad",
+    backup_export: "Guardar copia",
+    backup_import: "Cargar copia",
+    backup_confirm:
+      "Esto reemplaza a todos los jugadores de este dispositivo por los de la copia. \u00bfContinuar?",
+    backup_bad: "Ese archivo no es una copia v\u00e1lida.",
+    backup_saved: "Copia guardada.",
     set_reset: "Reiniciar progreso",
     reset_confirm: "\u00bfBorrar todo el progreso?",
     howto_title: "C\u00f3mo jugar",
@@ -1017,6 +1031,38 @@ function migrateLegacyStorage(
     profile.settings = normalizeSettings(legacySettings);
   }
   return normalizeProfileStore({ lastId: profile.id, profiles: [profile] });
+}
+
+// A backup file: the whole profile store plus where it came from, so the
+// progress of every child can move to another device or survive a wipe.
+var BACKUP_APP = "tablas-del-tesoro";
+function buildBackup(store, day) {
+  return JSON.stringify(
+    { app: BACKUP_APP, version: 1, exported: day, store: store },
+    null,
+    2,
+  );
+}
+// Read a backup (or a bare store copied from storage); never throws.
+function parseBackup(text) {
+  var parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    return { ok: false, store: null };
+  }
+  if (!isPlainObject(parsed)) return { ok: false, store: null };
+  var raw = parsed;
+  if (parsed.app !== undefined) {
+    if (parsed.app !== BACKUP_APP) return { ok: false, store: null };
+    raw = parsed.store;
+  }
+  if (!isPlainObject(raw) || !Array.isArray(raw.profiles)) {
+    return { ok: false, store: null };
+  }
+  var store = normalizeProfileStore(raw);
+  if (!store.profiles.length) return { ok: false, store: null };
+  return { ok: true, store: store };
 }
 
 // What to do with the saved profile store at start-up (raw text or null).
@@ -1921,6 +1967,8 @@ function startApp() {
     introNumber: document.getElementById("intro-number"),
     introBlocks: document.getElementById("intro-blocks"),
     fxLayer: document.getElementById("fx-layer"),
+    backupFile: document.getElementById("backup-file"),
+    backupStatus: document.getElementById("backup-status"),
     howtoBody: document.querySelector(".howto-body"),
     toggleSound: document.getElementById("toggle-sound"),
     toggleMusic: document.getElementById("toggle-music"),
@@ -3966,7 +4014,46 @@ function startApp() {
     els.gateInput.value = "";
     els.gateInput.focus();
   }
+  // Download every profile as one JSON file.
+  function exportBackup() {
+    var day = Tables.localDateKey(new Date());
+    var blob = new Blob([buildBackup(state.store, day)], {
+      type: "application/json",
+    });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "tablas-del-tesoro-" + day + ".json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(function () {
+      URL.revokeObjectURL(link.href);
+    }, 1000);
+    els.backupStatus.textContent = t("backup_saved");
+  }
+  // Replace every profile with the ones of a chosen file (after asking).
+  function importBackup(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var result = parseBackup(String(reader.result));
+      if (!result.ok) {
+        els.backupStatus.textContent = t("backup_bad");
+        return;
+      }
+      if (!window.confirm(t("backup_confirm"))) return;
+      state.store = result.store;
+      saveProfiles();
+      window.location.reload();
+    };
+    reader.onerror = function () {
+      els.backupStatus.textContent = t("backup_bad");
+    };
+    reader.readAsText(file);
+  }
+
   function goToParents() {
+    els.backupStatus.textContent = "";
     state.editingId = "";
     renderParentProfiles();
     renderLanguageGrids();
@@ -4273,6 +4360,13 @@ function startApp() {
       case "add-profile":
         addProfile();
         break;
+      case "backup-export":
+        exportBackup();
+        break;
+      case "backup-import":
+        els.backupFile.value = "";
+        els.backupFile.click();
+        break;
       case "delete-profile":
         deleteEditingProfile();
         break;
@@ -4456,6 +4550,9 @@ function startApp() {
   function init() {
     wireVisibilityPause();
     wireStorageSync();
+    els.backupFile.addEventListener("change", function () {
+      importBackup(els.backupFile.files[0]);
+    });
     buildNumpad();
     wireModeSelection();
     buildEditorSelects();
@@ -4543,6 +4640,8 @@ if (typeof module !== "undefined" && module.exports) {
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
     planStorageLoad: planStorageLoad,
+    buildBackup: buildBackup,
+    parseBackup: parseBackup,
     countTreasures: countTreasures,
     earnedBadges: earnedBadges,
     updateAvgMs: updateAvgMs,

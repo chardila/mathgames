@@ -99,6 +99,41 @@ check(np.name.length > 0, "nameless profile gets a name");
     "cosmetic ids like constructor are unknown",
   );
 }
+// backup file (H-10)
+{
+  const store = app.normalizeProfileStore({
+    lastId: "p1",
+    profiles: [
+      { id: "p1", name: "Ana", progress: { coins: 12, collection: ["a"] } },
+    ],
+  });
+  const text = app.buildBackup(store, "2026-12-20");
+  const file = JSON.parse(text);
+  check(
+    file.app === "tablas-del-tesoro" &&
+      file.exported === "2026-12-20" &&
+      file.store.profiles[0].progress.coins === 12,
+    "backup carries the app, the date and the store",
+  );
+  const back = app.parseBackup(text);
+  assert.deepEqual(back.store, store);
+  check(back.ok, "a backup restores to the same store");
+  check(!app.parseBackup("{broken").ok, "broken text is not a backup");
+  check(
+    !app.parseBackup(JSON.stringify({ app: "other", store })).ok,
+    "another app's file is refused",
+  );
+  check(
+    !app.parseBackup(
+      JSON.stringify({ app: "tablas-del-tesoro", store: { profiles: [] } }),
+    ).ok,
+    "a backup without any profile is refused",
+  );
+  check(
+    app.parseBackup(JSON.stringify(store)).ok,
+    "the bare store (copied from storage) is also accepted",
+  );
+}
 // storage load plan (H-21)
 {
   const good = JSON.stringify({ profiles: [] });

@@ -625,6 +625,27 @@
             id="settings-language-grid"
             class="language-grid language-grid--compact"
           ></div>
+
+          <h3 class="section-label" data-i18n="backup_title">
+            Copia de seguridad
+          </h3>
+          <div class="backup-row">
+            <button class="btn btn--secondary" data-action="backup-export">
+              <span class="btn-emoji" aria-hidden="true">💾</span>
+              <span data-i18n="backup_export">Guardar copia</span>
+            </button>
+            <button class="btn btn--secondary" data-action="backup-import">
+              <span class="btn-emoji" aria-hidden="true">📂</span>
+              <span data-i18n="backup_import">Cargar copia</span>
+            </button>
+            <input
+              type="file"
+              id="backup-file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+          <p id="backup-status" class="muted" role="status"></p>
         </div>
       </section>
 

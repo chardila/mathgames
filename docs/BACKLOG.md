@@ -301,7 +301,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-20: la zona de padres guarda y carga una copia JSON de todos los perfiles; `buildBackup`/`parseBackup` puros y probados; sin servidor ni sincronización, coherente con «sin rastreo»).
 - **Dónde:** `localStorage` (`ms_lang`, `ms_settings`, `ms_progress`)
 - **Qué pasa:** no hay copia ni sincronización. Borrar datos del navegador, cambiar de tablet o usar modo privado pierde monedas, tesoros e historial.
 - **Ideas (sin decidir):** exportar/importar el progreso como archivo JSON. Una sincronización en la nube chocaría con "sin servidor ni rastreo".

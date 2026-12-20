@@ -1571,6 +1571,67 @@ const server = http.createServer((request, response) => {
       );
       await sharedContext.close();
     }
+    // Backup: save every profile to a file and load it back (H-10).
+    {
+      const backupContext = await browser.newContext({
+        acceptDownloads: true,
+      });
+      const backupPage = await backupContext.newPage();
+      await backupPage.goto(url);
+      await backupPage.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [{ id: "p1", name: "Ana", progress: { coins: 42 } }],
+        "p1",
+        backupPage,
+      );
+      await openParents(backupPage);
+      const [download] = await Promise.all([
+        backupPage.waitForEvent("download"),
+        backupPage.locator('[data-action="backup-export"]').click(),
+      ]);
+      const copy = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+      check(
+        /^tablas-del-tesoro-\d{4}-\d{2}-\d{2}\.json$/.test(
+          download.suggestedFilename(),
+        ) &&
+          copy.app === "tablas-del-tesoro" &&
+          copy.store.profiles[0].name === "Ana" &&
+          copy.store.profiles[0].progress.coins === 42,
+        "the backup file holds every profile",
+      );
+      await backupPage.setInputFiles("#backup-file", {
+        name: "mala.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("esto no es una copia"),
+      });
+      await backupPage.waitForFunction(
+        () => document.getElementById("backup-status").textContent !== "",
+      );
+      check(
+        (await backupPage.locator("#backup-status").textContent()).includes(
+          "no es una copia",
+        ) && (await store(backupPage)).profiles[0].name === "Ana",
+        "a bad file is refused and nothing changes",
+      );
+      copy.store.profiles[0].name = "Copia";
+      copy.store.profiles[0].progress.coins = 7;
+      backupPage.once("dialog", (dialog) => dialog.accept());
+      await backupPage.setInputFiles("#backup-file", {
+        name: "buena.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(copy)),
+      });
+      await backupPage.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("ms_profiles")).profiles[0].name ===
+          "Copia",
+      );
+      check(
+        (await store(backupPage)).profiles[0].progress.coins === 7,
+        "loading a copy replaces the profiles",
+      );
+      await backupContext.close();
+    }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();
     const freshPage = await fresh.newPage();
