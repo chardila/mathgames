@@ -144,7 +144,7 @@ Referencias por nombre de función, no por línea. Ninguno está aprobado: hay q
 
 #### H-15 · Premios, contadores y potenciadores en la pantalla de juego
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (el modo tablas premia solo el progreso: sin racha, combo, bono por tiempo ni insignias de velocidad; contadores a 0 al empezar; 50:50 oculto al escribir; diseño en `docs/superpowers/specs/2026-12-20-premios-modo-tablas-design.md`, plan en `docs/superpowers/plans/2026-12-20-premios-modo-tablas.md`; decisión D14.17).
 - **Dónde:** `rewardCorrect`, `evaluateBadges`, `finishRun`, `startRun`/`startTablesRun`, `removeTwoWrong`
 - **Qué pasa:**
   - Con el cronómetro activado, el bono de una moneda por tiempo y `blitzWins` (insignia "speedy") también se suman desde el modo tablas.

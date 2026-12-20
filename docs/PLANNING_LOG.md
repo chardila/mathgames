@@ -41,6 +41,7 @@
 | D14.14 | 2026-12-19 | `inverse_of_mult` exige repartir y formar grupos (P10 = A). Ningún tema nuevo urgente (P17).                                                                                                                                                | Usted          |
 | D14.15 | 2026-12-19 | `facts_derived` y `facts_foundational` se evalúan por tabla por factor (4 de 6 y 4 de 4), con puerta que no se cierra y pista solo a petición. Diseño revisado contra VdW y F&D.                                                            | Usted          |
 | D14.16 | 2026-12-20 | La pista del modo tablas sale a petición (botón «Ayuda») y, como respaldo, a los 30 s; el motor cuenta aparte los aciertos sin ayuda (`unaided`).                                                                                           | Usted          |
+| D14.17 | 2026-12-20 | El modo tablas premia solo el progreso: sin racha, combo, bono por tiempo, insignias de velocidad ni «perfect». Esas insignias quedan para el modo clásico.                                                                                 | Usted          |
 
 ## Etapa 1: estado actual (`docs/CURRENT_STATE_ASSESSMENT.md`)
 
