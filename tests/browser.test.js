@@ -1850,14 +1850,14 @@ const server = http.createServer((request, response) => {
         .click();
       check(
         (await isActive("#screen-mascots", mp)) &&
-          (await mp.locator("#mascot-grid .mascot-card").count()) === 8 &&
+          (await mp.locator("#mascot-grid .mascot-card").count()) === 21 &&
           (await mp
             .locator('.mascot-card[data-mascot-id="fox"]')
             .getAttribute("aria-pressed")) === "true" &&
           (await mp
             .locator('.mascot-card[data-mascot-id="fox"]')
             .getAttribute("aria-label")) === "Zorro",
-        "picker lists 8 mascots with the fox selected",
+        "picker lists 21 mascots with the fox selected",
       );
       // The names follow the language while the picker is open.
       await mp.evaluate(() =>

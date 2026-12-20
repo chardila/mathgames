@@ -155,3 +155,7 @@ El loro 🦜 desaparece. No se mantiene como opción (sería un camino de códig
 ## 8. Pendiente de decidir
 
 Nada abierto del lado del usuario. Los puntos marcados como «decisión mía» en §4 y §5 están listos para que los corrija.
+
+## 9. Ampliación a 21 animales (2026-12-20)
+
+Después de publicar los 8 primeros, el usuario pidió **todos los animales** de page-mascot. Se añaden 13 (oso, ciervo, hámster, erizo, koala, ratón, búho, pug, mapache, panda rojo, oveja, perezoso y tigre), con el mismo script y el mismo formato de hoja. Esto sustituye al no objetivo «no se añaden más de 8 personajes ahora» y al peso de §4 (21 hojas de 39 a 72 KB, algo más de 1 MB en total, todas en el precaché). El selector pasa a 3 columnas en móvil y 7 en pantallas de 900 px o más. `CACHE_VERSION` sube a v23. Las personas, los robots y los objetos de page-mascot siguen fuera.

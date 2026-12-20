@@ -1636,12 +1636,12 @@ h3 {
 /* Choose your mascot: one card per animal, the delighted face. */
 .mascot-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .mascot-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(7, 1fr);
   }
 }
 .mascot-card {
@@ -1668,6 +1668,7 @@ h3 {
 }
 .mascot-card-name {
   font-weight: 700;
+  font-size: 0.9rem;
 }
 .tables-home-greeting {
   font-size: clamp(1.4rem, 5.5vw, 2rem);

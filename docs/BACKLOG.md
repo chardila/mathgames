@@ -310,7 +310,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-31 · Mascotas que reaccionan y que cada niño elige
 
-- **Estado:** `hecho` (8 animales de page-mascot con cara neutra y reacciones, elegibles por perfil desde el inicio de tablas y desde el menú clásico, y tocables; `settings.mascot`, `mascots.js`, `mascots/*.webp`, `tools/build-mascots.sh`; diseño en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`, plan en `docs/superpowers/plans/2026-12-20-mascotas-que-reaccionan.md`).
+- **Estado:** `hecho` (21 animales de page-mascot (8 al principio, ampliados a todos los animales de la lista del autor) con cara neutra y reacciones, elegibles por perfil desde el inicio de tablas y desde el menú clásico, y tocables; `settings.mascot`, `mascots.js`, `mascots/*.webp`, `tools/build-mascots.sh`; diseño en `docs/superpowers/specs/2026-12-20-mascotas-que-reaccionan-design.md`, plan en `docs/superpowers/plans/2026-12-20-mascotas-que-reaccionan.md`).
 - **Dónde:** `mascotSay`, `showReaction`, `applyMascot`, `pokeMascot` y `renderMascotPicker` en `app.js`; `#mascot` y `#home-mascot` en `index.html`; `mascots.js`
 - **Qué pasaba:** la única mascota que hablaba era el loro 🦜 (emoji) y no cambiaba de cara. A Belén y a Simón les gustan los personajes y miran con atención lo que hacen.
 - **Por observar con Belén y Simón** (`docs/OBSERVATION_SHEET.md`): que `sleepy` al agotarse el tiempo no se lea como «te dormiste» y que las caras de fallo (`surprised`, `bashful`) sean suaves; si piden más personajes.

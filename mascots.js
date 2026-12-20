@@ -16,6 +16,19 @@ var MascotKit = (function () {
     { id: "otter", es: "Nutria", en: "Otter" },
     { id: "dino", es: "Dino", en: "Dino" },
     { id: "frog", es: "Rana", en: "Frog" },
+    { id: "bear", es: "Oso", en: "Bear" },
+    { id: "deer", es: "Ciervo", en: "Deer" },
+    { id: "hamster", es: "H\u00e1mster", en: "Hamster" },
+    { id: "hedgehog", es: "Erizo", en: "Hedgehog" },
+    { id: "koala", es: "Koala", en: "Koala" },
+    { id: "mouse", es: "Rat\u00f3n", en: "Mouse" },
+    { id: "owl", es: "B\u00faho", en: "Owl" },
+    { id: "pug", es: "Pug", en: "Pug" },
+    { id: "raccoon", es: "Mapache", en: "Raccoon" },
+    { id: "redpanda", es: "Panda rojo", en: "Red panda" },
+    { id: "sheep", es: "Oveja", en: "Sheep" },
+    { id: "sloth", es: "Perezoso", en: "Sloth" },
+    { id: "tiger", es: "Tigre", en: "Tiger" },
   ];
   var DEFAULT_MASCOT = "fox";
 
