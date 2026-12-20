@@ -122,7 +122,7 @@ var I18N = {
     timeout_msg: "Time's up! You'll get the next one.",
     tap_chest: "Tap the chest!",
     daily_treasure: "Treasure of the day!",
-    treasure_count: "{n} of 50 treasures",
+    treasure_count: "{n} of {total} treasures",
     new_treasure: "New treasure! +{n} coins",
     coin_treasure: "Coins in the treasure! +{n} \uD83E\uDE99",
     next_task: "Next ➜",
@@ -276,7 +276,7 @@ var I18N = {
     timeout_msg: "\u00a1Se acab\u00f3 el tiempo! Ya viene la siguiente.",
     tap_chest: "\u00a1Toca el cofre!",
     daily_treasure: "\u00a1Tesoro del d\u00eda!",
-    treasure_count: "{n} de 50 tesoros",
+    treasure_count: "{n} de {total} tesoros",
     new_treasure: "\u00a1Nuevo tesoro! +{n} monedas",
     coin_treasure: "\u00a1Monedas en el tesoro! +{n} \ud83e\ude99",
     next_task: "Siguiente \u279c",
@@ -1452,6 +1452,25 @@ function dailyTreasureIndex(date) {
   var dayKey = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
   var n = TREASURES.length || 1;
   return ((dayKey % n) + n) % n;
+}
+
+// How many of the collection's ids are real treasures (orphan ids from older
+// versions or damaged data are ignored, duplicates count once).
+function countTreasures(collection) {
+  if (!Array.isArray(collection)) return 0;
+  var seen = {};
+  var n = 0;
+  collection.forEach(function (id) {
+    if (seen[id]) return;
+    seen[id] = true;
+    if (
+      TREASURES.some(function (tr) {
+        return tr.id === id;
+      })
+    )
+      n++;
+  });
+  return n;
 }
 
 // Rough difficulty score (1..14): the harder the task, the longer the buzz.
@@ -3121,7 +3140,10 @@ function startApp() {
         treasureName(tr);
       els.treasureReveal.querySelector(".treasure-count").textContent = t(
         "treasure_count",
-        { n: state.progress.collection.length },
+        {
+          n: countTreasures(state.progress.collection),
+          total: TREASURES.length,
+        },
       );
       els.treasureReveal.classList.remove("is-pop");
       void els.treasureReveal.offsetWidth;
@@ -3450,6 +3472,10 @@ function startApp() {
     var noPowerups = state.settings.mainMode === "tables";
     ov.querySelector(".shop-h-pu").hidden = noPowerups;
     els.shopPowerups.hidden = noPowerups;
+    // Nor companions: the parrot and the table characters already accompany
+    // her, and the coins go to cosmetics. An owned buddy stays equipped.
+    ov.querySelector(".shop-h-buddy").hidden = noPowerups;
+    els.shopBuddies.hidden = noPowerups;
     renderCosmetics();
     els.shopPowerups.innerHTML = "";
     SHOP_POWERUPS.forEach(function (pu) {
@@ -3662,7 +3688,10 @@ function startApp() {
       }
       els.treasureGrid.appendChild(tile);
     });
-    els.treasureTotal.textContent = t("treasure_count", { n: count });
+    els.treasureTotal.textContent = t("treasure_count", {
+      n: count,
+      total: TREASURES.length,
+    });
     els.treasureTotal.setAttribute("data-count", String(count));
   }
   function openTreasures() {
@@ -4393,6 +4422,7 @@ if (typeof module !== "undefined" && module.exports) {
     generateChoices: generateChoices,
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
+    countTreasures: countTreasures,
     earnedBadges: earnedBadges,
     updateAvgMs: updateAvgMs,
     TREASURES: TREASURES,

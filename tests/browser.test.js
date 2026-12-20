@@ -297,6 +297,14 @@ const server = http.createServer((request, response) => {
       (await saved()).coins < oldCoins && (await saved()).inventory.joker === 3,
       "shop purchase",
     );
+    check(
+      (await page
+        .locator(".buddy-card")
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontFamily)) ===
+        (await page.evaluate(() => getComputedStyle(document.body).fontFamily)),
+      "buddy cards use the app font",
+    );
     await page.locator(".buddy-card").filter({ hasText: "Zorro" }).click();
     check((await saved()).buddy === "fox", "buddy purchase and equip");
     await page.locator('[data-action="close-shop"]').click();
@@ -405,6 +413,12 @@ const server = http.createServer((request, response) => {
       check(
         await page.locator("#treasure-reveal").isVisible(),
         "treasure reveal",
+      );
+      check(
+        /^1 (of|de) 50 /.test(
+          await page.locator("#treasure-reveal .treasure-count").textContent(),
+        ),
+        "treasure count ignores the orphan id",
       );
     }
     check(
@@ -2089,6 +2103,12 @@ const server = http.createServer((request, response) => {
         (await shopPage.locator("#shop-cosmetics .cosmetic-card").count()) ===
           10,
       "tables shop hides power-ups and sells cosmetics",
+    );
+    check(
+      ((await shopPage.locator(".buddy-card").count()) === 0 ||
+        !(await shopPage.locator(".buddy-card").first().isVisible())) &&
+        !(await shopPage.locator(".shop-h-buddy").isVisible()),
+      "tables shop does not sell buddies",
     );
     check(
       (await cosmetic("theme-ocean").getAttribute("data-owned")) === "false" &&

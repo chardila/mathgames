@@ -1845,6 +1845,7 @@ h3 {
   gap: 10px;
 }
 .buddy-card {
+  font: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;

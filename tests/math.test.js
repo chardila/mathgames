@@ -199,6 +199,29 @@ assert(Number.isInteger(moved), "average is an integer");
   );
 }
 
+// ---- treasure count ignores orphan ids (H-17) ----
+{
+  var ids = app.TREASURES.map(function (x) {
+    return x.id;
+  });
+  assert(
+    app.countTreasures([ids[0], ids[0], ids[7], "ghost"]) === 2,
+    "duplicates and unknown ids are not counted",
+  );
+  assert(app.countTreasures(["ghost"]) === 0, "only orphans count as 0");
+  assert(
+    app.countTreasures([]) === 0 &&
+      app.countTreasures(undefined) === 0 &&
+      app.countTreasures(null) === 0 &&
+      app.countTreasures({ length: 3 }) === 0,
+    "no collection counts as 0",
+  );
+  assert(
+    app.countTreasures(ids) === app.TREASURES.length,
+    "the full collection counts every treasure",
+  );
+}
+
 console.log("\n" + (checks - failures) + "/" + checks + " checks passed.");
 if (failures > 0) {
   console.error(failures + " check(s) failed.");
