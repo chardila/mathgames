@@ -436,7 +436,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 #### H-44 · Restos menores de la Fase 1
 
 - **Estado:** `por-analizar`
-- **Qué hay:** `applyTheme()` sin vista previa vuelve a `auto` si salta el evento de `matchMedia` con el editor de padres abierto en un perfil de tema fijo; el camino se redibuja desde cero al girar; la estela usa `index/(total-1)` y el pin la estación redondeada (decidir cuál manda); falta una prueba con una sola estación; faltan pruebas del reinicio del aviso de tiempo por tarea y la del `scaleX` es débil; `.choice:disabled` perdió el atenuado; la punta del primer potenciador (`#powerup-tip`) tapa la parte baja de las respuestas aunque no capta toques; la auditoría de títulos es solo una instantánea.
+- **Qué hay:** `applyTheme()` sin vista previa vuelve a `auto` si salta el evento de `matchMedia` con el editor de padres abierto en un perfil de tema fijo; el camino se redibuja desde cero al girar; la estela usa `index/(total-1)` y el pin la estación redondeada (decidir cuál manda); falta una prueba con una sola estación; faltan pruebas del reinicio del aviso de tiempo por tarea y la del `scaleX` es débil; la punta del primer potenciador (`#powerup-tip`) tapa la parte baja de las respuestas aunque no capta toques; la auditoría de títulos es solo una instantánea.
 
 #### H-45 · Rendimiento: animaciones simultáneas por encima de lo previsto
 

@@ -10,7 +10,7 @@ Fork de AllesSuper/math-treasure-quest (MIT), en español e inglés, para que un
 
 ## Mapa del código
 
-`app.js` (unas 2900 líneas) es solo la interfaz; no lo leas entero: busca la función con grep y lee solo ese tramo con `offset`/`limit`. Lo puro vive en archivos aparte, cada uno con una variable global y `module.exports` (sin build), y `app.js` los usa por alias y vuelve a exportarlos para las pruebas:
+`app.js` (unas 3600 líneas) es solo la interfaz; no lo leas entero: busca la función con grep y lee solo ese tramo con `offset`/`limit`. Lo puro vive en archivos aparte, cada uno con una variable global y `module.exports` (sin build), y `app.js` los usa por alias y vuelve a exportarlos para las pruebas:
 
 - `mascots.js` (`MascotKit`): la mascota que reacciona: `MASCOTS` (21 animales), `normalizeMascot`, `reactionFor` (evento → cara), `nextPoke`, `cellPosition`, `sheetUrl`, y para el ratón `directionFor`, `lookPosition`, `lookUrl` (hojas `mascots/<id>-look.webp`, solo con puntero fino y fuera del precaché). Las hojas están en `mascots/<id>.webp` (se regeneran con `tools/build-mascots.sh`); la elección vive en `settings.mascot`.
 - `i18n.js` (`TextCatalog`): `LANGUAGES`, `I18N` (`en`, `es`), `LEARNING_TEXT`, `BADGE_LABELS`.
