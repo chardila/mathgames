@@ -5984,6 +5984,16 @@ const server = http.createServer((request, response) => {
         await pickProfile("Ana", sp);
         check(
           await sp.evaluate(() => {
+            const scene = document.querySelector(".bg-scene");
+            return (
+              !!scene.querySelector("svg") &&
+              scene.getAnimations({ subtree: true }).length === 0
+            );
+          }),
+          label + "the background is a still drawing",
+        );
+        check(
+          await sp.evaluate(() => {
             const probe = document.createElement("div");
             probe.style.background = "var(--surface)";
             document.body.appendChild(probe);

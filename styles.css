@@ -71,90 +71,71 @@ h3 {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background: var(--sea);
 }
-
-.bg-sun {
+/* Islands and waves hang from the corners, so every screen shape shows them. */
+.bg-isle,
+.bg-wave {
   position: absolute;
-  top: 6%;
-  right: 10%;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: var(--coin);
-  box-shadow: 0 0 80px 30px var(--glow);
 }
-
-.bg-cloud {
-  position: absolute;
-  width: 160px;
-  height: 50px;
-  background: var(--surface-2);
-  border-radius: 50px;
-  animation: drift 40s linear infinite;
+.bg-isle {
+  width: clamp(130px, 26vmin, 260px);
+  aspect-ratio: 200 / 130;
 }
-.bg-cloud::before,
-.bg-cloud::after {
-  content: "";
-  position: absolute;
-  background: inherit;
-  border-radius: 50%;
+.bg-isle--1 {
+  top: 3%;
+  left: -1%;
 }
-.bg-cloud::before {
-  width: 70px;
-  height: 70px;
-  top: -30px;
-  left: 24px;
-}
-.bg-cloud::after {
-  width: 90px;
-  height: 90px;
-  top: -42px;
-  right: 22px;
-}
-.bg-cloud--1 {
-  top: 14%;
-  left: -180px;
-  animation-duration: 55s;
-}
-.bg-cloud--2 {
-  top: 30%;
-  left: -220px;
-  transform: scale(0.7);
-  animation-duration: 70s;
-  animation-delay: -20s;
-}
-.bg-cloud--3 {
+.bg-isle--2 {
   top: 8%;
-  left: -260px;
-  transform: scale(1.2);
-  animation-duration: 90s;
-  animation-delay: -45s;
+  right: 1%;
 }
-
-.bg-hill {
-  position: absolute;
-  left: -5%;
-  width: 110%;
-  border-radius: 50% 50% 0 0;
+.bg-isle--3 {
+  bottom: 5%;
+  left: 2%;
 }
-.bg-hill--back {
-  bottom: 0;
-  height: 26vh;
-  background: var(--island-grass);
+.bg-isle--4 {
+  bottom: 2%;
+  right: -2%;
 }
-.bg-hill--front {
-  bottom: 0;
-  height: 16vh;
-  background: var(--island-tree);
+.bg-wave {
+  width: 90px;
+  height: 30px;
 }
-
-@keyframes drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(120vw);
-  }
+.bg-wave--1 {
+  top: 6%;
+  left: 30%;
+}
+.bg-wave--2 {
+  top: 3%;
+  left: 66%;
+}
+.bg-wave--3 {
+  top: 46%;
+  left: 3%;
+}
+.bg-wave--4 {
+  top: 58%;
+  right: 3%;
+}
+.bg-wave--5 {
+  bottom: 3%;
+  left: 44%;
+}
+.bg-land {
+  fill: var(--land);
+}
+.bg-grass {
+  fill: var(--island-grass);
+}
+.bg-tree {
+  fill: var(--island-tree);
+}
+.bg-wave path {
+  fill: none;
+  stroke: var(--wave);
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 
 /* ------------------------------------------------------------------ */

@@ -32,14 +32,51 @@
     <link rel="stylesheet" href="game.css" />
   </head>
   <body>
-    <!-- Decorative animated background, purely CSS/SVG, hidden from a11y tree -->
+    <!-- Still sea and islands behind the menus, coloured by the theme -->
     <div class="bg-scene" aria-hidden="true">
-      <div class="bg-sun"></div>
-      <div class="bg-cloud bg-cloud--1"></div>
-      <div class="bg-cloud bg-cloud--2"></div>
-      <div class="bg-cloud bg-cloud--3"></div>
-      <div class="bg-hill bg-hill--back"></div>
-      <div class="bg-hill bg-hill--front"></div>
+      <svg width="0" height="0">
+        <defs>
+          <g id="bg-island">
+            <path
+              class="bg-land"
+              d="M-90 10C-80-45-20-60 30-48S105-20 92 18 20 58-35 50-96 38-90 10Z"
+            />
+            <path
+              class="bg-grass"
+              d="M-52 0C-44-28-8-34 18-26S60-6 48 14 0 30-24 24-56 18-52 0Z"
+            />
+            <circle class="bg-tree" cx="-14" cy="-10" r="13" />
+            <circle class="bg-tree" cx="14" cy="-2" r="10" />
+          </g>
+        </defs>
+      </svg>
+      <svg class="bg-isle bg-isle--1" viewBox="-100 -60 200 130">
+        <use href="#bg-island" />
+      </svg>
+      <svg class="bg-isle bg-isle--2" viewBox="-100 -60 200 130">
+        <use href="#bg-island" />
+      </svg>
+      <svg class="bg-isle bg-isle--3" viewBox="-100 -60 200 130">
+        <use href="#bg-island" />
+      </svg>
+      <svg class="bg-isle bg-isle--4" viewBox="-100 -60 200 130">
+        <use href="#bg-island" />
+      </svg>
+      <svg class="bg-wave bg-wave--1" viewBox="0 0 90 30">
+        <path d="M3 15q14-12 28 0t28 0 28 0" />
+      </svg>
+      <svg class="bg-wave bg-wave--2" viewBox="0 0 90 30">
+        <path d="M3 15q14-12 28 0t28 0 28 0" />
+      </svg>
+      <svg class="bg-wave bg-wave--3" viewBox="0 0 90 30">
+        <path d="M3 15q14-12 28 0t28 0 28 0" />
+      </svg>
+      <svg class="bg-wave bg-wave--4" viewBox="0 0 90 30">
+        <path d="M3 15q14-12 28 0t28 0 28 0" />
+      </svg>
+      <svg class="bg-wave bg-wave--5" viewBox="0 0 90 30">
+        <path d="M3 15q14-12 28 0t28 0 28 0" />
+      </svg>
     </div>
 
     <svg
