@@ -287,11 +287,34 @@ check(
   "profile has tables",
 );
 // parentChallenge
-for (let i = 0; i < 1000; i++) {
+for (let i = 0; i < 500; i++) {
   const c = app.parentChallenge();
+  const m = /^\((\d+) − (\d+)\) × (\d+) \+ (\d+) = \?$/.exec(c.text);
+  check(m !== null, "parent challenge text shape");
+  const [A, B, C, D] = m.slice(1).map(Number);
   check(
-    c.a >= 12 && c.a <= 19 && c.b >= 12 && c.b <= 19 && c.answer === c.a * c.b,
-    "parent challenge range",
+    A >= 11 &&
+      A <= 19 &&
+      B >= 3 &&
+      B <= 9 &&
+      C >= 3 &&
+      C <= 6 &&
+      D >= 2 &&
+      D <= 9,
+    "parent challenge operand ranges",
+  );
+  check(
+    c.answer === (A - B) * C + D &&
+      Number.isInteger(c.answer) &&
+      c.answer >= 8 &&
+      c.answer <= 105,
+    "parent challenge answer",
+  );
+  check(
+    c.text.startsWith("(") &&
+      c.text.endsWith(" = ?") &&
+      !/^\d+ × \d+ = \?$/.test(c.text),
+    "parent challenge is not a plain product",
   );
 }
 // cosmetics

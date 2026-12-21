@@ -93,12 +93,15 @@ const server = http.createServer((request, response) => {
       await p.reload();
       await pickProfile(name, p);
     };
-    // Answer the open parent gate with the product it asks for.
-    const passGate = async (p = page) => {
-      const [a, b] = (await p.locator("#gate-question").textContent())
+    // Answer the open parent gate: "(A − B) × C + D = ?".
+    const gateAnswer = async (p = page) => {
+      const [a, b, c, d] = (await p.locator("#gate-question").textContent())
         .match(/\d+/g)
         .map(Number);
-      await p.locator("#gate-input").fill(String(a * b));
+      return (a - b) * c + d;
+    };
+    const passGate = async (p = page) => {
+      await p.locator("#gate-input").fill(String(await gateAnswer(p)));
       await p.locator('[data-action="gate-ok"]').click();
     };
     const openParents = async (p = page) => {
@@ -209,8 +212,18 @@ const server = http.createServer((request, response) => {
     await page.locator('#screen-menu [data-action="switch-player"]').click();
     // gate: wrong answer keeps it closed
     await page.locator('[data-action="open-parents"]').click();
+    const gateBefore = await page.locator("#gate-question").textContent();
+    check(
+      /^\(\d+ − \d+\) × \d+ \+ \d+ = \?$/.test(gateBefore),
+      "gate asks a multi-step question",
+    );
     await page.locator("#gate-input").fill("1");
     await page.locator('[data-action="gate-ok"]').click();
+    check(
+      (await page.locator("#gate-feedback").isVisible()) &&
+        (await page.locator("#gate-question").textContent()) !== gateBefore,
+      "wrong gate answer shows feedback and a new question",
+    );
     check(
       (await page.locator("#parent-gate").isVisible()) &&
         (await page.locator("#gate-input").inputValue()) === "" &&

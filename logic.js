@@ -725,11 +725,17 @@ var GameLogic = (function () {
     return { damaged: true, useLegacy: false };
   }
 
-  // Simple 12-19 multiplication to keep young children out of parent settings.
+  // Multi-step "(A − B) × C + D" to keep young children out of parent
+  // settings: a times-table fact alone is something they might know.
   function parentChallenge() {
-    var a = randInt(12, 19);
-    var b = randInt(12, 19);
-    return { a: a, b: b, answer: a * b };
+    var a = randInt(11, 19);
+    var b = randInt(3, 9);
+    var c = randInt(3, 6);
+    var d = randInt(2, 9);
+    return {
+      text: "(" + a + " − " + b + ") × " + c + " + " + d + " = ?",
+      answer: (a - b) * c + d,
+    };
   }
 
   // Four independent successes raise the rating by just one eighth of a level.

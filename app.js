@@ -2496,7 +2496,7 @@ function startApp() {
   function openGate() {
     state.gateOpener = document.activeElement;
     state.gate = parentChallenge();
-    els.gateQuestion.textContent = state.gate.a + " × " + state.gate.b + " = ?";
+    els.gateQuestion.textContent = state.gate.text;
     els.gateInput.value = "";
     els.gateFeedback.hidden = true;
     els.parentGate.hidden = false;
@@ -2516,8 +2516,11 @@ function startApp() {
       goToParents();
       return;
     }
-    state.gate = parentChallenge();
-    els.gateQuestion.textContent = state.gate.a + " × " + state.gate.b + " = ?";
+    var previous = state.gate.text;
+    do {
+      state.gate = parentChallenge();
+    } while (state.gate.text === previous);
+    els.gateQuestion.textContent = state.gate.text;
     els.gateFeedback.hidden = false;
     els.gateInput.value = "";
     els.gateInput.focus();
