@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 100-cell fact album in the parents area, showing the state and speed of every fact.
 - Cosmetic shop for tables mode (map themes, accessories and victory melodies) and a "My treasures" screen.
 
+### Removed
+
+- Shop buddies (the emoji companions that walked the map) are gone: the new map only carries a position marker. Saved data is kept untouched, so old backups still load; coins already spent on buddies are not refunded.
+
 ### Changed (interface, phase 1)
 
 - The game screen is now the map: a full-screen sea with flat islands, a dotted path of at most 10 stops ending in a chest, and a pin that marks where you are. The answer panel, a single mascot, the top bar and the power-ups sit on top of it in landscape and portrait.

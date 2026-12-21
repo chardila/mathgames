@@ -1295,16 +1295,6 @@ var GameLogic = (function () {
     },
   ];
 
-  var SHOP_BUDDIES = [
-    { id: "kid", price: 0, emoji: "🧒", es: "Ni\u00f1o", en: "Kid" },
-    { id: "fox", price: 80, emoji: "🦊", es: "Zorro", en: "Fox" },
-    { id: "cat", price: 110, emoji: "🐱", es: "Gato", en: "Cat" },
-    { id: "monkey", price: 140, emoji: "🐵", es: "Mono", en: "Monkey" },
-    { id: "robot", price: 180, emoji: "🤖", es: "Robot", en: "Robot" },
-    { id: "unicorn", price: 240, emoji: "🦄", es: "Unicornio", en: "Unicorn" },
-    { id: "dragon", price: 320, emoji: "🐲", es: "Drag\u00f3n", en: "Dragon" },
-  ];
-
   // Cosmetics for the characters and the map (about 20 coins per 15-station
   // round). Bought once; one of each kind can be equipped at a time.
   var SHOP_COSMETICS = [
@@ -1531,7 +1521,6 @@ var GameLogic = (function () {
     vibrationForTask: vibrationForTask,
     extraTimeForTask: extraTimeForTask,
     SHOP_POWERUPS: SHOP_POWERUPS,
-    SHOP_BUDDIES: SHOP_BUDDIES,
     SHOP_COSMETICS: SHOP_COSMETICS,
     ACCESSORY_SLOTS: ACCESSORY_SLOTS,
     AVATAR_FIT: AVATAR_FIT,

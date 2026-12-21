@@ -81,7 +81,6 @@ var countTreasures = Logic.countTreasures;
 var taskDifficultyScore = Logic.taskDifficultyScore;
 var vibrationForTask = Logic.vibrationForTask;
 var SHOP_POWERUPS = Logic.SHOP_POWERUPS;
-var SHOP_BUDDIES = Logic.SHOP_BUDDIES;
 var SHOP_COSMETICS = Logic.SHOP_COSMETICS;
 var avatarAccessory = Logic.avatarAccessory;
 var VICTORY_MELODIES = Logic.VICTORY_MELODIES;
@@ -2378,15 +2377,12 @@ function startApp() {
       '<p class="shop-coins"></p>' +
       '<h3 class="shop-section-label shop-h-pu"></h3>' +
       '<div class="shop-list" id="shop-powerups"></div>' +
-      '<h3 class="shop-section-label shop-h-buddy"></h3>' +
-      '<div class="shop-grid" id="shop-buddies"></div>' +
       '<h3 class="shop-section-label shop-h-cosm"></h3>' +
       '<div class="shop-grid" id="shop-cosmetics"></div>' +
       "</div>";
     document.body.appendChild(ov);
     els.shopOverlay = ov;
     els.shopPowerups = ov.querySelector("#shop-powerups");
-    els.shopBuddies = ov.querySelector("#shop-buddies");
     els.shopCosmetics = ov.querySelector("#shop-cosmetics");
     ov.addEventListener("click", function (event) {
       if (event.target === ov) closeShop();
@@ -2405,16 +2401,11 @@ function startApp() {
     ov.querySelector(".shop-title").textContent = t("shop_title");
     ov.querySelector(".shop-coins").textContent = "🪙 " + state.progress.coins;
     ov.querySelector(".shop-h-pu").textContent = t("shop_powerups");
-    ov.querySelector(".shop-h-buddy").textContent = t("shop_buddies");
     ov.querySelector(".shop-h-cosm").textContent = t("shop_cosmetics");
     // Tables mode has no power-ups, so the shop does not sell them.
     var noPowerups = state.settings.mainMode === "tables";
     ov.querySelector(".shop-h-pu").hidden = noPowerups;
     els.shopPowerups.hidden = noPowerups;
-    // Nor companions: the mascot and the table characters already accompany
-    // her, and the coins go to cosmetics. An owned buddy stays equipped.
-    ov.querySelector(".shop-h-buddy").hidden = noPowerups;
-    els.shopBuddies.hidden = noPowerups;
     renderCosmetics();
     els.shopPowerups.innerHTML = "";
     SHOP_POWERUPS.forEach(function (pu) {
@@ -2439,34 +2430,6 @@ function startApp() {
       });
       els.shopPowerups.appendChild(row);
     });
-    els.shopBuddies.innerHTML = "";
-    SHOP_BUDDIES.forEach(function (b) {
-      var owned =
-        b.price === 0 || (state.progress.buddies || []).indexOf(b.id) !== -1;
-      var equipped = state.progress.buddy === b.id;
-      var card = document.createElement("button");
-      card.type = "button";
-      card.className = "buddy-card" + (equipped ? " is-equipped" : "");
-      card.setAttribute("data-buddy", b.id);
-      if (!owned && state.progress.coins < b.price) {
-        card.classList.add("is-locked");
-      }
-      card.innerHTML =
-        '<span class="buddy-emoji" aria-hidden="true">' +
-        b.emoji +
-        '</span><span class="buddy-name"></span><span class="buddy-action"></span>';
-      card.querySelector(".buddy-name").textContent = shopLabel(b);
-      var action = equipped
-        ? t("shop_equipped")
-        : owned
-          ? t("shop_equip")
-          : b.price + " 🪙";
-      card.querySelector(".buddy-action").textContent = action;
-      card.addEventListener("click", function () {
-        buyOrEquipBuddy(b);
-      });
-      els.shopBuddies.appendChild(card);
-    });
   }
   function buyPowerup(pu) {
     if (state.progress.coins < pu.price) {
@@ -2481,24 +2444,6 @@ function startApp() {
     refreshMenuStats();
     renderShop();
     renderPowerups();
-  }
-  function buyOrEquipBuddy(b) {
-    var owned =
-      b.price === 0 || (state.progress.buddies || []).indexOf(b.id) !== -1;
-    if (!owned) {
-      if (state.progress.coins < b.price) {
-        showToast(t("not_enough_coins"), "🪙");
-        return;
-      }
-      state.progress.coins -= b.price;
-      if (!state.progress.buddies) state.progress.buddies = ["kid"];
-      state.progress.buddies.push(b.id);
-      beep(720, 120, "triangle");
-    }
-    state.progress.buddy = b.id;
-    saveProfiles();
-    refreshMenuStats();
-    renderShop();
   }
   // The equipped cosmetics of the active player (defaults if none).
   // Fill a .profile-avatar with the emoji and the profile's own accessory.

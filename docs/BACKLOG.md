@@ -355,12 +355,12 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 ### Salidos de la Tarea 5 (mapa a pantalla completa, 2026-12-20)
 
-#### H-33 · Los compañeros de la tienda y los temas del mapa ya no se ven como antes
+#### H-33 · Los temas del mapa de la tienda ya no encajan con el mapa nuevo
 
-- **Estado:** `por-analizar` (anotado al rehacer el mapa; no es trabajo aprobado).
-- **Dónde:** `SHOP_BUDDIES` en `logic.js`, `buyOrEquipBuddy` y `applyMapTheme` en `app.js`, `.map--ocean`/`--forest`/`--sunset`/`--galaxy` en `styles.css`
-- **Qué pasa:** el mapa nuevo solo lleva una chincheta (decisión del diseño de la Fase 1), así que el compañero comprado (🦊, 🐲…) ya no aparece en ningún sitio: se sigue vendiendo y guardando en `progress.buddy`, pero no se ve. Los temas del mapa comprados solo cambian el color del mar detrás del mapa nuevo y pueden chocar con las islas del tema día o noche (por ejemplo, galaxia de día).
-- **A analizar:** retirar los compañeros de la tienda (y devolver o convertir las monedas) o mostrarlos en otro lugar; rehacer los temas del mapa como variantes de los tokens (`--sea`, `--land`…) de cada tema.
+- **Estado:** `por-analizar` (anotado al rehacer el mapa; no es trabajo aprobado). La parte de los compañeros **se resolvió el 2026-12-21**: el usuario decidió quitarlos de la tienda (sección, tarjetas, `SHOP_BUDDIES` y su CSS). `progress.buddies` y `progress.buddy` se siguen guardando sin usarse, para que las copias de seguridad antiguas carguen igual. Las monedas ya gastadas en compañeros no se devuelven.
+- **Dónde:** `applyMapTheme` en `app.js`, `.map--ocean`/`--forest`/`--sunset`/`--galaxy` en `styles.css`
+- **Qué pasa:** los temas del mapa comprados solo cambian el color del mar detrás del mapa nuevo y pueden chocar con las islas del tema día o noche (por ejemplo, galaxia de día).
+- **A analizar:** rehacer los temas del mapa como variantes de los tokens (`--sea`, `--land`…) de cada tema.
 
 ### Salidos de la Tarea 10 (errores concretos, 2026-12-20)
 

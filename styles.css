@@ -1312,37 +1312,6 @@ h3 {
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 10px;
 }
-.buddy-card {
-  font: inherit;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 6px;
-  border-radius: 16px;
-  background: var(--card, #fff);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
-  border: 3px solid transparent;
-  cursor: pointer;
-}
-.buddy-emoji {
-  font-size: 2rem;
-  line-height: 1;
-}
-.buddy-name {
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-.buddy-action {
-  font-size: 0.75rem;
-  color: var(--ink-muted);
-}
-.buddy-card.is-equipped {
-  border-color: #18b56a;
-}
-.buddy-card.is-locked {
-  opacity: 0.85;
-}
 
 /* ============================================================
    v1.2.0 — small-screen comfort (the game screen: game.css)

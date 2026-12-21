@@ -337,14 +337,10 @@ const server = http.createServer((request, response) => {
     );
     check(
       (await page
-        .locator(".buddy-card")
-        .first()
-        .evaluate((el) => getComputedStyle(el).fontFamily)) ===
-        (await page.evaluate(() => getComputedStyle(document.body).fontFamily)),
-      "buddy cards use the app font",
+        .locator(".buddy-card, .shop-h-buddy, #shop-buddies")
+        .count()) === 0,
+      "the shop no longer sells buddies",
     );
-    await page.locator('.buddy-card[data-buddy="fox"]').click();
-    check((await saved()).buddy === "fox", "buddy purchase and equip");
     await page.locator('[data-action="close-shop"]').click();
 
     async function start(mode, quick, diff = "adaptive", timer = false) {
@@ -3177,12 +3173,6 @@ const server = http.createServer((request, response) => {
         (await shopPage.locator("#shop-cosmetics .cosmetic-card").count()) ===
           10,
       "tables shop hides power-ups and sells cosmetics",
-    );
-    check(
-      ((await shopPage.locator(".buddy-card").count()) === 0 ||
-        !(await shopPage.locator(".buddy-card").first().isVisible())) &&
-        !(await shopPage.locator(".shop-h-buddy").isVisible()),
-      "tables shop does not sell buddies",
     );
     check(
       (await cosmetic("theme-ocean").getAttribute("data-owned")) === "false" &&
