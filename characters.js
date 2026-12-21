@@ -268,6 +268,34 @@ function accessorySvg(id, face) {
   return '<g class="acc acc-' + id + '">' + inner + "</g>";
 }
 
+// One accessory on its own, for the shop: the same drawing on a fixed face,
+// with the view box around the piece.
+var PREVIEW_FACE = {
+  cx: 20,
+  top: 20,
+  left: 12,
+  width: 16,
+  eyeL: 17,
+  eyeR: 23,
+  eyeY: 26,
+};
+var PREVIEW_BOXES = {
+  hat: "10 6 20 16",
+  glasses: "12 19 16 14",
+  scarf: "9 28 22 18",
+  crown: "10 5 20 16",
+};
+function accessoryPreviewSvg(id) {
+  if (!Object.prototype.hasOwnProperty.call(PREVIEW_BOXES, id)) return "";
+  return (
+    '<svg class="acc-preview" viewBox="' +
+    PREVIEW_BOXES[id] +
+    '" aria-hidden="true" focusable="false">' +
+    accessorySvg(id, PREVIEW_FACE) +
+    "</svg>"
+  );
+}
+
 // SVG for the character of `table` with `fill` of its 10 facts mastered.
 // `fit` crops the view box to the character's real height (plus room for a
 // hat or crown), so short characters are not tiny in the introduction.
@@ -385,6 +413,7 @@ var TableCharacters = {
   ACCESSORIES: ACCESSORIES,
   characterFor: characterFor,
   characterSvg: characterSvg,
+  accessoryPreviewSvg: accessoryPreviewSvg,
   introSequence: introSequence,
 };
 

@@ -37,4 +37,10 @@ const texts = JSON.stringify(require("../i18n.js"), (key, value) =>
 const inTexts = texts.match(new RegExp(emoji.source, "gu"));
 check(!inTexts, "no emoji in the texts: " + JSON.stringify(inTexts));
 
+const app = read("app.js").replace(/\\u([0-9a-fA-F]{4})/g, (m, code) =>
+  String.fromCharCode(parseInt(code, 16)),
+);
+const inApp = app.match(new RegExp(emoji.source, "gu"));
+check(!inApp, "no emoji in app.js: " + JSON.stringify(inApp));
+
 console.log(checks + " skin checks passed.");

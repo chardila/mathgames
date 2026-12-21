@@ -1451,8 +1451,28 @@ h3 {
   cursor: pointer;
 }
 .cosmetic-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 44px;
   font-size: 2rem;
   line-height: 1;
+}
+/* A light plate: the hat and the glasses are almost black. */
+.acc-preview {
+  width: 56px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--bubble);
+}
+.theme-swatch {
+  width: 56px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--line);
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 70%, var(--land) 98%, transparent),
+    var(--sea);
 }
 .cosmetic-name {
   font-size: 0.85rem;

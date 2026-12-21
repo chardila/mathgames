@@ -2572,7 +2572,9 @@ function startApp() {
     ov.hidden = true;
     ov.innerHTML =
       '<div class="card shop-card">' +
-      '<button class="btn btn--ghost shop-close" type="button" data-action="close-shop">✕</button>' +
+      '<button class="btn btn--ghost shop-close" type="button" data-action="close-shop">' +
+      iconSvg("i-close") +
+      "</button>" +
       '<h2 class="shop-title"></h2>' +
       '<p class="shop-coins"></p>' +
       '<h3 class="shop-section-label shop-h-pu"></h3>' +
@@ -2601,7 +2603,11 @@ function startApp() {
   function renderShop() {
     var ov = els.shopOverlay;
     ov.querySelector(".shop-title").textContent = t("shop_title");
-    ov.querySelector(".shop-coins").textContent = "🪙 " + state.progress.coins;
+    ov.querySelector(".shop-close").setAttribute("aria-label", t("btn_close"));
+    var coins = ov.querySelector(".shop-coins");
+    coins.innerHTML = iconSvg("i-coin") + '<span class="sr-only"></span> ';
+    coins.querySelector(".sr-only").textContent = t("stat_coins");
+    coins.appendChild(document.createTextNode(state.progress.coins));
     ov.querySelector(".shop-h-pu").textContent = t("shop_powerups");
     ov.querySelector(".shop-h-cosm").textContent = t("shop_cosmetics");
     // Tables mode has no power-ups, so the shop does not sell them.
@@ -2618,14 +2624,23 @@ function startApp() {
       row.setAttribute("data-powerup", pu.id);
       row.innerHTML =
         '<span class="shop-item-icon" aria-hidden="true">' +
-        pu.icon +
+        iconSvg(POWERUP_ICONS[pu.id]) +
         '</span><span class="shop-item-text"><span class="shop-item-name"></span><span class="shop-item-desc"></span></span>' +
         '<button class="btn btn--primary shop-buy" type="button"></button>';
       row.querySelector(".shop-item-name").textContent =
         shopLabel(pu) + " (" + inventoryCount(pu.id) + ")";
       row.querySelector(".shop-item-desc").textContent = shopDesc(pu);
       var buy = row.querySelector(".shop-buy");
-      buy.textContent = t("shop_buy") + " · " + pu.price + " 🪙";
+      buy.textContent = t("shop_buy") + " · " + pu.price + " ";
+      buy.insertAdjacentHTML("beforeend", iconSvg("i-coin"));
+      buy.setAttribute(
+        "aria-label",
+        t("shop_buy") +
+          " " +
+          shopLabel(pu) +
+          ", " +
+          t("shop_price", { n: pu.price }),
+      );
       buy.disabled = state.progress.coins < pu.price;
       buy.addEventListener("click", function () {
         buyPowerup(pu);
@@ -2668,6 +2683,15 @@ function startApp() {
   function ownsCosmetic(c) {
     return (state.progress.cosmetics || []).indexOf(c.id) !== -1;
   }
+  // What the article looks like: the accessory itself, a note for a tune, or
+  // the sea and land of a map theme.
+  function cosmeticArt(c) {
+    if (c.kind === "accessory") {
+      return Characters.accessoryPreviewSvg(c.value);
+    }
+    if (c.kind === "melody") return iconSvg("i-note");
+    return '<span class="theme-swatch map--' + c.value + '"></span>';
+  }
   function renderCosmetics() {
     els.shopCosmetics.innerHTML = "";
     SHOP_COSMETICS.forEach(function (c) {
@@ -2686,15 +2710,19 @@ function startApp() {
       card.setAttribute("aria-pressed", isOn ? "true" : "false");
       card.innerHTML =
         '<span class="cosmetic-icon" aria-hidden="true">' +
-        c.icon +
+        cosmeticArt(c) +
         '</span><span class="cosmetic-name"></span><span class="cosmetic-action"></span>';
       card.querySelector(".cosmetic-name").textContent = shopLabel(c);
       var action = isOn
         ? t("shop_unequip")
         : owned
           ? t("shop_equip")
-          : c.price + " 🪙";
-      card.querySelector(".cosmetic-action").textContent = action;
+          : c.price + " ";
+      var actionNode = card.querySelector(".cosmetic-action");
+      actionNode.textContent = action;
+      if (!isOn && !owned) {
+        actionNode.insertAdjacentHTML("beforeend", iconSvg("i-coin"));
+      }
       card.setAttribute(
         "aria-label",
         shopLabel(c) +

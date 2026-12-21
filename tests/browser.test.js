@@ -6036,6 +6036,37 @@ const server = http.createServer((request, response) => {
         await action("go-shop");
         await low("the shop", "#shop-overlay");
         check(await noOverflow(sp), label + "the shop fits");
+        const shop = await sp.evaluate(() => {
+          const emoji = /\p{Extended_Pictographic}/u;
+          return {
+            drawn: [
+              ...document.querySelectorAll(
+                "#shop-overlay .shop-item, #shop-overlay .cosmetic-card",
+              ),
+            ].map(
+              (item) =>
+                !!item.querySelector("svg, .theme-swatch") &&
+                !emoji.test(item.textContent),
+            ),
+            close: document
+              .querySelector(".shop-close")
+              .getAttribute("aria-label"),
+            coins: document.querySelector(".shop-coins .sr-only").textContent,
+            price: document
+              .querySelector('[data-cosmetic-id="acc-hat"]')
+              .getAttribute("aria-label"),
+          };
+        });
+        check(
+          shop.drawn.length >= 10 && shop.drawn.every(Boolean),
+          label + "every shop article is drawn: " + shop.drawn.join(),
+        );
+        check(
+          shop.close === "Cerrar" &&
+            shop.coins === "Monedas" &&
+            shop.price.includes("40 monedas"),
+          label + "shop names: " + JSON.stringify(shop),
+        );
         await sp.locator('[data-action="close-shop"]').click();
         await action("go-treasures");
         await low("the treasures", "#screen-treasures");
@@ -6123,6 +6154,17 @@ const server = http.createServer((request, response) => {
         await action("switch-player");
         await pickProfile("Leo", sp);
         await iconed("the menu in English", "#screen-menu");
+        await sp.locator('#screen-menu [data-action="go-shop"]').click();
+        const buy = await sp
+          .locator('.shop-item[data-powerup="joker"] .shop-buy')
+          .getAttribute("aria-label");
+        check(buy === "Buy Joker, 10 coins", label + "buy name: " + buy);
+        check(
+          (await sp.locator(".shop-close").getAttribute("aria-label")) ===
+            "Close",
+          label + "close is named in English",
+        );
+        await sp.locator('[data-action="close-shop"]').click();
         await action("switch-player");
         await sp.locator('[data-action="open-parents"]').click();
         await passGate(sp);
