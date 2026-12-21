@@ -50,6 +50,15 @@
   --wave: rgba(255, 255, 255, 0.33);
   --station: #ffffff;
   --station-ink: #4b5e68;
+  --pill: #fbf3e0;
+  --answer: #ffffff;
+  --answer-ink: #1b2b34;
+  --answer-line: #0b6e78;
+  --badge: #0b6e78;
+  --badge-ink: #ffffff;
+  --help-ink: #0b6e78;
+  --time-fill: #0b6e78;
+  --flame: #d9480f;
 }
 
 :root[data-theme="night"] {
@@ -80,6 +89,15 @@
   --wave: rgba(255, 255, 255, 0.13);
   --station: #3a35b0;
   --station-ink: #f4f1ff;
+  --pill: #2b2784;
+  --answer: #3a35b0;
+  --answer-ink: #ffffff;
+  --answer-line: #0b0a28;
+  --badge: #15123f;
+  --badge-ink: #ffd24a;
+  --help-ink: #ffd24a;
+  --time-fill: #ffd24a;
+  --flame: #ff9f43;
 }
 
 :root {
@@ -99,6 +117,12 @@
   --chest-lid: #d9822b;
   --chest-band: #8c4512;
   --chest-lock: #ffc53d;
+  /* Shared by both themes: the coin, power-up edges and the speech bubble. */
+  --coin: #ffc53d;
+  --coin-edge: #b8860b;
+  --accent-line: #b8860b;
+  --bubble: #ffffff;
+  --bubble-ink: #15123f;
 }
 
 html {

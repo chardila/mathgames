@@ -687,7 +687,7 @@ function startApp() {
       item: item,
     };
     currentInput = "";
-    els.question.textContent = activeTask.text;
+    showQuestion(activeTask.text);
     els.feedback.textContent = "";
     els.feedback.className = "feedback";
     els.hint.className = "hint";
@@ -1121,6 +1121,12 @@ function startApp() {
   }
 
   var activeTask = null;
+  // The question, and its length for game.css: a long one gets a smaller
+  // font so it always fits the panel's line.
+  function showQuestion(text) {
+    els.question.textContent = text;
+    els.question.parentNode.style.setProperty("--q-chars", String(text.length));
+  }
   function nextTask() {
     if (!state.run) return;
     if (state.run.index >= state.run.total) {
@@ -1147,7 +1153,7 @@ function startApp() {
     activeTask.choice = !!state.settings.choices;
 
     currentInput = "";
-    els.question.textContent = activeTask.text;
+    showQuestion(activeTask.text);
     els.feedback.textContent = "";
     els.feedback.className = "feedback";
     els.hint.hidden = true;

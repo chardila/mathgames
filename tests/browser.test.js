@@ -1905,7 +1905,8 @@ const server = http.createServer((request, response) => {
         (await mp.locator("#mascot").getAttribute("data-mascot")) === "panda",
         "the round uses the chosen mascot",
       );
-      // In tables mode the mascot fits its row at every width (no overlap).
+      // In tables mode the mascot peeks over the panel, inside the window,
+      // and never covers the question.
       for (const [width, height] of [
         [360, 740],
         [390, 844],
@@ -1915,13 +1916,26 @@ const server = http.createServer((request, response) => {
         await mp.setViewportSize({ width, height });
         const fit = await mp.evaluate(() => {
           const m = document.getElementById("mascot").getBoundingClientRect();
-          const w = document.querySelector("#screen-game .mascot-wrap");
-          const r = w.getBoundingClientRect();
-          return { mascot: m.height, wrap: r.height, top: m.top - r.top };
+          const q = document
+            .getElementById("game-question")
+            .getBoundingClientRect();
+          return {
+            mascot: m.height,
+            inside:
+              m.left >= 0 &&
+              m.top >= 0 &&
+              m.right <= window.innerWidth &&
+              m.bottom <= window.innerHeight,
+            apart:
+              m.right <= q.left ||
+              m.left >= q.right ||
+              m.bottom <= q.top ||
+              m.top >= q.bottom,
+          };
         });
         check(
-          fit.mascot > 20 && fit.mascot <= fit.wrap + 0.5 && fit.top >= -0.5,
-          "the tables mascot fits its row at " +
+          fit.mascot > 20 && fit.inside && fit.apart,
+          "the tables mascot fits beside the question at " +
             width +
             " px: " +
             JSON.stringify(fit),
@@ -3230,6 +3244,288 @@ const server = http.createServer((request, response) => {
         "no browser errors (map): " + mapErrors.join("; "),
       );
       await mapContext.close();
+    }
+    {
+      // Question panel: bar, sheet, mascot and answer area over the map, the
+      // same for classic and tables rounds, at the four tablet sizes.
+      const qpContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const qp = await qpContext.newPage();
+      const qpErrors = [];
+      qp.on("pageerror", (error) => qpErrors.push(error.message));
+      await qp.clock.install();
+      await qp.goto(url);
+      await qp.locator('#language-grid [data-lang="es"]').click();
+      const sizes = [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 600, height: 960 },
+      ];
+      const panelState = () =>
+        qp.evaluate(() => {
+          const box = (el) => {
+            const b = el.getBoundingClientRect();
+            return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+          };
+          const shown = (el) =>
+            !!el &&
+            el.getClientRects().length > 0 &&
+            getComputedStyle(el).visibility !== "hidden";
+          const sheet = document.querySelector("#screen-game .sheet");
+          const parts = [
+            "#game-question",
+            "#feedback",
+            ".hint-slot",
+            "#answer-display",
+            "#numpad",
+            '#screen-game [data-action="check"]',
+            "#choices",
+            "#powerups",
+          ]
+            .map((sel) => [sel, document.querySelector(sel)])
+            .filter(([, el]) => shown(el))
+            .map(([sel, el]) => [sel, box(el)]);
+          const visible = (sel) =>
+            [...document.querySelectorAll(sel)].filter(shown).map(box);
+          const bubble = document.getElementById("mascot-bubble");
+          return {
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            docW: document.documentElement.scrollWidth,
+            docH: document.documentElement.scrollHeight,
+            sheet: sheet ? box(sheet) : null,
+            clipped: sheet ? sheet.scrollHeight - sheet.clientHeight : 0,
+            map: box(document.getElementById("map-svg")),
+            bar: box(document.querySelector("#screen-game .game-bar")),
+            mascot: box(document.getElementById("mascot")),
+            bubble: shown(bubble) && bubble.textContent ? box(bubble) : null,
+            parts,
+            choices: visible("#choices .choice"),
+            keys: visible("#numpad .key"),
+            checkBtn: visible('#screen-game [data-action="check"]'),
+            powerups: shown(document.getElementById("powerups")),
+            streak: shown(document.getElementById("game-streak-chip")),
+            hint: shown(document.getElementById("hint")),
+          };
+        });
+      const overlap = (a, b) =>
+        Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) *
+        Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+      const inside = (a, b) =>
+        a.l >= b.l - 1 && a.r <= b.r + 1 && a.t >= b.t - 1 && a.b <= b.b + 1;
+      const checkPanel = async (label, kind) => {
+        const s = await panelState();
+        const win = { l: 0, t: 0, r: s.vw, b: s.vh };
+        check(
+          s.docW <= s.vw && s.docH <= s.vh,
+          label + ": the document does not scroll",
+        );
+        check(!!s.sheet && inside(s.sheet, win), label + ": sheet in window");
+        check(overlap(s.map, s.sheet) <= 1, label + ": map and sheet apart");
+        check(overlap(s.bar, s.sheet) <= 1, label + ": bar and sheet apart");
+        check(s.clipped <= 1, label + ": nothing clipped inside the sheet");
+        for (const [sel, b] of s.parts)
+          check(
+            inside(b, s.sheet) && inside(b, win),
+            label + ": " + sel + " inside the sheet",
+          );
+        check(inside(s.mascot, win), label + ": mascot in window");
+        check(!s.bubble || inside(s.bubble, win), label + ": bubble in window");
+        for (const c of s.choices)
+          check(c.b - c.t >= 64, label + ": answer buttons ≥ 64 px high");
+        for (let i = 0; i < s.choices.length; i++)
+          for (let j = i + 1; j < s.choices.length; j++) {
+            const a = s.choices[i];
+            const b = s.choices[j];
+            const gapX = Math.max(b.l - a.r, a.l - b.r);
+            const gapY = Math.max(b.t - a.b, a.t - b.b);
+            check(
+              Math.max(gapX, gapY) >= 12 - 0.5,
+              label + ": answer buttons ≥ 12 px apart",
+            );
+          }
+        for (const k of s.keys)
+          check(
+            k.r - k.l >= 48 && k.b - k.t >= 48,
+            label + ": keys ≥ 48 × 48 px",
+          );
+        for (const c of s.checkBtn)
+          check(c.b - c.t >= 56, label + ": Check ≥ 56 px high");
+        if (kind === "tables")
+          check(
+            !s.powerups && !s.streak,
+            label + ": no power-ups or streak in tables",
+          );
+        else check(s.powerups, label + ": power-ups shown in classic");
+        return s;
+      };
+      const answerOf = (text) => {
+        const n = text.match(/\d+/g).map(Number);
+        if (text.includes("÷")) return n[0] / n[1];
+        if (text.includes("×")) return n[0] * n[1];
+        if (text.includes("−")) return n[0] - n[1];
+        return n.reduce((sum, x) => sum + x, 0);
+      };
+      const startClassic = async (settings, diff) => {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: "mix",
+                sound: false,
+                timer: false,
+                ...settings,
+              },
+            },
+          ],
+          "p1",
+          qp,
+        );
+        await qp.setViewportSize(sizes[0]);
+        await pickProfile("Ana", qp);
+        await activeAction("go-modes", qp).click();
+        await qp.locator('[data-mode="mix"]').click();
+        await qp.locator('[data-diff="' + diff + '"]').click();
+        await qp.locator('#screen-modes [data-action="start-run"]').click();
+        await qp.locator("#game-question").waitFor();
+      };
+      const allSizes = async (label, kind) => {
+        for (const size of sizes) {
+          await qp.setViewportSize(size);
+          await checkPanel(label + " " + size.width + "x" + size.height, kind);
+        }
+      };
+      const quitRound = async () => {
+        await qp.locator('[data-action="pause"]').click();
+        await qp.locator('[data-action="quit"]').click();
+      };
+      // 1) Classic, hard: six answer buttons, then a wrong one adds the
+      // worked solution and the continue button.
+      await startClassic({ choices: true }, "hard");
+      check(
+        (await qp.locator("#choices .choice").count()) === 6,
+        "hard classic round shows six answers",
+      );
+      await allSizes("classic 6 answers", "classic");
+      const right = answerOf(await qp.locator("#game-question").textContent());
+      await qp
+        .locator("#choices .choice")
+        .filter({ hasNotText: new RegExp("^" + right + "$") })
+        .first()
+        .tap();
+      await qp.locator(".choice--continue").waitFor();
+      await allSizes("classic wrong answer", "classic");
+      await quitRound();
+      // 2) Classic, typed: the number pad and Check, then a wrong entry.
+      await startClassic({ choices: false }, "adaptive");
+      await allSizes("classic typed", "classic");
+      await qp.keyboard.type(
+        String(answerOf(await qp.locator("#game-question").textContent()) + 1),
+      );
+      await qp.keyboard.press("Enter");
+      await qp.locator(".choice--continue").waitFor();
+      await allSizes("classic typed wrong", "classic");
+      await quitRound();
+      // 3) Tables, worst-case hint (10 × 10): the question and the number pad
+      // keep their place when the hint and then the answer appear.
+      const facts = {};
+      for (let a = 1; a <= 10; a++)
+        for (let b = a; b <= 10; b++)
+          facts[a + "-" + b] = {
+            state: "mastered",
+            seen: 5,
+            fast: 3,
+            lastSeen: "2026-01-01",
+            reviewStep: 3,
+            nextReview: "2999-01-01",
+          };
+      facts["10-10"] = { state: "practicing", seen: 1, lastSeen: "2026-01-01" };
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: false,
+            },
+            tables: {
+              facts,
+              presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            },
+          },
+        ],
+        "p1",
+        qp,
+      );
+      await qp.setViewportSize(sizes[0]);
+      await pickProfile("Ana", qp);
+      await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
+      await qp.locator('[data-action="start-tables"]').click();
+      const question = () => qp.locator("#game-question").textContent();
+      for (let i = 0; i < 10 && answerOf(await question()) !== 100; i++) {
+        await qp.keyboard.type(String(answerOf(await question())));
+        await qp.keyboard.press("Enter");
+        await qp.clock.runFor(800);
+      }
+      check(answerOf(await question()) === 100, "panel: 10 × 10 reached");
+      const anchors = () =>
+        qp.evaluate(() =>
+          ["#game-question", "#numpad", "#answer-display"]
+            .map((sel) => {
+              const b = document.querySelector(sel).getBoundingClientRect();
+              return [b.left, b.top, b.width, b.height]
+                .map(Math.round)
+                .join(",");
+            })
+            .join(" "),
+        );
+      const askAnchors = {};
+      const tablesStage = async (stage) => {
+        for (const size of sizes) {
+          const name = size.width + "x" + size.height;
+          await qp.setViewportSize(size);
+          const s = await checkPanel("tables " + stage + " " + name, "tables");
+          check(
+            s.hint === (stage !== "ask"),
+            "tables " + stage + " " + name + ": hint shown only after asking",
+          );
+          if (stage === "ask") askAnchors[name] = await anchors();
+          else
+            check(
+              (await anchors()) === askAnchors[name],
+              "tables " + stage + " " + name + ": question and keys stay put",
+            );
+        }
+      };
+      await tablesStage("ask");
+      await qp.locator('[data-action="tables-help"]').click();
+      check(
+        (await qp.locator("#hint .block").count()) === 100,
+        "panel: 10 × 10 hint blocks",
+      );
+      await tablesStage("hint");
+      await qp.clock.runFor(10000);
+      check(
+        (await qp.locator("#hint").getAttribute("data-stage")) === "answer",
+        "panel: answer stage reached",
+      );
+      await tablesStage("answer");
+      await quitRound();
+      check(
+        qpErrors.length === 0,
+        "no browser errors (panel): " + qpErrors.join("; "),
+      );
+      await qpContext.close();
     }
     {
       // Themes: auto follows the system, a fixed choice wins and survives reload.

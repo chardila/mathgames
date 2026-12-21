@@ -26,7 +26,7 @@ Dentro de `app.js`, arriba están los alias `Tables` (de `tables.js`) y `Charact
    - teclado: `buildNumpad`, `handleKey`, `renderAnswer`;
    - ronda: `newRun`, `resetRunTimers`, `startRun`;
    - modo tablas: `startTablesRun`, `presentTables`, `nextStation` (elige entre `nextTablesStation` y `nextTask`), `nextTablesStation`, `startStageTimer`/`clearStageTimer`, `enterHintStage`, `enterAnswerStage`, `submitTablesAnswer`, `announceFillMilestones`;
-   - ronda clásica: `grantDailyBonus`, `buildMap`, `moveWalker`, `updateMapProgressLabel`, `nextTask`, `setupAnswerMode`, `renderChoices`, `checkAnswer`, `submitAnswer`, `onCorrect`, `rewardCorrect`, `recordLearning`;
+   - ronda clásica: `grantDailyBonus`, `buildMap`, `moveWalker`, `updateMapProgressLabel`, `showQuestion`, `nextTask`, `setupAnswerMode`, `renderChoices`, `checkAnswer`, `submitAnswer`, `onCorrect`, `rewardCorrect`, `recordLearning`;
    - fallos: `onWrong`, `recordMiss`, `goBackOnMiss`, `showSolution`, `advanceAfterWrong`;
    - efectos: `mascotSay`, `showReaction`, `applyMascot`, `pokeMascot`, `showComboTag`, `floatCoins`, `showToast`, `haptic`;
    - cronómetro: `restartTimer`, `updateTimerRing`, `onTimeout`, `stopTimer`;

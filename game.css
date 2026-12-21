@@ -1,19 +1,51 @@
 /*
  * Tablas del Tesoro - game.css
- * The game screen (#screen-game). This part: the treasure map, a layer that
- * fills the screen behind the bar and the question card. buildMap() in app.js
- * draws it for the current orientation; colours come from theme.css tokens.
+ * The game screen (#screen-game): the treasure map, a layer that fills the
+ * screen, and over it the floating bar and the question panel shared by the
+ * classic and tables rounds. buildMap() in app.js draws the map for the
+ * current orientation; every colour comes from theme.css tokens.
  */
 
-/* The pop-in animation leaves a transform on the screen, and a transformed
-   ancestor would pin the fixed map to the screen box instead of the window. */
+/* ------------------------------------------------------------------ */
+/* Layout: the screen fills the window; the map is a layer behind the  */
+/* floating bar and the question panel ("sheet"). The sheet size lives  */
+/* in variables so the map can end where the sheet begins.             */
+/* ------------------------------------------------------------------ */
+#screen-game {
+  --edge: 16px;
+  --bar-h: 84px;
+  --sheet-w: min(480px, 50vw - 24px);
+  --sheet-top: 134px;
+  --sheet-h: clamp(600px, 100dvh - 320px, 740px);
+  --mascot: 132px;
+  --mascot-peek: 74px;
+  --q-size: 80px;
+  /* Question size when the typed answer shares its line. */
+  --q-typed: var(--q-size);
+  --answer-h: 96px;
+  --answer-font: 44px;
+  --gap: 12px;
+  --choice-gap: 16px;
+  --key-max: 72px;
+  --hint-h: 132px;
+}
+
+/* The pop-in animation would leave a transform on the screen, and a
+   transformed ancestor would pin the fixed layers to the screen box. */
 .screen--game {
   animation: none;
 }
+.screen--game.is-active {
+  position: fixed;
+  inset: 0;
+  display: block;
+  max-width: none;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font);
+}
 
 #screen-game .map {
-  /* Room kept for the question panel beside the map (landscape). */
-  --map-panel: 496px;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -28,7 +60,8 @@
   top: 0;
   left: 0;
   display: block;
-  width: max(50%, 100% - var(--map-panel));
+  /* Landscape: the map ends where the sheet begins. */
+  width: calc(100% - var(--sheet-w) - 2 * var(--edge));
   height: 100%;
   /* Islands near the edge spill onto the sea instead of being cut. */
   overflow: visible;
@@ -36,8 +69,9 @@
 
 @media (orientation: portrait) {
   #screen-game .map-svg {
+    top: var(--bar-h);
     width: 100%;
-    height: 44%;
+    height: calc(100% - var(--sheet-h) - var(--bar-h));
   }
 }
 
@@ -193,5 +227,883 @@
   .map-station.is-current .map-station-pulse {
     animation: none;
     opacity: 0.7;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Floating bar: pause | station and time | streak, coins (and timer)  */
+/* ------------------------------------------------------------------ */
+.game-bar {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: var(--edge);
+  right: var(--edge);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-4);
+  pointer-events: none;
+}
+.game-bar > * {
+  pointer-events: auto;
+}
+.game-pause {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  background: var(--pill);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--line);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-pause svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+.game-pause:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.game-center {
+  justify-self: center;
+  width: min(440px, 100%);
+  min-width: 0;
+  text-align: center;
+}
+.game-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 18px;
+  border: 3px solid var(--line);
+  border-radius: 22px;
+  background: var(--pill);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.map-progress {
+  margin: 0;
+}
+.blitz-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 17px;
+}
+.time-bar {
+  height: 16px;
+  margin-top: 10px;
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: 8px;
+  background: var(--pill);
+}
+.time-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--time-fill);
+  transform-origin: left center;
+}
+.game-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.game-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 52px;
+  padding: 0 18px 0 14px;
+  border: 3px solid var(--line);
+  border-radius: 26px;
+  background: var(--pill);
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+.game-pill svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.game-pill--streak svg {
+  fill: var(--flame);
+}
+.game-pill--coins svg {
+  fill: var(--coin);
+  stroke: var(--coin-edge);
+  stroke-width: 1.5;
+}
+.game-pill--coins .game-pill-ring {
+  fill: none;
+  stroke: var(--coin-edge);
+  stroke-width: 2;
+}
+.game-pill--timer svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Tables rounds reward progress, not streaks (H-15). */
+.screen--game[data-kind="tables"] #game-streak-chip {
+  display: none;
+}
+
+/* Countdown ring of a timed task, beside the stats. */
+.timer-ring {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.timer-ring-bg {
+  fill: var(--pill);
+  stroke: var(--line);
+  stroke-width: 6;
+}
+.timer-ring-arc {
+  fill: none;
+  stroke: var(--time-fill);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 163.36;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.12s linear;
+}
+.timer-ring-num {
+  fill: var(--ink);
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 900;
+}
+.timer-ring.is-low .timer-ring-arc {
+  stroke: var(--bad);
+}
+.timer-ring.is-low {
+  animation: game-ring-shake 0.5s ease-in-out infinite;
+}
+@keyframes game-ring-shake {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The question panel ("sheet")                                         */
+/* ------------------------------------------------------------------ */
+.sheet {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  border: 3px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* The one mascot peeks over the sheet's top edge, its bubble beside it. */
+.sheet-mascot {
+  position: absolute;
+  top: calc(-1 * var(--mascot-peek));
+  left: 18px;
+  width: var(--mascot);
+  height: var(--mascot);
+}
+.mascot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 500% 200%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.mascot:focus-visible {
+  outline: 3px solid var(--line);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+.mascot.is-pop {
+  animation: game-mascot-pop 0.5s ease;
+}
+@keyframes game-mascot-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  40% {
+    transform: scale(1.15) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.mascot-bubble {
+  position: absolute;
+  top: 22px;
+  left: calc(100% + 22px);
+  width: max-content;
+  max-width: calc(var(--sheet-w) - var(--mascot) - 70px);
+  padding: 8px 16px;
+  border: 3px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bubble);
+  color: var(--bubble-ink);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: start;
+}
+.mascot-bubble:empty {
+  display: none;
+}
+.mascot-bubble::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: -10px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--line);
+  border-top: 0;
+  border-right: 0;
+  background: var(--bubble);
+  transform: rotate(45deg);
+}
+
+/* Combo badge on the sheet's top edge. */
+.combo-tag {
+  position: absolute;
+  top: -18px;
+  right: 20px;
+  padding: 4px 14px;
+  border: 3px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 18px;
+  font-weight: 900;
+}
+.combo-tag.is-pop {
+  animation: game-mascot-pop 0.45s ease;
+}
+
+/* The question, and the typed answer on the same line. */
+.task-line {
+  /* cqi below: the line's width, so a long question shrinks to fit. */
+  container-type: inline-size;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.task-question {
+  margin: 0;
+  /* --q-chars (app.js): about 0.58 em per character. */
+  font-size: min(var(--q-size), 100cqi / (var(--q-chars, 8) * 0.58));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+/* Typing: the question and the answer box share the line. */
+.task-line:has(> .answer-display:not([hidden])) {
+  --q-fit: min(
+    var(--q-typed),
+    (100cqi - 24px) / (var(--q-chars, 8) * 0.58 + 1.7)
+  );
+}
+.task-line:has(> .answer-display:not([hidden])) .task-question {
+  font-size: var(--q-fit);
+}
+.answer-display {
+  flex: none;
+  min-width: 1.9em;
+  padding: 0 0.2em;
+  border: 3px solid var(--answer-line);
+  border-radius: var(--r-md);
+  background: var(--answer);
+  color: var(--answer-ink);
+  font-size: calc(var(--q-fit, var(--q-typed)) * 0.8);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 1px;
+}
+.answer-display.is-correct {
+  border-color: var(--ok-line);
+  background: var(--ok);
+  color: var(--ok-ink);
+}
+.answer-display.is-wrong {
+  border-color: var(--bad-line);
+  background: var(--bad);
+  color: var(--bad-ink);
+  animation: game-shake 0.35s ease;
+}
+
+.feedback {
+  flex: none;
+  min-height: 28px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 28px;
+}
+.feedback.is-correct {
+  color: var(--ok);
+}
+.feedback.is-wrong {
+  color: var(--bad);
+}
+
+/* Help slot. Classic rounds show the worked solution here after a miss. */
+.hint-slot {
+  position: relative;
+  flex: none;
+}
+.hint {
+  padding: 8px 12px;
+  border: 3px dashed var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.hint.solution {
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+  animation: game-pop 0.25s ease;
+}
+/* Tables hint: a rows x b columns of blocks beside the trick. */
+.hint:has(> .blocks) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  column-gap: var(--s-3);
+}
+.hint:has(> .blocks) > .blocks {
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+.hint:has(> .blocks) > p {
+  text-align: start;
+}
+.blocks {
+  /* --n = larger side (set in app.js): the grid stays about 100 px. */
+  --cell: clamp(8px, calc(100px / var(--n, 5) - 2px), 18px);
+  display: grid;
+  gap: 2px;
+  justify-content: center;
+}
+.block {
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent-line);
+}
+.hint-trick,
+.hint-answer {
+  margin: 0;
+}
+.hint-answer {
+  margin-top: var(--s-1);
+  font-size: 20px;
+  font-weight: 900;
+}
+.tables-help {
+  display: none;
+}
+
+/* Tables: the slot is reserved from the start (hidden, not removed) and
+   keeps its height, so nothing moves under her finger when the hint (5 s)
+   or the answer (10 s) appears. Help on request (H-29) sits over the slot
+   while she is asking; the hint takes its place. */
+.screen--game[data-kind="tables"] .hint-slot {
+  height: var(--hint-h);
+}
+.screen--game[data-kind="tables"] .hint {
+  height: 100%;
+  overflow: hidden;
+}
+.screen--game[data-kind="tables"] .hint[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+.screen--game[data-kind="tables"] .tables-help {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--help-ink);
+  font-size: 22px;
+  font-weight: 900;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+}
+.screen--game[data-kind="tables"]
+  .hint-slot:has(> .hint[data-stage="ask"])
+  .tables-help {
+  visibility: visible;
+}
+
+/* ------------------------------------------------------------------ */
+/* Typed answer: number pad and Check                                   */
+/* ------------------------------------------------------------------ */
+.task-entry {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--gap);
+  width: 100%;
+  max-width: 440px;
+  min-height: 0;
+  margin: 0 auto;
+}
+.numpad {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, minmax(48px, 1fr));
+  gap: var(--s-2);
+  min-height: 0;
+  max-height: calc(4 * var(--key-max) + 3 * var(--s-2));
+}
+.key,
+.check-btn {
+  border: 3px solid var(--answer-line);
+  border-radius: var(--r-md);
+  background: var(--answer);
+  color: var(--answer-ink);
+  box-shadow: 0 4px 0 var(--answer-line);
+  font-family: var(--font);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.key {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+.key--action {
+  background: var(--pill);
+  color: var(--ink);
+}
+.check-btn {
+  flex: none;
+  min-height: 56px;
+  border-color: var(--accent-line);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 var(--lift) 0 var(--accent-line);
+  font-size: 26px;
+}
+.key:active,
+.check-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--answer-line);
+}
+.check-btn:active {
+  box-shadow: 0 1px 0 var(--accent-line);
+}
+
+/* ------------------------------------------------------------------ */
+/* Answer buttons: 2 columns, 3 when there are five or six              */
+/* ------------------------------------------------------------------ */
+.choices {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(64px, var(--answer-h));
+  align-content: start;
+  gap: var(--choice-gap);
+  min-height: 0;
+  /* Room for the lift shadow of the last row. */
+  padding-bottom: var(--lift);
+}
+.choices:has(> .choice:nth-child(5):not(.choice--continue)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choice {
+  position: relative;
+  min-width: 0;
+  min-height: 64px;
+  padding: 0 var(--s-2);
+  border: 3px solid var(--answer-line);
+  border-radius: 22px;
+  background: var(--answer);
+  color: var(--answer-ink);
+  box-shadow: 0 var(--lift) 0 var(--answer-line);
+  font-family: var(--font);
+  font-size: var(--answer-font);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease;
+}
+.choice:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--answer-line);
+}
+.choice:disabled {
+  cursor: default;
+}
+.choice.is-correct {
+  border-color: var(--ok-line);
+  background: var(--ok);
+  color: var(--ok-ink);
+  box-shadow: 0 var(--lift) 0 var(--ok-line);
+  animation: game-pop 0.35s ease;
+}
+.choice.is-wrong {
+  border-color: var(--bad-line);
+  background: var(--bad);
+  color: var(--bad-ink);
+  /* Pressed look without moving: the 12 px gap to the row below stays. */
+  box-shadow: 0 2px 0 var(--bad-line);
+  animation: game-shake 0.35s ease;
+}
+.choice.is-faded {
+  opacity: 0.28;
+  pointer-events: none;
+}
+.choice--continue {
+  grid-column: 1 / -1;
+  border-color: var(--accent-line);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 var(--lift) 0 var(--accent-line);
+  font-size: 28px;
+}
+.choice--continue:active {
+  box-shadow: 0 1px 0 var(--accent-line);
+}
+
+/* ------------------------------------------------------------------ */
+/* Power-ups (classic rounds only)                                      */
+/* ------------------------------------------------------------------ */
+.powerups {
+  display: flex;
+  flex: none;
+  justify-content: space-evenly;
+  gap: var(--s-3);
+  margin-top: auto;
+  padding-top: 10px;
+}
+.powerup {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 3px solid var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 5px 0 var(--accent-line);
+  font-size: 30px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.powerup:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--accent-line);
+}
+.powerup-icon {
+  line-height: 1;
+}
+.powerup-count {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 3px solid var(--surface);
+  border-radius: 14px;
+  background: var(--badge);
+  color: var(--badge-ink);
+  font-size: 16px;
+  font-weight: 900;
+}
+.powerup.is-empty {
+  border-style: dashed;
+  border-color: var(--ink-muted);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-muted);
+}
+.powerup.is-empty .powerup-icon {
+  opacity: 0.45;
+}
+.powerup.is-empty .powerup-count {
+  background: var(--ink-muted);
+  color: var(--surface);
+}
+
+@keyframes game-pop {
+  50% {
+    transform: scale(1.05);
+  }
+}
+@keyframes game-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landscape: the sheet on the right, the bar's centre over the map     */
+/* ------------------------------------------------------------------ */
+@media (orientation: landscape) {
+  .sheet {
+    top: var(--sheet-top);
+    right: var(--edge);
+    bottom: var(--edge);
+    width: var(--sheet-w);
+    padding: calc(var(--mascot) - var(--mascot-peek) + 8px) 24px 18px;
+    border-radius: var(--r-lg);
+  }
+  /* Centred over the map, clear of the mascot peeking over the sheet. */
+  .game-center {
+    position: absolute;
+    top: 0;
+    left: 72px;
+    right: calc(var(--sheet-w) + var(--edge));
+    width: auto;
+    max-width: none;
+  }
+  .game-center > * {
+    max-width: 440px;
+  }
+  .game-label {
+    max-width: 100%;
+  }
+  .time-bar {
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .game-stats {
+    grid-column: 3;
+  }
+}
+
+/* Short landscape tablets (Fire 7, 1024 x 600): the bar stays over the
+   map, the sheet takes the full height and the mascot sits beside the
+   question, peeking over the top edge. */
+@media (orientation: landscape) and (max-height: 720px) {
+  #screen-game {
+    --sheet-top: 52px;
+    --mascot: 84px;
+    --mascot-peek: 44px;
+    --q-size: 50px;
+    --q-typed: var(--q-size);
+    --answer-h: 80px;
+    --answer-font: 36px;
+    --gap: 8px;
+    --choice-gap: 12px;
+    --key-max: 64px;
+    --hint-h: 116px;
+  }
+  .game-bar {
+    right: calc(var(--sheet-w) + 2 * var(--edge));
+  }
+  .game-center {
+    position: static;
+    width: 100%;
+  }
+  .game-label {
+    padding: 4px 12px;
+    font-size: 18px;
+  }
+  .game-pill {
+    height: 48px;
+    padding: 0 12px 0 10px;
+    font-size: 22px;
+  }
+  .game-pill svg {
+    width: 24px;
+    height: 24px;
+  }
+  .sheet {
+    padding: 10px 20px 12px;
+  }
+  .task-line {
+    min-height: calc(var(--mascot) - var(--mascot-peek));
+    padding-left: calc(var(--mascot) - 6px);
+  }
+  .mascot-bubble {
+    top: 4px;
+    font-size: 17px;
+    padding: 6px 12px;
+  }
+  .hint {
+    padding: 5px 10px;
+    font-size: 16px;
+  }
+  .feedback {
+    min-height: 24px;
+    font-size: 19px;
+    line-height: 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Portrait: a bottom sheet under the map                               */
+/* ------------------------------------------------------------------ */
+@media (orientation: portrait) {
+  #screen-game {
+    --mascot: 150px;
+    --mascot-peek: 96px;
+    --q-size: 96px;
+    --answer-h: 112px;
+    --answer-font: 48px;
+  }
+  .sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--sheet-h);
+    padding: calc(var(--mascot) - var(--mascot-peek) + 8px) 36px 24px;
+    border-width: 3px 0 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .sheet-mascot {
+    left: 36px;
+  }
+  .mascot-bubble {
+    top: 26px;
+    max-width: calc(100vw - var(--mascot) - 110px);
+  }
+  .task-entry {
+    max-width: 480px;
+  }
+}
+/* Narrower portrait tablets and phones: smaller mascot and question. */
+@media (orientation: portrait) and (max-width: 700px) {
+  #screen-game {
+    --mascot: 112px;
+    --mascot-peek: 72px;
+    --q-size: 72px;
+    --answer-h: 96px;
+    --answer-font: 40px;
+  }
+  .sheet {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+  .sheet-mascot {
+    left: 20px;
+  }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  #screen-game {
+    --mascot: 88px;
+    --mascot-peek: 56px;
+    --q-size: 52px;
+    --answer-h: 80px;
+    --answer-font: 34px;
+    --gap: 8px;
+    --choice-gap: 12px;
+    --bar-h: 72px;
+  }
+  .sheet {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+  .game-bar {
+    gap: var(--s-2);
+  }
+  .game-label {
+    padding: 4px 10px;
+    font-size: 16px;
+  }
+  .game-pill {
+    height: 44px;
+    padding: 0 10px 0 8px;
+    font-size: 20px;
+  }
+  .game-pill svg {
+    width: 22px;
+    height: 22px;
+  }
+  .hint {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-ring.is-low,
+  .mascot.is-pop,
+  .combo-tag.is-pop,
+  .choice,
+  .choice.is-correct,
+  .choice.is-wrong,
+  .answer-display.is-wrong,
+  .hint.solution {
+    animation: none;
+    transition: none;
+  }
+  .timer-ring-arc {
+    transition: none;
   }
 }
