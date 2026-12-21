@@ -463,10 +463,10 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-48 · El camino avanza por hitos, no con cada respuesta
 
-- **Estado:** `por-analizar` (decisión de producto, anotada en la revisión de la rama de pendientes, 2026-12-21; no es trabajo aprobado).
-- **Dónde:** `journeyStopFor`, `moveWalker`, estela del camino en `buildMap`
-- **Qué pasa:** desde H-44 la estela llega al mismo hito que el pin, así que el camino avanza por hitos: con 25 estaciones solo hay 10 paradas y la mayoría de las respuestas correctas no lo hacen crecer.
-- **A decidir:** si el camino debe avanzar de forma continua con cada respuesta (más recompensa inmediata) o seguir por hitos.
+- **Estado:** `hecho` (`HASH`, 2026-12-21; decisión del usuario: opción B, avance continuo con como máximo 10 paradas dibujadas).
+- **Dónde:** `journeyFraction`, `moveWalker` y `buildMap` (`app.js`), `.map-marker` en `game.css`
+- **Qué pasaba:** desde H-44 la estela llegaba al mismo hito que el pin, así que el camino avanzaba por hitos: con 25 estaciones solo había 10 paradas y la mayoría de las respuestas correctas no lo hacían crecer.
+- **Qué se hizo:** el pin y la punta de la estela avanzan con cada respuesta correcta a la fracción `índice/(total-1)` del largo del camino (`journeyFraction`, `getPointAtLength`), siempre en el mismo punto. Las paradas (10 como máximo) son referencias: se encienden al pasar la fracción y la última es el cofre, que se alcanza en la última estación. Con 10 estaciones o menos cada estación es una parada y el aspecto es el de antes. Al girar la pantalla se redibuja en la fracción actual sin repetir la animación; el pin ahora cuelga de la punta de la estela en vez de posarse sobre la parada. Sin animaciones nuevas (la misma transición de 0,6 s para pin y estela).
 
 #### H-49 · Una pausa en el instante del tiempo agotado puede saltarse el aviso de tiempo
 

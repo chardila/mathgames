@@ -3756,7 +3756,15 @@ const server = http.createServer((request, response) => {
           const trail = document.getElementById("map-trail");
           const len = trail.getTotalLength();
           const progress = document.getElementById("map-progress");
+          const ctm = svg.getScreenCTM();
+          const tipAt = trail.getPointAtLength(
+            len - parseFloat(trail.style.strokeDashoffset),
+          );
           return {
+            tip: {
+              x: ctm.a * tipAt.x + ctm.c * tipAt.y + ctm.e,
+              y: ctm.b * tipAt.x + ctm.d * tipAt.y + ctm.f,
+            },
             map: box(svg),
             vw: window.innerWidth,
             vh: window.innerHeight,
@@ -3817,18 +3825,29 @@ const server = http.createServer((request, response) => {
           label + ": every milestone inside the map",
         );
         const st = s.stations[want];
+        // The pin hangs from the trail tip: same x, its point on the tip.
         check(
           s.marker &&
             inMap(s.marker) &&
-            Math.abs(s.marker.cx - st.cx) <= 8 &&
-            s.marker.b <= st.cy + 1 &&
-            s.marker.b >= st.t - 8,
-          label + ": marker on the current milestone",
+            Math.abs(s.marker.cx - s.tip.x) <= 2 &&
+            s.marker.b <= s.tip.y + 1 &&
+            s.marker.b >= s.tip.y - 8,
+          label + ": marker hangs from the trail tip",
         );
-        // The trail ends on the milestone the pin is on (H-44).
+        if (total <= stops) {
+          check(
+            Math.abs(s.tip.x - st.cx) <= 2 && Math.abs(s.tip.y - st.cy) <= 2,
+            label + ": every station is a stop, the tip is on the current one",
+          );
+        }
+        // The trail ends where the pin is: the journey fraction (H-48).
+        const frac = await mp.evaluate(
+          ([i, n]) => GameLogic.journeyFraction(i, n),
+          [index, total],
+        );
         check(
-          Math.abs(s.trail - (stops > 1 ? want / (stops - 1) : 0)) < 0.01,
-          label + ": trail filled to the pin's milestone",
+          Math.abs(s.trail - frac) < 0.005,
+          label + ": trail filled to journeyFraction",
         );
         check(
           !s.walker && !s.fx && !s.emoji,
@@ -3952,6 +3971,167 @@ const server = http.createServer((request, response) => {
           (await stationNow()) === rights + 1,
           kind + ": rotation keeps the round",
         );
+        await mp.locator('[data-action="pause"]').click();
+        await mp.locator('[data-action="quit"]').click();
+      }
+      {
+        // The pin and the trail advance with EVERY correct answer, to the
+        // same point of the path (H-48), in any orientation.
+        const pinState = () =>
+          mp.evaluate(() => {
+            const svg = document.getElementById("map-svg");
+            const trail = document.getElementById("map-trail");
+            const path = document.getElementById("map-path");
+            const marker = document.getElementById("map-marker");
+            const len = trail.getTotalLength();
+            const frac = (len - parseFloat(trail.style.strokeDashoffset)) / len;
+            const p = path.getPointAtLength(frac * len);
+            const m = new DOMMatrix(getComputedStyle(marker).transform);
+            const scale = svg.getScreenCTM().a;
+            const stations = [
+              ...document.querySelectorAll("#map-stations .map-station"),
+            ];
+            return {
+              frac: frac,
+              gap: Math.hypot(m.e - p.x, m.f - p.y) * scale,
+              x: m.e,
+              y: m.f,
+              current: stations.findIndex((s) =>
+                s.classList.contains("is-current"),
+              ),
+              stops: stations.length,
+              station: Number(
+                document
+                  .getElementById("map-progress")
+                  .getAttribute("data-station"),
+              ),
+            };
+          });
+        const answerWrong = async () => {
+          const answer = answerOf(
+            await mp.locator("#game-question").textContent(),
+          );
+          await mp
+            .locator("#choices .choice")
+            .filter({ hasNotText: new RegExp("^" + answer + "$") })
+            .first()
+            .tap();
+          await mp.waitForFunction(() =>
+            document.querySelector("#choices .choice.is-reveal"),
+          );
+        };
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: "mix",
+                quick: false,
+                sound: false,
+                timer: false,
+                setbacks: true,
+                choices: true,
+              },
+            },
+          ],
+          "p1",
+          mp,
+        );
+        await mp.setViewportSize(sizes[0]);
+        await pickProfile("Ana", mp);
+        await activeAction("go-modes", mp).click();
+        await mp.locator('[data-mode="mix"]').click();
+        await mp.locator('[data-diff="adaptive"]').click();
+        await mp.locator('#screen-modes [data-action="start-run"]').click();
+        await resizeMap(sizes[0]);
+        let last = await pinState();
+        check(
+          Math.abs(last.frac) < 1e-4 && last.current === 0,
+          "25 stations: starts at 0, first stop",
+        );
+        let missed = false;
+        for (let i = 1; i <= 24; i++) {
+          if (i === 12) await resizeMap(sizes[1]);
+          if (i === 18) await resizeMap(sizes[0]);
+          if (i === 7 && !missed) {
+            missed = true;
+            // A wrong answer takes the pin back along the path.
+            const before = await pinState();
+            await answerWrong();
+            const back = await pinState();
+            check(
+              back.frac < before.frac - 0.1 && back.gap < 1,
+              "going back on a miss moves the pin and trail back together",
+            );
+            await mp.locator("#choices .choice--continue").tap();
+            await mp.waitForFunction(
+              (n) =>
+                Number(
+                  document
+                    .getElementById("map-progress")
+                    .getAttribute("data-station"),
+                ) === n &&
+                !document.querySelector("#choices .choice--continue"),
+              back.station + 1,
+            );
+            last = await pinState();
+            i = last.station - 1;
+            continue;
+          }
+          await answerRight(false);
+          const s = await pinState();
+          check(
+            s.frac > last.frac && s.gap < 1,
+            "25 stations: answer " + i + " moves the pin and trail together",
+          );
+          check(
+            s.current === Math.floor(s.frac * (s.stops - 1) + 1e-4),
+            "25 stations: stop " + s.current + " lit at " + s.frac.toFixed(3),
+          );
+          check(
+            (s.current === s.stops - 1) === (i === 24),
+            "25 stations: the chest is reached only at the end",
+          );
+          last = s;
+        }
+        check(
+          last.frac > 0.9999,
+          "25 stations: the trail ends full at the end",
+        );
+        await mp.locator('[data-action="pause"]').click();
+        await mp.locator('[data-action="quit"]').click();
+        // 10 stations: every station is a stop, the pin lands on each.
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: "tables",
+                tableStations: 10,
+                setbacks: false,
+                sound: false,
+                timer: false,
+              },
+              tables: { presented: allPresented },
+            },
+          ],
+          "p1",
+          mp,
+        );
+        await pickProfile("Ana", mp);
+        await mp.locator('[data-action="start-tables"]').click();
+        await resizeMap(sizes[1]);
+        for (let i = 1; i <= 9; i++) {
+          await answerRight(true);
+          const s = await pinState();
+          const c = await checkMap("10 stations answer " + i, 10);
+          check(
+            s.gap < 1 && s.current === i && c.currents[0] === i,
+            "10 stations: the pin lands on stop " + i,
+          );
+        }
         await mp.locator('[data-action="pause"]').click();
         await mp.locator('[data-action="quit"]').click();
       }

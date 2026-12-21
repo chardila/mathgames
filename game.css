@@ -214,9 +214,9 @@
   fill: var(--chest-lock);
 }
 
-/* Position marker: a yellow pin over the current milestone. */
+/* Position marker: a yellow pin hanging from the trail tip. */
 .map-marker {
-  transition: transform 0.5s ease;
+  transition: transform 0.6s ease;
 }
 .map-marker-bob {
   animation: map-marker-bob 1.4s ease-in-out infinite;

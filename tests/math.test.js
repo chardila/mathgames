@@ -270,6 +270,36 @@ assert(app.journeyStopFor(-3, 25) === 0, "negative index clamps to 0");
 assert(app.journeyStopFor(99, 25) === 9, "large index clamps to last stop");
 assert(app.journeyStopFor(0, 0) === 0, "total below 1 counts as 1");
 
+// Journey fraction: where the pin and the trail are along the path (H-48).
+assert(app.journeyFraction(0, 25) === 0, "fraction: first station is 0");
+assert(app.journeyFraction(12, 25) === 0.5, "fraction: middle of 25 is 0.5");
+assert(app.journeyFraction(24, 25) === 1, "fraction: last station is 1");
+assert(app.journeyFraction(0, 1) === 0, "fraction: one station is 0");
+assert(app.journeyFraction(5, 1) === 0, "fraction: one station never moves");
+assert(app.journeyFraction(0, 0) === 0, "fraction: total below 1 counts as 1");
+assert(
+  app.journeyFraction(-4, 25) === 0,
+  "fraction: negative index clamps to 0",
+);
+assert(app.journeyFraction(99, 25) === 1, "fraction: large index clamps to 1");
+assert(app.journeyFraction(NaN, 25) === 0, "fraction: NaN index is 0");
+assert(
+  app.journeyFraction(3, 10) === 3 / 9,
+  "fraction: 10 stations are 1/9 apart",
+);
+for (var jf = 1; jf < 25; jf++) {
+  assert(
+    app.journeyFraction(jf, 25) > app.journeyFraction(jf - 1, 25),
+    "fraction: every answer of 25 moves forward (" + jf + ")",
+  );
+}
+for (var jg = 0; jg < 10; jg++) {
+  assert(
+    Math.abs(app.journeyFraction(jg, 10) - jg / 9) < 1e-12,
+    "fraction: with 10 stations every station is a stop (" + jg + ")",
+  );
+}
+
 console.log("\n" + (checks - failures) + "/" + checks + " checks passed.");
 if (failures > 0) {
   console.error(failures + " check(s) failed.");

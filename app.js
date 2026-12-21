@@ -36,6 +36,7 @@ var clamp = Logic.clamp;
 var START_LEVEL = Logic.START_LEVEL;
 var JOURNEY_MAX_STOPS = Logic.JOURNEY_MAX_STOPS;
 var journeyStops = Logic.journeyStops;
+var journeyFraction = Logic.journeyFraction;
 var journeyStopFor = Logic.journeyStopFor;
 var generateAddition = Logic.generateAddition;
 var generateSubtraction = Logic.generateSubtraction;
@@ -1035,8 +1036,8 @@ function startApp() {
     '<circle class="chest-band" cx="24" cy="28" r="1.8"/></symbol>';
 
   // Draws the whole map for `total` stations: islands, dotted route, done
-  // trail, journeyStops(total) milestones (the last one is the chest) and the
-  // position marker.
+  // trail, journeyStops(total) stops (the last one is the chest) and the
+  // position marker. The trail tip and the pin share one point of the path.
   function buildMap(total) {
     var layout = mapIsLandscape() ? MAP_LAYOUTS.land : MAP_LAYOUTS.port;
     var d = smoothPath(layout.points);
@@ -1104,8 +1105,6 @@ function startApp() {
       var stop = {
         x: Math.round(point.x * 10) / 10,
         y: Math.round(point.y * 10) / 10,
-        // Radius of the milestone when it is the current one.
-        r: chest ? 40 : 26,
       };
       mapStops.push(stop);
       var g = document.createElementNS(SVG_NS, "g");
@@ -1134,24 +1133,26 @@ function startApp() {
     els.mapMarker.style.transition = "";
   }
 
-  // Puts the marker on the milestone of station `index`, fills the trail up
-  // to that same milestone (so the trail and the pin always agree, H-44) and
-  // marks done, current and future milestones.
+  // Moves the pin and the trail tip to the same point of the path: the
+  // fraction of the journey (continuous, one step per answer, H-48). The pin
+  // hangs from that point; stops up to the fraction light up (done), the last
+  // one reached is the current one and the rest are ahead.
   function moveWalker(index) {
     if (!els.mapStations || !mapStops.length) return;
     var total = state.run ? state.run.total : 1;
     var i = clamp(index, 0, Math.max(0, total - 1));
-    var current = journeyStopFor(i, total);
-    var ratio = mapStops.length > 1 ? current / (mapStops.length - 1) : 0;
     var path = els.mapPath;
-    if (els.mapTrail && path.getTotalLength) {
-      var len = path.getTotalLength();
-      els.mapTrail.style.strokeDashoffset = String(len - ratio * len);
+    var fraction = journeyFraction(i, total);
+    var len = path.getTotalLength ? path.getTotalLength() : 0;
+    var point = len
+      ? path.getPointAtLength(fraction * len)
+      : { x: mapStops[0].x, y: mapStops[0].y };
+    if (els.mapTrail && len) {
+      els.mapTrail.style.strokeDashoffset = String(len - fraction * len);
     }
-    var stop = mapStops[Math.min(current, mapStops.length - 1)];
-    // The pin's tip rests on the top edge of the current milestone.
     els.mapMarker.style.transform =
-      "translate(" + stop.x + "px, " + (stop.y - stop.r + 4) + "px)";
+      "translate(" + point.x + "px, " + point.y + "px)";
+    var current = journeyStopFor(i, total);
     var stations = els.mapStations.querySelectorAll(".map-station");
     stations.forEach(function (s, k) {
       s.classList.toggle("is-done", k < current);
@@ -3773,6 +3774,7 @@ if (typeof module !== "undefined" && module.exports) {
     START_LEVEL: START_LEVEL,
     JOURNEY_MAX_STOPS: JOURNEY_MAX_STOPS,
     journeyStops: journeyStops,
+    journeyFraction: journeyFraction,
     journeyStopFor: journeyStopFor,
     updateLearning: updateLearning,
     validateAnswer: validateAnswer,

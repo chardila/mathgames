@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Day and night themes (`settings.theme`: auto, day or night; auto follows the device), chosen per profile in the parents area, with colour tokens in `theme.css` and the Nunito font bundled in `fonts/`.
 - Answers have clear right and wrong states (colour, icon and shape), a visible time bar with an accessible warning, and touch-sized power-up buttons with a first-use explanation.
 - The parents gate is a multi-step sum with a subtraction, for example (15 − 6) × 3 + 4.
+- The pin and the trail now move a little with every correct answer along the whole path, instead of jumping between at most 10 milestones; stops light up as the pin passes them and the chest at the end is reached on the last station.
 - Accessibility: translated keypad labels, "How to play" matching the mode, named dialogs and headings.
 - Known leftovers are listed as findings in `docs/BACKLOG.md` (H-33 and H-35 to H-45).
 
