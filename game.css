@@ -935,7 +935,7 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.powerup:not(:disabled):active {
+.powerup:not(.is-empty):active {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--accent-line);
 }

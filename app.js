@@ -2157,9 +2157,8 @@ function startApp() {
       '"/></svg></span>'
     );
   }
-  // One tray button. An empty one is `disabled` (and aria-disabled, which
-  // some screen readers want too) with a dashed grey look: a shape cue, not
-  // just a colour. It does not fire a click, so it shows no toast.
+  // One tray button. An empty one is aria-disabled with a dashed grey look
+  // (a shape cue, not just a colour); its click only shows an explaining toast.
   function buildPowerupButton(id, count, label, empty) {
     var btn = document.createElement("button");
     btn.type = "button";
@@ -2170,7 +2169,7 @@ function startApp() {
     btn.setAttribute("aria-label", label + " (" + count + ")");
     if (empty) {
       btn.classList.add("is-empty");
-      btn.disabled = true;
+      // Not `disabled`: a tap still explains why (toast) and does nothing.
       btn.setAttribute("aria-disabled", "true");
     }
     return btn;

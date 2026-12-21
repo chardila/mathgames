@@ -3824,17 +3824,19 @@ const server = http.createServer((request, response) => {
       );
       const byId = Object.fromEntries(tray.map((b) => [b.id, b]));
       check(
-        byId.joker.off &&
+        byId.joker.aria === "true" &&
           byId.joker.aria === "true" &&
           byId.joker.empty &&
-          byId.time.off &&
-          byId.star.off &&
+          byId.time.aria === "true" &&
+          byId.star.aria === "true" &&
           !byId.fifty.off &&
+          !byId.joker.off &&
+          !byId.star.off &&
           byId.fifty.aria === null &&
           !byId.fifty.empty &&
           byId.fifty.label === "50:50 (1)" &&
           byId.shield.label === "Escudo (1)",
-        "power-ups: empty ones are disabled, aria-disabled and dashed; owned ones are not",
+        "power-ups: empty ones are aria-disabled and dashed, not disabled; owned ones are not",
       );
       // The tip floats: it changes nothing else, and it is above the tray.
       const withTip = await rectsOf();
@@ -3931,11 +3933,46 @@ const server = http.createServer((request, response) => {
       });
       await pp.reload();
       await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
       check(
-        (await pp
-          .locator("#screen-menu.is-active, .screen.is-active")
-          .count()) > 0,
-        "power-ups: a profile saved without seenPowerups loads",
+        (await tip.isVisible()) &&
+          (await tip.textContent()) === "La tijera quita 2 respuestas malas.",
+        "power-ups: a profile saved without seenPowerups loads and shows the tip",
+      );
+      // Tapping an empty power-up explains why and changes nothing.
+      const snapshot = () =>
+        pp.evaluate(() => {
+          const p = JSON.parse(localStorage.getItem("ms_profiles")).profiles[0]
+            .progress;
+          return JSON.stringify([
+            p.inventory,
+            p.stars,
+            document.querySelectorAll("#choices .is-faded").length,
+            document.querySelectorAll("#choices .choice").length,
+            document.getElementById("game-question").textContent,
+          ]);
+        });
+      const before = await snapshot();
+      for (const [id, text] of [
+        ["joker", "Primero cómpralo en la tienda"],
+        ["time", "Primero cómpralo en la tienda"],
+        ["star", "Solo en tareas con tiempo"],
+      ]) {
+        await pp
+          .locator('.powerup[data-powerup="' + id + '"]')
+          .tap({ force: true });
+        check(
+          (await pp.locator(".toast", { hasText: text }).count()) > 0,
+          "power-ups: tapping the empty " + id + " explains why",
+        );
+      }
+      check(
+        (await snapshot()) === before,
+        "power-ups: tapping empty ones changes no inventory, stars or answers",
       );
       // Tables mode: no tray and no tip.
       await seedProfiles(
