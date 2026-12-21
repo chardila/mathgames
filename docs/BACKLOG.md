@@ -349,7 +349,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 ### Restos de la Tarea 4 (tema nocturno provisional) para la Fase 2
 
-- **Estado:** `por-analizar` (anotado al aplicar los tokens, 2026-12-20; no es trabajo aprobado).
+- **Estado:** `aceptado` (2026-12-21, al aprobar el diseño de la Fase 2; anotado al aplicar los tokens, 2026-12-20).
 - **Qué queda feo en `night`:** el sol, las nubes y las colinas verdes del fondo siguen siendo de día; el camino del mapa (puntos blancos tenues) se pierde sobre la tarjeta crema en día y sobre azul oscuro en noche; los botones naranja y violeta degradados conservan los colores antiguos (`--c-primary`, `--c-secondary`) en vez de `--primary`/`--accent`; el texto naranja del resumen y los enlaces secundarios usan `--ink` provisionalmente; varias tarjetas conservan colores fijos (`#fff`, `rgba(...)`) que no salen de los tokens.
 - **Para la Fase 2:** retirar el decorado diurno por tema, recolorear botones y tarjetas con tokens y unificar `--c-*` con `--*`.
 
