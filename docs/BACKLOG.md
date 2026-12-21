@@ -482,6 +482,20 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 - **Qué pasa:** en vertical estrecho la píldora cuelga bajo toda la barra (hasta unos 40 px) y el toast se coloca debajo de ella, tapando más mapa a 390 px.
 - **A analizar:** si merece otra posición para el toast en teléfono.
 
+#### H-51 · El marcador tapa en parte la parada donde cae
+
+- **Estado:** `por-analizar` (anotado al fusionar H-48, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** `moveWalker` y el pin en `buildMap` (`app.js`), estilos del pin en `game.css`
+- **Qué pasa:** desde que el marcador cuelga exactamente de la punta de la estela, al caer sobre una parada tapa en parte su número. Se ve en las capturas de la rama `feat/camino-continuo`.
+- **A analizar:** subir el marcador un poco sobre el trazo, o dibujar los números de las paradas por encima.
+
+#### H-52 · Marcador y estela pueden diferir un instante tras un retroceso en un tramo curvo
+
+- **Estado:** `por-analizar` (anotado al fusionar H-48, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** `moveWalker` en `app.js`
+- **Qué pasa:** el marcador se mueve en línea recta durante 0,6 s mientras la estela sigue la curva. Tras un retroceso de 3 pasos en un tramo curvo pueden diferir a mitad de la animación; asentados coinciden a menos de 1 px (lo comprueban las pruebas).
+- **A analizar:** si merece mover el marcador siguiendo el trazo (por ejemplo, interpolando la fracción en pasos) o basta con la animación corta.
+
 ---
 
 ## Backlog
