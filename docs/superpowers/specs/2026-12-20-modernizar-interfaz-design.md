@@ -1,22 +1,27 @@
-# Modernizar la interfaz: "Mapa nocturno" (BORRADOR)
+# Modernizar la interfaz: "El mapa es la pantalla", día y noche
 
-Estado: BORRADOR. La dirección visual está elegida; falta aprobar este documento y las decisiones de "Pendiente de decidir".
+Estado: BORRADOR a la espera de aprobación. Dirección visual y decisiones de producto cerradas con el usuario el 2026-12-20.
 
 ## Intención
 
 La pantalla de juego parece anticuada: tarjetas blancas sueltas sobre un fondo decorativo (cielo, sol, nubes, colina) y emojis mezclados con ilustración. Se quiere una escena coherente y táctil para dos niños de 6 y 8 años, en tablets Fire de 10" (hardware modesto), en horizontal y vertical.
 
 ## Dirección elegida
+La **A "El mapa es la pantalla"** con dos temas: **noche** (paleta de la C) y **día** (crema y turquesa). Maquetas de referencia en `docs/mockups/ui/`: `d-mapa-noche.html` y `a-mapa.html` (día), con capturas en `shots/`. Las maquetas B y C quedan como historial.
 
-La **A "El mapa es la pantalla"** con la **paleta nocturna de la C**. Maqueta de referencia: `docs/mockups/ui/d-mapa-noche.html` (capturas en `docs/mockups/ui/shots/d-mapa-noche-*`). Las maquetas A, B y C quedan como historial.
-
-- El fondo es el mapa a pantalla completa: mar índigo, islas planas en SVG, camino punteado con N estaciones y cofre al final. Sin cielo, sol, nubes ni colina.
+- El fondo es el mapa a pantalla completa: mar, islas planas en SVG, camino punteado con hitos y cofre al final. Sin cielo, sol, nubes ni colina.
 - Horizontal: mapa a la izquierda y panel de pregunta a la derecha (480 px). Vertical: mapa arriba (≈560 px) y hoja inferior con la pregunta.
-- La mascota reactiva asoma por el borde del panel con un bocadillo corto. El viajero del mapa es una insignia con la cara de la misma mascota (decisión mía: hay dos usos; si molesta, se deja solo el viajero).
+- **Una sola mascota**: la reactiva, que asoma por el borde del panel con un bocadillo corto. En el mapa solo hay un marcador (chincheta amarilla) sobre la estación actual y el avance se pinta sobre el camino. Desaparecen el avatar 🧒 y el 🚩.
 - Barra superior: pausa | "Estación X de N" y barra de tiempo (solo en relámpago) | racha y monedas.
 - Respuestas ≥ 96 px de alto, separación 16 px, sombra sólida inferior que se hunde al pulsar. Acierto: verde + ✓. Error: coral + ✕ y se marca la correcta. Nunca solo color.
 - Potenciadores de 64 px con icono y contador; los agotados, discontinuos y grises; explicación la primera vez que se desbloquean.
-- Tipografía Nunito 800/900 servida localmente. Paleta: ver variables de la maqueta; contraste AA comprobado en los pares principales.
+- Tipografía Nunito 800/900 servida localmente. Contraste AA comprobado en los pares principales de cada tema.
+
+## Temas día y noche
+- Todos los colores salen de tokens CSS; cada tema redefine los mismos tokens bajo `[data-theme="day"]` y `[data-theme="night"]` en `<html>`. Las ilustraciones SVG usan los tokens (clases o `style`, no colores fijos) para cambiar de tema sin duplicarse.
+- Ajuste por perfil `settings.theme` con valores `auto` (sigue `prefers-color-scheme`, por defecto), `day` y `night`. Se añade en `DEFAULT_SETTINGS` y `normalizeSettings` de `logic.js`, así que los perfiles y copias de seguridad antiguos siguen siendo válidos (valor ausente = `auto`). Selector en la zona de padres y, si cabe, en el inicio. Texto en ambos idiomas.
+- Cambiar de tema no debe recargar ni reiniciar la ronda.
+- Los hojas de mascotas son PNG/WebP con transparencia: comprobar que se ven bien sobre ambos fondos.
 
 ## Metas
 
@@ -41,16 +46,18 @@ La **A "El mapa es la pantalla"** con la **paleta nocturna de la C**. Maqueta de
 2. Hoja de estilos nueva que sustituya `styles.css`: más limpia, pero rompe las demás pantallas hasta terminar la Fase 2.
 3. Capa de tema con interruptor entre el aspecto viejo y el nuevo: doble mantenimiento sin beneficio para dos usuarios.
 
-## Pendiente de decidir
+## Decisiones cerradas
+- Una sola mascota (la del panel); el mapa solo lleva un marcador de posición.
+- Camino fijo de 10 a 12 hitos que agrupa las estaciones (el modo clásico tiene 25). Cada hito representa un tramo de estaciones; el progreso interior al tramo avanza el trazo.
+- Puerta parental: operación de varios pasos con resta, por ejemplo "(15 − 6) × 3 + 4", generada al azar dentro de un rango que un niño de 8 años no resuelva de memoria.
+- Los modos clásico y tablas comparten la nueva pantalla de juego. Hoy tienen disposiciones distintas (`.screen--game[data-kind="tables"]`): el implementador debe unificarlas sobre un mismo marcado, con el teclado numérico del modo tablas en el panel.
 
-- Mascota doble (viajero en el mapa y mascota en el panel) o una sola.
-- Longitud del camino: el mapa debe adaptarse a N estaciones (10 en la maqueta; el juego actual tiene 25 en clásico). Propuesta: camino fijo de 10 a 12 hitos que agrupa las estaciones.
-- Puerta parental: qué pregunta sustituye a "12 × 12" (propuesta: una operación de 3 pasos con resta, p. ej. "(15 − 6) × 3 + 4").
-- Qué hacer con las 21 mascotas y el modo clásico frente al modo tablas, que hoy usan disposiciones distintas.
+## Pendiente de decidir
+- Dónde va el selector de tema en el inicio (propuesta mía: solo en la zona de padres en la Fase 1; en el inicio en la Fase 2).
 
 ## Para el implementador
 
-- Leer `#screen-game` en `index.html` (≈ líneas 332 a 536) y el CSS de `.screen--game`, `.map`, `.task-card`, `.mascot-wrap`. Buscar con grep, no leer `app.js` entero.
+- Leer `#screen-game` en `index.html` (≈ líneas 332 a 536); el modo tablas usa el mismo `#screen-game` y el CSS de `.screen--game`, `.map`, `.task-card`, `.mascot-wrap`. Buscar con grep, no leer `app.js` entero.
 - Textos nuevos en `I18N` (`es` y `en`). Subir `CACHE_VERSION` en `service-worker.js` al cambiar archivos cacheados; añadir las fuentes a `PRECACHE_URLS`.
 - Capturas antes y después a 1280×800 y 800×1280 tras cada fase; `npm test`, `npm run validate` y `npm run test:browser`.
 - Errores concretos: teclado "Clear/Delete" sin traducir; "Cómo jugar" según el modo; headings vacíos y `aria-live`; puerta parental; "Todavía no hay jugadores".
