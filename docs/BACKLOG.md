@@ -442,8 +442,8 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 - **Estado:** `por-analizar`
 - **Dónde:** `tools/perf-check.js`; `.bg-cloud` (`drift`) en `styles.css`, `.spark`, `map-marker-bob`, `map-station-ring`
-- **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegan a correr hasta 18 animaciones CSS a la vez: 3 nubes de fondo (`drift`, que ya no se ven en la pantalla de juego pero siguen animándose), 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
-- **A analizar:** pausar las nubes cuando la pantalla de juego está activa, limitar las chispas, y ver si en una Fire real se nota.
+- **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegaban a correr hasta 18 animaciones CSS a la vez (15 tras ocultar el cielo en la pantalla de juego): 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
+- **A analizar:** limitar las chispas, y ver si en una Fire real se nota.
 
 ---
 
