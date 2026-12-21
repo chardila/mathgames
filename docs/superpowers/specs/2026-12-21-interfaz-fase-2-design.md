@@ -1,6 +1,6 @@
 # Modernizar la interfaz, Fase 2: el resto de pantallas
 
-Estado: APROBADO por el usuario el 2026-12-21; plan de la entrega 1 en `docs/superpowers/plans/2026-12-21-interfaz-fase-2-entrega-1-piel.md`. Continúa `2026-12-20-modernizar-interfaz-design.md`, cuya Fase 1 (pantalla de juego) se fusionó en el PR #13.
+Estado: APROBADO por el usuario el 2026-12-21; entrega 1 implementada en `feat/interfaz-fase-2-piel`; plan de la entrega 1 en `docs/superpowers/plans/2026-12-21-interfaz-fase-2-entrega-1-piel.md`. Continúa `2026-12-20-modernizar-interfaz-design.md`, cuya Fase 1 (pantalla de juego) se fusionó en el PR #13.
 
 ## Intención
 
