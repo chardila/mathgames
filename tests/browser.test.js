@@ -4567,6 +4567,14 @@ const server = http.createServer((request, response) => {
         (await store(darkPage)).profiles[0].settings.theme === "night",
         "theme saved in the profile",
       );
+      await darkPage
+        .locator('#screen-profile-edit [data-action="back-parents"]')
+        .click();
+      check(
+        (await isActive("#screen-parents", darkPage)) &&
+          (await themeOf(darkPage)) === "day",
+        "a theme previewed in the editor does not stay after leaving it",
+      );
       await darkPage.reload();
       await pickProfile("Ana", darkPage);
       check(
@@ -4620,6 +4628,265 @@ const server = http.createServer((request, response) => {
         "no browser errors (themes): " + themeErrors.join("; "),
       );
       await dark.close();
+    }
+    {
+      // Contrast on the non-game screens in both themes: text over fixed light
+      // cards, selected cards, badges and gradient buttons must stay legible.
+      // Returns text elements below AA in the page (visible, inside root selector).
+      const scanContrast = (rootSel) => {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 1;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        const parse = (c) => {
+          cx.clearRect(0, 0, 1, 1);
+          cx.fillStyle = "#000";
+          cx.fillStyle = c;
+          cx.fillRect(0, 0, 1, 1);
+          const d = cx.getImageData(0, 0, 1, 1).data;
+          return [d[0], d[1], d[2], d[3] / 255];
+        };
+        const lum = ([r, g, b]) => {
+          const f = (v) => {
+            v /= 255;
+            return v <= 0.03928
+              ? v / 12.92
+              : Math.pow((v + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        const ratio = (a, b) => {
+          const x = lum(a),
+            y = lum(b);
+          return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        };
+        const over = (top, bottom) => {
+          const a = top[3];
+          return [0, 1, 2]
+            .map((i) => top[i] * a + bottom[i] * (1 - a))
+            .concat([1]);
+        };
+        // candidate backgrounds: list of opaque colors
+        const backgrounds = (el) => {
+          let layers = [];
+          let n = el;
+          let cands = [[255, 255, 255, 1]];
+          const chain = [];
+          while (n && n.nodeType === 1) {
+            chain.push(n);
+            const cs = getComputedStyle(n);
+            const bg = parse(cs.backgroundColor);
+            if (bg[3] === 1 && cs.backgroundImage === "none") break;
+            if (bg[3] === 1) break;
+            n = n.parentElement;
+          }
+          // walk from base to top
+          chain.reverse();
+          let bases = [
+            parse(getComputedStyle(document.documentElement).backgroundColor),
+          ];
+          if (bases[0][3] < 1) bases = [over(bases[0], [255, 255, 255, 1])];
+          for (const node of chain) {
+            const cs = getComputedStyle(node);
+            const bg = parse(cs.backgroundColor);
+            let next = bases.map((b) => (bg[3] > 0 ? over(bg, b) : b));
+            if (cs.backgroundImage !== "none") {
+              const cols = (
+                cs.backgroundImage.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) ||
+                []
+              ).map(parse);
+              if (cols.length) {
+                next = [];
+                for (const c of cols)
+                  for (const b of bases)
+                    next.push(over(c, bg[3] > 0 ? over(bg, b) : b));
+              }
+            }
+            bases = next;
+          }
+          return bases;
+        };
+        const out = [];
+        const root = document.querySelector(rootSel);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const seen = new Set();
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (!/[\p{L}\p{N}]/u.test(tn.nodeValue)) continue;
+          const el = tn.parentElement;
+          if (seen.has(el)) continue;
+          seen.add(el);
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          if (
+            cs.display === "none" ||
+            cs.visibility === "hidden" ||
+            r.width === 0 ||
+            r.height === 0
+          )
+            continue;
+          if (el.closest("[hidden]")) continue;
+          let op = 1;
+          for (let n = el; n; n = n.parentElement)
+            op *= parseFloat(getComputedStyle(n).opacity);
+          const fs = parseFloat(cs.fontSize);
+          const bold = parseInt(cs.fontWeight, 10) >= 700;
+          const large = fs >= 24 || (fs >= 18.66 && bold);
+          const need = large ? 3 : 4.5;
+          let fg = parse(cs.color);
+          let worst = Infinity;
+          if (
+            fg[3] === 0 &&
+            /text/.test(cs.webkitBackgroundClip || cs.backgroundClip)
+          ) {
+            const stops = (
+              cs.backgroundImage.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) || []
+            ).map(parse);
+            for (const bg of backgrounds(el.parentElement))
+              for (const st of stops)
+                worst = Math.min(worst, ratio(over(st, bg), bg));
+            if (worst < need)
+              out.push({
+                text: tn.nodeValue.trim().slice(0, 30),
+                cls: el.className,
+                ratio: Math.round(worst * 100) / 100,
+                need,
+                op,
+              });
+            continue;
+          }
+          for (const bg of backgrounds(el)) {
+            const f = over([fg[0], fg[1], fg[2], fg[3] * op], bg);
+            worst = Math.min(worst, ratio(f, bg));
+          }
+          if (worst < need)
+            out.push({
+              text: tn.nodeValue.trim().slice(0, 30),
+              cls:
+                el.className && el.className.baseVal === undefined
+                  ? el.className
+                  : el.tagName,
+              ratio: Math.round(worst * 100) / 100,
+              need,
+              op,
+            });
+        }
+        return out;
+      };
+      for (const [theme, size] of [
+        ["night", { width: 1280, height: 800 }],
+        ["day", { width: 1280, height: 800 }],
+        ["night", { width: 390, height: 844 }],
+        ["day", { width: 390, height: 844 }],
+      ]) {
+        const cp = await browser.newPage({
+          viewport: size,
+          reducedMotion: "reduce",
+        });
+        const contrastErrors = [];
+        cp.on("pageerror", (error) => contrastErrors.push(error.message));
+        await cp.goto(url);
+        await cp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "mix", sound: false, theme },
+              progress: { coins: 200, badges: ["first_treasure"] },
+            },
+          ],
+          "p1",
+          cp,
+        );
+        const low = async (name, selector) => {
+          const found = await cp.evaluate(scanContrast, selector);
+          check(
+            found.length === 0,
+            theme +
+              " " +
+              size.width +
+              " contrast on " +
+              name +
+              ": " +
+              JSON.stringify(found),
+          );
+        };
+        await low("the profile list", "#screen-profiles");
+        await pickProfile("Ana", cp);
+        await low("the menu", "#screen-menu");
+        await cp.locator('#screen-menu [data-action="go-shop"]').click();
+        await low("the shop", "#shop-overlay");
+        await cp.locator('[data-action="close-shop"]').click();
+        await cp.locator('#screen-menu [data-action="go-mascots"]').click();
+        await low("the mascot picker", "#screen-mascots");
+        await cp.locator('#screen-mascots [data-action="go-menu"]').click();
+        await cp.locator('#screen-menu [data-action="go-modes"]').click();
+        await cp.locator('[data-mode="mix"]').click();
+        await cp.locator('[data-diff="adaptive"]').click();
+        await low("the mode picker with a selected card", "#screen-modes");
+        await cp.locator('#screen-modes [data-action="start-run"]').click();
+        if (size.width === 1280 && theme === "night") {
+          // The decorative sky is hidden (not just paused) behind the game.
+          const scene = () =>
+            cp.evaluate(() => {
+              const el = document.querySelector(".bg-scene");
+              return {
+                display: getComputedStyle(el).display,
+                animations: el.getAnimations({ subtree: true }).length,
+              };
+            });
+          const inGame = await scene();
+          check(
+            inGame.display === "none" && inGame.animations === 0,
+            "the sky is gone behind the game: " + JSON.stringify(inGame),
+          );
+        }
+        for (let i = 0; i < 60 && (await isActive("#screen-game", cp)); i++) {
+          const n = (await cp.locator("#game-question").textContent()).match(
+            /\d+/g,
+          );
+          const text = await cp.locator("#game-question").textContent();
+          const [x, y] = n.map(Number);
+          const answer = text.includes("÷")
+            ? x / y
+            : text.includes("×")
+              ? x * y
+              : text.includes("−")
+                ? x - y
+                : x + y;
+          await cp
+            .locator("#choices .choice")
+            .filter({ hasText: new RegExp("^" + answer + "$") })
+            .first()
+            .click();
+          await cp.waitForTimeout(900);
+        }
+        check(await isActive("#screen-summary", cp), "contrast round ends");
+        check(
+          (await cp.locator("#badge-shelf .badge").count()) > 0,
+          "the summary shows a badge",
+        );
+        check(
+          (await cp.evaluate(
+            () => getComputedStyle(document.querySelector(".bg-scene")).display,
+          )) !== "none",
+          "the sky is back on the summary screen",
+        );
+        await low("the summary", "#screen-summary");
+        await cp.locator('#screen-summary [data-action="go-menu"]').click();
+        await cp.locator('#screen-menu [data-action="switch-player"]').click();
+        await cp.locator('[data-action="open-parents"]').click();
+        await low("the parent gate", ".overlay:not([hidden]) .overlay-card");
+        await passGate(cp);
+        await low("the parents list", "#screen-parents");
+        await cp.locator("[data-edit-id]").first().click();
+        await low("the profile editor", "#screen-profile-edit");
+        check(
+          contrastErrors.length === 0,
+          "no browser errors (contrast): " + contrastErrors.join("; "),
+        );
+        await cp.close();
+      }
     }
     console.log(
       checks +

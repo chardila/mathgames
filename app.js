@@ -277,6 +277,8 @@ function startApp() {
     screens.forEach(function (s) {
       s.classList.toggle("is-active", s.id === id);
     });
+    // The decorative sky stays out of the game screen (see game.css).
+    document.body.classList.toggle("is-game", id === "screen-game");
     scheduleAim();
   }
 
@@ -2916,6 +2918,8 @@ function startApp() {
   function goToParents() {
     els.backupStatus.textContent = "";
     state.editingId = "";
+    // A theme previewed in the editor must not outlive it.
+    applyTheme();
     renderParentProfiles();
     renderLanguageGrids();
     showScreen("screen-parents");

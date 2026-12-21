@@ -1263,3 +1263,9 @@
     display: none;
   }
 }
+
+/* The game screen has its own scene: the old sky, sun, clouds and hills
+   would only add animations and blur behind it. */
+body.is-game .bg-scene {
+  display: none;
+}

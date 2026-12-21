@@ -27,6 +27,7 @@
   --bg: #9fe0da;
   --surface: #fbf3e0;
   --surface-2: #ffffff;
+  --card: #ffffff;
   --ink: #1b2b34;
   --ink-muted: #4a5b64;
   --line: #1b2b34;
@@ -68,6 +69,7 @@
   --bg: #1b1858;
   --surface: #211d6b;
   --surface-2: #2b2784;
+  --card: var(--surface-2);
   --ink: #f4f1ff;
   --ink-muted: #b8b4ec;
   --line: #0b0a28;
