@@ -40,6 +40,8 @@ function buildSite(root, out) {
       return u === "./" ? "index.html" : u.replace(/^\.\//, "");
     })
     .concat(["service-worker.js"])
+    // The font licence is not needed offline, but it must ship with the font.
+    .concat(["fonts/OFL.txt"])
     // Not precached (only devices with a mouse request them), but served.
     .concat(lookSheets(root));
   var copied = [];

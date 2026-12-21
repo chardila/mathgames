@@ -25,6 +25,7 @@ urls.forEach((u) =>
   check(exists(u === "./" ? "index.html" : u), "site has " + u),
 );
 check(exists("service-worker.js"), "site has the service worker");
+check(exists("fonts/OFL.txt"), "site ships the font licence");
 
 // Every file index.html loads is in the site.
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
