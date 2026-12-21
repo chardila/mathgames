@@ -1,12 +1,13 @@
 # Modernizar la interfaz: "El mapa es la pantalla", día y noche
 
-Estado: BORRADOR a la espera de aprobación. Dirección visual y decisiones de producto cerradas con el usuario el 2026-12-20.
+Estado: Fase 1 implementada (pendiente de revisión final y de fusionar); Fases 2 y 3 pendientes. Dirección visual y decisiones de producto cerradas con el usuario el 2026-12-20.
 
 ## Intención
 
 La pantalla de juego parece anticuada: tarjetas blancas sueltas sobre un fondo decorativo (cielo, sol, nubes, colina) y emojis mezclados con ilustración. Se quiere una escena coherente y táctil para dos niños de 6 y 8 años, en tablets Fire de 10" (hardware modesto), en horizontal y vertical.
 
 ## Dirección elegida
+
 La **A "El mapa es la pantalla"** con dos temas: **noche** (paleta de la C) y **día** (crema y turquesa). Maquetas de referencia en `docs/mockups/ui/`: `d-mapa-noche.html` y `a-mapa.html` (día), con capturas en `shots/`. Las maquetas B y C quedan como historial.
 
 - El fondo es el mapa a pantalla completa: mar, islas planas en SVG, camino punteado con hitos y cofre al final. Sin cielo, sol, nubes ni colina.
@@ -18,6 +19,7 @@ La **A "El mapa es la pantalla"** con dos temas: **noche** (paleta de la C) y **
 - Tipografía Nunito 800/900 servida localmente. Contraste AA comprobado en los pares principales de cada tema.
 
 ## Temas día y noche
+
 - Todos los colores salen de tokens CSS; cada tema redefine los mismos tokens bajo `[data-theme="day"]` y `[data-theme="night"]` en `<html>`. Las ilustraciones SVG usan los tokens (clases o `style`, no colores fijos) para cambiar de tema sin duplicarse.
 - Ajuste por perfil `settings.theme` con valores `auto` (sigue `prefers-color-scheme`, por defecto), `day` y `night`. Se añade en `DEFAULT_SETTINGS` y `normalizeSettings` de `logic.js`, así que los perfiles y copias de seguridad antiguos siguen siendo válidos (valor ausente = `auto`). Selector en la zona de padres y, si cabe, en el inicio. Texto en ambos idiomas.
 - Cambiar de tema no debe recargar ni reiniciar la ronda.
@@ -47,12 +49,14 @@ La **A "El mapa es la pantalla"** con dos temas: **noche** (paleta de la C) y **
 3. Capa de tema con interruptor entre el aspecto viejo y el nuevo: doble mantenimiento sin beneficio para dos usuarios.
 
 ## Decisiones cerradas
+
 - Una sola mascota (la del panel); el mapa solo lleva un marcador de posición.
 - Camino fijo de 10 a 12 hitos que agrupa las estaciones (el modo clásico tiene 25). Cada hito representa un tramo de estaciones; el progreso interior al tramo avanza el trazo.
 - Puerta parental: operación de varios pasos con resta, por ejemplo "(15 − 6) × 3 + 4", generada al azar dentro de un rango que un niño de 8 años no resuelva de memoria.
 - Los modos clásico y tablas comparten la nueva pantalla de juego. Hoy tienen disposiciones distintas (`.screen--game[data-kind="tables"]`): el implementador debe unificarlas sobre un mismo marcado, con el teclado numérico del modo tablas en el panel.
 
 ## Pendiente de decidir
+
 - Dónde va el selector de tema en el inicio (propuesta mía: solo en la zona de padres en la Fase 1; en el inicio en la Fase 2).
 
 ## Para el implementador

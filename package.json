@@ -23,7 +23,7 @@
     "format:check": "npx --yes prettier --check '**/*.{js,css,json,md,html}'",
     "validate:json": "node scripts/validate-json.js",
     "validate:curriculum": "node tools/validate-curriculum.js",
-    "validate": "node --check app.js && node --check i18n.js && node --check logic.js && node --check tables.js && node --check characters.js && node --check mascots.js && node --check service-worker.js && node --check scripts/build-site.js && node --check tools/curriculum-validator.js && npm run validate:json && npm run validate:curriculum"
+    "validate": "node --check app.js && node --check i18n.js && node --check logic.js && node --check tables.js && node --check characters.js && node --check mascots.js && node --check service-worker.js && node --check scripts/build-site.js && node --check tools/curriculum-validator.js && node --check tools/screenshots.js && node --check tools/perf-check.js && npm run validate:json && npm run validate:curriculum"
   },
   "private": false,
   "devDependencies": {

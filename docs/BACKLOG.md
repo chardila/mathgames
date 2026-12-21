@@ -369,6 +369,82 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Estado:** `descartado` (no reproducido: `#who-empty` se oculta con `hidden` en `renderProfileGrid` y la prueba de navegador lo confirma con perfiles y sin ellos; se queda como prueba de fijación).
 - **Dónde:** `renderProfileGrid` en `app.js`, `tests/browser.test.js` (bloque de accesibilidad).
 
+### Salidos del cierre de la Fase 1 (2026-12-20)
+
+Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33 (compañeros de la tienda) ya está arriba.
+
+#### H-35 · El aviso "Bono diario" tapa el cofre en vertical
+
+- **Estado:** `por-analizar`
+- **Dónde:** `grantDailyBonus`, `showToast`; visible en `docs/screenshots/fase-1/despues-*-port.png`
+- **Qué pasa:** en vertical el aviso cae justo sobre el cofre del final del camino.
+- **A analizar:** moverlo a otra altura o dejarlo bajo la barra superior.
+
+#### H-36 · El mapa queda bajo en vertical y en teléfono
+
+- **Estado:** `por-analizar`
+- **Dónde:** `game.css`, `buildMap`
+- **Qué pasa:** en vertical a 600×960 y 768×1024 el mapa mide solo unos 220-240 px de alto; en teléfono (390×844) la fila del tiempo se superpone al mapa.
+- **A analizar:** reparto de altura entre mapa y panel, y un diseño propio para teléfono (hoy el objetivo son tablets de 10").
+
+#### H-37 · El "+1" de moneda flota sobre el mapa en horizontal
+
+- **Estado:** `por-analizar`
+- **Dónde:** `floatCoins`
+- **Qué pasa:** el efecto de moneda sale sobre el mapa, lejos del contador de monedas.
+- **A analizar:** anclarlo al contador de la barra superior.
+
+#### H-38 · El aviso de tiempo (`#time-warning`) solo es para lectores de pantalla
+
+- **Estado:** `por-analizar`
+- **Dónde:** `#time-warning`, `#time-bar` en `index.html`, `game.css`
+- **Qué pasa:** a los 5 s se anuncia el aviso pero no hay señal visible en ese momento (la barra se pone roja en otro instante). Con un presupuesto de 5 s o menos nunca avisa.
+- **A analizar:** una señal visible (icono, pulso o texto) al mismo tiempo, y qué hacer con presupuestos cortos.
+
+#### H-39 · El potenciador de tiempo no avisa en una ronda sin cronómetro
+
+- **Estado:** `por-analizar`
+- **Dónde:** `usePowerup`, `addBlitzTime`
+- **Qué pasa:** si hay existencias y se toca el potenciador de tiempo en una ronda sin cronómetro, no pasa nada y no sale ningún aviso (ya ocurría antes de la Fase 1).
+- **A analizar:** mostrar el aviso `time_only_timed` también en ese caso.
+
+#### H-40 · Al cerrar la presentación de una tabla no se devuelve el foco si se abrió desde "Empezar"
+
+- **Estado:** `por-analizar`
+- **Dónde:** `showTableIntro`, `hideTableIntro`
+- **Qué pasa:** el foco no vuelve al botón de origen cuando la presentación se abre desde `start-tables`.
+
+#### H-41 · Los diálogos `aria-modal` no atrapan el foco
+
+- **Estado:** `por-analizar`
+- **Dónde:** puerta parental, presentación de tabla y demás diálogos de `index.html`
+- **Qué pasa:** con teclado o lector de pantalla se puede llegar al contenido de fondo; no hay trampa de foco ni `inert` en el resto.
+- **A analizar:** `inert` sobre lo que queda detrás o `<dialog>` con `showModal()`.
+
+#### H-42 · El temporizador de las chispas no se cancela
+
+- **Estado:** `por-analizar`
+- **Dónde:** `spark` en `app.js`
+- **Qué pasa:** el `setTimeout` que retira las chispas no se guarda, así que no se cancela al salir de la ronda (inocuo, pero ensucia el DOM si se sale rápido).
+
+#### H-43 · Prueba inestable: "a bad file is refused"
+
+- **Estado:** `por-analizar`
+- **Dónde:** `tests/browser.test.js` (alrededor de la línea 1784)
+- **Qué pasa:** falló una vez durante la Fase 1 y no se reprodujo; se sospecha una carrera de la prueba. Algo parecido se vio con la prueba del mapa vertical tras `setViewportSize` (la media query cambia después de resolverse la llamada).
+
+#### H-44 · Restos menores de la Fase 1
+
+- **Estado:** `por-analizar`
+- **Qué hay:** `applyTheme()` sin vista previa vuelve a `auto` si salta el evento de `matchMedia` con el editor de padres abierto en un perfil de tema fijo; el camino se redibuja desde cero al girar; la estela usa `index/(total-1)` y el pin la estación redondeada (decidir cuál manda); falta una prueba con una sola estación; faltan pruebas del reinicio del aviso de tiempo por tarea y la del `scaleX` es débil; `.choice:disabled` perdió el atenuado; la punta del primer potenciador (`#powerup-tip`) tapa la parte baja de las respuestas aunque no capta toques; la auditoría de títulos es solo una instantánea.
+
+#### H-45 · Rendimiento: animaciones simultáneas por encima de lo previsto
+
+- **Estado:** `por-analizar`
+- **Dónde:** `tools/perf-check.js`; `.bg-cloud` (`drift`) en `styles.css`, `.spark`, `map-marker-bob`, `map-station-ring`
+- **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegan a correr hasta 18 animaciones CSS a la vez: 3 nubes de fondo (`drift`, que ya no se ven en la pantalla de juego pero siguen animándose), 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
+- **A analizar:** pausar las nubes cuando la pantalla de juego está activa, limitar las chispas, y ver si en una Fire real se nota.
+
 ---
 
 ## Backlog
