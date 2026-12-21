@@ -47,7 +47,8 @@ var GameLogic = (function () {
   var MAX_LEVEL = 5;
   var START_LEVEL = 1.5;
 
-  // The journey path never shows more than this many milestones.
+  // The journey path never draws more than this many stops (landmarks); the
+  // pin and the trail advance continuously between them (journeyFraction).
   var JOURNEY_MAX_STOPS = 10;
 
   function journeyStops(total) {
@@ -56,8 +57,18 @@ var GameLogic = (function () {
     return Math.min(n, JOURNEY_MAX_STOPS);
   }
 
-  // Maps a station index (0-based) to its milestone, never decreasing; only
-  // the last station reaches the last milestone.
+  // How far along the path a station is, from 0 (first) to 1 (the chest, on
+  // the last station). Continuous: every station moves the pin forward.
+  function journeyFraction(index, total) {
+    var n = Math.floor(Number(total));
+    if (!isFinite(n) || n < 1) n = 1;
+    var i = Number(index);
+    if (!isFinite(i) || n <= 1) return 0;
+    return clamp(i / (n - 1), 0, 1);
+  }
+
+  // The last stop already reached at that station (stops light up once the
+  // fraction passes them); only the last station reaches the last stop.
   function journeyStopFor(index, total) {
     var n = Math.floor(Number(total));
     if (!isFinite(n) || n < 1) n = 1;
@@ -1474,6 +1485,7 @@ var GameLogic = (function () {
     START_LEVEL: START_LEVEL,
     JOURNEY_MAX_STOPS: JOURNEY_MAX_STOPS,
     journeyStops: journeyStops,
+    journeyFraction: journeyFraction,
     journeyStopFor: journeyStopFor,
     generateAddition: generateAddition,
     generateSubtraction: generateSubtraction,
