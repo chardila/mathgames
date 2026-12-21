@@ -34,6 +34,9 @@ var TextCatalog = (function () {
    */
   var I18N = {
     en: {
+      stat_coins: "Coins",
+      stat_treasures: "Treasures",
+      stat_badges: "Badges",
       load_error: "A game file did not load. Close the app and open it again.",
       lang_title: "Choose your language",
       lang_hint: "You can change it later in the settings.",
@@ -218,6 +221,9 @@ var TextCatalog = (function () {
       album_cell_detail: "{q} · {seen} times · {secs} s",
     },
     es: {
+      stat_coins: "Monedas",
+      stat_treasures: "Tesoros",
+      stat_badges: "Logros",
       load_error:
         "Un archivo del juego no se carg\u00f3. Cierra la app y \u00e1brela de nuevo.",
       lang_title: "Elige tu idioma",

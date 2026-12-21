@@ -23,4 +23,11 @@ check(
   "no blur, no linear gradients",
 );
 
+const emoji = /\p{Extended_Pictographic}/u;
+const html = read("index.html").replace(/&#x?([0-9a-f]+);/gi, (m, code) =>
+  String.fromCodePoint(parseInt(code, m[2] === "x" ? 16 : 10)),
+);
+const inHtml = html.match(new RegExp(emoji.source, "gu"));
+check(!inHtml, "no emoji in index.html: " + JSON.stringify(inHtml));
+
 console.log(checks + " skin checks passed.");

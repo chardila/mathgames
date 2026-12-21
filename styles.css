@@ -307,6 +307,34 @@ h3 {
 .btn-emoji {
   font-size: 1.3em;
 }
+.stat-chip .ui-ic {
+  margin-inline-end: 4px;
+}
+
+/* Own icons (the sprite in index.html); the game screen sizes its own. */
+.ui-ic {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: -0.25em;
+}
+.chest-art {
+  width: 1em;
+  height: 1em;
+  display: block;
+  margin: 0 auto;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.howto-list li .ui-ic {
+  color: var(--ink);
+}
 
 .menu-buttons {
   display: flex;

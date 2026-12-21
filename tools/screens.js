@@ -10,7 +10,9 @@ const http = require("node:http");
 const { chromium } = require("playwright");
 
 const root = path.join(__dirname, "..");
-const outDir = path.join(root, "docs", "screenshots", "fase-2");
+// SCREENS_DIR: another folder, for throwaway comparisons.
+const outDir =
+  process.env.SCREENS_DIR || path.join(root, "docs", "screenshots", "fase-2");
 const prefix = process.argv[2];
 if (!prefix || !/^[\w.]+$/.test(prefix)) {
   console.error("Usage: node tools/screens.js <prefix>");

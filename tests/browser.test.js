@@ -6005,6 +6005,26 @@ const server = http.createServer((request, response) => {
           label + "the card follows the chosen theme",
         );
         await low("the tables home", "#screen-tables-home");
+        // Every menu button draws its own icon, also after changing language.
+        const iconed = async (name, screen) => {
+          const found = await sp
+            .locator(screen + " .menu-buttons .btn")
+            .evaluateAll((buttons) =>
+              buttons.map((button) => {
+                const use = button.querySelector("svg use");
+                const id = use && use.getAttribute("href");
+                return !!id && !!document.querySelector("symbol" + id);
+              }),
+            );
+          check(
+            found.length > 0 && found.every(Boolean),
+            label + "icons on " + name + ": " + found.join(),
+          );
+        };
+        const coinsName = () =>
+          sp.locator("#screen-tables-home .stat-chip .sr-only").textContent();
+        await iconed("the tables home", "#screen-tables-home");
+        check((await coinsName()) === "Monedas", label + "coins have a name");
         await action("go-shop");
         await low("the shop", "#shop-overlay");
         check(await noOverflow(sp), label + "the shop fits");
@@ -6071,6 +6091,18 @@ const server = http.createServer((request, response) => {
         await passGate(sp);
         await low("the parents list", "#screen-parents");
         await ticked("language", "#screen-parents .lang-btn", ".is-selected");
+        await sp.locator('#screen-parents [data-lang="en"]').click();
+        await action("go-profiles");
+        await pickProfile("Ana", sp);
+        await iconed("the tables home in English", "#screen-tables-home");
+        check((await coinsName()) === "Coins", label + "coins name in English");
+        await action("switch-player");
+        await pickProfile("Leo", sp);
+        await iconed("the menu in English", "#screen-menu");
+        await action("switch-player");
+        await sp.locator('[data-action="open-parents"]').click();
+        await passGate(sp);
+        await sp.locator('#screen-parents [data-lang="es"]').click();
         await sp.locator("[data-edit-id]").first().click();
         await low("the profile editor", "#screen-profile-edit");
         await ticked("avatar", ".avatar-btn", ".is-selected");
