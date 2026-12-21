@@ -1705,6 +1705,9 @@ function startApp() {
       showReaction(Mascots.reactionFor(event, n));
     }
     els.mascotBubble.textContent = message;
+    // A tip floating over the map makes room for the bubble.
+    if (tipShown && els.powerupTip && !els.powerupTip.hidden)
+      placePowerupTip(tipShown);
     els.mascot.classList.remove("is-pop");
     void els.mascot.offsetWidth; // restart the pop animation
     els.mascot.classList.add("is-pop");
@@ -2394,12 +2397,16 @@ function startApp() {
       },
     );
     if (!blocked) return;
-    var sheet = tip.closest(".sheet").getBoundingClientRect();
+    // Above the panel, and above the mascot's bubble when it is speaking.
+    var top = tip.closest(".sheet").getBoundingClientRect().top;
+    var bubble = els.mascotBubble;
+    if (bubble && bubble.textContent && bubble.getClientRects().length)
+      top = Math.min(top, bubble.getBoundingClientRect().top);
     tip.classList.add("is-over-map");
     tip.style.left = "";
     tip.style.right = "16px";
     tip.style.top =
-      Math.round(sheet.top - tip.getBoundingClientRect().height - 12) + "px";
+      Math.round(top - tip.getBoundingClientRect().height - 12) + "px";
   }
   // Rotating while the tip shows places it again.
   function wirePowerupTipPlacement() {

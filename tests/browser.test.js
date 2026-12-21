@@ -4140,21 +4140,17 @@ const server = http.createServer((request, response) => {
               overlap(m, b) <= 1,
               label + ": the bar is clear of the map's milestones and marker",
             );
-        // Portrait tablets: the map keeps a fair share of the height (H-36).
-        // With answer buttons ~38 % (a timed bar takes a little of it); the
-        // number pad (48 px keys) and Check need more room, so a typed round
-        // keeps about 31 % (28 % timed), up from 24 % before.
-        const tall = s.vw < s.vh && s.vw >= 600;
-        if (tall) {
+        // Portrait: the map keeps a fair share of the height (H-36). On a
+        // tablet ~38 % with answer buttons (a timed bar takes a little of
+        // it); the number pad (48 px keys) and Check need more room, so a
+        // typed round keeps about 31 % (28 % timed), up from 24 % before.
+        // A phone (secondary) keeps less: [buttons, timed, typed, typed timed].
+        if (s.vw < s.vh) {
           const ratio = (s.map.b - s.map.t) / s.vh;
+          const floors =
+            s.vw >= 600 ? [0.38, 0.37, 0.3, 0.27] : [0.37, 0.33, 0.24, 0.2];
           const want =
-            s.entry === "typed"
-              ? s.timed
-                ? 0.27
-                : 0.3
-              : s.timed
-                ? 0.37
-                : 0.38;
+            floors[(s.entry === "typed" ? 2 : 0) + (s.timed ? 1 : 0)];
           check(
             ratio >= want,
             label + ": map " + ratio.toFixed(3) + " of the height ≥ " + want,
@@ -4520,9 +4516,13 @@ const server = http.createServer((request, response) => {
         );
       });
       check(above, "power-ups: the tip sits above the tray, inside the sheet");
-      // At every test size the tip leaves the answers, the question and the
-      // mascot uncovered: above the tray when there is room, else over the
-      // map just above the panel (H-44).
+      // At every test size the tip leaves the answers, the question, the
+      // mascot and its bubble uncovered: above the tray when there is room,
+      // else over the map just above the panel (H-44). The bubble can still
+      // hold the last round's words when a new tip shows.
+      await pp.evaluate(() => {
+        document.getElementById("mascot-bubble").textContent = "¡Muy bien!";
+      });
       for (const size of [
         { width: 1280, height: 800 },
         { width: 800, height: 1280 },
@@ -4553,7 +4553,9 @@ const server = http.createServer((request, response) => {
               (el) => hits(box(el), 6),
             ),
             question: hits(box(document.getElementById("game-question"))),
-            mascot: hits(box(document.getElementById("mascot"))),
+            mascot:
+              hits(box(document.getElementById("mascot"))) ||
+              hits(box(document.getElementById("mascot-bubble"))),
             inWindow:
               tipBox.left >= 0 &&
               tipBox.top >= 0 &&
@@ -4569,7 +4571,7 @@ const server = http.createServer((request, response) => {
           !g.choices && !g.question && !g.mascot && g.inWindow,
           "power-ups " +
             name +
-            ": the tip covers no answer, question or mascot",
+            ": the tip covers no answer, question, mascot or bubble",
         );
         check(
           g.overMap === (size.width < size.height && size.width < 800),
@@ -4580,6 +4582,9 @@ const server = http.createServer((request, response) => {
         );
       }
       await pp.setViewportSize({ width: 1280, height: 800 });
+      await pp.evaluate(() => {
+        document.getElementById("mascot-bubble").textContent = "";
+      });
       check(
         (await seenIds()).length === 0,
         "power-ups: nothing saved before the tap",

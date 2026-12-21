@@ -445,6 +445,15 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 - **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegaban a correr hasta 18 animaciones CSS a la vez (15 tras ocultar el cielo en la pantalla de juego): 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
 - **A analizar:** limitar las chispas, y ver si en una Fire real se nota.
 
+### Salidos del bloque B de pendientes (2026-12-21)
+
+#### H-46 · Al teclear, el mapa vertical sigue por debajo del 38 %
+
+- **Estado:** `por-analizar`
+- **Dónde:** `game.css` (`--sheet-min` por `data-entry` y `data-kind`), `.sheet`, `.mascot-bubble`
+- **Qué pasa:** tras H-36, con botones el mapa ocupa el 41 % en vertical (38 % con cronómetro), pero al teclear (ronda clásica con teclado y todas las de tablas, el modo principal) solo el 31 % a 600×960 y 768×1024 (28 % con cronómetro; en teléfono, 25 %): cuatro filas de teclas de 48 px, "Comprobar", la fila de aviso y el hueco de la pista no caben en menos. Además, con la etiqueta "¡Relámpago!" la barra de tiempo queda en unos 40 px de ancho a 390 y 600 px.
+- **A analizar:** poner la mascota junto a la pregunta (como a 1024×600) ganaría 40-60 px, pero la burbuja nunca se vacía y en vertical quedaría sobre la pregunta; habría que vaciarla o moverla. Otras opciones: teclado de 4 columnas o "Comprobar" junto al teclado.
+
 ---
 
 ## Backlog
