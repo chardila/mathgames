@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta B · Plano minimalista</title><style>@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
+:root{--bg:#FFF8EC;--ink:#1F2937;--line:#1F2937;--pill:#fff;--panel:#FFF8EC;--mute:#6B7280;--ansBg:#fff;--ansInk:#1F2937;--ansLine:#C9CED8;--ok:#58CC02;--okInk:#10300A;--okLine:#3F9A00;--okText:#166534;--bad:#FFB4A8;--badInk:#4A1209;--badLine:#E0786A;--badText:#9A2B14;--pwBg:#fff;--pwInk:#2563EB;--pwLine:#C9CED8;--cnt:#2563EB;--cntInk:#fff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;font-weight:800;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.ic{width:28px;height:28px;flex:none}
+.face{width:54px;height:54px;border-radius:50%;background:url(../../../mascots/fox.webp) 0 0/500% 200% no-repeat}
+.mascot-big{width:132px;height:132px;background:url(../../../mascots/fox.webp) 0% 0%/500% 200% no-repeat;transition:none}
+.bubble{position:absolute;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:20px;padding:10px 18px;font-size:22px;font-weight:900;white-space:nowrap}
+.bubble::after{content:"";position:absolute;width:16px;height:16px;background:#fff;border:3px solid var(--line);border-top:0;border-right:0;transform:rotate(45deg)}
+.pill{display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border-radius:26px;background:var(--pill);border:3px solid var(--line);font-size:28px;font-weight:900;line-height:1}
+.pill .ic{width:30px;height:30px}
+.btn-pause{width:56px;height:56px;border-radius:18px;background:var(--pill);border:3px solid var(--line);box-shadow:0 5px 0 var(--line);display:grid;place-items:center}
+.btn-pause:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.ans{position:relative;min-height:96px;border-radius:22px;background:var(--ansBg);color:var(--ansInk);border:3px solid var(--ansLine);box-shadow:0 6px 0 var(--ansLine);font-size:48px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .08s}
+.ans:active,.ans.pressed{transform:translateY(5px);box-shadow:0 1px 0 var(--ansLine)}
+.ans .mark{display:none;position:absolute;right:14px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;place-items:center}
+.ans .mark .ic{width:22px;height:22px}
+.ans.right{background:var(--ok);color:var(--okInk);border-color:var(--okLine);box-shadow:0 6px 0 var(--okLine);animation:pop .35s}
+.ans.right .mark{display:grid;background:var(--okInk);color:var(--ok)}
+.ans.wrong{background:var(--bad);color:var(--badInk);border-color:var(--badLine);box-shadow:0 1px 0 var(--badLine);transform:translateY(5px);animation:shake .35s}
+.ans.wrong .mark{display:grid;background:var(--badInk);color:var(--bad)}
+.ans.reveal{background:var(--ok);color:var(--okInk);border-color:var(--okLine);box-shadow:0 6px 0 var(--okLine);outline:4px dashed var(--okLine);outline-offset:3px}.ans.reveal .mark{display:grid;background:var(--okInk);color:var(--ok)}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.25);opacity:0}}
+.traveler{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px}}
+.pw{position:relative;width:64px;height:64px;border-radius:20px;background:var(--pwBg);color:var(--pwInk);border:3px solid var(--pwLine);box-shadow:0 5px 0 var(--pwLine);display:grid;place-items:center}
+.pw:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pwLine)}
+.pw .ic{width:32px;height:32px}
+.pw b{position:absolute;right:-8px;top:-10px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--cnt);color:var(--cntInk);border:3px solid var(--panel);font-size:16px;font-weight:900;display:grid;place-items:center}
+.pw[disabled]{background:transparent;color:var(--mute);border:3px dashed var(--mute);box-shadow:none;opacity:1;cursor:not-allowed}
+.pw[disabled] b{background:var(--mute);color:var(--panel)}
+.tip{position:absolute;bottom:92px;right:0;width:250px;background:var(--ink);color:var(--panel);border-radius:18px;padding:12px 16px;font-size:18px;font-weight:800;line-height:1.25;display:none}
+.tip::after{content:"";position:absolute;bottom:-8px;right:150px;width:18px;height:18px;background:var(--ink);transform:rotate(45deg)}
+body.s-tip .tip{display:block}
+.feedback{min-height:44px;font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px;opacity:0}
+body.s-right .feedback.f-ok,body.s-wrong .feedback.f-bad{opacity:1}
+.confetti{position:absolute;inset:0;pointer-events:none;display:none}
+body.s-right .confetti{display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{display:flex;flex-direction:column;padding:20px 28px 24px}
+.top{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.pill,.btn-pause{border-color:#C9CED8;box-shadow:0 4px 0 #C9CED8}
+.btn-pause{border-radius:16px}.pill{box-shadow:none}
+.prog{display:flex;flex-direction:column;gap:8px}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.segs i{height:18px;border-radius:9px;background:#E5E7EB}.segs i.d{background:#58CC02}.segs i.c{background:#FFC53D}
+.prog .row{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:900;color:var(--mute)}
+.prog .blitz{background:#FFC53D;color:#1F2937;border-radius:12px;padding:0 12px}
+.tbar{height:14px;border-radius:7px;background:#E5E7EB;overflow:hidden}.tbar i{display:block;width:62%;height:100%;background:#2563EB;border-radius:7px}
+.stage{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;min-height:0}
+.left{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.left .bubble{position:relative;left:auto;top:auto;margin-bottom:18px}.bubble::after{left:50%;bottom:-10px;margin-left:-8px;transform:rotate(-45deg);border:3px solid var(--line);border-top:0;border-right:0}
+.bubble::after{border-color:#C9CED8}.bubble{border-color:#C9CED8}
+.mascot-big{width:220px;height:220px}
+.qcard{margin-top:12px;background:#fff;border:3px solid #C9CED8;border-radius:28px;padding:18px 48px;font-size:104px;font-weight:900;line-height:1.1}
+.right{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ans{min-height:120px;font-size:54px}
+.help{align-self:flex-start;background:transparent;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:14px;font-size:20px;font-weight:900;color:#2563EB;min-height:48px}
+.powerups{position:relative;display:flex;gap:20px;margin-top:6px}
+@media (orientation:portrait){.stage{grid-template-columns:1fr;gap:20px;align-content:center}.mascot-big{width:240px;height:240px}.qcard{font-size:130px}.ans{min-height:130px}.powerups{justify-content:center}.right{gap:24px}}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.5c.6 4 5.5 6.2 5.5 11.3a6 6 0 0 1-12 0c0-2.2 1-3.7 2.3-4.8.1 1.9.9 3 2 3.3-.6-3.7.3-6.2 2.2-9.8z" fill="currentColor"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M4.5 19.5L15 9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M18.5 2.5v5M16 5h5M20.5 11v3M19 12.5h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="3" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="17.5" r="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8.5 8.2L20.5 18M8.5 15.8L20.5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8l8 3v6c0 5-3.4 8.2-8 9.4-4.6-1.2-8-4.4-8-9.4v-6z" fill="currentColor"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2L5 13.5h6L10 22l9-12h-6.2z" fill="currentColor"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.7 4.7L19 7.2" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1-1.3 2M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-chest" viewBox="0 0 48 48"><rect x="6" y="20" width="36" height="22" rx="5" fill="#B4601E"/><path d="M6 24a18 12 0 0 1 36 0v-2a8 8 0 0 0-8-8H14a8 8 0 0 0-8 8z" fill="#D9822B"/><rect x="6" y="22" width="36" height="5" fill="#8C4512"/><rect x="20" y="22" width="8" height="11" rx="2.5" fill="#FFC53D"/><circle cx="24" cy="28" r="1.8" fill="#8C4512"/></symbol>
+</defs></svg><header class="top"><button class="btn-pause" aria-label="Pausa"><svg class="ic" style="width:26px;height:26px" aria-hidden="true"><use href="#i-pause"/></svg></button>
+<div class="prog"><div class="segs" role="progressbar" aria-label="Estación 3 de 10" aria-valuenow="3" aria-valuemax="10"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="row"><span>Estación 3 de 10</span><span class="blitz"><svg class="ic" style="width:16px;height:16px" aria-hidden="true"><use href="#i-bolt"/></svg> ¡Relámpago!</span></div><div class="tbar" role="progressbar" aria-label="Tiempo"><i></i></div></div>
+<div style="display:flex;gap:10px"><div class="pill" aria-label="Racha 4"><span style="color:#EA580C"><svg class="ic"  aria-hidden="true"><use href="#i-flame"/></svg></span>4</div><div class="pill" aria-label="Monedas 128"><span style="color:#D69E00"><svg class="ic"  aria-hidden="true"><use href="#i-coin"/></svg></span>128</div></div></header>
+<main class="stage" aria-labelledby="q"><section class="left"><div class="bubble" data-say aria-live="polite">¡Tú puedes!</div><div class="mascot-big" aria-hidden="true"></div><p class="qcard" id="q">7 × 8</p><div class="feedback f-ok" role="status" style="color:var(--okText)"><svg class="ic" style="width:26px;height:26px" aria-hidden="true"><use href="#i-check"/></svg>¡Correcto! 7 × 8 = 56</div><div class="feedback f-bad" role="status" style="color:var(--badText);margin-top:-44px"><svg class="ic" style="width:26px;height:26px" aria-hidden="true"><use href="#i-help"/></svg>Casi. La respuesta es 56</div></section>
+<section class="right"><div class="answers" role="group" aria-label="Respuestas"><button class="ans"  >54<span class="mark"><svg class="ic"><use href="#i-x"/></svg></span></button><button class="ans" data-ok="1" >56<span class="mark"><svg class="ic"><use href="#i-check"/></svg></span></button><button class="ans"  data-pick="1">63<span class="mark"><svg class="ic"><use href="#i-x"/></svg></span></button><button class="ans"  >49<span class="mark"><svg class="ic"><use href="#i-x"/></svg></span></button></div><button class="help"><svg class="ic" style="width:24px;height:24px" aria-hidden="true"><use href="#i-help"/></svg>Ayuda</button><div class="powerups">
+ <button class="pw" aria-label="Comodín, te quedan 2"><svg class="ic"><use href="#i-star"/></svg><b>2</b></button>
+ <button class="pw" aria-label="Más tiempo, te quedan 1"><svg class="ic"><use href="#i-hourglass"/></svg><b>1</b></button>
+ <button class="pw" aria-label="Varita, te quedan 3"><svg class="ic"><use href="#i-wand"/></svg><b>3</b></button>
+ <button class="pw" disabled aria-label="Quitar dos respuestas, no te quedan"><svg class="ic"><use href="#i-cut"/></svg><b>0</b></button>
+ <button class="pw" disabled aria-label="Escudo, no te quedan"><svg class="ic"><use href="#i-shield"/></svg><b>0</b></button>
+ <div class="tip" role="note">¡Nuevo! La tijera quita 2 respuestas malas.</div></div></section></main><script>
+(function(){var q=new URLSearchParams(location.search).get('s');var b=document.body;function set(s){b.className=b.className.replace(/\bs-\w+/g,'').trim();if(s)b.classList.add('s-'+s);
+ var m=document.querySelector('.mascot-big'),bu=document.querySelector('[data-say]');var pos={right:'100% 100%',wrong:'25% 100%'};m.style.backgroundPosition=pos[s]||'0% 0%';
+ if(bu){bu.textContent={right:'¡Muy bien!',wrong:'¡Casi! Era 56',tip:'¡Tú puedes!'}[s]||'¡Tú puedes!'}
+ document.querySelectorAll('.ans').forEach(function(a){a.classList.remove('right','wrong','reveal','pressed');
+  if(s==='right'&&a.dataset.ok)a.classList.add('right');
+  if(s==='wrong'){if(a.dataset.pick)a.classList.add('wrong');if(a.dataset.ok)a.classList.add('reveal')}
+  if(s==='pressed'&&a.dataset.pick)a.classList.add('pressed')})}
+set(q);
+document.querySelectorAll('.ans').forEach(function(a){a.addEventListener('click',function(){document.querySelectorAll('.ans').forEach(function(x){x.removeAttribute('data-pick')});a.dataset.pick=1;set(a.dataset.ok?'right':'wrong')})})})();
+</script></body></html>
