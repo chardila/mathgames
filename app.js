@@ -629,6 +629,17 @@ function startApp() {
     if (els.powerups) els.powerups.hidden = false;
     renderPowerups();
     els.gameScreen.setAttribute("data-kind", "classic");
+    // A round that may time a task keeps the time row's room in the bar, so
+    // the map below does not move from one task to the next (H-36).
+    els.gameScreen.toggleAttribute(
+      "data-timed",
+      !!(state.settings.timer || state.settings.blitz),
+    );
+    // Typing needs the number pad and Check: a taller panel in portrait.
+    els.gameScreen.setAttribute(
+      "data-entry",
+      state.settings.choices ? "choices" : "typed",
+    );
     showScreen("screen-game");
     // After the screen is shown, so the toast can sit under its top bar.
     grantDailyBonus();
@@ -658,6 +669,8 @@ function startApp() {
     if (els.powerups) els.powerups.hidden = true;
     // Tables layout: fixed hint slot, two columns on a tablet (styles.css).
     els.gameScreen.setAttribute("data-kind", "tables");
+    els.gameScreen.toggleAttribute("data-timed", !!state.settings.timer);
+    els.gameScreen.setAttribute("data-entry", "typed");
     showScreen("screen-game");
     grantDailyBonus();
     presentTables(
@@ -1147,6 +1160,21 @@ function startApp() {
     };
     if (query.addEventListener) query.addEventListener("change", rebuild);
     else if (query.addListener) query.addListener(rebuild);
+  }
+
+  // The floating bar grows with the time row or a wrapped label; the map
+  // (in portrait) starts below its measured bottom, so the bar never covers
+  // a milestone, the marker or the chest (H-36).
+  function wireMapRoom() {
+    var screen = document.getElementById("screen-game");
+    var bar = screen && screen.querySelector(".game-bar");
+    if (!bar || typeof window.ResizeObserver !== "function") return;
+    var update = function () {
+      var rect = bar.getBoundingClientRect();
+      if (!rect.height) return;
+      screen.style.setProperty("--bar-h", Math.ceil(rect.bottom + 8) + "px");
+    };
+    new window.ResizeObserver(update).observe(bar);
   }
 
   function updateMapProgressLabel() {
@@ -3575,6 +3603,7 @@ function startApp() {
     applyTheme();
     wireTheme();
     wireMapOrientation();
+    wireMapRoom();
     wireVisibilityPause();
     wireStorageSync();
     els.backupFile.addEventListener("change", function () {

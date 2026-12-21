@@ -769,19 +769,25 @@ const server = http.createServer((request, response) => {
       (await page.locator("#blitz-tag").isVisible()) &&
         (await page.evaluate(() => {
           const tag = document.getElementById("blitz-tag");
-          const top = document
+          // The tag heads the time row (H-36); in landscape that row hangs
+          // under the bar's own box, so the top area is bar + centre.
+          const bar = document
             .querySelector(".game-bar")
+            .getBoundingClientRect();
+          const mid = document
+            .querySelector(".game-center")
             .getBoundingClientRect();
           const r = tag.getBoundingClientRect();
           return (
             !!tag.querySelector("svg[aria-hidden='true']") &&
-            r.top >= top.top &&
-            r.bottom <= top.bottom &&
-            r.left >= top.left &&
-            r.right <= top.right
+            tag.parentElement.classList.contains("game-time") &&
+            r.top >= bar.top &&
+            r.bottom <= Math.max(bar.bottom, mid.bottom) &&
+            r.left >= bar.left &&
+            r.right <= bar.right
           );
         })),
-      "Blitz tag has a bolt icon and sits inside the top bar",
+      "Blitz tag has a bolt icon and sits in the time row of the top bar",
     );
     check(
       await page.evaluate(() => {
@@ -3516,6 +3522,8 @@ const server = http.createServer((request, response) => {
         { width: 800, height: 1280 },
         { width: 1024, height: 600 },
         { width: 600, height: 960 },
+        { width: 768, height: 1024 },
+        { width: 390, height: 844 },
       ];
       const mapState = () =>
         mp.evaluate(() => {
@@ -3744,7 +3752,7 @@ const server = http.createServer((request, response) => {
     }
     {
       // Question panel: bar, sheet, mascot and answer area over the map, the
-      // same for classic and tables rounds, at the four tablet sizes.
+      // same for classic and tables rounds, at the tablet sizes and a phone.
       const qpContext = await browser.newContext({
         viewport: { width: 1280, height: 800 },
         reducedMotion: "reduce",
@@ -3761,6 +3769,8 @@ const server = http.createServer((request, response) => {
         { width: 800, height: 1280 },
         { width: 1024, height: 600 },
         { width: 600, height: 960 },
+        { width: 768, height: 1024 },
+        { width: 390, height: 844 },
       ];
       const panelState = () =>
         qp.evaluate(() => {
@@ -3790,7 +3800,15 @@ const server = http.createServer((request, response) => {
             [...document.querySelectorAll(sel)].filter(shown).map(box);
           const bubble = document.getElementById("mascot-bubble");
           const hint = document.getElementById("hint");
+          const screen = document.getElementById("screen-game");
           return {
+            entry: screen.getAttribute("data-entry"),
+            timed: screen.hasAttribute("data-timed"),
+            mapContent: [
+              ...document.querySelectorAll(
+                "#map-stations .map-station-dot, #map-marker .map-marker-pin",
+              ),
+            ].map(box),
             barParts: visible(
               "#screen-game .game-pause, #screen-game .game-label," +
                 " #screen-game .game-time > *, #screen-game .game-stats > *",
@@ -3873,6 +3891,49 @@ const server = http.createServer((request, response) => {
             k.r - k.l >= 48 && k.b - k.t >= 48,
             label + ": keys ≥ 48 × 48 px",
           );
+        // The rows of the pad can overflow its own box: every key in the
+        // sheet, apart from the others and above Check (H-36).
+        for (let i = 0; i < s.keys.length; i++) {
+          const k = s.keys[i];
+          check(inside(k, s.sheet), label + ": key " + i + " inside the sheet");
+          for (const c of s.checkBtn)
+            check(
+              overlap(k, c) <= 1 && k.b <= c.t + 1,
+              label + ": key " + i + " above Check",
+            );
+          for (let j = i + 1; j < s.keys.length; j++)
+            check(
+              overlap(k, s.keys[j]) <= 1,
+              label + ": keys " + i + " and " + j + " apart",
+            );
+        }
+        // The bar never covers a milestone, the chest or the marker (H-36).
+        for (const m of s.mapContent)
+          for (const b of s.barParts)
+            check(
+              overlap(m, b) <= 1,
+              label + ": the bar is clear of the map's milestones and marker",
+            );
+        // Portrait tablets: the map keeps a fair share of the height (H-36).
+        // With answer buttons ~38 % (a timed bar takes a little of it); the
+        // number pad (48 px keys) and Check need more room, so a typed round
+        // keeps about 31 % (28 % timed), up from 24 % before.
+        const tall = s.vw < s.vh && s.vw >= 600;
+        if (tall) {
+          const ratio = (s.map.b - s.map.t) / s.vh;
+          const want =
+            s.entry === "typed"
+              ? s.timed
+                ? 0.27
+                : 0.3
+              : s.timed
+                ? 0.37
+                : 0.38;
+          check(
+            ratio >= want,
+            label + ": map " + ratio.toFixed(3) + " of the height ≥ " + want,
+          );
+        }
         for (const c of s.checkBtn)
           check(c.b - c.t >= 56, label + ": Check ≥ 56 px high");
         if (kind === "tables")
@@ -3915,7 +3976,6 @@ const server = http.createServer((request, response) => {
         await qp.locator('#screen-modes [data-action="start-run"]').click();
         await qp.locator("#game-question").waitFor();
       };
-      const phone = { width: 390, height: 844 };
       const allSizes = async (label, kind, extra = []) => {
         for (const size of [...sizes, ...extra]) {
           await qp.setViewportSize(size);
@@ -3963,7 +4023,7 @@ const server = http.createServer((request, response) => {
           (await qp.locator("#blitz-tag").isVisible()),
         "timed classic round shows the timer and the Blitz tag",
       );
-      await allSizes("classic timed", "classic", [phone]);
+      await allSizes("classic timed", "classic");
       await quitRound();
       // 3) Tables, worst-case hint (10 × 10): the question and the number pad
       // keep their place when the hint and then the answer appear.
@@ -4086,14 +4146,14 @@ const server = http.createServer((request, response) => {
         await qp.clock.runFor(800);
       }
       check(answerOf(await question()) === 32, "panel: 4 × 8 reached");
-      await allSizes("tables timed ask", "tables", [phone]);
+      await allSizes("tables timed ask", "tables");
       await qp.locator('[data-action="tables-help"]').click();
       await qp.clock.runFor(10000);
       check(
         (await qp.locator("#hint").getAttribute("data-stage")) === "answer",
         "panel: 4 × 8 answer stage reached",
       );
-      await allSizes("tables long hint", "tables", [phone]);
+      await allSizes("tables long hint", "tables");
       await quitRound();
       check(
         qpErrors.length === 0,

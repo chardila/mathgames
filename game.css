@@ -13,10 +13,16 @@
 /* ------------------------------------------------------------------ */
 #screen-game {
   --edge: 16px;
+  /* Room the floating bar takes at the top in portrait. app.js writes the
+     measured bottom of the bar here (it grows with the time row or a
+     wrapped label), so the map always starts below it. */
   --bar-h: 84px;
   --sheet-w: min(480px, 50vw - 24px);
   --sheet-top: 134px;
-  --sheet-h: clamp(600px, 100dvh - 320px, 740px);
+  /* Portrait: the map keeps about 38 % of the height (62 % minus the room
+     of a timed bar), never less than what the panel needs (--sheet-min). */
+  --sheet-min: 440px;
+  --sheet-h: clamp(var(--sheet-min), 62dvh - 110px, 740px);
   --mascot: 132px;
   --mascot-peek: 74px;
   --q-size: 80px;
@@ -300,8 +306,11 @@
 }
 .blitz-tag {
   display: inline-flex;
+  flex: none;
+  align-self: stretch;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 12px;
+  border: 3px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--accent);
   color: var(--accent-ink);
@@ -361,8 +370,15 @@
 .game-time:not(:has(> :not([hidden]))) {
   display: none;
 }
+/* A round that may time a task keeps the row (empty between tasks), so the
+   bar keeps its height and the map under it stays still. */
+.screen--game[data-timed] .game-time {
+  display: flex;
+  min-height: 44px;
+}
 .time-bar {
   flex: 1 1 auto;
+  min-width: 40px;
   height: 16px;
   overflow: hidden;
   border: 3px solid var(--line);
@@ -1115,6 +1131,8 @@
     top: 0;
     left: 72px;
     right: calc(var(--sheet-w) + var(--edge));
+    /* The whole span over the map, so the time row can be 440 px wide. */
+    justify-self: stretch;
     width: auto;
     max-width: none;
   }
@@ -1153,6 +1171,17 @@
   }
   .game-bar {
     right: calc(var(--sheet-w) + 2 * var(--edge));
+    gap: var(--s-2);
+  }
+  /* The Blitz tag, the bar and the seconds share a narrow row here. */
+  .game-time .blitz-tag {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .game-time .blitz-tag svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 2px;
   }
   .game-center {
     position: static;
@@ -1224,6 +1253,44 @@
   .task-entry {
     max-width: 480px;
   }
+  /* A compact time row keeps a timed bar low over the map. */
+  .game-time {
+    margin-top: 6px;
+  }
+  .screen--game[data-timed] .game-time {
+    min-height: 36px;
+  }
+  .game-time .game-pill {
+    height: 36px;
+    font-size: 20px;
+  }
+  .game-time .game-pill svg {
+    width: 22px;
+    height: 22px;
+  }
+  .game-time .blitz-tag {
+    font-size: 16px;
+  }
+  /* Typing: the number pad (four rows of 48 px keys at least) and Check
+     are taller than the answer buttons, so the panel needs more room and
+     the map keeps less than 38 % (H-36). */
+  #screen-game[data-entry="typed"] {
+    --sheet-min: 620px;
+  }
+  /* Tables: the hint slot too; tighter gaps and hint win some of it back. */
+  #screen-game[data-kind="tables"] {
+    --sheet-min: 610px;
+    --q-size: 84px;
+    --gap: 8px;
+    --hint-h: 116px;
+  }
+  .screen--game[data-kind="tables"] .sheet {
+    padding-top: calc(var(--mascot) - var(--mascot-peek));
+    padding-bottom: 16px;
+  }
+  .screen--game[data-kind="tables"] .hint {
+    padding: 5px 10px;
+  }
 }
 /* Narrower portrait tablets and phones: smaller mascot and question. */
 @media (orientation: portrait) and (max-width: 700px) {
@@ -1233,6 +1300,13 @@
     --q-size: 72px;
     --answer-h: 96px;
     --answer-font: 40px;
+  }
+  #screen-game[data-entry="typed"] {
+    --sheet-min: 585px;
+  }
+  #screen-game[data-kind="tables"] {
+    --sheet-min: 585px;
+    --q-size: 72px;
   }
   .sheet {
     padding-right: 24px;
@@ -1252,6 +1326,13 @@
     --gap: 8px;
     --choice-gap: 12px;
     --bar-h: 72px;
+  }
+  #screen-game[data-entry="typed"] {
+    --sheet-min: 540px;
+  }
+  #screen-game[data-kind="tables"] {
+    --sheet-min: 555px;
+    --q-size: 52px;
   }
   .sheet {
     padding-right: 16px;

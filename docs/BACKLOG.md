@@ -382,7 +382,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-36 · El mapa queda bajo en vertical y en teléfono
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: en vertical el mapa empieza bajo el borde medido de la barra (`--bar-h` lo escribe un `ResizeObserver`) y el panel mide `62dvh − 110px` con un mínimo por modo de respuesta; con botones el mapa ocupa el 41 % (38 % con cronómetro) a 600×960 y 768×1024, y al teclear el 31 % (28 % con cronómetro), porque el teclado de teclas de 48 px y "Comprobar" no caben en menos; antes era el 24 %. La etiqueta "¡Relámpago!" pasa a la fila del tiempo, que se reserva en toda ronda con cronómetro para que el mapa no se mueva entre tareas; en teléfono la barra ya no tapa estaciones, marcador ni cofre. Pruebas de proporción, de barra contra estaciones y marcador, y de teclas contra "Comprobar" a 600×960, 768×1024 y 390×844).
 - **Dónde:** `game.css`, `buildMap`
 - **Qué pasa:** en vertical a 600×960 y 768×1024 el mapa mide solo unos 220-240 px de alto; en teléfono (390×844) la fila del tiempo se superpone al mapa.
 - **A analizar:** reparto de altura entre mapa y panel, y un diseño propio para teléfono (hoy el objetivo son tablets de 10").
