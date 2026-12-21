@@ -375,7 +375,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-35 · El aviso "Bono diario" tapa el cofre en vertical
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: el aviso cuelga bajo la barra y la etiqueta de tiempo de la pantalla de juego, sobre el mapa; prueba de geometría a 800x1280 y 1280x800 contra la estación del cofre).
 - **Dónde:** `grantDailyBonus`, `showToast`; visible en `docs/screenshots/fase-1/despues-*-port.png`
 - **Qué pasa:** en vertical el aviso cae justo sobre el cofre del final del camino.
 - **A analizar:** moverlo a otra altura o dejarlo bajo la barra superior.
@@ -389,7 +389,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-37 · El "+1" de moneda flota sobre el mapa en horizontal
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: el `+n` nace en el centro del contador de monedas de la barra y se aleja hacia abajo; prueba de geometría en ambas orientaciones).
 - **Dónde:** `floatCoins`
 - **Qué pasa:** el efecto de moneda sale sobre el mapa, lejos del contador de monedas.
 - **A analizar:** anclarlo al contador de la barra superior.
@@ -403,7 +403,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-39 · El potenciador de tiempo no avisa en una ronda sin cronómetro
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: `addBlitzTime` muestra `time_only_timed` en una ronda sin cronómetro y no gasta existencias).
 - **Dónde:** `usePowerup`, `addBlitzTime`
 - **Qué pasa:** si hay existencias y se toca el potenciador de tiempo en una ronda sin cronómetro, no pasa nada y no sale ningún aviso (ya ocurría antes de la Fase 1).
 - **A analizar:** mostrar el aviso `time_only_timed` también en ese caso.

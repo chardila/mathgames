@@ -603,7 +603,6 @@ function startApp() {
     state.run.diff = state.selectedDiff;
     state.run.level = DIFF_START_LEVEL[state.selectedDiff] || START_LEVEL;
     state.run.modes = createRoundModes(state.selectedMode, total);
-    grantDailyBonus();
     hideComboTag();
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
@@ -613,6 +612,8 @@ function startApp() {
     renderPowerups();
     els.gameScreen.setAttribute("data-kind", "classic");
     showScreen("screen-game");
+    // After the screen is shown, so the toast can sit under its top bar.
+    grantDailyBonus();
     nextTask();
   }
 
@@ -631,7 +632,6 @@ function startApp() {
     state.run.cursor = 0;
     state.run.tablesBefore = JSON.parse(JSON.stringify(state.profile.tables));
     state.run.stage = "ask";
-    grantDailyBonus();
     hideComboTag();
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
@@ -641,6 +641,7 @@ function startApp() {
     // Tables layout: fixed hint slot, two columns on a tablet (styles.css).
     els.gameScreen.setAttribute("data-kind", "tables");
     showScreen("screen-game");
+    grantDailyBonus();
     presentTables(
       Tables.tablesToPresent(state.run.round, state.profile.tables),
       nextTablesStation,
@@ -1658,11 +1659,18 @@ function startApp() {
   function hideComboTag() {
     if (els.comboTag) els.comboTag.hidden = true;
   }
+  // The "+n" starts at the coin counter of the top bar and drifts away from it.
   function floatCoins(amount) {
     if (!els.fxLayer) return;
     var node = document.createElement("span");
     node.className = "float-coin";
     node.textContent = "+" + amount + " \uD83E\uDE99";
+    var pill = document.querySelector(".game-pill--coins");
+    var box = pill && pill.getBoundingClientRect();
+    if (box && box.width) {
+      node.style.left = box.left + box.width / 2 + "px";
+      node.style.top = box.top + box.height / 2 + "px";
+    }
     els.fxLayer.appendChild(node);
     window.setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
@@ -1673,6 +1681,22 @@ function startApp() {
     var node = document.createElement("div");
     node.className = "toast";
     node.textContent = (icon ? icon + " " : "") + message;
+    // On the game screen the notice hangs under the top bar (and the time
+    // label), above the map, so it never covers the chest.
+    if (document.body.classList.contains("is-game")) {
+      var top = 0;
+      var anchor = document.querySelector("#screen-game .game-center");
+      [document.querySelector("#screen-game .game-bar"), anchor].forEach(
+        function (part) {
+          if (part) top = Math.max(top, part.getBoundingClientRect().bottom);
+        },
+      );
+      node.style.top = Math.round(top + 8) + "px";
+      if (anchor) {
+        var mid = anchor.getBoundingClientRect();
+        node.style.left = Math.round(mid.left + mid.width / 2) + "px";
+      }
+    }
     els.fxLayer.appendChild(node);
     window.setTimeout(function () {
       node.classList.add("is-out");
@@ -2367,7 +2391,11 @@ function startApp() {
 
   // Extra time: extend a running Blitz timer by five seconds.
   function addBlitzTime() {
-    if (!activeTask || !activeTask.timed || !state.timerId) return false;
+    if (!activeTask || !activeTask.timed) {
+      showToast(t("time_only_timed"), "\u23F3");
+      return false;
+    }
+    if (!state.timerId) return false;
     state.timerDeadline += 5000;
     state.timerBudget = (state.timerBudget || 5) + 5;
     showToast(t("time_added"), "⏳");

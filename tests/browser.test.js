@@ -4297,6 +4297,35 @@ const server = http.createServer((request, response) => {
         (await snapshot()) === before,
         "power-ups: tapping empty ones changes no inventory, stars or answers",
       );
+      // A stocked time power-up in a round without a timer (H-39): it says so
+      // and keeps the stock.
+      await pp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].progress.inventory.time = 2;
+        s.profiles[0].settings.timer = false;
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await pp.locator('[data-action="pause"]').click();
+      await pp.locator('[data-action="quit"]').click();
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      await pp.locator('.powerup[data-powerup="time"]').tap();
+      check(
+        (await pp
+          .locator(".toast", { hasText: "Solo en tareas con tiempo" })
+          .count()) > 0 &&
+          (await pp.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("ms_profiles")).profiles[0]
+                .progress.inventory.time,
+          )) === 2,
+        "power-ups: a stocked time power-up in an untimed round explains and keeps the stock",
+      );
       // Tables mode: no tray and no tip.
       await seedProfiles(
         [
@@ -4324,6 +4353,108 @@ const server = http.createServer((request, response) => {
         "no browser errors (power-ups): " + puErrors.join("; "),
       );
       await puContext.close();
+    }
+    // Effects land next to what they belong to (H-35, H-37): the daily bonus
+    // toast sits under the top bar, clear of the chest, and the "+1" starts at
+    // the coin counter instead of floating over the map.
+    for (const [width, height] of [
+      [800, 1280],
+      [1280, 800],
+    ]) {
+      const fxContext = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion: "no-preference",
+        hasTouch: true,
+      });
+      const fx = await fxContext.newPage();
+      const fxErrors = [];
+      fx.on("pageerror", (error) => fxErrors.push(error.message));
+      await fx.goto(url);
+      await fx.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "mix",
+              sound: false,
+              timer: false,
+              choices: true,
+            },
+          },
+        ],
+        "p1",
+        fx,
+      );
+      await pickProfile("Ana", fx);
+      await activeAction("go-modes", fx).click();
+      await fx.locator('[data-mode="mul"]').click();
+      await fx.locator('[data-diff="adaptive"]').click();
+      await fx.locator('#screen-modes [data-action="start-run"]').click();
+      await fx.locator("#game-question").waitFor();
+      await fx.locator("#fx-layer .toast").waitFor();
+      // The orientation rebuilds the map after the viewport settles.
+      await fx.waitForFunction(() =>
+        document.querySelector(".map-station.is-chest"),
+      );
+      const where = await fx.evaluate(() => {
+        const box = (el) => {
+          const r = el.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        };
+        return {
+          toast: box(document.querySelector("#fx-layer .toast")),
+          chest: box(document.querySelector(".map-station.is-chest")),
+          bar: box(document.querySelector(".game-bar")),
+        };
+      });
+      const apart = (a, b) =>
+        a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
+      check(
+        apart(where.toast, where.chest) && where.toast.t >= where.bar.b - 1,
+        "toast: under the top bar and clear of the chest at " +
+          width +
+          "x" +
+          height +
+          ": " +
+          JSON.stringify(where),
+      );
+      const qText = await fx.locator("#game-question").textContent();
+      const [fa, fb] = qText.match(/\d+/g).map(Number);
+      await fx
+        .locator("#choices .choice")
+        .filter({ hasText: new RegExp("^" + fa * fb + "$") })
+        .tap();
+      await fx.locator(".float-coin").waitFor();
+      const coin = await fx.evaluate(() => {
+        const c = document.querySelector(".float-coin").getBoundingClientRect();
+        const p = document
+          .querySelector(".game-pill--coins")
+          .getBoundingClientRect();
+        return {
+          cx: (c.left + c.right) / 2,
+          cy: (c.top + c.bottom) / 2,
+          pill: { l: p.left, r: p.right, t: p.top, b: p.bottom },
+        };
+      });
+      check(
+        coin.cx >= coin.pill.l - 20 &&
+          coin.cx <= coin.pill.r + 20 &&
+          coin.cy >= coin.pill.t - 20 &&
+          coin.cy <= coin.pill.b + 70,
+        "coin: the +1 starts at the coin counter at " +
+          width +
+          "x" +
+          height +
+          ": " +
+          JSON.stringify(coin),
+      );
+      check(
+        fxErrors.length === 0,
+        "no browser errors (effects): " + fxErrors.join("; "),
+      );
+      await fxContext.close();
     }
     {
       // Answer states: right, wrong and revealed, each with an icon and a kind
