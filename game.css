@@ -359,7 +359,8 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
-.time-warning:empty {
+.time-warning:empty,
+.time-warning[hidden] {
   display: none;
 }
 .time-warning-icon {
@@ -1402,4 +1403,59 @@
    would only add animations and blur behind it. */
 body.is-game .bg-scene {
   display: none;
+}
+
+/* Narrow screens: the Blitz tag keeps its bolt and accent colour, and its
+   words stay for screen readers, so the time bar is not squeezed (H-46). */
+@media (max-width: 700px) and (orientation: portrait) {
+  /* The time row takes the whole width of the bar, under the pause button
+     and the counters, instead of the narrow column between them. */
+  .game-center {
+    display: contents;
+  }
+  .game-label {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .game-time {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    margin-top: 0;
+  }
+  .game-bar {
+    row-gap: 2px;
+  }
+  .game-pause {
+    width: 48px;
+    height: 48px;
+  }
+  .screen--game[data-timed] .game-time {
+    min-height: 36px;
+  }
+  .game-time .game-pill {
+    height: 36px;
+    font-size: 20px;
+  }
+  .game-time .game-pill svg {
+    width: 22px;
+    height: 22px;
+  }
+  .game-time .blitz-tag {
+    position: relative;
+    padding: 0 6px;
+  }
+  .game-time .blitz-tag svg {
+    margin-right: 0;
+  }
+  .blitz-tag-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

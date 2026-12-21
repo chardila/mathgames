@@ -934,9 +934,74 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(40000);
     check(await page.locator("#hint").isVisible(), "timeout shows solution");
     check(
+      !(await page.locator("#time-warning").isVisible()),
+      "classic timeout: the warning pill is gone with the time bar",
+    );
+    check(
       !(await page.locator('[data-action="tables-help"]').isVisible()),
       "no help button in the classic round",
     );
+    await quit();
+    // Buying time clears the warning and lets it warn again (H-38).
+    await start("mul", false, "hard", true);
+    {
+      const pillShown = () =>
+        page.evaluate(() => {
+          const w = document.getElementById("time-warning");
+          const r = w.getBoundingClientRect();
+          return r.width > 8 && r.height > 8;
+        });
+      const runUntilWarned = async () => {
+        for (
+          let i = 0;
+          i < 600 && (await page.locator("#time-warning").textContent()) === "";
+          i++
+        )
+          await page.clock.runFor(100);
+      };
+      const overlap = () =>
+        page.evaluate(() => {
+          const a = document
+            .getElementById("time-warning")
+            .getBoundingClientRect();
+          return [...document.querySelectorAll(".toast")].some((n) => {
+            const b = n.getBoundingClientRect();
+            return (
+              a.width > 8 &&
+              b.width > 0 &&
+              a.left < b.right &&
+              a.right > b.left &&
+              a.top < b.bottom &&
+              a.bottom > b.top
+            );
+          });
+        });
+      await runUntilWarned();
+      check(await pillShown(), "the warning shows before buying time");
+      await page.locator(".powerup--star").click();
+      await page.clock.runFor(100);
+      check(
+        (await page.locator("#time-warning").textContent()) === "" &&
+          !(await pillShown()) &&
+          !(await overlap()),
+        "star time clears the warning and the toast sits alone",
+      );
+      await runUntilWarned();
+      check(
+        (await pillShown()) && !(await overlap()),
+        "the warning comes back when the new remaining time reaches it",
+      );
+      await page.locator('.powerup[data-powerup="time"]').click();
+      await page.clock.runFor(100);
+      check(
+        (await page.locator("#time-warning").textContent()) === "" &&
+          !(await pillShown()) &&
+          !(await overlap()),
+        "coin time clears the warning too",
+      );
+      await runUntilWarned();
+      check(await pillShown(), "and it warns again after the coin time");
+    }
     await quit();
     // Cancel a pending task transition when navigating away immediately.
     await start("add", true);
@@ -1712,6 +1777,21 @@ const server = http.createServer((request, response) => {
         (await page.locator("#mascot").getAttribute("data-reaction")) ===
           "sleepy",
         "time up: the mascot gets sleepy while the hint shows",
+      );
+      check(
+        !(await page.locator("#time-warning").isVisible()),
+        "time up in tables: the warning pill goes with the time bar",
+      );
+      // Pausing in the hint stage after a timeout must not start a 0 s timer
+      // that jumps to the answer at once.
+      await page.locator('[data-action="pause"]').click();
+      await page.clock.runFor(1000);
+      await page.locator('[data-action="resume"]').click();
+      await page.clock.runFor(500);
+      check(
+        (await hintStage()) === "hint" &&
+          !(await page.locator("#time-bar").isVisible()),
+        "resume in the hint stage after a timeout keeps the hint",
       );
       await page.clock.runFor(10100);
       check(
@@ -4866,6 +4946,146 @@ const server = http.createServer((request, response) => {
         "no browser errors (effects): " + fxErrors.join("; "),
       );
       await fxContext.close();
+    }
+    {
+      // Behind the pause overlay the keyboard belongs to its buttons, and with
+      // reduced motion the "+n" sits under the coin counter, not over it.
+      const rmContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const rm = await rmContext.newPage();
+      const rmErrors = [];
+      rm.on("pageerror", (error) => rmErrors.push(error.message));
+      await rm.goto(url);
+      await rm.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "mix",
+              sound: false,
+              timer: false,
+              choices: false,
+            },
+          },
+        ],
+        "p1",
+        rm,
+      );
+      await pickProfile("Ana", rm);
+      await activeAction("go-modes", rm).click();
+      await rm.locator('[data-mode="mul"]').click();
+      await rm.locator('[data-diff="adaptive"]').click();
+      await rm.locator('#screen-modes [data-action="start-run"]').click();
+      await rm.locator("#game-question").waitFor();
+      const shownAnswer = () => rm.locator("#answer-display").textContent();
+      const answerBefore = await shownAnswer();
+      await rm.locator('[data-action="pause"]').click();
+      await rm.keyboard.type("12");
+      check(
+        (await shownAnswer()) === answerBefore,
+        "pause: digits do not reach the answer behind the overlay",
+      );
+      await rm.keyboard.press("Enter");
+      check(
+        await rm.locator("#pause-overlay").isHidden(),
+        "pause: Enter on Continuar resumes the round",
+      );
+      const rmText = await rm.locator("#game-question").textContent();
+      const [ra, rb] = rmText.match(/\d+/g).map(Number);
+      await rm.keyboard.type(String(ra * rb));
+      await rm.keyboard.press("Enter");
+      await rm.locator(".float-coin").waitFor();
+      const still = await rm.evaluate(() => {
+        const c = document.querySelector(".float-coin").getBoundingClientRect();
+        const p = document
+          .querySelector(".game-pill--coins")
+          .getBoundingClientRect();
+        return {
+          top: c.top,
+          pillBottom: p.bottom,
+          left: c.left,
+          right: c.right,
+        };
+      });
+      check(
+        still.top >= still.pillBottom - 1,
+        "reduced motion: the +n sits below the coin counter: " +
+          JSON.stringify(still),
+      );
+      check(
+        rmErrors.length === 0,
+        "no browser errors (pause keys): " + rmErrors.join("; "),
+      );
+      await rmContext.close();
+    }
+    // The Blitz tag shrinks to its bolt on narrow screens so the draining bar
+    // keeps room (H-46), and its words stay for screen readers.
+    for (const [width, height] of [
+      [600, 960],
+      [390, 844],
+    ]) {
+      const bzContext = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const bz = await bzContext.newPage();
+      await bz.goto(url);
+      await bz.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "mix",
+              sound: false,
+              timer: true,
+              choices: true,
+            },
+          },
+        ],
+        "p1",
+        bz,
+      );
+      await pickProfile("Ana", bz);
+      await activeAction("go-modes", bz).click();
+      await bz.locator('[data-mode="mul"]').click();
+      await bz.locator('[data-diff="adaptive"]').click();
+      await bz.locator('#screen-modes [data-action="start-run"]').click();
+      await bz.locator("#time-bar").waitFor({ state: "visible" });
+      const tag = await bz.evaluate(() => {
+        const t = document.getElementById("blitz-tag");
+        const label = t.querySelector("[data-i18n='blitz_tag']");
+        const lr = label.getBoundingClientRect();
+        return {
+          bar: document.getElementById("time-bar").getBoundingClientRect()
+            .width,
+          visible: t.getBoundingClientRect().width > 0,
+          textWidth: lr.width,
+          text: t.textContent,
+          bolt: !!t.querySelector("svg"),
+        };
+      });
+      check(
+        tag.bar >= 120 &&
+          tag.visible &&
+          tag.bolt &&
+          tag.textWidth <= 1 &&
+          tag.text.includes("Relámpago"),
+        "blitz tag is icon-only and the bar keeps 120 px at " +
+          width +
+          "x" +
+          height +
+          ": " +
+          JSON.stringify(tag),
+      );
+      await bzContext.close();
     }
     {
       // Answer states: right, wrong and revealed, each with an icon and a kind

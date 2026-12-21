@@ -1759,11 +1759,17 @@ function startApp() {
     if (document.body.classList.contains("is-game")) {
       var top = 0;
       var anchor = document.querySelector("#screen-game .game-center");
-      [document.querySelector("#screen-game .game-bar"), anchor].forEach(
-        function (part) {
-          if (part) top = Math.max(top, part.getBoundingClientRect().bottom);
-        },
-      );
+      // Narrow screens dissolve the centre box (display: contents).
+      if (anchor && !anchor.getBoundingClientRect().width) {
+        anchor = document.querySelector("#screen-game .game-label");
+      }
+      [
+        document.querySelector("#screen-game .game-bar"),
+        anchor,
+        els.timeWarning,
+      ].forEach(function (part) {
+        if (part) top = Math.max(top, part.getBoundingClientRect().bottom);
+      });
       node.style.top = Math.round(top + 8) + "px";
       if (anchor) {
         var mid = anchor.getBoundingClientRect();
@@ -1800,6 +1806,9 @@ function startApp() {
     }
     if (!activeTask || !activeTask.timed) return;
     if (state.awaitingNext) return;
+    // Nothing was left (the time ran out and the hint is showing): a resume
+    // must not start a 0 s timer that times out again at once.
+    if (resume && state.pausedRemaining <= 0) return;
     var budget = resume
       ? state.pausedRemaining
       : computeTimeBudget(
@@ -1813,6 +1822,7 @@ function startApp() {
     // pause keeps it (time bought later does not move it either).
     if (!resume) state.timeWarnAt = timeWarningAt(budget);
     if (els.gameTimerChip) els.gameTimerChip.hidden = false;
+    if (els.timeWarning) els.timeWarning.hidden = false;
     if (els.timeBar) {
       els.timeBar.hidden = false;
       els.timeBar.classList.remove("is-low");
@@ -1912,6 +1922,18 @@ function startApp() {
     }
     if (els.timeBar) els.timeBar.hidden = true;
     if (els.gameTimerChip) els.gameTimerChip.hidden = true;
+    // The warning belongs to the bar: it goes with it and a resume brings it
+    // back (restartTimer) while it still applies.
+    if (els.timeWarning) els.timeWarning.hidden = true;
+  }
+  // Time bought while the warning shows: if it no longer applies, drop it and
+  // let it warn again at the threshold.
+  function refreshTimeWarning() {
+    var remaining = Math.max(0, (state.timerDeadline - Date.now()) / 1000);
+    if (remaining > state.timeWarnAt) {
+      if (els.timeWarning) els.timeWarning.textContent = "";
+      state.timeWarned = false;
+    }
   }
 
   /* ---------------- Finish + rewards ---------------- */
@@ -2285,6 +2307,7 @@ function startApp() {
     state.progress.stars = starBank() - STAR_TIME_COST;
     state.timerDeadline += 10000;
     state.timerBudget = (state.timerBudget || 10) + 10;
+    refreshTimeWarning();
     saveProfiles();
     showToast(t("time_added_10"), "⏳");
     beep(620, 140, "sine");
@@ -2521,6 +2544,7 @@ function startApp() {
     if (!state.timerId) return false;
     state.timerDeadline += 5000;
     state.timerBudget = (state.timerBudget || 5) + 5;
+    refreshTimeWarning();
     showToast(t("time_added"), "⏳");
     beep(600, 120, "sine");
     return true;
@@ -3566,8 +3590,15 @@ function startApp() {
       ) {
         return;
       }
-      // The introduction is on top: keys belong to its buttons.
-      if (!els.introOverlay.hidden) return;
+      // A dialog is on top (introduction, pause, shop, parent gate): keys
+      // belong to its buttons, not to the round behind it.
+      if (
+        !els.introOverlay.hidden ||
+        !els.pauseOverlay.hidden ||
+        (els.shopOverlay && !els.shopOverlay.hidden) ||
+        (els.parentGate && !els.parentGate.hidden)
+      )
+        return;
       if (/^[0-9]$/.test(event.key)) {
         handleKey(event.key);
       } else if (event.key === "Backspace") {

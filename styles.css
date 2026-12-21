@@ -1057,6 +1057,11 @@ h3 {
   .float-coin {
     animation: none;
   }
+  /* Without the drift the "+n" would sit on the coin counter and hide its
+     number: park it just under the pill instead. */
+  .float-coin {
+    transform: translate(-50%, 26px);
+  }
 }
 
 /* ============================================================
