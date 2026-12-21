@@ -271,6 +271,7 @@ function startApp() {
     screens.forEach(function (s) {
       s.classList.toggle("is-active", s.id === id);
     });
+    scheduleAim();
   }
 
   /* ---------------- Element references ---------------- */
@@ -1270,13 +1271,76 @@ function startApp() {
   function pickEncourage() {
     return t("encourage_" + randInt(1, 3));
   }
+  // A mouse makes the mascots look at the cursor; touch never does (and then
+  // the look sheets are never downloaded).
+  var canLook =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var lookReady = {};
+  var lookLoading = {};
+  var pointer = null;
+  var aimFrame = 0;
+
+  // Draws one mascot view: the look sheet only while it is at rest and looking
+  // aside; in every other case the reaction sheet (its neutral cell looks ahead).
+  function paintMascot(node) {
+    var reaction = node.getAttribute("data-reaction") || "neutral";
+    var look = node.getAttribute("data-look");
+    var id = node.getAttribute("data-mascot");
+    if (reaction === "neutral" && look && look !== "center" && lookReady[id]) {
+      node.style.backgroundImage = "url(" + Mascots.lookUrl(id) + ")";
+      node.style.backgroundSize = "300% 300%";
+      node.style.backgroundPosition = Mascots.lookPosition(look);
+    } else {
+      node.style.backgroundImage = "url(" + Mascots.sheetUrl(id) + ")";
+      node.style.backgroundSize = "";
+      node.style.backgroundPosition = Mascots.cellPosition(reaction);
+    }
+  }
+  function repaintMascots() {
+    document.querySelectorAll("[data-mascot-view]").forEach(paintMascot);
+  }
+  // Loads the look sheet once; the mascot looks ahead until it has arrived.
+  function ensureLook(id) {
+    if (!canLook || lookReady[id] || lookLoading[id]) return;
+    lookLoading[id] = true;
+    var img = new Image();
+    img.onload = function () {
+      lookReady[id] = true;
+      repaintMascots();
+    };
+    img.src = Mascots.lookUrl(id);
+  }
+  function aimMascots() {
+    aimFrame = 0;
+    if (!pointer) return;
+    document.querySelectorAll("[data-mascot-view]").forEach(function (node) {
+      var box = node.getBoundingClientRect();
+      if (!box.width) return; // on a screen that is not showing
+      var direction = Mascots.directionFor(
+        pointer.x - (box.left + box.width / 2),
+        pointer.y - (box.top + box.height / 2),
+        node.getAttribute("data-look") || "center",
+      );
+      if (direction !== node.getAttribute("data-look")) {
+        node.setAttribute("data-look", direction);
+        paintMascot(node);
+      }
+    });
+  }
+  function scheduleAim() {
+    if (canLook && pointer && !aimFrame) {
+      aimFrame = window.requestAnimationFrame(aimMascots);
+    }
+  }
+
   // Puts the mascot's face on its sheet; anything but "neutral" goes back to
   // neutral after a moment. A new reaction cancels the previous return.
   function showReaction(reaction) {
     window.clearTimeout(state.mascotTimer);
     document.querySelectorAll("[data-mascot-view]").forEach(function (node) {
       node.setAttribute("data-reaction", reaction);
-      node.style.backgroundPosition = Mascots.cellPosition(reaction);
+      paintMascot(node);
     });
     if (reaction !== "neutral") {
       state.mascotTimer = window.setTimeout(function () {
@@ -1288,10 +1352,11 @@ function startApp() {
   function applyMascot() {
     var id = Mascots.normalizeMascot(state.settings && state.settings.mascot);
     document.querySelectorAll("[data-mascot-view]").forEach(function (node) {
-      node.style.backgroundImage = "url(" + Mascots.sheetUrl(id) + ")";
       node.setAttribute("data-mascot", id);
     });
     showReaction("neutral");
+    ensureLook(id);
+    scheduleAim();
   }
   // event: one of Mascots.EVENTS picks the face; null keeps the current face.
   function mascotSay(message, event) {
@@ -2931,6 +2996,17 @@ function startApp() {
     // The mascot is a button, but only to make it react (no data-action).
     els.mascot.addEventListener("click", pokeMascot);
     els.homeMascot.addEventListener("click", pokeMascot);
+    if (canLook) {
+      window.addEventListener(
+        "pointermove",
+        function (event) {
+          pointer = { x: event.clientX, y: event.clientY };
+          scheduleAim();
+        },
+        { passive: true },
+      );
+      window.addEventListener("scroll", scheduleAim, { passive: true });
+    }
 
     // Chest can be opened by tap, click, Enter or Space.
     els.chest.addEventListener("click", openChest);

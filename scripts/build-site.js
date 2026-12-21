@@ -18,6 +18,20 @@ function precacheUrls(source) {
   return urls;
 }
 
+// mascots/<id>-look.webp: head directions, loaded on demand with a mouse.
+function lookSheets(root) {
+  var dir = path.join(root, "mascots");
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter(function (name) {
+      return /-look\.webp$/.test(name);
+    })
+    .map(function (name) {
+      return "mascots/" + name;
+    });
+}
+
 // Copy the app files from `root` into `out`; returns the relative paths copied.
 function buildSite(root, out) {
   var source = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
@@ -25,7 +39,9 @@ function buildSite(root, out) {
     .map(function (u) {
       return u === "./" ? "index.html" : u.replace(/^\.\//, "");
     })
-    .concat(["service-worker.js"]);
+    .concat(["service-worker.js"])
+    // Not precached (only devices with a mouse request them), but served.
+    .concat(lookSheets(root));
   var copied = [];
   list.forEach(function (rel) {
     if (copied.indexOf(rel) !== -1) return;

@@ -134,4 +134,67 @@ check(
   "sheetUrl",
 );
 
+check(
+  IDS.every((id) => {
+    const file = path.join(__dirname, "..", "mascots", id + "-look.webp");
+    if (!fs.existsSync(file)) return false;
+    const data = fs.readFileSync(file);
+    return (
+      data.subarray(0, 4).toString() === "RIFF" &&
+      data.subarray(8, 12).toString() === "WEBP" &&
+      data.length < 120 * 1024
+    );
+  }),
+  "each mascot has its look sheet",
+);
+
+// Looking at the cursor: 8 sectors, a dead zone and some hysteresis.
+const at = (deg, r = 100) => [
+  r * Math.cos((deg * Math.PI) / 180),
+  r * Math.sin((deg * Math.PI) / 180),
+];
+check(
+  [
+    [0, "right"],
+    [45, "down-right"],
+    [90, "down"],
+    [135, "down-left"],
+    [180, "left"],
+    [-135, "up-left"],
+    [-90, "up"],
+    [-45, "up-right"],
+  ].every(([deg, name]) => M.directionFor(...at(deg), "center") === name),
+  "directionFor: the 8 sectors (y grows downwards)",
+);
+check(
+  M.directionFor(0, 0, "right") === "center" &&
+    M.directionFor(...at(0, 69), "left") === "center" &&
+    M.directionFor(...at(0, 71), "center") === "right",
+  "directionFor: dead zone of 70 px",
+);
+check(
+  M.directionFor(...at(25), "right") === "right" &&
+    M.directionFor(...at(25), "center") === "down-right" &&
+    M.directionFor(...at(35), "right") === "down-right",
+  "directionFor: hysteresis keeps the current sector near its edge",
+);
+check(
+  M.directionFor(100, 0) === "right",
+  "directionFor without a previous one",
+);
+
+check(
+  M.lookPosition("up-left") === "0% 0%" &&
+    M.lookPosition("center") === "50% 50%" &&
+    M.lookPosition("right") === "100% 50%" &&
+    M.lookPosition("down-right") === "100% 100%" &&
+    M.lookPosition("nope") === "50% 50%",
+  "lookPosition",
+);
+check(
+  M.lookUrl("panda") === "mascots/panda-look.webp" &&
+    M.lookUrl("x") === "mascots/fox-look.webp",
+  "lookUrl",
+);
+
 console.log("mascots.test.js: " + checks + " checks passed");

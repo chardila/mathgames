@@ -1960,6 +1960,117 @@ const server = http.createServer((request, response) => {
         "a damaged mascot id falls back to the fox: " + mascotErrors.join("; "),
       );
       await mascotContext.close();
+      // With a mouse the head follows the cursor (H-32); with touch it never does.
+      {
+        const profiles = [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ];
+        const lookRequests = [];
+        const deskContext = await browser.newContext({
+          viewport: { width: 1024, height: 768 },
+          reducedMotion: "reduce",
+        });
+        const dp = await deskContext.newPage();
+        dp.on("request", (r) => {
+          if (r.url().includes("-look.webp")) lookRequests.push(r.url());
+        });
+        await dp.goto(url);
+        await dp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(profiles, "p1", dp);
+        await pickProfile("Ana", dp);
+        const dm = dp.locator("#home-mascot");
+        const dbox = await dm.boundingBox();
+        const cx = dbox.x + dbox.width / 2;
+        const cy = dbox.y + dbox.height / 2;
+        const looking = (direction) =>
+          dp.waitForFunction(
+            (d) =>
+              document
+                .getElementById("home-mascot")
+                .getAttribute("data-look") === d,
+            direction,
+          );
+        const sheet = () => dm.evaluate((el) => el.style.backgroundImage);
+        await dp.mouse.move(cx + 300, cy);
+        await looking("right");
+        await dp.waitForFunction(() =>
+          document
+            .getElementById("home-mascot")
+            .style.backgroundImage.includes("-look"),
+        );
+        check(
+          (await sheet()).includes("fox-look.webp") &&
+            (await dm.evaluate((el) => el.style.backgroundPosition)) ===
+              "100% 50%",
+          "with a mouse the mascot looks right at a cursor on its right",
+        );
+        // The row's width depends on the font, so keep the cursor inside the window.
+        await dp.mouse.move(Math.max(5, cx - 300), cy);
+        await looking("left");
+        await dp.mouse.move(cx, cy + 300);
+        await looking("down");
+        await dp.mouse.move(cx + 20, cy + 10);
+        await looking("center");
+        check(
+          !(await sheet()).includes("-look") &&
+            (await dm.getAttribute("data-reaction")) === "neutral",
+          "the cursor close by: it looks ahead with the normal sheet",
+        );
+        // A reaction wins over the look; afterwards it looks again.
+        await dm.click();
+        await dp.mouse.move(cx + 300, cy);
+        await looking("right");
+        check(
+          (await dm.getAttribute("data-reaction")) !== "neutral" &&
+            !(await sheet()).includes("-look"),
+          "a reaction wins over looking at the cursor",
+        );
+        await dp.waitForFunction(
+          () =>
+            document
+              .getElementById("home-mascot")
+              .getAttribute("data-reaction") === "neutral",
+        );
+        check(
+          (await sheet()).includes("fox-look.webp"),
+          "after the reaction it looks at the cursor again",
+        );
+        check(
+          lookRequests.length > 0 &&
+            lookRequests.every((u) => u.includes("fox-look.webp")),
+          "only the chosen mascot's look sheet is requested",
+        );
+        await deskContext.close();
+
+        const touchRequests = [];
+        const touchContext = await browser.newContext({
+          viewport: { width: 390, height: 844 },
+          isMobile: true,
+          hasTouch: true,
+          reducedMotion: "reduce",
+        });
+        const tp = await touchContext.newPage();
+        tp.on("request", (r) => {
+          if (r.url().includes("-look.webp")) touchRequests.push(r.url());
+        });
+        await tp.goto(url);
+        await tp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(profiles, "p1", tp);
+        await pickProfile("Ana", tp);
+        await tp.mouse.move(300, 200);
+        await tp.mouse.move(40, 600);
+        check(
+          (await tp.locator("#home-mascot").getAttribute("data-look")) ===
+            null && touchRequests.length === 0,
+          "with touch the mascot never looks around and nothing extra is downloaded",
+        );
+        await touchContext.close();
+      }
       // Without mascots.js the app says so instead of showing a blank page.
       const brokenContext = await browser.newContext();
       const broken = await brokenContext.newPage();

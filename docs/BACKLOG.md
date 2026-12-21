@@ -316,6 +316,13 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Por observar con Belén y Simón** (`docs/OBSERVATION_SHEET.md`): que `sleepy` al agotarse el tiempo no se lea como «te dormiste» y que las caras de fallo (`surprised`, `bashful`) sean suaves; si piden más personajes.
 - **Límites conocidos:** el arte procede de page-mascot (MIT) y no se ha verificado su procedencia más allá de esa licencia (aviso en `mascots/LICENSE`); la casilla `special` es guiño o estrellas según el personaje.
 
+#### H-32 · Las mascotas no miran al cursor en un PC
+
+- **Estado:** `hecho` (la cabeza sigue al cursor en 8 direcciones solo con ratón; hojas `mascots/<id>-look.webp` fuera del precaché; `directionFor`, `lookPosition`, `lookUrl` en `mascots.js` y `paintMascot`/`aimMascots` en `app.js`; diseño en `docs/superpowers/specs/2026-12-20-mascotas-miran-al-cursor-design.md`).
+- **Dónde:** `mascots.js`, `paintMascot`, `aimMascots`, `ensureLook` en `app.js`, `tools/build-mascots.sh`
+- **Qué pasaba:** en escritorio la mascota estaba quieta; page-mascot trae una hoja de 9 direcciones que se había descartado para tablets.
+- **Límites conocidos:** sin conexión, la hoja de direcciones solo está disponible si ya se usó con conexión (el service worker la guarda al primer uso); mientras no llega, la mascota mira al frente.
+
 ### Limitaciones de diseño heredadas
 
 #### H-10 · El progreso vive solo en un dispositivo y navegador
