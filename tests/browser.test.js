@@ -3168,6 +3168,17 @@ const server = http.createServer((request, response) => {
           /\d/.test(document.getElementById("game-question").textContent),
         );
       };
+      // setViewportSize resolves before the orientation change event rebuilds
+      // the map, so wait for the viewBox of the new orientation.
+      const resizeMap = async (size) => {
+        await mp.setViewportSize(size);
+        const want = size.width > size.height ? "0 0 820 800" : "0 0 800 560";
+        await mp.waitForFunction(
+          (v) =>
+            document.getElementById("map-svg").getAttribute("viewBox") === v,
+          want,
+        );
+      };
       const allPresented = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       for (const kind of ["classic", "tables"]) {
         await seedProfiles(
@@ -3208,7 +3219,7 @@ const server = http.createServer((request, response) => {
         }
         const total = kind === "tables" ? 15 : 25;
         for (const size of sizes) {
-          await mp.setViewportSize(size);
+          await resizeMap(size);
           await checkMap(kind + " " + size.width + "x" + size.height, total);
         }
         // Two right answers (classic: three, so the marker moves a milestone).
@@ -3220,13 +3231,13 @@ const server = http.createServer((request, response) => {
           kind + ": the marker left the first milestone",
         );
         // Rotating rebuilds the map for the new orientation, same round.
-        await mp.setViewportSize(sizes[0]);
+        await resizeMap(sizes[0]);
         check(
           (await checkMap(kind + " rotated to landscape", total)).viewBox ===
             "0 0 820 800",
           kind + ": landscape map",
         );
-        await mp.setViewportSize(sizes[1]);
+        await resizeMap(sizes[1]);
         check(
           (await checkMap(kind + " rotated to portrait", total)).viewBox ===
             "0 0 800 560",
