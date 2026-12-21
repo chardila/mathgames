@@ -44,6 +44,12 @@
   --land: #f6e3b4;
   --path: #ffffff;
   --path-done: #0b6e78;
+  --path-done-ink: #ffffff;
+  --island-grass: #8fd18a;
+  --island-tree: #4c9a5a;
+  --wave: rgba(255, 255, 255, 0.33);
+  --station: #ffffff;
+  --station-ink: #4b5e68;
 }
 
 :root[data-theme="night"] {
@@ -67,7 +73,13 @@
   --sea: #1b1858;
   --land: #2e2a8f;
   --path: #8f8ae8;
-  --path-done: #ffd24a;
+  --path-done: #4ade80;
+  --path-done-ink: #0f1a12;
+  --island-grass: #3e3ab0;
+  --island-tree: #6c66d8;
+  --wave: rgba(255, 255, 255, 0.13);
+  --station: #3a35b0;
+  --station-ink: #f4f1ff;
 }
 
 :root {
@@ -82,6 +94,11 @@
   --s-6: 32px;
   --lift: 6px;
   --font: Nunito, "Trebuchet MS", system-ui, sans-serif;
+  /* The treasure chest looks the same by day and by night. */
+  --chest-wood: #b4601e;
+  --chest-lid: #d9822b;
+  --chest-band: #8c4512;
+  --chest-lock: #ffc53d;
 }
 
 html {

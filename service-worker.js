@@ -5,7 +5,7 @@
  */
 
 // Bump this version whenever cached assets change to invalidate old caches.
-const CACHE_VERSION = "tablas-del-tesoro-v26";
+const CACHE_VERSION = "tablas-del-tesoro-v27";
 
 // All files required for the app to run fully offline.
 const PRECACHE_URLS = [
@@ -13,6 +13,7 @@ const PRECACHE_URLS = [
   "./index.html",
   "./theme.css",
   "./styles.css",
+  "./game.css",
   "./fonts/nunito-latin-800-normal.woff2",
   "./fonts/nunito-latin-900-normal.woff2",
   "./app.js",

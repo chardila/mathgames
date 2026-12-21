@@ -306,9 +306,12 @@ function startApp() {
     feedback: document.getElementById("feedback"),
     hint: document.getElementById("hint"),
     numpad: document.getElementById("numpad"),
-    mapStations: document.getElementById("map-stations"),
-    mapWalker: document.getElementById("map-walker"),
-    mapPath: document.getElementById("map-path"),
+    mapSvg: document.getElementById("map-svg"),
+    // Filled by buildMap() (the map is rebuilt on rotation).
+    mapStations: null,
+    mapPath: null,
+    mapTrail: null,
+    mapMarker: null,
     mapProgress: document.getElementById("map-progress"),
     sumStars: document.getElementById("sum-stars"),
     sumCoins: document.getElementById("sum-coins"),
@@ -363,8 +366,6 @@ function startApp() {
     comboTag: document.getElementById("combo-tag"),
     mascot: document.getElementById("mascot"),
     mascotBubble: document.getElementById("mascot-bubble"),
-    mapTrail: document.getElementById("map-trail"),
-    mapStationsFx: document.getElementById("map-stations-fx"),
     reviewBox: document.getElementById("review-box"),
     reviewList: document.getElementById("review-list"),
   };
@@ -589,7 +590,6 @@ function startApp() {
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
     buildMap(total);
-    applyBuddy();
     applyMapTheme();
     if (els.powerups) els.powerups.hidden = false;
     renderPowerups();
@@ -618,7 +618,6 @@ function startApp() {
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
     buildMap(total);
-    applyBuddy();
     applyMapTheme();
     if (els.powerups) els.powerups.hidden = true;
     // Tables layout: fixed hint slot, two columns on a tablet (styles.css).
@@ -879,72 +878,236 @@ function startApp() {
     }
   }
 
+  // ---- Treasure map (full-screen layer behind the bar and the card) ----
+  // Route points per orientation (docs/mockups/ui/a-mapa.html), joined by a
+  // smooth Catmull-Rom curve. The map is rebuilt when the orientation changes.
+  var MAP_LAYOUTS = {
+    land: {
+      viewBox: "0 0 820 800",
+      points: [
+        [100, 690],
+        [250, 725],
+        [410, 665],
+        [570, 705],
+        [715, 615],
+        [630, 500],
+        [450, 470],
+        [280, 425],
+        [170, 300],
+        [330, 195],
+      ],
+      islands: [
+        [120, 170, 1.1],
+        [690, 330, 0.9],
+        [660, 760, 0.7],
+      ],
+      waves: [
+        [30, 520],
+        [480, 610],
+        [80, 780],
+        [560, 260],
+      ],
+    },
+    port: {
+      viewBox: "0 0 800 560",
+      points: [
+        [110, 430],
+        [260, 458],
+        [430, 438],
+        [590, 458],
+        [700, 382],
+        [605, 290],
+        [445, 258],
+        [285, 262],
+        [135, 205],
+        [290, 150],
+      ],
+      islands: [
+        [660, 160, 0.9],
+        [110, 120, 0.7],
+        [660, 540, 0.6],
+      ],
+      waves: [
+        [40, 400],
+        [450, 250],
+        [300, 540],
+      ],
+    },
+  };
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  // Milestone centres of the current map ({ x, y, r } in map units).
+  var mapStops = [];
+
+  function smoothPath(points) {
+    var d = "M" + points[0][0] + " " + points[0][1];
+    for (var i = 0; i < points.length - 1; i++) {
+      var p0 = points[i - 1] || points[i];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || p2;
+      d +=
+        " C" +
+        Math.round(p1[0] + (p2[0] - p0[0]) / 6) +
+        "," +
+        Math.round(p1[1] + (p2[1] - p0[1]) / 6) +
+        " " +
+        Math.round(p2[0] - (p3[0] - p1[0]) / 6) +
+        "," +
+        Math.round(p2[1] - (p3[1] - p1[1]) / 6) +
+        " " +
+        p2[0] +
+        "," +
+        p2[1];
+    }
+    return d;
+  }
+
+  function mapIsLandscape() {
+    if (typeof window.matchMedia === "function")
+      return window.matchMedia("(orientation: landscape)").matches;
+    return window.innerWidth >= window.innerHeight;
+  }
+
+  var MAP_ISLAND =
+    '<path class="map-island-sand" d="M-80 10c-20-60 40-95 95-80 60 5 90 40 70 85-20 40-110 55-165-5z"/>' +
+    '<path class="map-island-grass" d="M-40 -5c-10-30 20-45 50-40 30 3 40 25 25 45-20 20-65 25-75-5z"/>' +
+    '<g class="map-island-tree"><circle cx="-6" cy="-30" r="14"/>' +
+    '<circle cx="22" cy="-22" r="11"/>' +
+    '<rect x="-9" y="-26" width="6" height="22" rx="3"/></g>';
+  var MAP_CHEST =
+    '<symbol id="map-chest" viewBox="0 0 48 48">' +
+    '<rect class="chest-wood" x="6" y="20" width="36" height="22" rx="5"/>' +
+    '<path class="chest-lid" d="M6 24a18 12 0 0 1 36 0v-2a8 8 0 0 0-8-8H14a8 8 0 0 0-8 8z"/>' +
+    '<rect class="chest-band" x="6" y="22" width="36" height="5"/>' +
+    '<rect class="chest-lock" x="20" y="22" width="8" height="11" rx="2.5"/>' +
+    '<circle class="chest-band" cx="24" cy="28" r="1.8"/></symbol>';
+
+  // Draws the whole map for `total` stations: islands, dotted route, done
+  // trail, journeyStops(total) milestones (the last one is the chest) and the
+  // position marker.
   function buildMap(total) {
-    els.mapStations.innerHTML = "";
-    if (els.mapStationsFx) els.mapStationsFx.innerHTML = "";
+    var layout = mapIsLandscape() ? MAP_LAYOUTS.land : MAP_LAYOUTS.port;
+    var d = smoothPath(layout.points);
+    var html = "<defs>" + MAP_CHEST + "</defs>";
+    layout.islands.forEach(function (isl) {
+      html +=
+        '<g class="map-island" transform="translate(' +
+        isl[0] +
+        " " +
+        isl[1] +
+        ") scale(" +
+        isl[2] +
+        ')">' +
+        MAP_ISLAND +
+        "</g>";
+    });
+    layout.waves.forEach(function (w) {
+      html +=
+        '<path class="map-wave" d="M' +
+        w[0] +
+        " " +
+        w[1] +
+        'q10-12 20 0t20 0t20 0"/>';
+    });
+    html +=
+      '<path id="map-path" class="map-path" d="' +
+      d +
+      '"/><path id="map-trail" class="map-trail" d="' +
+      d +
+      '"/><g id="map-stations"></g>' +
+      '<g id="map-marker" class="map-marker"><g class="map-marker-bob">' +
+      '<g transform="translate(0 -34) scale(0.85)">' +
+      '<path class="map-marker-pin" d="M0 -34C-20 -34 -28 -18 -28 -6C-28 14 0 40 0 40C0 40 28 14 28 -6C28 -18 20 -34 0 -34Z"/>' +
+      '<circle class="map-marker-dot" cy="-6" r="10"/></g></g></g>';
+    els.mapSvg.setAttribute("viewBox", layout.viewBox);
+    els.mapSvg.setAttribute(
+      "data-orientation",
+      layout === MAP_LAYOUTS.land ? "land" : "port",
+    );
+    els.mapSvg.innerHTML = html;
+    els.mapPath = document.getElementById("map-path");
+    els.mapTrail = document.getElementById("map-trail");
+    els.mapStations = document.getElementById("map-stations");
+    els.mapMarker = document.getElementById("map-marker");
+
     var path = els.mapPath;
     var length = path.getTotalLength ? path.getTotalLength() : 0;
-    // Prepare the animated trail (the filled-in part of the route).
-    if (els.mapTrail && length) {
+    if (length) {
       els.mapTrail.style.strokeDasharray = length + " " + length;
       els.mapTrail.style.strokeDashoffset = String(length);
     }
-    for (var i = 0; i < total; i++) {
-      var ratio = total > 1 ? i / (total - 1) : 0;
+    var stops = journeyStops(total);
+    mapStops = [];
+    for (var k = 0; k < stops; k++) {
+      var ratio = stops > 1 ? k / (stops - 1) : 0;
       var point =
         length && path.getPointAtLength
           ? path.getPointAtLength(ratio * length)
-          : { x: 20 + ratio * 960, y: 90 };
-      var circle = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "circle",
-      );
-      circle.setAttribute("cx", point.x);
-      circle.setAttribute("cy", point.y);
-      circle.setAttribute("r", "10");
-      circle.setAttribute("class", "map-station");
-      circle.dataset.index = String(i);
-      els.mapStations.appendChild(circle);
-      // A little flag on every fifth station as a milestone marker.
-      if (els.mapStationsFx && (i % 5 === 4 || i === total - 1)) {
-        var flag = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "text",
-        );
-        flag.setAttribute("x", point.x);
-        flag.setAttribute("y", point.y - 16);
-        flag.setAttribute("text-anchor", "middle");
-        flag.setAttribute("font-size", "22");
-        flag.textContent = i === total - 1 ? "\uD83C\uDFC1" : "\uD83D\uDEA9";
-        els.mapStationsFx.appendChild(flag);
-      }
+          : { x: layout.points[0][0], y: layout.points[0][1] };
+      var chest = k === stops - 1;
+      var stop = {
+        x: Math.round(point.x * 10) / 10,
+        y: Math.round(point.y * 10) / 10,
+        // Radius of the milestone when it is the current one.
+        r: chest ? 40 : 26,
+      };
+      mapStops.push(stop);
+      var g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("class", "map-station" + (chest ? " is-chest" : ""));
+      g.setAttribute("transform", "translate(" + stop.x + " " + stop.y + ")");
+      g.dataset.index = String(k);
+      g.innerHTML =
+        '<circle class="map-station-pulse" r="' +
+        (chest ? 52 : 40) +
+        '"/><g class="map-station-body"><circle class="map-station-dot" r="' +
+        (chest ? 40 : 20) +
+        '"/>' +
+        (chest
+          ? '<use href="#map-chest" x="-27" y="-28" width="54" height="54"/>'
+          : '<path class="map-station-check" d="M-7 0.5l4.7 4.7L7-4.8"/>' +
+            '<text class="map-station-num" y="7">' +
+            (k + 1) +
+            "</text>") +
+        "</g>";
+      els.mapStations.appendChild(g);
     }
-    moveWalker(0);
+    moveWalker(state.run ? state.run.index : 0);
   }
 
+  // Puts the marker on the milestone of station `index`, fills the trail up
+  // to index / (total - 1) and marks done, current and future milestones.
   function moveWalker(index) {
-    var path = els.mapPath;
+    if (!els.mapStations || !mapStops.length) return;
     var total = state.run ? state.run.total : 1;
-    var ratio = total > 1 ? clamp(index, 0, total - 1) / (total - 1) : 0;
-    if (path.getTotalLength && path.getPointAtLength) {
+    var i = clamp(index, 0, Math.max(0, total - 1));
+    var current = journeyStopFor(i, total);
+    var ratio = total > 1 ? i / (total - 1) : 0;
+    var path = els.mapPath;
+    if (els.mapTrail && path.getTotalLength) {
       var len = path.getTotalLength();
-      var pt = path.getPointAtLength(ratio * len);
-      els.mapWalker.setAttribute("x", pt.x);
-      els.mapWalker.setAttribute("y", pt.y - 16);
-      // Fill the colourful trail up to the walker's position.
-      if (els.mapTrail) {
-        els.mapTrail.style.strokeDashoffset = String(len - ratio * len);
-      }
+      els.mapTrail.style.strokeDashoffset = String(len - ratio * len);
     }
+    var stop = mapStops[Math.min(current, mapStops.length - 1)];
+    // The pin's tip rests on the top edge of the current milestone.
+    els.mapMarker.style.transform =
+      "translate(" + stop.x + "px, " + (stop.y - stop.r + 4) + "px)";
     var stations = els.mapStations.querySelectorAll(".map-station");
-    stations.forEach(function (s, i) {
-      s.classList.toggle("is-done", i < index);
-      s.classList.toggle("is-current", i === index);
-      s.classList.toggle(
-        "is-star",
-        !!(state.run && state.run.starStations.indexOf(i) !== -1),
-      );
+    stations.forEach(function (s, k) {
+      s.classList.toggle("is-done", k < current);
+      s.classList.toggle("is-current", k === current);
+      s.classList.toggle("is-future", k > current);
     });
+  }
+
+  // Rotating the tablet redraws the map for the new orientation.
+  function wireMapOrientation() {
+    if (typeof window.matchMedia !== "function") return;
+    var query = window.matchMedia("(orientation: landscape)");
+    var rebuild = function () {
+      if (state.run) buildMap(state.run.total);
+    };
+    if (query.addEventListener) query.addEventListener("change", rebuild);
+    else if (query.addListener) query.addListener(rebuild);
   }
 
   function updateMapProgressLabel() {
@@ -2144,7 +2307,6 @@ function startApp() {
     }
     state.progress.buddy = b.id;
     saveProfiles();
-    applyBuddy();
     refreshMenuStats();
     renderShop();
   }
@@ -2322,15 +2484,6 @@ function startApp() {
     goHome();
     showReaction("delighted");
   }
-  // Apply the chosen travelling buddy to the map walker.
-  function applyBuddy() {
-    var id = state.progress.buddy || "kid";
-    var found = SHOP_BUDDIES.filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (found && els.mapWalker) els.mapWalker.textContent = found.emoji;
-  }
-
   /* ---------------- Navigation helpers ---------------- */
   // Stop timers and any pending task transition before leaving a round.
   function leaveRun() {
@@ -2464,7 +2617,6 @@ function startApp() {
     state.store.lastId = id;
     saveProfiles();
     applyTheme();
-    applyBuddy();
     applyMascot();
     refreshMenuStats();
     goHome();
@@ -3133,6 +3285,7 @@ function startApp() {
   function init() {
     applyTheme();
     wireTheme();
+    wireMapOrientation();
     wireVisibilityPause();
     wireStorageSync();
     els.backupFile.addEventListener("change", function () {
@@ -3146,7 +3299,6 @@ function startApp() {
     wireHomeCharacters();
     renderLanguageGrids();
     refreshMenuStats();
-    applyBuddy();
 
     if (state.lang && I18N[state.lang]) {
       applyI18n();

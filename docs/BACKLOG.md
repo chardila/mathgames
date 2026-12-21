@@ -353,6 +353,15 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 - **Qué queda feo en `night`:** el sol, las nubes y las colinas verdes del fondo siguen siendo de día; el camino del mapa (puntos blancos tenues) se pierde sobre la tarjeta crema en día y sobre azul oscuro en noche; los botones naranja y violeta degradados conservan los colores antiguos (`--c-primary`, `--c-secondary`) en vez de `--primary`/`--accent`; el texto naranja del resumen y los enlaces secundarios usan `--ink` provisionalmente; varias tarjetas conservan colores fijos (`#fff`, `rgba(...)`) que no salen de los tokens.
 - **Para la Fase 2:** retirar el decorado diurno por tema, recolorear botones y tarjetas con tokens y unificar `--c-*` con `--*`.
 
+### Salidos de la Tarea 5 (mapa a pantalla completa, 2026-12-20)
+
+#### H-33 · Los compañeros de la tienda y los temas del mapa ya no se ven como antes
+
+- **Estado:** `por-analizar` (anotado al rehacer el mapa; no es trabajo aprobado).
+- **Dónde:** `SHOP_BUDDIES` en `logic.js`, `buyOrEquipBuddy` y `applyMapTheme` en `app.js`, `.map--ocean`/`--forest`/`--sunset`/`--galaxy` en `styles.css`
+- **Qué pasa:** el mapa nuevo solo lleva una chincheta (decisión del diseño de la Fase 1), así que el compañero comprado (🦊, 🐲…) ya no aparece en ningún sitio: se sigue vendiendo y guardando en `progress.buddy`, pero no se ve. Los temas del mapa comprados solo cambian el color del mar detrás del mapa nuevo y pueden chocar con las islas del tema día o noche (por ejemplo, galaxia de día).
+- **A analizar:** retirar los compañeros de la tienda (y devolver o convertir las monedas) o mostrarlos en otro lugar; rehacer los temas del mapa como variantes de los tokens (`--sea`, `--land`…) de cada tema.
+
 ---
 
 ## Backlog

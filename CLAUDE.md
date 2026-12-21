@@ -33,7 +33,7 @@ Dentro de `app.js`, arriba están los alias `Tables` (de `tables.js`) y `Charact
    - final de ronda: `awardBadge`, `evaluateBadges`, `finishRun`, `renderTablesSummary`, `renderReview`, `openChest`, `revealTreasure`;
    - música y presentación de tablas: `stopMelody`, `playMelody`, `playVictoryMelody`, `playTableIntro`, `showTableIntro`, `hideTableIntro`, `finishTableIntro`;
    - potenciadores y tienda: `renderPowerups`, `usePowerup`, `jokerSolve`, `removeTwoWrong`, `addBlitzTime`, `armShield`, `ensureShop`, `openShop`, `renderShop`, `buyPowerup`, `buyOrEquipBuddy`;
-   - cosméticos y tesoros: `equipped`, `ownsCosmetic`, `renderCosmetics`, `buyOrEquipCosmetic`, `applyMapTheme`, `renderTreasures`, `openTreasures` (pantalla "Mis tesoros"), `applyBuddy`, `renderMascotPicker`, `openMascots`, `chooseMascot` (pantalla "Elige tu mascota");
+   - cosméticos y tesoros: `equipped`, `ownsCosmetic`, `renderCosmetics`, `buyOrEquipCosmetic`, `applyMapTheme`, `renderTreasures`, `openTreasures` (pantalla "Mis tesoros"), `renderMascotPicker`, `openMascots`, `chooseMascot` (pantalla "Elige tu mascota");
    - navegación e inicio: `leaveRun`, `goHome` (inicio de tablas o menú clásico según el perfil), `renderHomeCharacters`, `wireHomeCharacters`, `renderHomeGreeting`;
    - perfiles: `goToProfiles`, `renderProfileGrid`, `useProfile`, `selectModeCard`, `wireModeSelection`;
    - zona de padres: `openGate`, `closeGate`, `checkGate`, `goToParents`, `renderParentProfiles`, `addProfile`, `editingProfile`, `openEditor`, `renderAvatarPicker`, `deleteEditingProfile`;

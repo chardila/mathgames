@@ -3000,6 +3000,238 @@ const server = http.createServer((request, response) => {
       await bogota.close();
     }
     {
+      // Full-screen map: milestones, position marker and rebuild on rotation.
+      const mapContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const mp = await mapContext.newPage();
+      const mapErrors = [];
+      mp.on("pageerror", (error) => mapErrors.push(error.message));
+      await mp.goto(url);
+      await mp.locator('#language-grid [data-lang="es"]').click();
+      const sizes = [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 600, height: 960 },
+      ];
+      const mapState = () =>
+        mp.evaluate(() => {
+          const box = (el) => {
+            const b = el.getBoundingClientRect();
+            return {
+              l: b.left,
+              t: b.top,
+              r: b.right,
+              b: b.bottom,
+              cx: (b.left + b.right) / 2,
+              cy: (b.top + b.bottom) / 2,
+            };
+          };
+          const svg = document.getElementById("map-svg");
+          const stations = [
+            ...document.querySelectorAll("#map-stations .map-station"),
+          ];
+          const marker = document.querySelector("#map-marker .map-marker-pin");
+          const trail = document.getElementById("map-trail");
+          const len = trail.getTotalLength();
+          const progress = document.getElementById("map-progress");
+          return {
+            map: box(svg),
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            viewBox: svg.getAttribute("viewBox"),
+            count: stations.length,
+            currents: stations
+              .map((s, i) => (s.classList.contains("is-current") ? i : -1))
+              .filter((i) => i >= 0),
+            chest:
+              stations.length > 0 &&
+              stations[stations.length - 1].classList.contains("is-chest"),
+            stations: stations.map((s) =>
+              box(s.querySelector(".map-station-dot")),
+            ),
+            marker: marker ? box(marker) : null,
+            trail: (len - parseFloat(trail.style.strokeDashoffset)) / len,
+            walker: !!document.getElementById("map-walker"),
+            fx: !!document.getElementById("map-stations-fx"),
+            emoji: /\u{1F9D2}|\u{1F6A9}|\u{1F3C1}|\u{1F3DD}/u.test(
+              document.getElementById("screen-game").innerHTML,
+            ),
+            station: Number(progress.getAttribute("data-station")),
+            total: Number(progress.getAttribute("data-total")),
+          };
+        });
+      const checkMap = async (label, total) => {
+        const s = await mapState();
+        const index = s.station - 1;
+        const stops = await mp.evaluate(
+          (n) => GameLogic.journeyStops(n),
+          total,
+        );
+        const want = await mp.evaluate(
+          ([i, n]) => GameLogic.journeyStopFor(i, n),
+          [index, total],
+        );
+        const inMap = (b) =>
+          b.l >= s.map.l - 1 &&
+          b.r <= s.map.r + 1 &&
+          b.t >= s.map.t - 1 &&
+          b.b <= s.map.b + 1;
+        check(s.total === total, label + ": real total in #map-progress");
+        check(
+          s.map.l >= -1 &&
+            s.map.t >= -1 &&
+            s.map.r <= s.vw + 1 &&
+            s.map.b <= s.vh + 1,
+          label + ": map inside the window",
+        );
+        check(s.count === stops, label + ": " + stops + " milestones");
+        check(s.chest, label + ": the last milestone is the chest");
+        check(
+          s.currents.length === 1 && s.currents[0] === want,
+          label + ": current milestone is journeyStopFor(" + index + ")",
+        );
+        check(
+          s.stations.every(inMap),
+          label + ": every milestone inside the map",
+        );
+        const st = s.stations[want];
+        check(
+          s.marker &&
+            inMap(s.marker) &&
+            Math.abs(s.marker.cx - st.cx) <= 8 &&
+            s.marker.b <= st.cy + 1 &&
+            s.marker.b >= st.t - 8,
+          label + ": marker on the current milestone",
+        );
+        check(
+          Math.abs(s.trail - (total > 1 ? index / (total - 1) : 0)) < 0.01,
+          label + ": trail filled to index / (total - 1)",
+        );
+        check(
+          !s.walker && !s.fx && !s.emoji,
+          label + ": no walker, flags or island emoji",
+        );
+        return s;
+      };
+      const answerOf = (text) => {
+        const n = text.match(/\d+/g).map(Number);
+        if (text.includes("÷")) return n[0] / n[1];
+        if (text.includes("×")) return n[0] * n[1];
+        if (text.includes("−")) return n[0] - n[1];
+        return n.reduce((sum, x) => sum + x, 0);
+      };
+      const stationNow = () =>
+        mp.locator("#map-progress").getAttribute("data-station").then(Number);
+      const answerRight = async (tables) => {
+        const before = await stationNow();
+        const answer = answerOf(
+          await mp.locator("#game-question").textContent(),
+        );
+        if (tables) {
+          await mp.keyboard.type(String(answer));
+          await mp.keyboard.press("Enter");
+        } else {
+          await mp
+            .locator("#choices .choice")
+            .filter({ hasText: new RegExp("^" + answer + "$") })
+            .tap();
+        }
+        await mp.waitForFunction(
+          (n) =>
+            Number(
+              document
+                .getElementById("map-progress")
+                .getAttribute("data-station"),
+            ) === n,
+          before + 1,
+        );
+        // Wait for the next question to be on screen.
+        await mp.waitForFunction(() =>
+          /\d/.test(document.getElementById("game-question").textContent),
+        );
+      };
+      const allPresented = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (const kind of ["classic", "tables"]) {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings:
+                kind === "tables"
+                  ? {
+                      mainMode: "tables",
+                      tableStations: 15,
+                      setbacks: false,
+                      sound: false,
+                      timer: false,
+                    }
+                  : {
+                      mainMode: "mix",
+                      quick: false,
+                      sound: false,
+                      timer: false,
+                    },
+              tables: { presented: allPresented },
+            },
+          ],
+          "p1",
+          mp,
+        );
+        await mp.setViewportSize(sizes[0]);
+        await pickProfile("Ana", mp);
+        if (kind === "tables") {
+          await mp.locator('[data-action="start-tables"]').click();
+        } else {
+          await activeAction("go-modes", mp).click();
+          await mp.locator('[data-mode="mix"]').click();
+          await mp.locator('[data-diff="adaptive"]').click();
+          await mp.locator('#screen-modes [data-action="start-run"]').click();
+        }
+        const total = kind === "tables" ? 15 : 25;
+        for (const size of sizes) {
+          await mp.setViewportSize(size);
+          await checkMap(kind + " " + size.width + "x" + size.height, total);
+        }
+        // Two right answers (classic: three, so the marker moves a milestone).
+        const rights = kind === "tables" ? 2 : 3;
+        for (let i = 0; i < rights; i++) await answerRight(kind === "tables");
+        const moved = await checkMap(kind + " after right answers", total);
+        check(
+          moved.currents[0] >= 1,
+          kind + ": the marker left the first milestone",
+        );
+        // Rotating rebuilds the map for the new orientation, same round.
+        await mp.setViewportSize(sizes[0]);
+        check(
+          (await checkMap(kind + " rotated to landscape", total)).viewBox ===
+            "0 0 820 800",
+          kind + ": landscape map",
+        );
+        await mp.setViewportSize(sizes[1]);
+        check(
+          (await checkMap(kind + " rotated to portrait", total)).viewBox ===
+            "0 0 800 560",
+          kind + ": portrait map",
+        );
+        check(
+          (await stationNow()) === rights + 1,
+          kind + ": rotation keeps the round",
+        );
+        await mp.locator('[data-action="pause"]').click();
+        await mp.locator('[data-action="quit"]').click();
+      }
+      check(
+        mapErrors.length === 0,
+        "no browser errors (map): " + mapErrors.join("; "),
+      );
+      await mapContext.close();
+    }
+    {
       // Themes: auto follows the system, a fixed choice wins and survives reload.
       const themeOf = (p) =>
         p.evaluate(() => document.documentElement.dataset.theme);

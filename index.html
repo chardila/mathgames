@@ -29,6 +29,7 @@
 
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="game.css" />
   </head>
   <body>
     <!-- Decorative animated background, purely CSS/SVG, hidden from a11y tree -->
@@ -364,54 +365,23 @@
           </div>
         </header>
 
-        <!-- Adventure map / journey progress -->
+        <!-- Adventure map: a full-screen layer behind the bar and the card.
+             buildMap() (app.js) fills #map-svg for the current orientation. -->
         <div class="map" aria-hidden="true">
-          <svg id="map-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="trail-grad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#ffd84d" />
-                <stop offset="50%" stop-color="#ff8a3d" />
-                <stop offset="100%" stop-color="#18c29c" />
-              </linearGradient>
-            </defs>
-            <path
-              id="map-path"
-              d="M 20 120 C 160 20, 260 200, 400 100 S 680 20, 820 110 S 960 120, 980 60"
-              fill="none"
-              stroke="rgba(255,255,255,0.30)"
-              stroke-width="8"
-              stroke-linecap="round"
-              stroke-dasharray="2 16"
-            />
-            <path
-              id="map-trail"
-              d="M 20 120 C 160 20, 260 200, 400 100 S 680 20, 820 110 S 960 120, 980 60"
-              fill="none"
-              stroke="url(#trail-grad)"
-              stroke-width="9"
-              stroke-linecap="round"
-            />
-            <g id="map-stations"></g>
-            <g id="map-stations-fx"></g>
-            <text
-              id="map-walker"
-              x="20"
-              y="112"
-              font-size="44"
-              text-anchor="middle"
-            >
-              🧒
-            </text>
-            <text x="980" y="78" font-size="46" text-anchor="middle">🏝️</text>
-          </svg>
-          <p
-            class="map-progress"
-            id="map-progress"
-            data-i18n-tpl="station_progress"
-          >
-            Station 1 von 25
-          </p>
+          <svg
+            id="map-svg"
+            class="map-svg"
+            viewBox="0 0 820 800"
+            preserveAspectRatio="xMidYMid meet"
+          ></svg>
         </div>
+        <p
+          class="map-progress"
+          id="map-progress"
+          data-i18n-tpl="station_progress"
+        >
+          Station 1 von 25
+        </p>
 
         <!-- Friendly mascot that cheers the player on -->
         <div class="mascot-wrap">
