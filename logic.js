@@ -47,6 +47,28 @@ var GameLogic = (function () {
   var MAX_LEVEL = 5;
   var START_LEVEL = 1.5;
 
+  // The journey path never shows more than this many milestones.
+  var JOURNEY_MAX_STOPS = 10;
+
+  function journeyStops(total) {
+    var n = Math.floor(Number(total));
+    if (!isFinite(n) || n < 1) n = 1;
+    return Math.min(n, JOURNEY_MAX_STOPS);
+  }
+
+  // Maps a station index (0-based) to its milestone, never decreasing; only
+  // the last station reaches the last milestone.
+  function journeyStopFor(index, total) {
+    var n = Math.floor(Number(total));
+    if (!isFinite(n) || n < 1) n = 1;
+    var stops = journeyStops(n);
+    var i = Math.floor(Number(index));
+    if (!isFinite(i)) i = 0;
+    if (n <= 1 || i <= 0) return 0;
+    if (i >= n - 1) return stops - 1;
+    return Math.floor((i * (stops - 1)) / (n - 1));
+  }
+
   /*
    * Addition with 2 or 3 numbers, each between 0 and 100, and a sum that never
    * exceeds 100 so results stay inside the requested range.
@@ -1453,6 +1475,9 @@ var GameLogic = (function () {
     MIN_LEVEL: MIN_LEVEL,
     MAX_LEVEL: MAX_LEVEL,
     START_LEVEL: START_LEVEL,
+    JOURNEY_MAX_STOPS: JOURNEY_MAX_STOPS,
+    journeyStops: journeyStops,
+    journeyStopFor: journeyStopFor,
     generateAddition: generateAddition,
     generateSubtraction: generateSubtraction,
     generateMultiplication: generateMultiplication,

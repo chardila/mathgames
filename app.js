@@ -34,6 +34,9 @@ var BADGE_LABELS = TextPack.BADGE_LABELS;
 var randInt = Logic.randInt;
 var clamp = Logic.clamp;
 var START_LEVEL = Logic.START_LEVEL;
+var JOURNEY_MAX_STOPS = Logic.JOURNEY_MAX_STOPS;
+var journeyStops = Logic.journeyStops;
+var journeyStopFor = Logic.journeyStopFor;
 var generateAddition = Logic.generateAddition;
 var generateSubtraction = Logic.generateSubtraction;
 var generateMultiplication = Logic.generateMultiplication;
@@ -3173,6 +3176,9 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeLearning: normalizeLearning,
     migrateLearningStart: migrateLearningStart,
     START_LEVEL: START_LEVEL,
+    JOURNEY_MAX_STOPS: JOURNEY_MAX_STOPS,
+    journeyStops: journeyStops,
+    journeyStopFor: journeyStopFor,
     updateLearning: updateLearning,
     validateAnswer: validateAnswer,
     answerRange: answerRange,
