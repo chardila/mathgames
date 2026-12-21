@@ -6155,6 +6155,42 @@ const server = http.createServer((request, response) => {
         await pickProfile("Leo", sp);
         await iconed("the menu in English", "#screen-menu");
         await sp.locator('#screen-menu [data-action="go-shop"]').click();
+        // The coin is the price's unit: its ring stands out (3:1) on the
+        // yellow buy buttons and on the cards she cannot afford yet.
+        const coinRings = await sp.evaluate(() => {
+          const canvas = document.createElement("canvas").getContext("2d", {
+            willReadFrequently: true,
+          });
+          const lum = (colour) => {
+            canvas.fillStyle = colour;
+            canvas.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map(
+              (v) => {
+                const c = v / 255;
+                return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+              },
+            );
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          return [
+            ...document.querySelectorAll(
+              "#shop-overlay .shop-buy, #shop-overlay .cosmetic-card",
+            ),
+          ]
+            .filter((box) => box.querySelector('use[href="#i-coin"]'))
+            .map((box) => {
+              const icon = box.querySelector('use[href="#i-coin"]').parentNode;
+              const [hi, lo] = [
+                lum(getComputedStyle(icon).getPropertyValue("--coin-edge")),
+                lum(getComputedStyle(box).backgroundColor),
+              ].sort((x, y) => y - x);
+              return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+            });
+        });
+        check(
+          coinRings.length > 3 && coinRings.every((ratio) => ratio >= 3),
+          label + "coin rings on prices: " + coinRings.join(),
+        );
         const buy = await sp
           .locator('.shop-item[data-powerup="joker"] .shop-buy')
           .getAttribute("aria-label");

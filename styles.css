@@ -644,6 +644,18 @@ h3 {
   color: var(--accent-ink);
 }
 
+/* In the shop the coin's ring takes the ink of what it sits on: its gold would
+   blend into the cream and the yellow. */
+.shop-card .ui-ic {
+  --coin-edge: var(--ink);
+}
+.shop-card .btn--primary .ui-ic {
+  --coin-edge: var(--accent-ink);
+}
+.shop-card .cosmetic-card.is-locked .ui-ic {
+  --coin-edge: var(--locked-ink);
+}
+
 /* The chosen item carries a tick besides its colour. */
 .lang-btn,
 .mode-card,
