@@ -3066,8 +3066,22 @@ const server = http.createServer((request, response) => {
         (await cell(7, 9).evaluate(
           (el) => parseFloat(getComputedStyle(el).fontSize) >= 8,
         )) &&
-        (await cell(7, 9).evaluate((el) => getComputedStyle(el).color)) ===
-          "rgb(14, 27, 58)",
+        (await cell(7, 9).evaluate((el) => {
+          const lum = (c) =>
+            c
+              .match(/\d+/g)
+              .slice(0, 3)
+              .map((v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              })
+              .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+          const css = getComputedStyle(el);
+          const [hi, lo] = [lum(css.color), lum(css.backgroundColor)].sort(
+            (a, b) => b - a,
+          );
+          return (hi + 0.05) / (lo + 0.05) >= 4.5;
+        })),
       "album cells are images with a name, readable size and contrast",
     );
     check(
@@ -5902,6 +5916,175 @@ const server = http.createServer((request, response) => {
           "no browser errors (contrast): " + contrastErrors.join("; "),
         );
         await cp.close();
+      }
+      // The rest of the screens and dialogs, by day and by night. The theme is
+      // forced against the system one, so nothing may follow the system.
+      for (const [theme, width, coins] of [
+        ["night", 1280, 200],
+        ["day", 1280, 200],
+        ["night", 390, 0],
+        ["day", 390, 0],
+      ]) {
+        const sp = await browser.newPage({
+          viewport: { width, height: width === 390 ? 844 : 800 },
+          reducedMotion: "reduce",
+          colorScheme: theme === "night" ? "light" : "dark",
+        });
+        const skinErrors = [];
+        sp.on("pageerror", (error) => skinErrors.push(error.message));
+        await sp.goto(url);
+        const label = theme + " " + width + " ";
+        const low = async (name, selector) => {
+          const found = await sp.evaluate(scanContrast, selector);
+          check(
+            found.length === 0,
+            label + "contrast on " + name + ": " + JSON.stringify(found),
+          );
+        };
+        // Selected items carry a tick, not only a colour.
+        const ticked = async (name, items, selected) => {
+          const marks = await sp
+            .locator(items)
+            .evaluateAll(
+              (nodes, sel) =>
+                nodes.map((node) => [
+                  node.matches(sel),
+                  getComputedStyle(node, "::after").content.includes("\u2713"),
+                ]),
+              selected,
+            );
+          check(
+            marks.some(([on]) => on) &&
+              marks.every(([on, tick]) => on === tick),
+            label + "only the chosen " + name + " is ticked",
+          );
+        };
+        const action = (name) =>
+          sp.locator('.screen.is-active [data-action="' + name + '"]').click();
+        await low("the language screen", "#screen-language");
+        await sp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "tables", sound: false, theme },
+              progress: { coins },
+            },
+            {
+              id: "p2",
+              name: "Leo",
+              settings: { mainMode: "mix", sound: false, theme, quick: true },
+              progress: { coins },
+            },
+          ],
+          "p1",
+          sp,
+        );
+        await pickProfile("Ana", sp);
+        check(
+          await sp.evaluate(() => {
+            const probe = document.createElement("div");
+            probe.style.background = "var(--surface)";
+            document.body.appendChild(probe);
+            const want = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            const card = document.querySelector(".screen.is-active .card");
+            return getComputedStyle(card).backgroundColor === want;
+          }),
+          label + "the card follows the chosen theme",
+        );
+        await low("the tables home", "#screen-tables-home");
+        await action("go-shop");
+        await low("the shop", "#shop-overlay");
+        check(await noOverflow(sp), label + "the shop fits");
+        await sp.locator('[data-action="close-shop"]').click();
+        await action("go-treasures");
+        await low("the treasures", "#screen-treasures");
+        await action("go-menu");
+        await sp.locator('.char-card[data-table="7"]').click();
+        await low("the table introduction", "#intro-overlay .overlay-card");
+        await sp.locator('[data-action="intro-done"]').click();
+        await sp.reload();
+        await pickProfile("Leo", sp);
+        await action("go-howto");
+        await low("how to play", "#screen-howto");
+        await action("go-menu");
+        await action("go-mascots");
+        await ticked("mascot", ".mascot-card", '[aria-pressed="true"]');
+        await action("go-menu");
+        await action("go-modes");
+        await ticked("mode", ".mode-card", ".is-selected");
+        await ticked("difficulty", "#screen-modes .chip", ".is-selected");
+        await action("start-run");
+        await sp.locator('[data-action="pause"]').click();
+        await low("the pause dialog", "#pause-overlay .overlay-card");
+        await sp.locator('[data-action="resume"]').click();
+        let missed = false;
+        for (let i = 0; i < 60 && (await isActive("#screen-game", sp)); i++) {
+          const next = sp.locator(".choice--continue");
+          if (await next.count()) {
+            // Dispatched: on narrow screens the power-up tray covers it (H-53).
+            await next.evaluate((button) => button.click());
+            await sp.waitForTimeout(300);
+            continue;
+          }
+          const text = await sp.locator("#game-question").textContent();
+          const n = text.match(/\d+/g).map(Number);
+          const answer = text.includes("\u00f7")
+            ? n[0] / n[1]
+            : text.includes("\u00d7")
+              ? n[0] * n[1]
+              : text.includes("\u2212")
+                ? n[0] - n[1]
+                : n.reduce((sum, v) => sum + v, 0);
+          const choices = sp.locator("#choices .choice:not([disabled])");
+          const values = (await choices.allTextContents()).map((v) =>
+            parseInt(v, 10),
+          );
+          const index = values.findIndex((v) => (v === answer) === missed);
+          if (index >= 0) {
+            missed = true;
+            await choices.nth(index).click();
+          }
+          await sp.waitForTimeout(900);
+        }
+        check(
+          await sp.locator("#review-box").isVisible(),
+          label + "the summary reviews the miss",
+        );
+        await low("the summary with its review", "#screen-summary");
+        await action("go-menu");
+        await action("switch-player");
+        await sp.locator('[data-action="open-parents"]').click();
+        await low("the parent gate", "#parent-gate .overlay-card");
+        await passGate(sp);
+        await low("the parents list", "#screen-parents");
+        await ticked("language", "#screen-parents .lang-btn", ".is-selected");
+        await sp.locator("[data-edit-id]").first().click();
+        await low("the profile editor", "#screen-profile-edit");
+        await ticked("avatar", ".avatar-btn", ".is-selected");
+        check(await noOverflow(sp), label + "the profile editor fits");
+        await sp.locator('[data-action="open-album"]').click();
+        await low("the album", "#screen-album");
+        check(await noOverflow(sp), label + "the album fits");
+        const shapes = await sp
+          .locator("#album-legend .album-cell")
+          .evaluateAll((cells) =>
+            cells.map((cell) => {
+              const css = getComputedStyle(cell);
+              return css.borderTopStyle + " " + css.borderTopWidth;
+            }),
+          );
+        check(
+          new Set(shapes).size === 4,
+          label + "album states differ by shape too: " + shapes.join(", "),
+        );
+        check(
+          skinErrors.length === 0,
+          "no browser errors (skin): " + skinErrors.join("; "),
+        );
+        await sp.close();
       }
     }
     console.log(
