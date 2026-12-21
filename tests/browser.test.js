@@ -3292,7 +3292,13 @@ const server = http.createServer((request, response) => {
           const visible = (sel) =>
             [...document.querySelectorAll(sel)].filter(shown).map(box);
           const bubble = document.getElementById("mascot-bubble");
+          const hint = document.getElementById("hint");
           return {
+            barParts: visible(
+              "#screen-game .game-pause, #screen-game .game-label," +
+                " #screen-game .game-time > *, #screen-game .game-stats > *",
+            ),
+            hintClip: shown(hint) ? hint.scrollHeight - hint.clientHeight : 0,
             vw: window.innerWidth,
             vh: window.innerHeight,
             docW: document.documentElement.scrollWidth,
@@ -3335,6 +3341,23 @@ const server = http.createServer((request, response) => {
           );
         check(inside(s.mascot, win), label + ": mascot in window");
         check(!s.bubble || inside(s.bubble, win), label + ": bubble in window");
+        check(s.hintClip <= 1, label + ": nothing clipped inside the hint");
+        // The bar: every pill, the label and the time row in the window,
+        // apart from each other and from the mascot and its bubble.
+        for (let i = 0; i < s.barParts.length; i++) {
+          const a = s.barParts[i];
+          check(inside(a, win), label + ": bar part " + i + " in window");
+          check(
+            overlap(a, s.mascot) <= 1 &&
+              (!s.bubble || overlap(a, s.bubble) <= 1),
+            label + ": bar part " + i + " clear of the mascot",
+          );
+          for (let j = i + 1; j < s.barParts.length; j++)
+            check(
+              overlap(a, s.barParts[j]) <= 1,
+              label + ": bar parts " + i + " and " + j + " apart",
+            );
+        }
         for (const c of s.choices)
           check(c.b - c.t >= 64, label + ": answer buttons ≥ 64 px high");
         for (let i = 0; i < s.choices.length; i++)
@@ -3395,8 +3418,9 @@ const server = http.createServer((request, response) => {
         await qp.locator('#screen-modes [data-action="start-run"]').click();
         await qp.locator("#game-question").waitFor();
       };
-      const allSizes = async (label, kind) => {
-        for (const size of sizes) {
+      const phone = { width: 390, height: 844 };
+      const allSizes = async (label, kind, extra = []) => {
+        for (const size of [...sizes, ...extra]) {
           await qp.setViewportSize(size);
           await checkPanel(label + " " + size.width + "x" + size.height, kind);
         }
@@ -3431,6 +3455,18 @@ const server = http.createServer((request, response) => {
       await qp.keyboard.press("Enter");
       await qp.locator(".choice--continue").waitFor();
       await allSizes("classic typed wrong", "classic");
+      await quitRound();
+      // 2b) Classic, timed: the label, the Blitz tag, the seconds and the
+      // ring join the bar (clock paused, so the time does not run out).
+      await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
+      await startClassic({ choices: true, timer: true }, "adaptive");
+      check(
+        (await qp.locator("#timer-ring").isVisible()) &&
+          (await qp.locator("#game-timer-chip").isVisible()) &&
+          (await qp.locator("#blitz-tag").isVisible()),
+        "timed classic round shows the timer and the Blitz tag",
+      );
+      await allSizes("classic timed", "classic", [phone]);
       await quitRound();
       // 3) Tables, worst-case hint (10 × 10): the question and the number pad
       // keep their place when the hint and then the answer appear.
@@ -3520,6 +3556,47 @@ const server = http.createServer((request, response) => {
         "panel: answer stage reached",
       );
       await tablesStage("answer");
+      await quitRound();
+      // 4) Tables, the longest hint text (4 × 8: "El doble del doble...")
+      // at the answer stage, also on a phone, with the timer on.
+      delete facts["10-10"];
+      facts["4-8"] = { state: "practicing", seen: 1, lastSeen: "2026-01-01" };
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: true,
+            },
+            tables: { facts, presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ],
+        "p1",
+        qp,
+      );
+      await qp.setViewportSize(sizes[0]);
+      await pickProfile("Ana", qp);
+      await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
+      await qp.locator('[data-action="start-tables"]').click();
+      for (let i = 0; i < 10 && answerOf(await question()) !== 32; i++) {
+        await qp.keyboard.type(String(answerOf(await question())));
+        await qp.keyboard.press("Enter");
+        await qp.clock.runFor(800);
+      }
+      check(answerOf(await question()) === 32, "panel: 4 × 8 reached");
+      await allSizes("tables timed ask", "tables", [phone]);
+      await qp.locator('[data-action="tables-help"]').click();
+      await qp.clock.runFor(10000);
+      check(
+        (await qp.locator("#hint").getAttribute("data-stage")) === "answer",
+        "panel: 4 × 8 answer stage reached",
+      );
+      await allSizes("tables long hint", "tables", [phone]);
       await quitRound();
       check(
         qpErrors.length === 0,

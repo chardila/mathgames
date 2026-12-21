@@ -306,9 +306,20 @@
   color: var(--accent-ink);
   font-size: 17px;
 }
+/* Time row under the label: shown only on a timed task. */
+.game-time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.game-time:not(:has(> :not([hidden]))) {
+  display: none;
+}
 .time-bar {
+  flex: 1 1 auto;
   height: 16px;
-  margin-top: 10px;
   overflow: hidden;
   border: 3px solid var(--line);
   border-radius: 8px;
@@ -371,11 +382,19 @@
   display: none;
 }
 
-/* Countdown ring of a timed task, beside the stats. */
+.game-time .game-pill {
+  height: 44px;
+  font-size: 22px;
+}
+.game-time .game-pill svg {
+  width: 24px;
+  height: 24px;
+}
+/* Countdown ring of a timed task, beside the seconds. */
 .timer-ring {
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
 }
 .timer-ring-bg {
   fill: var(--pill);
@@ -938,7 +957,8 @@
   .game-label {
     max-width: 100%;
   }
-  .time-bar {
+  .game-time {
+    max-width: 440px;
     margin-right: auto;
     margin-left: auto;
   }
