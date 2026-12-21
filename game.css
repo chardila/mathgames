@@ -273,6 +273,7 @@
   box-shadow: 0 1px 0 var(--line);
 }
 .game-center {
+  position: relative;
   justify-self: center;
   width: min(440px, 100%);
   min-width: 0;
@@ -313,16 +314,41 @@
   margin-right: 4px;
   fill: currentColor;
 }
-/* One-off spoken warning: present for assistive tech, not drawn. */
+/* One-off warning, spoken and drawn at the same moment: a pill under the
+   time bar that overlays the map, so nothing around it moves. */
 .time-warning {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 6px 0 0;
+  padding: 4px 14px;
+  border: 3px solid var(--bad-line);
+  border-radius: 18px;
+  background: var(--bad);
+  color: var(--bad-ink);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
   white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.time-warning:empty {
+  display: none;
+}
+.time-warning-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* Time row under the label: shown only on a timed task. */
 .game-time {

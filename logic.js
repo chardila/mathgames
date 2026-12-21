@@ -400,6 +400,12 @@ var GameLogic = (function () {
     return clamp(Math.round(budget), 6, 40);
   }
 
+  // Seconds left at which the one-off time warning shows (and the bar turns
+  // red): 5 s, or half of a budget shorter than 10 s (H-38).
+  function timeWarningAt(budget) {
+    return Math.max(1, Math.min(5, Math.ceil((budget || 0) / 2)));
+  }
+
   // Smooth the average solving time with an exponential moving average (ms).
   function updateAvgMs(prevAvg, sampleMs) {
     if (!sampleMs || sampleMs <= 0) return prevAvg || 0;
@@ -1481,6 +1487,7 @@ var GameLogic = (function () {
     generateChoices: generateChoices,
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
+    timeWarningAt: timeWarningAt,
     updateAvgMs: updateAvgMs,
     answerRange: answerRange,
     validateAnswer: validateAnswer,

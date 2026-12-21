@@ -48,6 +48,7 @@ var buildHint = Logic.buildHint;
 var generateChoices = Logic.generateChoices;
 var choiceCountForLevel = Logic.choiceCountForLevel;
 var computeTimeBudget = Logic.computeTimeBudget;
+var timeWarningAt = Logic.timeWarningAt;
 var updateAvgMs = Logic.updateAvgMs;
 var answerRange = Logic.answerRange;
 var validateAnswer = Logic.validateAnswer;
@@ -1692,13 +1693,14 @@ function startApp() {
   }
 
   /* ---------------- Adaptive Blitz timer ---------------- */
-  // Seconds left at which the one-off spoken warning is announced.
-  var TIME_WARNING_AT = 5;
   function restartTimer(resume) {
     stopTimer();
     state.timerRemaining = 0;
-    if (els.timeWarning) els.timeWarning.textContent = "";
-    state.timeWarned = false;
+    // A resume keeps the warning of the task (shown once per task).
+    if (!resume) {
+      if (els.timeWarning) els.timeWarning.textContent = "";
+      state.timeWarned = false;
+    }
     if (!activeTask || !activeTask.timed) return;
     if (state.awaitingNext) return;
     var budget = resume
@@ -1710,9 +1712,9 @@ function startApp() {
         );
     state.timerBudget = budget;
     state.timerRemaining = budget;
-    // A resumed task that is already inside the last seconds does not repeat
-    // the warning it announced before the pause.
-    state.timeWarned = !!resume && budget <= TIME_WARNING_AT;
+    // One threshold per task: the warning and the red bar share it, and a
+    // pause keeps it (time bought later does not move it either).
+    if (!resume) state.timeWarnAt = timeWarningAt(budget);
     if (els.gameTimerChip) els.gameTimerChip.hidden = false;
     if (els.timeBar) {
       els.timeBar.hidden = false;
@@ -1729,6 +1731,33 @@ function startApp() {
         onTimeout();
       }
     }, 100);
+  }
+  // The warning is spoken (live region) and drawn at the same moment: a clock
+  // icon and the sentence, in the pill under the time bar.
+  function showTimeWarning(seconds) {
+    if (!els.timeWarning) return;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "time-warning-icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var ring = document.createElementNS(ns, "circle");
+    ring.setAttribute("cx", "12");
+    ring.setAttribute("cy", "13");
+    ring.setAttribute("r", "8");
+    var hands = document.createElementNS(ns, "path");
+    hands.setAttribute("d", "M12 8.5V13l3 2M9 2.5h6");
+    svg.appendChild(ring);
+    svg.appendChild(hands);
+    els.timeWarning.textContent = "";
+    els.timeWarning.appendChild(svg);
+    els.timeWarning.appendChild(
+      document.createTextNode(
+        seconds === 1
+          ? t("time_warning_one")
+          : t("time_warning", { n: seconds }),
+      ),
+    );
   }
   // Updates the seconds, the bar fill (transform only) and, about once a
   // second, the progressbar value; announces the 5-second warning once.
@@ -1747,19 +1776,11 @@ function startApp() {
       if (els.timeBar.getAttribute("aria-valuenow") !== String(seconds)) {
         els.timeBar.setAttribute("aria-valuenow", String(seconds));
       }
-      els.timeBar.classList.toggle(
-        "is-low",
-        remaining <= Math.max(3, budget * 0.25),
-      );
+      els.timeBar.classList.toggle("is-low", remaining <= state.timeWarnAt);
     }
-    if (
-      !state.timeWarned &&
-      remaining > 0 &&
-      remaining <= TIME_WARNING_AT &&
-      budget > TIME_WARNING_AT
-    ) {
+    if (!state.timeWarned && remaining > 0 && remaining <= state.timeWarnAt) {
       state.timeWarned = true;
-      if (els.timeWarning) els.timeWarning.textContent = t("time_warning");
+      showTimeWarning(state.timeWarnAt);
     }
   }
   function onTimeout() {
@@ -3532,6 +3553,7 @@ if (typeof module !== "undefined" && module.exports) {
     generateChoices: generateChoices,
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
+    timeWarningAt: timeWarningAt,
     planStorageLoad: planStorageLoad,
     buildBackup: buildBackup,
     parseBackup: parseBackup,

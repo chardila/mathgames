@@ -147,6 +147,18 @@ levels.forEach(function (level) {
   assert(Number.isInteger(slow), "budget is an integer");
 });
 
+section("timeWarningAt: 5 s, or half of a short budget (H-38)");
+assert(app.timeWarningAt(40) === 5, "a long budget warns at 5 s");
+assert(app.timeWarningAt(10) === 5, "10 s warns at 5 s");
+assert(app.timeWarningAt(6) === 3, "6 s warns at 3 s");
+assert(app.timeWarningAt(5) === 3, "5 s warns at 3 s");
+assert(app.timeWarningAt(4) === 2, "4 s warns at 2 s");
+assert(app.timeWarningAt(1) === 1, "1 s warns at 1 s");
+for (var b = 1; b <= 40; b++) {
+  var at = app.timeWarningAt(b);
+  assert(at >= 1 && at <= 5 && at <= b, "warning inside the budget " + b);
+}
+
 section("updateAvgMs: EMA seeds, clamps samples, moves toward new value");
 assert(app.updateAvgMs(0, 5000) === 5000, "first sample seeds the average");
 var moved = app.updateAvgMs(4000, 9000);

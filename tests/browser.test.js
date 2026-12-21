@@ -732,8 +732,11 @@ const server = http.createServer((request, response) => {
       "time bar drains over time: " + JSON.stringify([bar0, bar1]),
     );
     check(
-      bar1.transform !== "none",
-      "time bar drains with a transform, not the width",
+      bar1.transform !== "none" &&
+        Number(bar1.transform.match(/matrix\(([-\d.e]+)/)[1]) < 1 &&
+        Number(bar1.transform.match(/matrix\(([-\d.e]+)/)[1]) > 0,
+      "time bar drains with a transform (scaleX below 1), not the width: " +
+        bar1.transform,
     );
     check(
       (await page.locator("#blitz-tag").isVisible()) &&
@@ -771,20 +774,50 @@ const server = http.createServer((request, response) => {
       "the warning is a polite live region",
     );
     const warnBudget = bar0.max;
+    const warnAt = Math.min(5, Math.ceil(warnBudget / 2));
+    const warnText = (n) =>
+      n === 1 ? "¡Queda 1 segundo!" : "¡Quedan " + n + " segundos!";
+    const warnState = () =>
+      page.evaluate(() => {
+        const w = document.getElementById("time-warning");
+        const r = w.getBoundingClientRect();
+        const b = document.getElementById("time-bar");
+        const g = document.querySelector(".game-time").getBoundingClientRect();
+        const l = document.querySelector(".game-label").getBoundingClientRect();
+        return {
+          text: w.textContent,
+          shown: r.width > 8 && r.height > 8,
+          icon: !!w.querySelector("svg[aria-hidden='true']"),
+          low: b.classList.contains("is-low"),
+          layout: [g.top, g.bottom, l.top, l.bottom].join(),
+        };
+      });
+    const warnBefore = await warnState();
     check(
-      (await page.locator("#time-warning").textContent()) === "",
-      "no warning before the last seconds",
+      (await page.locator("#time-warning").textContent()) === "" &&
+        !warnBefore.shown &&
+        !warnBefore.low,
+      "no warning and no red bar before the last seconds",
     );
-    await page.clock.runFor((warnBudget - 6) * 1000 - 1100);
+    await page.clock.runFor((warnBudget - (warnAt + 1)) * 1000 - 1100);
+    const warnNear = await warnState();
     check(
-      (await page.locator("#time-warning").textContent()) === "",
-      "still no warning with 6 s left",
+      warnNear.text === "" && !warnNear.shown && !warnNear.low,
+      "still no warning with " + (warnAt + 1) + " s left",
     );
     await page.clock.runFor(1500);
-    const warned = await page.locator("#time-warning").textContent();
+    const warned = await warnState();
     check(
-      warned === "¡Quedan 5 segundos!",
-      "warning when 5 s remain: " + warned,
+      warned.text === warnText(warnAt),
+      "warning when " + warnAt + " s remain: " + warned.text,
+    );
+    check(
+      warned.shown && warned.icon,
+      "the warning is visible, with an icon, as it is announced",
+    );
+    check(
+      warned.low && warned.layout === warnBefore.layout,
+      "the bar turns red at the same moment and nothing moves",
     );
     await page.evaluate(() => {
       window.__warns = 0;
@@ -793,10 +826,33 @@ const server = http.createServer((request, response) => {
         { childList: true, characterData: true, subtree: true },
       );
     });
-    await page.clock.runFor(2000);
+    await page.clock.runFor(1000);
+    // Pausing and resuming inside the last seconds does not repeat it.
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="resume"]').click();
+    await page.clock.runFor(1000);
     check(
-      (await page.evaluate(() => window.__warns)) === 0,
-      "the warning is announced only once per task",
+      (await page.evaluate(() => window.__warns)) === 0 &&
+        (await warnState()).text === warnText(warnAt),
+      "the warning is announced only once per task, also after pause",
+    );
+    // The next task starts clean and warns again at its own threshold.
+    await solve();
+    const nextTask = await warnState();
+    check(
+      nextTask.text === "" && !nextTask.shown && !nextTask.low,
+      "a new task clears the warning and the red bar",
+    );
+    const nextMax = (await barState()).max;
+    const nextAt = Math.min(5, Math.ceil(nextMax / 2));
+    let again = await warnState();
+    for (let i = 0; i < 400 && again.text === ""; i++) {
+      await page.clock.runFor(100);
+      again = await warnState();
+    }
+    check(
+      again.text === warnText(nextAt) && again.shown && again.low,
+      "the next task warns again: " + again.text,
     );
     await quit();
     await start("mul", false, "adaptive", false);

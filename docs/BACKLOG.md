@@ -396,7 +396,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-38 · El aviso de tiempo (`#time-warning`) solo es para lectores de pantalla
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: el aviso se dibuja (icono y texto bajo la barra) cuando se anuncia, la barra se pone roja en el mismo umbral `timeWarningAt` = min(5, ceil(presupuesto/2)), una vez por tarea y sin repetirse tras pausar; pruebas de reinicio por tarea, texto visible y `scaleX`).
 - **Dónde:** `#time-warning`, `#time-bar` en `index.html`, `game.css`
 - **Qué pasa:** a los 5 s se anuncia el aviso pero no hay señal visible en ese momento (la barra se pone roja en otro instante). Con un presupuesto de 5 s o menos nunca avisa.
 - **A analizar:** una señal visible (icono, pulso o texto) al mismo tiempo, y qué hacer con presupuestos cortos.
