@@ -58,7 +58,7 @@
 
 - [ ] **Step 1: Escribir `tools/screens.js`**
 
-Sirve el repo como `tools/screenshots.js`. Llega a cada pantalla **pulsando** sus `data-action` (forzar `is-active` deja vacíos padres, editor y álbum). Viewports 1280×800 y 800×1280, `reducedMotion: "reduce"`, `serviceWorkers: "block"`. Para que dos ejecuciones sean iguales: `page.addInitScript` que sustituye `Math.random` por un generador con semilla fija, y `page.clock.install({ time: new Date("2026-12-21T10:00:00") })`. Los perfiles sembrados incluyen monedas, un tesoro recogido, un logro y un accesorio comprado; el resumen se alcanza jugando una ronda rápida con al menos un fallo (para que salga `review-box`).
+Sirve el repo como `tools/screenshots.js`. Llega a cada pantalla **pulsando** sus `data-action` (forzar `is-active` deja vacíos padres, editor y álbum). Viewports 1280×800 y 800×1280, `reducedMotion: "reduce"`, `serviceWorkers: "block"`. Para que dos ejecuciones sean iguales: `page.addInitScript` que sustituye `Math.random` por un generador con semilla fija, y `page.clock.install({ time: new Date("2026-12-21T10:00:00") })`. Antes de cada captura, `page.clock.pauseAt` para que avisos y temporizadores queden quietos; los perfiles llevan `lastPlayed: "2026-12-21"` para que no salga el bono diario. Los perfiles sembrados incluyen monedas, un tesoro recogido, un logro y un accesorio comprado; el resumen se alcanza jugando una ronda rápida con al menos un fallo (para que salga `review-box`).
 
 - [ ] **Step 2: Comprobar que es determinista**
 
@@ -113,6 +113,10 @@ En `tests/browser.test.js`, ampliar el recorrido de `scanContrast` (día y noche
 
 La comprobación `rgb(14, 27, 58)` del álbum pasa a medir contraste ≥ 4.5 entre texto y fondo de la celda.
 
+Marca de selección: el elemento elegido en idioma, modo, dificultad, mascota y avatar muestra un ✓ (`::after` en CSS, sin tocar el marcado). Prueba: el `::after` del elegido tiene `content` con `✓` y el de los demás no.
+
+Repetir el contraste de la tienda con 0 monedas (todas las tarjetas bloqueadas). `.cosmetic-card.is-locked` deja `opacity: 0.6` y usa `--locked` / `--locked-ink`.
+
 - [ ] **Step 2: Verlas fallar** — `npm test` y `npm run test:browser`. Expected: FAIL en `skin.test.js` y en contraste.
 
 - [ ] **Step 3: Tokens en `theme.css`** (bloques `day` y `night`).
@@ -128,7 +132,7 @@ Borrar el bloque `--c-*` y asignar por función:
 | `.btn--hint`                                  | `--accent` / `--accent-ink`                                        |
 | `.btn--danger`                                | `--bad` / `--bad-ink`, borde `--bad-line`                          |
 | foco                                          | `--focus`                                                          |
-| selección (idioma, modo, dificultad, mascota) | `--accent` / `--accent-ink` más borde, como marca además del color |
+| selección (idioma, modo, dificultad, mascota) | `--accent` / `--accent-ink` y un ✓ como marca además del color |
 | equipado, interruptor encendido               | `--ok`                                                             |
 
 Botones, tarjetas de modo, idioma, perfil, cosmético y diálogos: borde `3px solid var(--line)`, radio `var(--r-md)` (tarjetas y diálogos `var(--r-lg)`), sombra sólida `0 var(--lift) 0 var(--line)`; al pulsar, `translateY(5px)` y sombra de 1 px. `.btn--ghost` sigue sin borde ni sombra. Fondo de `.overlay`: `--scrim`, sin desenfoque. `.toast` y `.float-coin` conservan su aspecto actual (usar tokens con el mismo valor de día o declararlos en `theme.css` sin variante de noche).
@@ -191,7 +195,7 @@ Botones, tarjetas de modo, idioma, perfil, cosmético y diálogos: borde `3px so
 
 - Consumes: símbolos y `ui-ic` de la tarea 4.
 - Produces:
-  - `iconSvg(id: string): string` — `<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#id"/></svg>`. `powerupIcon` lo usa conservando sus clases actuales.
+  - `iconSvg(id: string, className = "ui-ic"): string` — `<svg class="<className>" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#id"/></svg>`. `powerupIcon` pasa `"ic"`: `game.css` da tamaño a esos iconos con `.powerup .ic` y la bandeja no debe cambiar.
   - `showToast(message: string, iconId?: string)` — devuelve el nodo como hoy; el mensaje entra con `textContent` y el icono como elemento aparte.
   - `BADGE_LABELS[id].icon` es un id de símbolo.
   - Símbolos nuevos: `i-party`, `i-sun`, `i-arrow-left`, `i-flame`, `i-bolt`, `i-target`, `i-rocket`.
@@ -202,7 +206,7 @@ Logros: `first_treasure` `i-gem`, `streak5` `i-flame`, `streak10` `i-bolt`, `coi
 
 - [ ] **Step 1: Pruebas que fallan**
 
-`skin.test.js`: ningún `\p{Extended_Pictographic}` en `require("../i18n.js")` salvo `flag`, ni en `app.js` una vez decodificados sus escapes `\uXXXX`.
+`skin.test.js`: ningún `\p{Extended_Pictographic}` en `require("../i18n.js")` salvo `flag`. (La guarda de `app.js` llega en la tarea 6: hasta entonces la tienda aún tiene emojis.)
 
 `browser.test.js`: un aviso de hito tiene `svg use` y conserva `data-milestone`; con `badges: ["first_treasure", "inventado"]` el resumen muestra la primera con `svg use` y la segunda como el texto `inventado` sin `svg`, sin errores de página.
 
@@ -226,6 +230,8 @@ Logros: `first_treasure` `i-gem`, `streak5` `i-flame`, `streak10` `i-bolt`, `coi
 
 - [ ] **Step 1: Pruebas que fallan**
 
+Añadir en `skin.test.js` la guarda de `app.js`: ningún `\p{Extended_Pictographic}` una vez decodificados sus escapes `\uXXXX`.
+
 ```js
 ["hat", "glasses", "scarf", "crown"].forEach((id) =>
   check(C.accessoryPreviewSvg(id).includes("acc-" + id), id + " preview"),
@@ -234,10 +240,12 @@ check(C.accessoryPreviewSvg("none") === "", "no preview for none");
 check(C.accessoryPreviewSvg("bogus") === "", "no preview for an unknown id");
 ```
 
-`browser.test.js`: cada `.shop-item` y `.cosmetic-card` tiene un dibujo (`svg` o `.theme-swatch`) y ningún texto con `\p{Extended_Pictographic}`; el botón `.shop-close` tiene `aria-label` igual a la clave `btn_close` en `es` y en `en`; los botones de comprar tienen `aria-label` que incluye `shop_price`; `.shop-coins` tiene un `.sr-only` con `stat_coins`.
+`browser.test.js`: cada `.shop-item` y `.cosmetic-card` tiene un dibujo (`svg` o `.theme-swatch`) y ningún texto con `\p{Extended_Pictographic}`; el botón `.shop-close` tiene `aria-label` igual a la clave `btn_close` en `es` y en `en`; el `aria-label` de cada botón de comprar es `shop_buy` + nombre del artículo + `, ` + `shop_price` ("Comprar Comodín, 10 monedas"); `.shop-coins` tiene un `.sr-only` con `stat_coins`.
 
 - [ ] **Step 2: Verlas fallar.**
 - [ ] **Step 3: Implementar.** Potenciadores: `POWERUP_ICONS[pu.id]`. Accesorios: `accessoryPreviewSvg` sobre una placa clara (`--bubble`) para que sombrero y gafas se vean de noche. Melodías: `i-note`. Temas: `<span class="theme-swatch map--<value>">` pintado con `var(--sea)` y `var(--land)` (las variables de `theme.css` ya cambian con el tema; comprobar que ninguna otra regla `.map--*` le afecta). Cerrar: `✕` pasa a símbolo `i-close`, clave `btn_close` ("Cerrar"/"Close") si no existe. Precios: número más `iconSvg("i-coin")`.
+
+Borrar de `logic.js` los `icon` de `SHOP_POWERUPS`, melodías y temas, tras comprobar con `grep -rn '\.icon' .` (sin `node_modules`) que nada más los usa; se conservan los de los accesorios.
 - [ ] **Step 4: Verlas pasar.** `avatarAccessory` y sus dos pruebas no cambian.
 - [ ] **Step 5: Commit** — `feat: la tienda con dibujos propios`
 
