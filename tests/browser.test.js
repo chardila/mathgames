@@ -2985,6 +2985,14 @@ const server = http.createServer((request, response) => {
           (await charPage
             .locator('#fx-layer .toast[data-milestone="full"][data-table="7"]')
             .count()) === 1;
+        check(
+          (await charPage
+            .locator(
+              '#fx-layer .toast[data-milestone="full"][data-table="7"] svg use',
+            )
+            .count()) === 1,
+          "the milestone notice draws its own icon",
+        );
       }
       await charPage.clock.runFor(800);
     }
@@ -5975,7 +5983,7 @@ const server = http.createServer((request, response) => {
               id: "p2",
               name: "Leo",
               settings: { mainMode: "mix", sound: false, theme, quick: true },
-              progress: { coins },
+              progress: { coins, badges: ["first_treasure", "invented"] },
             },
           ],
           "p1",
@@ -6084,6 +6092,22 @@ const server = http.createServer((request, response) => {
           label + "the summary reviews the miss",
         );
         await low("the summary with its review", "#screen-summary");
+        const shelf = await sp
+          .locator("#badge-shelf .badge")
+          .evaluateAll((badges) =>
+            badges.map((badge) => ({
+              text: badge.textContent,
+              icon: !!badge.querySelector("svg use"),
+            })),
+          );
+        check(
+          shelf[0].icon &&
+            !shelf[0].text.match(/\p{Extended_Pictographic}/u) &&
+            shelf.some((b) => b.text === "invented" && !b.icon),
+          label +
+            "badges draw icons, unknown ids stay text: " +
+            JSON.stringify(shelf),
+        );
         await action("go-menu");
         await action("switch-player");
         await sp.locator('[data-action="open-parents"]').click();

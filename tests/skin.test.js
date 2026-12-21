@@ -30,4 +30,11 @@ const html = read("index.html").replace(/&#x?([0-9a-f]+);/gi, (m, code) =>
 const inHtml = html.match(new RegExp(emoji.source, "gu"));
 check(!inHtml, "no emoji in index.html: " + JSON.stringify(inHtml));
 
+// Texts as the app evaluates them; only the language flags stay as emojis.
+const texts = JSON.stringify(require("../i18n.js"), (key, value) =>
+  key === "flag" ? undefined : value,
+);
+const inTexts = texts.match(new RegExp(emoji.source, "gu"));
+check(!inTexts, "no emoji in the texts: " + JSON.stringify(inTexts));
+
 console.log(checks + " skin checks passed.");

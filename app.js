@@ -904,7 +904,7 @@ function startApp() {
         n: table,
       });
       mascotSay(message, "milestone");
-      var toast = showToast(message, "\uD83C\uDF89");
+      var toast = showToast(message, "i-party");
       if (toast) {
         toast.setAttribute("data-milestone", milestone);
         toast.setAttribute("data-table", table);
@@ -927,7 +927,7 @@ function startApp() {
       state.progress.coins += bonus;
       saveProfiles();
       refreshMenuStats();
-      showToast(t("daily_bonus", { n: bonus }), "\uD83C\uDF1E");
+      showToast(t("daily_bonus", { n: bonus }), "i-sun");
     }
   }
 
@@ -1482,7 +1482,7 @@ function startApp() {
     showComboTag();
     if (earned > 0) floatCoins(earned);
     if (timeBonus > 0)
-      showToast(t("time_bonus", { n: timeBonus }), "\u23F1\uFE0F");
+      showToast(t("time_bonus", { n: timeBonus }), "i-hourglass");
     mascotSay(pickPraise(), "correct");
     haptic(vibrationForTask(activeTask, state.run.level, firstTry));
     beep(660, 140, "triangle");
@@ -1542,7 +1542,7 @@ function startApp() {
     if (state.run && state.run.shieldArmed && state.run.kind !== "tables") {
       state.run.shieldArmed = false;
       renderPowerups();
-      showToast(t("shield_saved"), "🛡️");
+      showToast(t("shield_saved"), "i-shield");
       return;
     }
     var back = steps || 3;
@@ -1551,7 +1551,7 @@ function startApp() {
     if (state.run.index !== before) {
       moveWalker(state.run.index);
       updateMapProgressLabel();
-      showToast(String(state.run.index - before), "\u2B05\uFE0F");
+      showToast(String(state.run.index - before), "i-arrow-left");
     }
   }
 
@@ -1738,7 +1738,8 @@ function startApp() {
     if (!els.fxLayer) return;
     var node = document.createElement("span");
     node.className = "float-coin";
-    node.textContent = "+" + amount + " \uD83E\uDE99";
+    node.textContent = "+" + amount + " ";
+    node.insertAdjacentHTML("beforeend", iconSvg("i-coin"));
     var pill = document.querySelector(".game-pill--coins");
     var box = pill && pill.getBoundingClientRect();
     if (box && box.width) {
@@ -1750,11 +1751,12 @@ function startApp() {
       if (node.parentNode) node.parentNode.removeChild(node);
     }, 1200);
   }
-  function showToast(message, icon) {
+  function showToast(message, iconId) {
     if (!els.fxLayer) return;
     var node = document.createElement("div");
     node.className = "toast";
-    node.textContent = (icon ? icon + " " : "") + message;
+    node.textContent = message;
+    if (iconId) node.insertAdjacentHTML("afterbegin", iconSvg(iconId) + " ");
     // On the game screen the notice hangs under the top bar (and the time
     // label), above the map, so it never covers the chest.
     if (document.body.classList.contains("is-game")) {
@@ -1951,8 +1953,7 @@ function startApp() {
   function badgeLabel(id) {
     var entry = BADGE_LABELS[id];
     if (!entry) return id;
-    var text = entry[state.lang] || entry.en;
-    return entry.icon + " " + text;
+    return entry[state.lang] || entry.en;
   }
 
   function finishRun() {
@@ -2048,22 +2049,6 @@ function startApp() {
     });
   }
 
-  // Random final treasure description, recombined every run.
-  function pickTreasure() {
-    var chests = [
-      "\uD83D\uDC8E",
-      "\uD83D\uDC51",
-      "\uD83E\uDED9",
-      "\uD83C\uDFC6",
-      "\u2728",
-      "\uD83E\uDDED",
-      "\uD83D\uDDDD\uFE0F",
-      "\uD83D\uDC8D",
-    ];
-    var pick = chests[randInt(0, chests.length - 1)];
-    return pick + " " + t("treasure_found");
-  }
-
   function renderBadges() {
     els.badgeShelf.innerHTML = "";
     state.progress.badges.forEach(function (id) {
@@ -2072,6 +2057,9 @@ function startApp() {
       if (state.run.newBadges.indexOf(id) !== -1)
         span.className += " badge--new";
       span.textContent = badgeLabel(id);
+      if (BADGE_LABELS[id]) {
+        span.insertAdjacentHTML("afterbegin", iconSvg(BADGE_LABELS[id].icon));
+      }
       els.badgeShelf.appendChild(span);
     });
   }
@@ -2089,7 +2077,13 @@ function startApp() {
 
   /* ---------------- Confetti FX (pure DOM/CSS) ---------------- */
   function burstConfetti() {
-    var colors = ["#ff8a3d", "#6c5ce7", "#18c29c", "#ffc83d", "#ef6a5a"];
+    var colors = [
+      "var(--accent)",
+      "var(--primary)",
+      "var(--ok)",
+      "var(--coin)",
+      "var(--bad)",
+    ];
     for (var i = 0; i < 40; i++) {
       var piece = document.createElement("span");
       piece.className = "confetti";
@@ -2136,7 +2130,7 @@ function startApp() {
     if (Math.random() < 0.18) {
       var reward = randInt(3, 9);
       state.progress.coins += reward;
-      showToast(t("coin_treasure", { n: reward }), "\uD83E\uDE99");
+      showToast(t("coin_treasure", { n: reward }), "i-coin");
     }
     saveProfiles();
     if (els.treasureReveal) {
@@ -2298,11 +2292,11 @@ function startApp() {
   function buyTimeWithStars() {
     if (state.run && state.run.kind === "tables") return;
     if (!activeTask || !activeTask.timed || !state.timerId) {
-      showToast(t("time_only_timed"), "⏳");
+      showToast(t("time_only_timed"), "i-hourglass");
       return;
     }
     if (starBank() < STAR_TIME_COST) {
-      showToast(t("not_enough_stars"), "⭐");
+      showToast(t("not_enough_stars"), "i-star");
       return;
     }
     state.progress.stars = starBank() - STAR_TIME_COST;
@@ -2310,7 +2304,7 @@ function startApp() {
     state.timerBudget = (state.timerBudget || 10) + 10;
     refreshTimeWarning();
     saveProfiles();
-    showToast(t("time_added_10"), "⏳");
+    showToast(t("time_added_10"), "i-hourglass");
     beep(620, 140, "sine");
     refreshMenuStats();
     renderPowerups();
@@ -2324,12 +2318,21 @@ function startApp() {
     time: "i-hourglass",
     shield: "i-shield",
   };
+  // An icon of the sprite in index.html. The game screen passes its own class.
+  function iconSvg(id, className) {
+    return (
+      '<svg class="' +
+      (className || "ui-ic") +
+      '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#' +
+      id +
+      '"/></svg>'
+    );
+  }
   function powerupIcon(id) {
     return (
       '<span class="powerup-icon" aria-hidden="true">' +
-      '<svg class="ic" viewBox="0 0 24 24"><use href="#' +
-      POWERUP_ICONS[id] +
-      '"/></svg></span>'
+      iconSvg(POWERUP_ICONS[id], "ic") +
+      "</span>"
     );
   }
   // One tray button. An empty one is aria-disabled with a dashed grey look
@@ -2471,7 +2474,7 @@ function startApp() {
     // The tray is hidden in tables mode; power-ups never apply there.
     if (state.run && state.run.kind === "tables") return;
     if (inventoryCount(id) <= 0) {
-      showToast(t("no_powerup"), "🛒");
+      showToast(t("no_powerup"), "i-cart");
       return;
     }
     dismissPowerupTip(id);
@@ -2531,7 +2534,7 @@ function startApp() {
     wrong[0].classList.add("is-faded");
     wrong[1].disabled = true;
     wrong[1].classList.add("is-faded");
-    showToast(t("fifty_used"), "✂️");
+    showToast(t("fifty_used"), "i-cut");
     beep(520, 120, "sine");
     return true;
   }
@@ -2539,14 +2542,14 @@ function startApp() {
   // Extra time: extend a running Blitz timer by five seconds.
   function addBlitzTime() {
     if (!activeTask || !activeTask.timed) {
-      showToast(t("time_only_timed"), "\u23F3");
+      showToast(t("time_only_timed"), "i-hourglass");
       return false;
     }
     if (!state.timerId) return false;
     state.timerDeadline += 5000;
     state.timerBudget = (state.timerBudget || 5) + 5;
     refreshTimeWarning();
-    showToast(t("time_added"), "⏳");
+    showToast(t("time_added"), "i-hourglass");
     beep(600, 120, "sine");
     return true;
   }
@@ -2555,7 +2558,7 @@ function startApp() {
   function armShield() {
     if (!state.run || state.run.shieldArmed) return false;
     state.run.shieldArmed = true;
-    showToast(t("shield_armed"), "🛡️");
+    showToast(t("shield_armed"), "i-shield");
     beep(560, 120, "sine");
     return true;
   }
@@ -2632,7 +2635,7 @@ function startApp() {
   }
   function buyPowerup(pu) {
     if (state.progress.coins < pu.price) {
-      showToast(t("not_enough_coins"), "🪙");
+      showToast(t("not_enough_coins"), "i-coin");
       return;
     }
     state.progress.coins -= pu.price;
@@ -2713,7 +2716,7 @@ function startApp() {
     var p = state.progress;
     if (!ownsCosmetic(c)) {
       if (p.coins < c.price) {
-        showToast(t("not_enough_coins"), "🪙");
+        showToast(t("not_enough_coins"), "i-coin");
         return;
       }
       p.coins -= c.price;
