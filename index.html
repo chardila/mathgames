@@ -356,18 +356,27 @@
                 data-i18n-tpl="station_progress"
                 >Station 1 von 25</span
               >
-              <span
-                class="blitz-tag"
-                id="blitz-tag"
-                hidden
-                data-i18n="blitz_tag"
-                >¡Relámpago!</span
+              <span class="blitz-tag" id="blitz-tag" hidden
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M13 2 4 14h6l-1 8 9-12h-6z"></path></svg
+                ><span data-i18n="blitz_tag">¡Relámpago!</span></span
               >
             </p>
-            <!-- Time left on a timed task: the bar, the seconds and the ring. -->
+            <p class="time-warning" id="time-warning" aria-live="polite"></p>
+            <!-- Time left on a timed task: the bar and the seconds. -->
             <div class="game-time">
-              <div class="time-bar" id="time-bar" hidden aria-hidden="true">
-                <i class="time-bar-fill"></i>
+              <div
+                class="time-bar"
+                id="time-bar"
+                hidden
+                role="progressbar"
+                aria-label="Tiempo"
+                data-i18n-aria="aria_time"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100"
+              >
+                <i class="time-bar-fill" id="time-bar-fill"></i>
               </div>
               <span
                 class="game-pill game-pill--timer"
@@ -381,32 +390,6 @@
                   ></path></svg
                 ><b id="game-timer">0</b></span
               >
-              <svg
-                class="timer-ring"
-                id="timer-ring"
-                viewBox="0 0 60 60"
-                hidden
-                aria-hidden="true"
-              >
-                <circle class="timer-ring-bg" cx="30" cy="30" r="26"></circle>
-                <circle
-                  class="timer-ring-arc"
-                  id="timer-arc"
-                  cx="30"
-                  cy="30"
-                  r="26"
-                  transform="rotate(-90 30 30)"
-                ></circle>
-                <text
-                  class="timer-ring-num"
-                  id="timer-num"
-                  x="30"
-                  y="38"
-                  text-anchor="middle"
-                >
-                  0
-                </text>
-              </svg>
             </div>
           </div>
           <div class="game-stats">

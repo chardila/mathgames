@@ -406,7 +406,7 @@ const server = http.createServer((request, response) => {
     ]) {
       await start(mode, quick);
       check(
-        !(await page.locator("#timer-ring").isVisible()) &&
+        !(await page.locator("#time-bar").isVisible()) &&
           !(await page.locator("#game-timer-chip").isVisible()) &&
           !(await page.locator("#blitz-tag").isVisible()),
         "untimed task hides all timer UI",
@@ -666,17 +666,17 @@ const server = http.createServer((request, response) => {
     for (const mode of ["add", "sub", "mul", "div", "mix"]) {
       await start(mode, true, "adaptive", true);
       await page.locator("#game-timer-chip").waitFor({ state: "visible" });
-      await page.locator("#timer-ring").waitFor({ state: "visible" });
+      await page.locator("#time-bar").waitFor({ state: "visible" });
       check(
         (await page.locator("#game-timer-chip").isVisible()) &&
-          (await page.locator("#timer-ring").isVisible()),
+          (await page.locator("#time-bar").isVisible()),
         "countdown visible in " +
           mode +
           ": " +
           (await page.evaluate(() =>
             JSON.stringify({
               chip: document.getElementById("game-timer-chip").outerHTML,
-              ringHidden: document.getElementById("timer-ring").hidden,
+              barHidden: document.getElementById("time-bar").hidden,
               settings: (
                 JSON.parse(localStorage.getItem("ms_profiles")) || {
                   profiles: [],
@@ -690,7 +690,9 @@ const server = http.createServer((request, response) => {
       const remaining = Number(await page.locator("#game-timer").textContent());
       check(
         remaining < initial &&
-          remaining === Number(await page.locator("#timer-num").textContent()),
+          Number(
+            await page.locator("#time-bar").getAttribute("aria-valuenow"),
+          ) === remaining,
         "countdown ticks in " + mode,
       );
       await solve();
@@ -700,12 +702,122 @@ const server = http.createServer((request, response) => {
       );
       await quit();
     }
+    // Time bar: a progressbar that drains with transform, one warning at 5 s.
+    await start("mul", false, "hard", true);
+    const bar = page.locator("#time-bar");
+    const barState = () =>
+      page.evaluate(() => {
+        const b = document.getElementById("time-bar");
+        const f = b.querySelector(".time-bar-fill");
+        return {
+          now: Number(b.getAttribute("aria-valuenow")),
+          max: Number(b.getAttribute("aria-valuemax")),
+          role: b.getAttribute("role"),
+          label: b.getAttribute("aria-label"),
+          hidden: b.getAttribute("aria-hidden"),
+          width: f.getBoundingClientRect().width,
+          transform: getComputedStyle(f).transform,
+        };
+      });
+    check(await bar.isVisible(), "time bar visible with the Blitz timer");
+    const bar0 = await barState();
+    check(
+      bar0.role === "progressbar" &&
+        bar0.label === "Tiempo" &&
+        bar0.hidden === null &&
+        bar0.max >= bar0.now &&
+        bar0.now > 6,
+      "time bar is a labelled progressbar: " + JSON.stringify(bar0),
+    );
+    await page.clock.runFor(1100);
+    const bar1 = await barState();
+    check(
+      bar1.now < bar0.now && bar1.width < bar0.width,
+      "time bar drains over time: " + JSON.stringify([bar0, bar1]),
+    );
+    check(
+      bar1.transform !== "none",
+      "time bar drains with a transform, not the width",
+    );
+    check(
+      (await page.locator("#blitz-tag").isVisible()) &&
+        (await page.evaluate(() => {
+          const tag = document.getElementById("blitz-tag");
+          const top = document
+            .querySelector(".game-bar")
+            .getBoundingClientRect();
+          const r = tag.getBoundingClientRect();
+          return (
+            !!tag.querySelector("svg[aria-hidden='true']") &&
+            r.top >= top.top &&
+            r.bottom <= top.bottom &&
+            r.left >= top.left &&
+            r.right <= top.right
+          );
+        })),
+      "Blitz tag has a bolt icon and sits inside the top bar",
+    );
+    check(
+      await page.evaluate(() => {
+        for (
+          let n = document.getElementById("game-timer");
+          n;
+          n = n.parentElement
+        )
+          if (n.hasAttribute("aria-live")) return false;
+        return true;
+      }),
+      "no aria-live ancestor around the seconds",
+    );
+    check(
+      (await page.locator("#time-warning").getAttribute("aria-live")) ===
+        "polite",
+      "the warning is a polite live region",
+    );
+    const warnBudget = bar0.max;
+    check(
+      (await page.locator("#time-warning").textContent()) === "",
+      "no warning before the last seconds",
+    );
+    await page.clock.runFor((warnBudget - 6) * 1000 - 1100);
+    check(
+      (await page.locator("#time-warning").textContent()) === "",
+      "still no warning with 6 s left",
+    );
+    await page.clock.runFor(1500);
+    const warned = await page.locator("#time-warning").textContent();
+    check(
+      warned === "¡Quedan 5 segundos!",
+      "warning when 5 s remain: " + warned,
+    );
+    await page.evaluate(() => {
+      window.__warns = 0;
+      new MutationObserver(() => window.__warns++).observe(
+        document.getElementById("time-warning"),
+        { childList: true, characterData: true, subtree: true },
+      );
+    });
+    await page.clock.runFor(2000);
+    check(
+      (await page.evaluate(() => window.__warns)) === 0,
+      "the warning is announced only once per task",
+    );
+    await quit();
+    await start("mul", false, "adaptive", false);
+    check(
+      !(await bar.isVisible()) &&
+        (await page.locator("#time-warning").textContent()) === "",
+      "untimed round: no time bar and no warning",
+    );
+    await quit();
     await start("div", false, "hard", true);
-    const divisionTime = Number(await page.locator("#timer-num").textContent());
+    const divisionTime = Number(
+      await page.locator("#game-timer").textContent(),
+    );
     check(divisionTime >= 10 && divisionTime <= 30, "actual division timer");
     await quit();
     await start("mul", false, "hard", true);
-    let initialTime = Number(await page.locator("#timer-num").textContent());
+    let initialTime = Number(await page.locator("#game-timer").textContent());
     check(initialTime >= 6 && initialTime <= 20, "actual multiplication timer");
     await page.locator('.powerup[data-powerup="fifty"]').click();
     check((await page.locator("#choices .is-faded").count()) === 2, "50:50");
@@ -714,14 +826,14 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(100);
     check((await saved()).stars === starsBefore - 3, "star time price");
     check(
-      Number(await page.locator("#timer-num").textContent()) ===
+      Number(await page.locator("#game-timer").textContent()) ===
         initialTime + 10,
       "star extra time",
     );
     await page.locator('.powerup[data-powerup="time"]').click();
     await page.clock.runFor(100);
     check(
-      Number(await page.locator("#timer-num").textContent()) ===
+      Number(await page.locator("#game-timer").textContent()) ===
         initialTime + 15,
       "coin extra time",
     );
@@ -730,7 +842,7 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(5000);
     await page.locator('[data-action="resume"]').click();
     check(
-      Number(await page.locator("#timer-num").textContent()) ===
+      Number(await page.locator("#game-timer").textContent()) ===
         initialTime + 15,
       "purchased time survives pause",
     );
@@ -905,7 +1017,7 @@ const server = http.createServer((request, response) => {
         (await page.locator("#numpad .key").count()) === 12 &&
           !(await page.locator("#choices").isVisible()) &&
           !(await page.locator("#powerups").isVisible()) &&
-          !(await page.locator("#timer-ring").isVisible()) &&
+          !(await page.locator("#time-bar").isVisible()) &&
           !(await page.locator("#game-timer-chip").isVisible()),
         "typing, no tray, no timer",
       );
@@ -1496,19 +1608,19 @@ const server = http.createServer((request, response) => {
       // 11) visible timer: ring and chip; time up shows the hint first
       await seedLeo({ timer: true });
       check(
-        (await page.locator("#timer-ring").isVisible()) &&
+        (await page.locator("#time-bar").isVisible()) &&
           (await page.locator("#game-timer-chip").isVisible()) &&
           !(await page.locator("#blitz-tag").isVisible()) &&
           !(await page.locator("#powerups").isVisible()),
         "timer: ring and chip, no blitz tag, no tray",
       );
       q = await current();
-      const budget = Number(await page.locator("#timer-num").textContent());
+      const budget = Number(await page.locator("#game-timer").textContent());
       await page.clock.runFor(budget * 1000 + 200);
       check(
         (await hintStage()) === "hint" &&
           (await page.locator("#hint .block").count()) === q.answer &&
-          !(await page.locator("#timer-ring").isVisible()),
+          !(await page.locator("#time-bar").isVisible()),
         "time up: the hint comes first and the ring stops (H-14)",
       );
       check(
@@ -1525,7 +1637,7 @@ const server = http.createServer((request, response) => {
           ) &&
           (await page.locator("#feedback").textContent()) === "" &&
           (await station()) === 1 &&
-          !(await page.locator("#timer-ring").isVisible()),
+          !(await page.locator("#time-bar").isVisible()),
         "then the answer, with no miss recorded",
       );
       // pausing in the answer stage does not restart the ring
@@ -1534,20 +1646,20 @@ const server = http.createServer((request, response) => {
       await page.locator('[data-action="resume"]').click();
       await page.clock.runFor(500);
       check(
-        !(await page.locator("#timer-ring").isVisible()) &&
+        !(await page.locator("#time-bar").isVisible()) &&
           (await page.locator("#hint .hint-answer").count()) === 1,
         "resume in answer stage keeps the ring off",
       );
       await pressAnswer(q.answer);
       check(
-        !(await page.locator("#timer-ring").isVisible()),
+        !(await page.locator("#time-bar").isVisible()),
         "ring stops on a correct answer",
       );
       await page.clock.runFor(800);
       // the 3 s threshold is still measured: a quick answer counts as fast
       q = await current();
       check(
-        await page.locator("#timer-ring").isVisible(),
+        await page.locator("#time-bar").isVisible(),
         "ring restarts on the next station",
       );
       const fastWas = (await fact(factOf(q))).fast || 0;
@@ -3472,7 +3584,7 @@ const server = http.createServer((request, response) => {
       await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
       await startClassic({ choices: true, timer: true }, "adaptive");
       check(
-        (await qp.locator("#timer-ring").isVisible()) &&
+        (await qp.locator("#time-bar").isVisible()) &&
           (await qp.locator("#game-timer-chip").isVisible()) &&
           (await qp.locator("#blitz-tag").isVisible()),
         "timed classic round shows the timer and the Blitz tag",

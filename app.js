@@ -359,9 +359,9 @@ function startApp() {
     choices: document.getElementById("choices"),
     powerups: document.getElementById("powerups"),
     checkBtn: document.querySelector('[data-action="check"]'),
-    timerRing: document.getElementById("timer-ring"),
-    timerArc: document.getElementById("timer-arc"),
-    timerNum: document.getElementById("timer-num"),
+    timeBar: document.getElementById("time-bar"),
+    timeBarFill: document.getElementById("time-bar-fill"),
+    timeWarning: document.getElementById("time-warning"),
     blitzTag: document.getElementById("blitz-tag"),
     comboTag: document.getElementById("combo-tag"),
     mascot: document.getElementById("mascot"),
@@ -1675,15 +1675,14 @@ function startApp() {
   }
 
   /* ---------------- Adaptive Blitz timer ---------------- */
-  // Circumference of the ring (r = 26 -> 2 * pi * 26 ~= 163.36).
-  var RING_LEN = 163.36;
+  // Seconds left at which the one-off spoken warning is announced.
+  var TIME_WARNING_AT = 5;
   function restartTimer(resume) {
     stopTimer();
     state.timerRemaining = 0;
-    if (!activeTask || !activeTask.timed) {
-      if (els.timerRing) els.timerRing.setAttribute("hidden", "");
-      return;
-    }
+    if (els.timeWarning) els.timeWarning.textContent = "";
+    state.timeWarned = false;
+    if (!activeTask || !activeTask.timed) return;
     if (state.awaitingNext) return;
     var budget = resume
       ? state.pausedRemaining
@@ -1694,10 +1693,13 @@ function startApp() {
         );
     state.timerBudget = budget;
     state.timerRemaining = budget;
+    // A resumed task that is already inside the last seconds does not repeat
+    // the warning it announced before the pause.
+    state.timeWarned = !!resume && budget <= TIME_WARNING_AT;
     if (els.gameTimerChip) els.gameTimerChip.hidden = false;
-    if (els.timerRing) {
-      els.timerRing.removeAttribute("hidden");
-      els.timerRing.classList.remove("is-low");
+    if (els.timeBar) {
+      els.timeBar.hidden = false;
+      els.timeBar.classList.remove("is-low");
     }
     updateTimerRing(state.timerBudget, state.timerBudget);
     state.timerDeadline = Date.now() + budget * 1000;
@@ -1711,16 +1713,36 @@ function startApp() {
       }
     }, 100);
   }
+  // Updates the seconds, the bar fill (transform only) and, about once a
+  // second, the progressbar value; announces the 5-second warning once.
   function updateTimerRing(remaining, budget) {
-    if (els.gameTimer) els.gameTimer.textContent = String(Math.ceil(remaining));
-    if (els.timerNum) els.timerNum.textContent = String(Math.ceil(remaining));
-    if (els.timerArc && els.timerRing) {
+    var seconds = Math.ceil(remaining);
+    if (els.gameTimer) els.gameTimer.textContent = String(seconds);
+    if (els.timeBar && els.timeBarFill) {
       var frac = budget > 0 ? clamp(remaining / budget, 0, 1) : 0;
-      els.timerArc.style.strokeDashoffset = String((1 - frac) * RING_LEN);
-      els.timerRing.classList.toggle(
+      els.timeBarFill.style.transform = "scaleX(" + frac.toFixed(3) + ")";
+      // Extra time bought mid-task raises the budget, so keep max in step.
+      if (
+        els.timeBar.getAttribute("aria-valuemax") !== String(Math.ceil(budget))
+      ) {
+        els.timeBar.setAttribute("aria-valuemax", String(Math.ceil(budget)));
+      }
+      if (els.timeBar.getAttribute("aria-valuenow") !== String(seconds)) {
+        els.timeBar.setAttribute("aria-valuenow", String(seconds));
+      }
+      els.timeBar.classList.toggle(
         "is-low",
         remaining <= Math.max(3, budget * 0.25),
       );
+    }
+    if (
+      !state.timeWarned &&
+      remaining > 0 &&
+      remaining <= TIME_WARNING_AT &&
+      budget > TIME_WARNING_AT
+    ) {
+      state.timeWarned = true;
+      if (els.timeWarning) els.timeWarning.textContent = t("time_warning");
     }
   }
   function onTimeout() {
@@ -1753,7 +1775,7 @@ function startApp() {
       window.clearInterval(state.timerId);
       state.timerId = null;
     }
-    if (els.timerRing) els.timerRing.setAttribute("hidden", "");
+    if (els.timeBar) els.timeBar.hidden = true;
     if (els.gameTimerChip) els.gameTimerChip.hidden = true;
   }
 

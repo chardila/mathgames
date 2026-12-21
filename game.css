@@ -306,6 +306,24 @@
   color: var(--accent-ink);
   font-size: 17px;
 }
+.blitz-tag svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  fill: currentColor;
+}
+/* One-off spoken warning: present for assistive tech, not drawn. */
+.time-warning {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* Time row under the label: shown only on a timed task. */
 .game-time {
   display: flex;
@@ -331,6 +349,10 @@
   height: 100%;
   background: var(--time-fill);
   transform-origin: left center;
+  will-change: transform;
+}
+.time-bar.is-low .time-bar-fill {
+  background: var(--bad);
 }
 .game-stats {
   display: flex;
@@ -389,50 +411,6 @@
 .game-time .game-pill svg {
   width: 24px;
   height: 24px;
-}
-/* Countdown ring of a timed task, beside the seconds. */
-.timer-ring {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.timer-ring-bg {
-  fill: var(--pill);
-  stroke: var(--line);
-  stroke-width: 6;
-}
-.timer-ring-arc {
-  fill: none;
-  stroke: var(--time-fill);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 163.36;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.12s linear;
-}
-.timer-ring-num {
-  fill: var(--ink);
-  font-family: var(--font);
-  font-size: 20px;
-  font-weight: 900;
-}
-.timer-ring.is-low .timer-ring-arc {
-  stroke: var(--bad);
-}
-.timer-ring.is-low {
-  animation: game-ring-shake 0.5s ease-in-out infinite;
-}
-@keyframes game-ring-shake {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-6deg);
-  }
-  75% {
-    transform: rotate(6deg);
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1210,7 +1188,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .timer-ring.is-low,
   .mascot.is-pop,
   .combo-tag.is-pop,
   .choice,
@@ -1219,9 +1196,6 @@
   .answer-display.is-wrong,
   .hint.solution {
     animation: none;
-    transition: none;
-  }
-  .timer-ring-arc {
     transition: none;
   }
   .spark {
