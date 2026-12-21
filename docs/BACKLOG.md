@@ -468,6 +468,20 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 - **Qué pasa:** desde H-44 la estela llega al mismo hito que el pin, así que el camino avanza por hitos: con 25 estaciones solo hay 10 paradas y la mayoría de las respuestas correctas no lo hacen crecer.
 - **A decidir:** si el camino debe avanzar de forma continua con cada respuesta (más recompensa inmediata) o seguir por hitos.
 
+#### H-49 · Una pausa en el instante del tiempo agotado puede saltarse el aviso de tiempo
+
+- **Estado:** `por-analizar` (anotado en la re-revisión de la rama de pendientes, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** guarda de `restartTimer` y el manejador de pausa en `app.js`
+- **Qué pasa:** el reloj marca cada 100 ms. Si la pausa llega después del límite pero antes del siguiente marcado, `pausedRemaining` queda en 0 con `timerId` vivo; al reanudar, la guarda de H-47 sale sin lanzar `onTimeout` y la tarea sigue sin barra. Ventana de 100 ms; la niña aún puede responder.
+- **A analizar:** al pausar, si el tiempo restante es 0 o menos, anotar que el agotamiento está pendiente y dispararlo al reanudar.
+
+#### H-50 · El aviso de tiempo cuelga bajo toda la barra en teléfono y el toast lo esquiva
+
+- **Estado:** `por-analizar` (cosmético; anotado en la re-revisión, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** `showToast` y `#time-warning` en `app.js` y `game.css` (vertical de 700 px o menos)
+- **Qué pasa:** en vertical estrecho la píldora cuelga bajo toda la barra (hasta unos 40 px) y el toast se coloca debajo de ella, tapando más mapa a 390 px.
+- **A analizar:** si merece otra posición para el toast en teléfono.
+
 ---
 
 ## Backlog
