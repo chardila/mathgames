@@ -53,6 +53,8 @@
   --wave: rgba(255, 255, 255, 0.33);
   --station: #ffffff;
   --station-ink: #4b5e68;
+  /* The pin's outline: dark by day, so it stands out on a light sea. */
+  --marker-edge: #1b2b34;
   --pill: #fbf3e0;
   --answer: #ffffff;
   --answer-ink: #1b2b34;
@@ -95,6 +97,7 @@
   --wave: rgba(255, 255, 255, 0.13);
   --station: #3a35b0;
   --station-ink: #f4f1ff;
+  --marker-edge: #211d6b;
   --pill: #2b2784;
   --answer: #3a35b0;
   --answer-ink: #ffffff;
@@ -133,4 +136,90 @@
 
 html {
   background: var(--bg);
+}
+
+/*
+ * Map themes from the shop (class on #screen-game .map, see applyMapTheme):
+ * each one is a variant of the map tokens of the day and of the night theme,
+ * so the sea, the islands, the route and the milestones always match.
+ * Numbers on the milestones keep 4.5:1, the trail and the marker 3:1 on the
+ * sea (tested in tests/browser.test.js).
+ */
+.map--ocean {
+  --sea: #86c8ee;
+  --land: #f6e3b4;
+  --island-grass: #8fd18a;
+  --island-tree: #4c9a5a;
+  --path-done: #0a4f86;
+  --station-ink: #3d5568;
+}
+.map--forest {
+  --sea: #a8d8a0;
+  --land: #efe2b0;
+  --island-grass: #6fbf68;
+  --island-tree: #2f7a3e;
+  --path-done: #2f6b2a;
+  --station-ink: #3f5a3c;
+}
+.map--sunset {
+  --sea: #ffc7a8;
+  --land: #fff0cf;
+  --island-grass: #f4b36b;
+  --island-tree: #d9683f;
+  --path-done: #a3361b;
+  --station-ink: #6a4636;
+}
+.map--galaxy {
+  --sea: #c9c1f0;
+  --land: #f1edff;
+  --island-grass: #b7aaf0;
+  --island-tree: #7d6bd8;
+  --path-done: #4a3aa8;
+  --station-ink: #4a4870;
+  --star: rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="night"] .map--ocean {
+  --sea: #0b2747;
+  --land: #17497a;
+  --island-grass: #1f6a8f;
+  --island-tree: #4f9bc9;
+  --path: #7fb8e6;
+  --path-done: #4ade80;
+  --station: #1d5a94;
+  --station-ink: #f4f8ff;
+  --marker-edge: #0b2747;
+}
+:root[data-theme="night"] .map--forest {
+  --sea: #0f2a1f;
+  --land: #1f4d36;
+  --island-grass: #2c6e48;
+  --island-tree: #4f9e68;
+  --path: #86cf9e;
+  --path-done: #4ade80;
+  --station: #2a6446;
+  --station-ink: #f2fff6;
+  --marker-edge: #0f2a1f;
+}
+:root[data-theme="night"] .map--sunset {
+  --sea: #3a1838;
+  --land: #6a2c55;
+  --island-grass: #8a3a62;
+  --island-tree: #c65a73;
+  --path: #f2a39a;
+  --path-done: #4ade80;
+  --station: #7a3462;
+  --station-ink: #fff2f6;
+  --marker-edge: #3a1838;
+}
+:root[data-theme="night"] .map--galaxy {
+  --sea: #0a0920;
+  --land: #24206e;
+  --island-grass: #3a34a8;
+  --island-tree: #8a84ff;
+  --path: #9a94f0;
+  --path-done: #4ade80;
+  --station: #332e96;
+  --station-ink: #f4f1ff;
+  --marker-edge: #0a0920;
+  --star: rgba(255, 255, 255, 0.7);
 }

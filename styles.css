@@ -1434,36 +1434,6 @@ h3 {
   opacity: 0.6;
 }
 
-/* Map themes (shop cosmetics): only the sea behind the map changes */
-.map--ocean {
-  background: linear-gradient(180deg, #bfe9ff 0%, #4fa8e0 100%);
-}
-.map--forest {
-  background: linear-gradient(180deg, #d9f2c4 0%, #5fa850 100%);
-}
-.map--sunset {
-  background: linear-gradient(180deg, #ffe3ae 0%, #ffb27a 55%, #f59a9a 100%);
-}
-.map--galaxy {
-  background:
-    radial-gradient(
-      circle at 20% 30%,
-      rgba(255, 255, 255, 0.8) 0 1px,
-      transparent 2px
-    ),
-    radial-gradient(
-      circle at 70% 20%,
-      rgba(255, 255, 255, 0.7) 0 1px,
-      transparent 2px
-    ),
-    radial-gradient(
-      circle at 85% 70%,
-      rgba(255, 255, 255, 0.6) 0 1px,
-      transparent 2px
-    ),
-    linear-gradient(180deg, #2a1b5e 0%, #120a33 100%);
-}
-
 /* My treasures: 50 tiles, collected ones with picture and name */
 .treasure-total {
   margin: 0 0 12px;

@@ -3374,7 +3374,8 @@ const server = http.createServer((request, response) => {
     );
     // One screenshot per map theme, to check legibility by eye.
     const allThemes = ["ocean", "forest", "sunset", "galaxy"];
-    for (const theme of allThemes) {
+    // "classic" is the plain day or night map, with no theme bought.
+    for (const theme of ["classic", ...allThemes]) {
       await seedProfiles(
         [
           tablesAna({
@@ -3392,7 +3393,10 @@ const server = http.createServer((request, response) => {
       const map = shopPage.locator("#screen-game .map");
       check(
         await map.evaluate(
-          (el, name) => el.classList.contains("map--" + name),
+          (el, name) =>
+            name === "classic"
+              ? !/map--/.test(el.className)
+              : el.classList.contains("map--" + name),
           theme,
         ),
         theme + " theme applied",
@@ -3414,9 +3418,84 @@ const server = http.createServer((request, response) => {
           i + 1,
         );
       }
-      await map.screenshot({
-        path: path.join(root, ".cache", "theme-" + theme + ".png"),
-      });
+      // Each map theme is a variant of the day and of the night tokens: a
+      // flat sea under islands of the same family, and the numbers, the
+      // trail and the marker stay readable on it (H-33).
+      for (const scheme of ["light", "dark"]) {
+        await shopPage.emulateMedia({ colorScheme: scheme });
+        await shopPage.waitForFunction(
+          (want) =>
+            document.documentElement.getAttribute("data-theme") === want,
+          scheme === "dark" ? "night" : "day",
+        );
+        const c = await map.evaluate((el) => {
+          const rgb = (value) => value.match(/[\d.]+/g).map(Number);
+          const lum = (value) => {
+            const [r, g, b] = rgb(value)
+              .slice(0, 3)
+              .map((v) => v / 255)
+              .map((v) =>
+                v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4),
+              );
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const ratio = (a, b) => {
+            const x = lum(a);
+            const y = lum(b);
+            return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+          };
+          const css = (sel, prop) =>
+            getComputedStyle(el.querySelector(sel)).getPropertyValue(prop);
+          const sea = getComputedStyle(el).backgroundColor;
+          const future = ".map-station.is-future:not(.is-chest)";
+          return {
+            sea,
+            seaAlpha: rgb(sea)[3] === undefined ? 1 : rgb(sea)[3],
+            gradient: /gradient/.test(getComputedStyle(el).backgroundImage)
+              ? getComputedStyle(el).backgroundImage.includes("linear")
+              : false,
+            number: ratio(
+              css(future + " .map-station-num", "fill"),
+              css(future + " .map-station-dot", "fill"),
+            ),
+            current: ratio(
+              css(".map-station.is-current .map-station-num", "fill"),
+              css(".map-station.is-current .map-station-dot", "fill"),
+            ),
+            check: ratio(
+              css(".map-station.is-done .map-station-check", "stroke"),
+              css(".map-station.is-done .map-station-dot", "fill"),
+            ),
+            trail: ratio(css(".map-trail", "stroke"), sea),
+            marker: Math.max(
+              ratio(css(".map-marker-pin", "fill"), sea),
+              ratio(css(".map-marker-pin", "stroke"), sea),
+            ),
+          };
+        });
+        const tag = theme + " (" + scheme + ")";
+        check(
+          c.seaAlpha === 1 && !c.gradient,
+          tag + ": a flat sea colour from the tokens, " + c.sea,
+        );
+        check(c.number >= 4.5, tag + ": station numbers ≥ 4.5:1");
+        check(c.current >= 4.5, tag + ": current station number ≥ 4.5:1");
+        check(c.check >= 3, tag + ": done tick ≥ 3:1");
+        check(c.trail >= 3, tag + ": trail ≥ 3:1 on the sea");
+        check(c.marker >= 3, tag + ": marker ≥ 3:1 on the sea");
+        await map.screenshot({
+          path: path.join(
+            root,
+            ".cache",
+            "theme-" +
+              theme +
+              "-" +
+              (scheme === "dark" ? "night" : "day") +
+              ".png",
+          ),
+        });
+      }
+      await shopPage.emulateMedia({ colorScheme: "light" });
       await shopPage.locator('[data-action="pause"]').click();
       await shopPage.locator('[data-action="quit"]').click();
     }

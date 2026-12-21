@@ -59,6 +59,19 @@
   pointer-events: none;
 }
 
+/* The galaxy map theme (theme.css) adds a field of small stars. */
+#screen-game .map--galaxy {
+  background-image:
+    radial-gradient(circle, var(--star) 0 1.5px, transparent 2px),
+    radial-gradient(circle, var(--star) 0 1px, transparent 1.5px);
+  background-position:
+    0 0,
+    37px 53px;
+  background-size:
+    90px 90px,
+    70px 70px;
+}
+
 /* "meet" keeps every milestone, the chest and the marker inside the map;
    the sea colour of the layer fills the rest. */
 #screen-game .map-svg {
@@ -210,7 +223,7 @@
 }
 .map-marker-pin {
   fill: var(--accent);
-  stroke: var(--surface);
+  stroke: var(--marker-edge);
   stroke-width: 6;
 }
 .map-marker-dot {
