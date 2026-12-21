@@ -3616,6 +3616,242 @@ const server = http.createServer((request, response) => {
       await qpContext.close();
     }
     {
+      // Answer states: right, wrong and revealed, each with an icon and a kind
+      // sentence; a short spark only when motion is allowed.
+      const answerOf = (text) => {
+        const n = text.match(/\d+/g).map(Number);
+        if (text.includes("÷")) return n[0] / n[1];
+        if (text.includes("×")) return n[0] * n[1];
+        if (text.includes("−")) return n[0] - n[1];
+        return n.reduce((sum, x) => sum + x, 0);
+      };
+      const openStates = async (reducedMotion, settings, tables) => {
+        const context = await browser.newContext({
+          viewport: { width: 1280, height: 800 },
+          reducedMotion,
+          hasTouch: true,
+        });
+        const sp = await context.newPage();
+        const errors = [];
+        sp.on("pageerror", (error) => errors.push(error.message));
+        await sp.clock.install();
+        await sp.goto(url);
+        await sp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: tables ? "tables" : "mix",
+                sound: false,
+                timer: false,
+                setbacks: false,
+                ...settings,
+              },
+              tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+            },
+          ],
+          "p1",
+          sp,
+        );
+        await pickProfile("Ana", sp);
+        if (tables) {
+          await sp.locator('[data-action="start-tables"]').click();
+        } else {
+          await activeAction("go-modes", sp).click();
+          await sp.locator('[data-mode="mix"]').click();
+          await sp.locator('[data-diff="adaptive"]').click();
+          await sp.locator('#screen-modes [data-action="start-run"]').click();
+        }
+        await sp.locator("#game-question").waitFor();
+        return { sp, context, errors };
+      };
+      const question = (sp) => sp.locator("#game-question").textContent();
+      const stateOf = (sp, sel) =>
+        sp.evaluate((s) => {
+          const el = document.querySelector(s);
+          return {
+            classes: el.className,
+            mark: !!el.querySelector("svg.mark[aria-hidden='true']"),
+          };
+        }, sel);
+      // 1) Classic with answer buttons, motion allowed.
+      {
+        const { sp, context, errors } = await openStates(
+          "no-preference",
+          { choices: true },
+          false,
+        );
+        check(
+          (await sp.locator("#feedback").getAttribute("role")) === "status",
+          "states: #feedback is a status region",
+        );
+        const q1 = await question(sp);
+        const a1 = answerOf(q1);
+        const right = sp
+          .locator("#choices .choice")
+          .filter({ hasText: new RegExp("^" + a1 + "$") });
+        await right.tap();
+        const rs = await stateOf(sp, "#choices .choice.is-right");
+        check(rs.mark, "states: right answer has the check icon");
+        check(
+          (await sp.locator("#choices .choice.is-right").count()) === 1 &&
+            (await sp.locator("#choices .choice.is-wrong").count()) === 0,
+          "states: exactly one right button, none wrong",
+        );
+        check(
+          (await sp.locator("#feedback").textContent()) ===
+            "¡Correcto! " + q1.replace(/\s*=\s*$/, "") + " = " + a1,
+          "states: kind sentence after a right answer",
+        );
+        const sparks = await sp.evaluate(() => {
+          const el = document.querySelector(".spark");
+          if (!el) return null;
+          const pieces = [...el.children];
+          return {
+            n: pieces.length,
+            ms: Math.max(
+              ...pieces.map(
+                (c) =>
+                  parseFloat(getComputedStyle(c).animationDuration) * 1000 +
+                  parseFloat(getComputedStyle(c).animationDelay) * 1000,
+              ),
+            ),
+            props: [
+              ...new Set(pieces.map((c) => getComputedStyle(c).animationName)),
+            ],
+          };
+        });
+        check(
+          sparks && sparks.n >= 6 && sparks.n <= 8,
+          "states: the spark has 6 to 8 pieces",
+        );
+        check(
+          sparks && sparks.ms <= 600,
+          "states: the spark lasts 600 ms or less",
+        );
+        const dim = await sp.evaluate(() => {
+          const off = [
+            ...document.querySelectorAll("#choices .choice:disabled"),
+          ].find((c) => !/is-right|is-wrong|is-reveal/.test(c.className));
+          const cs = getComputedStyle(off);
+          return { style: cs.borderTopStyle, opacity: Number(cs.opacity) };
+        });
+        check(
+          dim.style === "dashed" && dim.opacity < 1,
+          "states: locked answers are dashed and dimmed, not only recoloured",
+        );
+        await sp.clock.runFor(800);
+        check(
+          (await sp.locator(".spark").count()) === 0,
+          "states: the spark is removed afterwards",
+        );
+        // Wrong answer on the next question.
+        const q2 = await question(sp);
+        const a2 = answerOf(q2);
+        await sp
+          .locator("#choices .choice")
+          .filter({ hasNotText: new RegExp("^" + a2 + "$") })
+          .first()
+          .tap();
+        const ws = await stateOf(sp, "#choices .choice.is-wrong");
+        check(ws.mark, "states: wrong answer has the cross icon");
+        check(
+          (await sp.locator("#choices .choice.is-wrong").count()) === 1,
+          "states: only the tapped button is wrong",
+        );
+        const rv = await stateOf(sp, "#choices .choice.is-reveal");
+        check(rv.mark, "states: the correct answer is revealed with the check");
+        check(
+          (await sp.locator("#choices .choice.is-reveal").textContent()) ===
+            String(a2),
+          "states: the revealed button is the correct one",
+        );
+        check(
+          (await sp.locator("#feedback").textContent()) ===
+            "Casi. La respuesta es " + a2,
+          "states: kind sentence after a miss",
+        );
+        check(
+          (await sp.locator(".spark").count()) === 0,
+          "states: no spark after a miss",
+        );
+        check(
+          errors.length === 0,
+          "no browser errors (states): " + errors.join("; "),
+        );
+        await context.close();
+      }
+      // 2) Classic typed, and tables: the answer box uses the same states.
+      for (const tables of [false, true]) {
+        const { sp, context } = await openStates(
+          "no-preference",
+          { choices: false },
+          tables,
+        );
+        const q = await question(sp);
+        await sp.keyboard.type(String(answerOf(q)));
+        await sp.keyboard.press("Enter");
+        const ok = await stateOf(sp, "#answer-display");
+        check(
+          /\bis-right\b/.test(ok.classes) && ok.mark,
+          (tables ? "tables" : "classic") +
+            ": typed right answer shows is-right and the check",
+        );
+        check(
+          /^¡Correcto! /.test(await sp.locator("#feedback").textContent()),
+          (tables ? "tables" : "classic") + ": kind sentence when typed",
+        );
+        await sp.clock.runFor(900);
+        await sp.keyboard.type(String(answerOf(await question(sp)) + 1));
+        await sp.keyboard.press("Enter");
+        const bad = await stateOf(sp, "#answer-display");
+        check(
+          /\bis-wrong\b/.test(bad.classes) && bad.mark,
+          (tables ? "tables" : "classic") +
+            ": typed wrong answer shows is-wrong and the cross",
+        );
+        check(
+          (await sp.locator("#feedback").textContent()) !== "",
+          (tables ? "tables" : "classic") + ": feedback after a typed miss",
+        );
+        await context.close();
+      }
+      // 3) Reduced motion: no spark and no running animation.
+      {
+        const { sp, context } = await openStates(
+          "reduce",
+          { choices: true },
+          false,
+        );
+        const a = answerOf(await question(sp));
+        await sp
+          .locator("#choices .choice")
+          .filter({ hasText: new RegExp("^" + a + "$") })
+          .tap();
+        check(
+          (await sp.locator("#choices .choice.is-right svg.mark").count()) ===
+            1,
+          "reduced motion: the icon is still there",
+        );
+        check(
+          (await sp.locator(".spark").count()) === 0,
+          "reduced motion: no spark",
+        );
+        check(
+          (await sp.evaluate(
+            () =>
+              document
+                .getElementById("choices")
+                .getAnimations({ subtree: true }).length,
+          )) === 0,
+          "reduced motion: no animation on the answers",
+        );
+        await context.close();
+      }
+    }
+    {
       // Themes: auto follows the system, a fixed choice wins and survives reload.
       const themeOf = (p) =>
         p.evaluate(() => document.documentElement.dataset.theme);

@@ -40,6 +40,8 @@
   --bad: #b4361b;
   --bad-ink: #ffffff;
   --bad-line: #7a2210;
+  --ok-text: #0b4f26;
+  --bad-text: #7a2210;
   --sea: #9fe0da;
   --land: #f6e3b4;
   --path: #ffffff;
@@ -79,6 +81,8 @@
   --bad: #fb7185;
   --bad-ink: #2a0b14;
   --bad-line: #b02a40;
+  --ok-text: #4ade80;
+  --bad-text: #fda4b0;
   --sea: #1b1858;
   --land: #2e2a8f;
   --path: #8f8ae8;

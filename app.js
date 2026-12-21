@@ -531,7 +531,7 @@ function startApp() {
   function renderAnswer() {
     if (!els.answerDisplay) return;
     els.answerDisplay.textContent = currentInput === "" ? "_" : currentInput;
-    els.answerDisplay.classList.remove("is-correct", "is-wrong");
+    els.answerDisplay.classList.remove("is-right", "is-wrong");
   }
 
   /* ---------------- Adventure run ---------------- */
@@ -827,13 +827,15 @@ function startApp() {
     run.combo = 1;
     hideComboTag();
     els.gameStreak.textContent = 0;
-    els.feedback.textContent = t("feedback_wrong");
-    els.feedback.className = "feedback is-wrong";
+    // The answer stays hidden until the answer stage, so no solution here.
+    setFeedback("wrong", t("feedback_wrong"));
     mascotSay(pickEncourage(), "wrong");
     haptic([8, 40, 8]);
     beep(180, 220, "sawtooth");
     currentInput = "";
     renderAnswer();
+    els.answerDisplay.textContent = String(value);
+    markDisplay("is-wrong");
     if (run.stage === "ask") enterHintStage(true);
     else if (run.stage === "hint") enterAnswerStage();
   }
@@ -1237,12 +1239,75 @@ function startApp() {
   }
 
   function markChoice(correct, btn) {
-    btn.classList.add(correct ? "is-correct" : "is-wrong");
+    btn.classList.add(correct ? "is-right" : "is-wrong");
+    btn.appendChild(markIcon(correct));
     if (correct && els.choices) {
       els.choices.querySelectorAll(".choice").forEach(function (c) {
         c.disabled = true;
       });
     }
+  }
+
+  // The tick or cross badge of an answer state (colour is never the only cue).
+  function markIcon(ok) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "mark");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute(
+      "d",
+      ok ? "M5 12.5l4.7 4.7L19 7.2" : "M6 6l12 12M18 6L6 18",
+    );
+    svg.appendChild(path);
+    return svg;
+  }
+
+  // The kind sentence under the question, with its icon.
+  function setFeedback(kind, text) {
+    els.feedback.textContent = "";
+    els.feedback.className = "feedback is-" + kind;
+    var icon = markIcon(kind === "right");
+    icon.setAttribute("class", "fb-icon");
+    els.feedback.appendChild(icon);
+    els.feedback.appendChild(document.createTextNode(text));
+  }
+
+  // The typed answer box takes the same states as the answer buttons.
+  function markDisplay(cls) {
+    if (!els.answerDisplay || els.answerDisplay.hidden) return;
+    els.answerDisplay.classList.remove("is-right", "is-wrong");
+    els.answerDisplay.classList.add(cls);
+    els.answerDisplay.appendChild(markIcon(cls === "is-right"));
+  }
+
+  // A short burst of small pieces over the right answer (transform and
+  // opacity only). Nothing at all when the system asks for less motion.
+  function spark(anchor) {
+    if (!els.fxLayer || !anchor) return;
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    var box = anchor.getBoundingClientRect();
+    var burst = document.createElement("div");
+    burst.className = "spark";
+    burst.style.left = box.left + box.width / 2 + "px";
+    burst.style.top = box.top + box.height / 2 + "px";
+    var pieces = 8;
+    for (var i = 0; i < pieces; i++) {
+      var angle = (i / pieces) * Math.PI * 2;
+      var piece = document.createElement("i");
+      piece.style.setProperty("--dx", Math.round(Math.cos(angle) * 56) + "px");
+      piece.style.setProperty("--dy", Math.round(Math.sin(angle) * 56) + "px");
+      burst.appendChild(piece);
+    }
+    els.fxLayer.appendChild(burst);
+    window.setTimeout(function () {
+      if (burst.parentNode) burst.parentNode.removeChild(burst);
+    }, 600);
   }
 
   function onCorrect() {
@@ -1312,9 +1377,18 @@ function startApp() {
     state.run.stars += firstTry ? 1 : 0;
     els.gameStreak.textContent = state.run.streak;
     els.gameCoins.textContent = state.run.coins;
-    if (els.answerDisplay) els.answerDisplay.classList.add("is-correct");
-    els.feedback.textContent = t("feedback_correct");
-    els.feedback.className = "feedback is-correct";
+    markDisplay("is-right");
+    setFeedback(
+      "right",
+      t("fb_correct", {
+        q: activeTask.text.replace(/\s*=\s*$/, ""),
+        a: activeTask.answer,
+      }),
+    );
+    spark(
+      (els.choices && els.choices.querySelector(".is-right")) ||
+        els.answerDisplay,
+    );
     showComboTag();
     if (earned > 0) floatCoins(earned);
     if (timeBonus > 0)
@@ -1348,9 +1422,8 @@ function startApp() {
     state.run.combo = 1;
     hideComboTag();
     els.gameStreak.textContent = 0;
-    if (els.answerDisplay) els.answerDisplay.classList.add("is-wrong");
-    els.feedback.textContent = t("feedback_wrong");
-    els.feedback.className = "feedback is-wrong";
+    markDisplay("is-wrong");
+    setFeedback("wrong", t("fb_missed", { a: activeTask.answer }));
     mascotSay(pickEncourage(), "wrong");
     haptic([8, 40, 8]);
     beep(180, 220, "sawtooth");
@@ -1400,7 +1473,8 @@ function startApp() {
     if (els.choices) {
       els.choices.querySelectorAll(".choice").forEach(function (c) {
         if (parseInt(c.textContent, 10) === activeTask.answer) {
-          c.classList.add("is-correct");
+          c.classList.add("is-reveal");
+          c.appendChild(markIcon(true));
         }
         c.disabled = true;
       });
@@ -2120,13 +2194,13 @@ function startApp() {
     if (els.choices) {
       els.choices.querySelectorAll(".choice").forEach(function (c) {
         if (parseInt(c.textContent, 10) === activeTask.answer) {
-          c.classList.add("is-correct");
+          c.classList.add("is-right");
+          c.appendChild(markIcon(true));
         }
         c.disabled = true;
       });
     }
-    els.feedback.textContent = t("joker_used");
-    els.feedback.className = "feedback is-correct";
+    setFeedback("right", t("joker_used"));
     mascotSay(t("joker_used"), "help");
     beep(700, 160, "triangle");
     state.run.index++;

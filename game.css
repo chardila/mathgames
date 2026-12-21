@@ -583,7 +583,14 @@
   line-height: 1.2;
   letter-spacing: 1px;
 }
-.answer-display.is-correct {
+.answer-display.is-right,
+.answer-display.is-wrong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+}
+.answer-display.is-right {
   border-color: var(--ok-line);
   background: var(--ok);
   color: var(--ok-ink);
@@ -595,19 +602,59 @@
   animation: game-shake 0.35s ease;
 }
 
-.feedback {
+/* The tick or cross that says the state without colour. */
+.mark {
   flex: none;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+}
+.mark path,
+.fb-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.is-right > .mark,
+.is-reveal > .mark {
+  background: var(--ok-ink);
+  color: var(--ok);
+}
+.is-wrong > .mark {
+  background: var(--bad-ink);
+  color: var(--bad);
+}
+.answer-display .mark {
+  width: 0.62em;
+  height: 0.62em;
+  padding: 0.1em;
+}
+
+.feedback {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   min-height: 28px;
   margin: 0;
   font-size: 22px;
   font-weight: 900;
   line-height: 28px;
 }
-.feedback.is-correct {
-  color: var(--ok);
+.feedback.is-right {
+  color: var(--ok-text);
 }
 .feedback.is-wrong {
-  color: var(--bad);
+  color: var(--bad-text);
+}
+.fb-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
 }
 
 /* Help slot. Classic rounds show the worked solution here after a miss. */
@@ -812,19 +859,40 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s ease;
 }
-.choice:active {
+.choice:active:not(:disabled) {
   transform: translateY(5px);
   box-shadow: 0 1px 0 var(--answer-line);
 }
 .choice:disabled {
   cursor: default;
 }
-.choice.is-correct {
+/* Locked and not part of the result: dashed, dimmed and flat, so it does not
+   read as pressable (not colour alone). */
+.choice:disabled:not(.is-right, .is-wrong, .is-reveal) {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+.choice .mark {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  border: 2px solid var(--line);
+}
+.choice.is-right,
+.choice.is-reveal {
   border-color: var(--ok-line);
   background: var(--ok);
   color: var(--ok-ink);
   box-shadow: 0 var(--lift) 0 var(--ok-line);
+}
+.choice.is-right {
   animation: game-pop 0.35s ease;
+}
+/* The right answer after a miss: same green, dashed outline. */
+.choice.is-reveal {
+  outline: 4px dashed var(--ok-line);
+  outline-offset: 3px;
 }
 .choice.is-wrong {
   border-color: var(--bad-line);
@@ -914,6 +982,36 @@
 .powerup.is-empty .powerup-count {
   background: var(--ink-muted);
   color: var(--surface);
+}
+
+/* Spark: a short burst over the right answer. */
+.spark {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.spark i {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: game-spark 0.5s ease-out forwards;
+}
+.spark i:nth-child(even) {
+  background: var(--accent-line);
+}
+@keyframes game-spark {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
 }
 
 @keyframes game-pop {
@@ -1116,7 +1214,7 @@
   .mascot.is-pop,
   .combo-tag.is-pop,
   .choice,
-  .choice.is-correct,
+  .choice.is-right,
   .choice.is-wrong,
   .answer-display.is-wrong,
   .hint.solution {
@@ -1125,5 +1223,8 @@
   }
   .timer-ring-arc {
     transition: none;
+  }
+  .spark {
+    display: none;
   }
 }
