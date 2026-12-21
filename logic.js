@@ -510,6 +510,7 @@ var GameLogic = (function () {
       stars: 0,
       collection: [],
       inventory: { joker: 0, fifty: 0, time: 0, shield: 0 },
+      seenPowerups: [],
       buddies: ["kid"],
       buddy: "kid",
       cosmetics: [],

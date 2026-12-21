@@ -358,6 +358,7 @@ function startApp() {
     numpadWrap: document.getElementById("numpad-wrap"),
     choices: document.getElementById("choices"),
     powerups: document.getElementById("powerups"),
+    powerupTip: document.getElementById("powerup-tip"),
     checkBtn: document.querySelector('[data-action="check"]'),
     timeBar: document.getElementById("time-bar"),
     timeBarFill: document.getElementById("time-bar-fill"),
@@ -2140,53 +2141,118 @@ function startApp() {
     renderPowerups();
   }
 
+  // Tray icons: the symbols live in the sprite at the top of index.html.
+  var POWERUP_ICONS = {
+    star: "i-star",
+    joker: "i-wand",
+    fifty: "i-cut",
+    time: "i-hourglass",
+    shield: "i-shield",
+  };
+  function powerupIcon(id) {
+    return (
+      '<span class="powerup-icon" aria-hidden="true">' +
+      '<svg class="ic" viewBox="0 0 24 24"><use href="#' +
+      POWERUP_ICONS[id] +
+      '"/></svg></span>'
+    );
+  }
+  // One tray button. An empty one is `disabled` (and aria-disabled, which
+  // some screen readers want too) with a dashed grey look: a shape cue, not
+  // just a colour. It does not fire a click, so it shows no toast.
+  function buildPowerupButton(id, count, label, empty) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "powerup" + (id === "star" ? " powerup--star" : "");
+    btn.setAttribute("data-powerup", id);
+    btn.innerHTML =
+      powerupIcon(id) + '<span class="powerup-count">' + count + "</span>";
+    btn.setAttribute("aria-label", label + " (" + count + ")");
+    if (empty) {
+      btn.classList.add("is-empty");
+      btn.disabled = true;
+      btn.setAttribute("aria-disabled", "true");
+    }
+    return btn;
+  }
+
   // The little tray of power-up buttons shown during a run.
   function renderPowerups() {
     if (!els.powerups) return;
     els.powerups.innerHTML = "";
+    var tipId = "";
+    function offerTip(id, available) {
+      var seen = state.progress.seenPowerups || [];
+      if (!tipId && available && seen.indexOf(id) === -1) tipId = id;
+    }
     // Stars -> +10s button (handy on timed Blitz tasks).
-    var starBtn = document.createElement("button");
-    starBtn.type = "button";
-    starBtn.className = "powerup powerup--star";
-    starBtn.innerHTML =
-      '<span class="powerup-icon" aria-hidden="true">⭐</span>' +
-      '<span class="powerup-count">' +
-      starBank() +
-      "</span>";
     var canBuyTime =
       starBank() >= STAR_TIME_COST &&
       activeTask &&
       activeTask.timed &&
       state.timerId;
-    if (!canBuyTime) starBtn.classList.add("is-empty");
-    starBtn.setAttribute(
-      "aria-label",
-      t("buy_time") + " (" + STAR_TIME_COST + " ⭐)",
+    var starBtn = buildPowerupButton(
+      "star",
+      starBank(),
+      t("buy_time"),
+      !canBuyTime,
     );
     starBtn.title = t("buy_time");
     starBtn.addEventListener("click", buyTimeWithStars);
     els.powerups.appendChild(starBtn);
+    offerTip("star", !!canBuyTime);
     SHOP_POWERUPS.forEach(function (pu) {
       if (pu.id === "shield" && !state.settings.setbacks) return;
       // 50:50 removes answer buttons: nothing to do when she types.
       if (pu.id === "fifty" && activeTask && !activeTask.choice) return;
       var count = inventoryCount(pu.id);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "powerup" + (count <= 0 ? " is-empty" : "");
-      btn.setAttribute("data-powerup", pu.id);
-      btn.innerHTML =
-        '<span class="powerup-icon" aria-hidden="true">' +
-        pu.icon +
-        '</span><span class="powerup-count">' +
-        count +
-        "</span>";
-      btn.setAttribute("aria-label", shopLabel(pu) + " (" + count + ")");
+      var btn = buildPowerupButton(pu.id, count, shopLabel(pu), count <= 0);
       btn.addEventListener("click", function () {
         usePowerup(pu.id);
       });
       els.powerups.appendChild(btn);
+      offerTip(pu.id, count > 0);
     });
+    showPowerupTip(tipId);
+  }
+  // The bubble's tail points at the button it explains.
+  function placePowerupTip(id) {
+    var tip = els.powerupTip;
+    var btn = els.powerups.querySelector('[data-powerup="' + id + '"]');
+    if (!btn || !tip.parentNode.clientWidth) return;
+    var dock = tip.parentNode.clientWidth;
+    var width = Math.min(250, dock);
+    var centre = btn.offsetLeft + btn.offsetWidth / 2;
+    var left = Math.max(0, Math.min(dock - width, centre - width / 2));
+    tip.style.left = left + "px";
+    tip.style.setProperty("--tip-tail", centre - left - 9 + "px");
+  }
+
+  // First-time explanation of a power-up she owns. One at a time, never in
+  // tables mode, and it does not take space (it floats over the sheet).
+  var tipShown = "";
+  function showPowerupTip(id) {
+    var tip = els.powerupTip;
+    if (!tip) return;
+    if (state.run && state.run.kind === "tables") id = "";
+    if (id) tip.textContent = t("powerup_intro_" + id);
+    tipShown = id;
+    tip.hidden = !id;
+    if (id) placePowerupTip(id);
+  }
+  // Called on any tap and when the power-up is used: the tip is explained
+  // once, so remember the id.
+  function dismissPowerupTip(onlyId) {
+    var tip = els.powerupTip;
+    if (!tipShown || !tip || tip.hidden) return;
+    if (onlyId && onlyId !== tipShown) return;
+    if (!tip.getClientRects().length) return; // its screen is not showing
+    var seen = state.progress.seenPowerups;
+    if (!Array.isArray(seen)) seen = state.progress.seenPowerups = [];
+    if (seen.indexOf(tipShown) === -1) seen.push(tipShown);
+    tipShown = "";
+    tip.hidden = true;
+    saveProfiles();
   }
 
   function usePowerup(id) {
@@ -2196,6 +2262,7 @@ function startApp() {
       showToast(t("no_powerup"), "🛒");
       return;
     }
+    dismissPowerupTip(id);
     var used = false;
     if (id === "joker") used = jokerSolve();
     else if (id === "fifty") used = removeTwoWrong();
@@ -3259,6 +3326,14 @@ function startApp() {
   }
 
   function wireActions() {
+    // A tap anywhere closes the first-time power-up tip (it never blocks it).
+    document.addEventListener(
+      "pointerdown",
+      function () {
+        dismissPowerupTip();
+      },
+      true,
+    );
     document.body.addEventListener("click", function (event) {
       var target = event.target.closest("[data-action]");
       if (!target) return;

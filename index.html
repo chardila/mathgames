@@ -42,6 +42,77 @@
       <div class="bg-hill bg-hill--front"></div>
     </div>
 
+    <svg
+      class="icon-sprite"
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <symbol id="i-hourglass" viewBox="0 0 24 24">
+        <path
+          d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path
+          d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z"
+          fill="currentColor"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24">
+        <path
+          d="M4.5 19.5L15 9"
+          stroke="currentColor"
+          stroke-width="3.2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M18.5 2.5v5M16 5h5M20.5 11v3M19 12.5h3"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-cut" viewBox="0 0 24 24">
+        <circle
+          cx="6"
+          cy="6.5"
+          r="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+        />
+        <circle
+          cx="6"
+          cy="17.5"
+          r="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+        />
+        <path
+          d="M8.5 8.2L20.5 18M8.5 15.8L20.5 6"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path
+          d="M12 2.8l8 3v6c0 5-3.4 8.2-8 9.4-4.6-1.2-8-4.4-8-9.4v-6z"
+          fill="currentColor"
+        />
+      </symbol>
+    </svg>
     <main id="app" class="app">
       <!-- ============ LANGUAGE SELECTION ============ -->
       <section
@@ -510,12 +581,15 @@
             hidden
           ></div>
 
-          <div
-            class="powerups"
-            id="powerups"
-            aria-label="Potenciadores"
-            data-i18n-aria="aria_powerups"
-          ></div>
+          <div class="powerups-dock">
+            <div
+              class="powerups"
+              id="powerups"
+              aria-label="Potenciadores"
+              data-i18n-aria="aria_powerups"
+            ></div>
+            <p class="powerup-tip" id="powerup-tip" role="note" hidden></p>
+          </div>
         </div>
       </section>
 

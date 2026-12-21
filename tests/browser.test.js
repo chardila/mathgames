@@ -3728,6 +3728,244 @@ const server = http.createServer((request, response) => {
       await qpContext.close();
     }
     {
+      // Power-ups: 64 px buttons with their own icon, empty ones disabled, and
+      // a one-time tip that floats over the tray and is remembered.
+      const puContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        hasTouch: true,
+      });
+      const pp = await puContext.newPage();
+      const puErrors = [];
+      pp.on("pageerror", (error) => puErrors.push(error.message));
+      await pp.clock.install();
+      await pp.goto(url);
+      await pp.locator('#language-grid [data-lang="es"]').click();
+      const startPu = async (progress, settings = {}) => {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: "mix",
+                sound: false,
+                timer: false,
+                choices: true,
+                ...settings,
+              },
+              progress,
+            },
+          ],
+          "p1",
+          pp,
+        );
+        await pickProfile("Ana", pp);
+        await activeAction("go-modes", pp).click();
+        await pp.locator('[data-mode="mix"]').click();
+        await pp.locator('[data-diff="adaptive"]').click();
+        await pp.locator('#screen-modes [data-action="start-run"]').click();
+        await pp.locator("#game-question").waitFor();
+      };
+      const rectsOf = () =>
+        pp.evaluate(() =>
+          ["#choices", "#game-question"].map((sel) => {
+            const b = document.querySelector(sel).getBoundingClientRect();
+            return [b.left, b.top, b.width, b.height].join(",");
+          }),
+        );
+      const seenIds = () =>
+        pp.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("ms_profiles")).profiles[0].progress
+              .seenPowerups,
+        );
+      await startPu(
+        { inventory: { joker: 0, fifty: 1, time: 0, shield: 1 } },
+        {
+          setbacks: true,
+        },
+      );
+      const tip = pp.locator("#powerup-tip");
+      check(
+        (await tip.isVisible()) &&
+          (await tip.getAttribute("role")) === "note" &&
+          (await tip.textContent()) === "La tijera quita 2 respuestas malas.",
+        "power-ups: the first-time tip explains the scissors",
+      );
+      check(
+        (await pp.locator("#powerup-tip:visible").count()) === 1,
+        "power-ups: one tip at a time",
+      );
+      const tray = await pp.evaluate(() =>
+        [...document.querySelectorAll("#powerups .powerup")].map((b) => {
+          const r = b.getBoundingClientRect();
+          return {
+            id: b.getAttribute("data-powerup"),
+            w: r.width,
+            h: r.height,
+            icon: !!b.querySelector("svg use"),
+            emoji: /[^\x00-\x7f]/.test(
+              b.querySelector(".powerup-icon").textContent,
+            ),
+            count: !!b.querySelector(".powerup-count"),
+            off: b.disabled,
+            aria: b.getAttribute("aria-disabled"),
+            empty: b.classList.contains("is-empty"),
+            label: b.getAttribute("aria-label"),
+          };
+        }),
+      );
+      check(
+        tray.length === 5 &&
+          tray.every(
+            (b) => b.w === 64 && b.h === 64 && b.icon && !b.emoji && b.count,
+          ),
+        "power-ups: five 64 px buttons with an svg icon and a count",
+      );
+      const byId = Object.fromEntries(tray.map((b) => [b.id, b]));
+      check(
+        byId.joker.off &&
+          byId.joker.aria === "true" &&
+          byId.joker.empty &&
+          byId.time.off &&
+          byId.star.off &&
+          !byId.fifty.off &&
+          byId.fifty.aria === null &&
+          !byId.fifty.empty &&
+          byId.fifty.label === "50:50 (1)" &&
+          byId.shield.label === "Escudo (1)",
+        "power-ups: empty ones are disabled, aria-disabled and dashed; owned ones are not",
+      );
+      // The tip floats: it changes nothing else, and it is above the tray.
+      const withTip = await rectsOf();
+      await tip.evaluate((el) => (el.hidden = true));
+      check(
+        JSON.stringify(withTip) === JSON.stringify(await rectsOf()),
+        "power-ups: the tip does not move the choices or the question",
+      );
+      await tip.evaluate((el) => (el.hidden = false));
+      const above = await pp.evaluate(() => {
+        const a = document
+          .getElementById("powerup-tip")
+          .getBoundingClientRect();
+        const b = document.getElementById("powerups").getBoundingClientRect();
+        const sheet = document.querySelector(".sheet").getBoundingClientRect();
+        return (
+          a.bottom <= b.top &&
+          a.left >= sheet.left &&
+          a.right <= sheet.right &&
+          a.top >= sheet.top
+        );
+      });
+      check(above, "power-ups: the tip sits above the tray, inside the sheet");
+      check(
+        (await seenIds()).length === 0,
+        "power-ups: nothing saved before the tap",
+      );
+      // A tap anywhere closes it and remembers it.
+      await pp.locator("#game-question").tap();
+      check(!(await tip.isVisible()), "power-ups: a tap closes the tip");
+      check(
+        (await seenIds()).join() === "fifty",
+        "power-ups: the explained id is saved",
+      );
+      // The next owned power-up gets its own tip, then none are left.
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        (await tip.isVisible()) &&
+          (await tip.textContent()) === "El escudo evita un retroceso.",
+        "power-ups: after a reload only the unexplained power-up has a tip",
+      );
+      // Using the power-up also closes its tip.
+      await pp.locator('.powerup[data-powerup="shield"]').click();
+      check(
+        !(await tip.isVisible()) && (await seenIds()).join() === "fifty,shield",
+        "power-ups: using a power-up closes and remembers its tip",
+      );
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        !(await tip.isVisible()),
+        "power-ups: no tip comes back after a reload",
+      );
+      await pp.locator('[data-action="pause"]').click();
+      await pp.locator('[data-action="quit"]').click();
+      // English text.
+      await pp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].progress.seenPowerups = [];
+        s.profiles[0].progress.inventory.fifty = 2;
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+        localStorage.setItem("ms_lang", '"en"');
+      });
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        (await tip.textContent()) === "The scissors remove 2 wrong answers.",
+        "power-ups: the tip is translated",
+      );
+      await pp.locator('[data-action="pause"]').click();
+      await pp.locator('[data-action="quit"]').click();
+      // An old profile without the field still loads and shows the tip.
+      await pp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        delete s.profiles[0].progress.seenPowerups;
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+        localStorage.setItem("ms_lang", '"es"');
+      });
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      check(
+        (await pp
+          .locator("#screen-menu.is-active, .screen.is-active")
+          .count()) > 0,
+        "power-ups: a profile saved without seenPowerups loads",
+      );
+      // Tables mode: no tray and no tip.
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false, timer: false },
+            progress: { inventory: { joker: 1, fifty: 1, time: 1, shield: 1 } },
+            tables: { presented: [1, 2, 3] },
+          },
+        ],
+        "p1",
+        pp,
+      );
+      await pickProfile("Ana", pp);
+      await pp.locator('[data-action="start-tables"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        !(await pp.locator("#powerups").isVisible()) &&
+          !(await pp.locator("#powerup-tip").isVisible()),
+        "power-ups: neither tray nor tip in tables mode",
+      );
+      check(
+        puErrors.length === 0,
+        "no browser errors (power-ups): " + puErrors.join("; "),
+      );
+      await puContext.close();
+    }
+    {
       // Answer states: right, wrong and revealed, each with an icon and a kind
       // sentence; a short spark only when motion is allowed.
       const answerOf = (text) => {

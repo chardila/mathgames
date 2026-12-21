@@ -899,13 +899,25 @@
 /* ------------------------------------------------------------------ */
 /* Power-ups (classic rounds only)                                      */
 /* ------------------------------------------------------------------ */
-.powerups {
-  display: flex;
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.powerups-dock {
+  position: relative;
   flex: none;
-  justify-content: space-evenly;
-  gap: var(--s-3);
   margin-top: auto;
   padding-top: 10px;
+}
+.powerups-dock:has(> .powerups[hidden]) {
+  display: none;
+}
+.powerups {
+  display: flex;
+  justify-content: space-evenly;
+  gap: var(--s-3);
 }
 .powerup {
   position: relative;
@@ -919,17 +931,21 @@
   background: var(--accent);
   color: var(--accent-ink);
   box-shadow: 0 5px 0 var(--accent-line);
-  font-size: 30px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.powerup:active {
+.powerup:not(:disabled):active {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--accent-line);
 }
 .powerup-icon {
+  display: grid;
   line-height: 1;
+}
+.powerup .ic {
+  width: 34px;
+  height: 34px;
 }
 .powerup-count {
   position: absolute;
@@ -948,6 +964,7 @@
   font-weight: 900;
 }
 .powerup.is-empty {
+  cursor: default;
   border-style: dashed;
   border-color: var(--ink-muted);
   background: transparent;
@@ -960,6 +977,50 @@
 .powerup.is-empty .powerup-count {
   background: var(--ink-muted);
   color: var(--surface);
+}
+
+/* First-time explanation: a bubble over the tray that takes no space. */
+.powerup-tip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  width: min(250px, 100%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+  pointer-events: none;
+  animation: powerup-tip-in 0.25s ease-out;
+}
+.powerup-tip[hidden] {
+  display: none;
+}
+.powerup-tip::after {
+  content: "";
+  position: absolute;
+  left: var(--tip-tail, 200px);
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+@keyframes powerup-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .powerup-tip {
+    animation: none;
+  }
 }
 
 /* Spark: a short burst over the right answer. */
