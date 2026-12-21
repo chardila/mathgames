@@ -3057,15 +3057,36 @@ const server = http.createServer((request, response) => {
         (await themeOf(darkPage)) === "night",
         "fixed theme kept after reload",
       );
+      // Open a round under an auto profile and flip the system scheme mid-round.
+      await darkPage.evaluate(() => {
+        const p = JSON.parse(localStorage.getItem("ms_profiles"));
+        p.profiles[0].settings.theme = "auto";
+        localStorage.setItem("ms_profiles", JSON.stringify(p));
+      });
+      await darkPage.emulateMedia({ colorScheme: "light" });
+      await darkPage.reload();
+      await pickProfile("Ana", darkPage);
       await darkPage.locator('[data-action="start-tables"]').click();
-      const stationBefore = await darkPage
-        .locator("#map-progress")
-        .getAttribute("data-station");
-      await darkPage.emulateMedia({ colorScheme: "dark" });
       check(
-        (await darkPage
+        (await themeOf(darkPage)) === "day",
+        "auto theme is day in a round",
+      );
+      const roundOf = async () => ({
+        station: await darkPage
           .locator("#map-progress")
-          .getAttribute("data-station")) === stationBefore,
+          .getAttribute("data-station"),
+        question: await darkPage.locator("#game-question").textContent(),
+      });
+      const roundBefore = await roundOf();
+      await darkPage.emulateMedia({ colorScheme: "dark" });
+      await darkPage.waitForFunction(
+        () => document.documentElement.dataset.theme === "night",
+      );
+      const roundAfter = await roundOf();
+      check(
+        roundAfter.station === roundBefore.station &&
+          roundAfter.question === roundBefore.question &&
+          (await isActive("#screen-game", darkPage)),
         "a theme change does not touch the open round",
       );
       check(
