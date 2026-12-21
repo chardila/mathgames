@@ -271,6 +271,23 @@ function startApp() {
     });
   }
 
+  /* ---------------- Modal dialogs ---------------- */
+  // While a dialog is open the app behind it is inert, so the keyboard and
+  // screen readers stay inside it (the dialogs are siblings of #app).
+  function syncModalInert() {
+    var app = document.getElementById("app");
+    if (!app) return;
+    var open = [
+      els.pauseOverlay,
+      els.introOverlay,
+      els.parentGate,
+      els.shopOverlay,
+    ].some(function (overlay) {
+      return overlay && !overlay.hidden;
+    });
+    app.inert = open;
+  }
+
   /* ---------------- Screen routing ---------------- */
   function showScreen(id) {
     var screens = document.querySelectorAll(".screen");
@@ -279,6 +296,7 @@ function startApp() {
     });
     // The decorative sky stays out of the game screen (see game.css).
     document.body.classList.toggle("is-game", id === "screen-game");
+    if (id !== "screen-game") clearSparks();
     scheduleAim();
   }
 
@@ -1315,7 +1333,8 @@ function startApp() {
     burst.className = "spark";
     burst.style.left = box.left + box.width / 2 + "px";
     burst.style.top = box.top + box.height / 2 + "px";
-    var pieces = 8;
+    // Few pieces: each one is a running animation on a low-end tablet (H-45).
+    var pieces = 5;
     for (var i = 0; i < pieces; i++) {
       var angle = (i / pieces) * Math.PI * 2;
       var piece = document.createElement("i");
@@ -1324,9 +1343,23 @@ function startApp() {
       burst.appendChild(piece);
     }
     els.fxLayer.appendChild(burst);
-    window.setTimeout(function () {
-      if (burst.parentNode) burst.parentNode.removeChild(burst);
+    var entry = { node: burst, timer: 0 };
+    entry.timer = window.setTimeout(function () {
+      removeSpark(entry);
     }, 600);
+    sparks.push(entry);
+  }
+  // The bursts alive and their removal timers, so leaving a round can drop
+  // them at once (H-42).
+  var sparks = [];
+  function removeSpark(entry) {
+    window.clearTimeout(entry.timer);
+    if (entry.node.parentNode) entry.node.parentNode.removeChild(entry.node);
+    var at = sparks.indexOf(entry);
+    if (at >= 0) sparks.splice(at, 1);
+  }
+  function clearSparks() {
+    sparks.slice().forEach(removeSpark);
   }
 
   function onCorrect() {
@@ -2151,6 +2184,7 @@ function startApp() {
     );
     intro.opener = document.activeElement;
     els.introOverlay.hidden = false;
+    syncModalInert();
     var done = els.introOverlay.querySelector('[data-action="intro-done"]');
     if (done) done.focus();
     playTableIntro();
@@ -2160,6 +2194,7 @@ function startApp() {
     clearIntroTimers();
     intro.onDone = null;
     if (els.introOverlay) els.introOverlay.hidden = true;
+    syncModalInert();
     var opener = intro.opener;
     intro.opener = null;
     // Back to the control that opened it, when it is still on screen.
@@ -2168,6 +2203,16 @@ function startApp() {
   function finishTableIntro() {
     var onDone = intro.onDone;
     hideTableIntro();
+    // Opened from "Empezar", the opener is gone behind the game screen: the
+    // focus goes to the question instead of getting lost.
+    var focused = document.activeElement;
+    if (
+      state.run &&
+      els.question &&
+      (!focused || focused === document.body || !focused.offsetParent)
+    ) {
+      els.question.focus();
+    }
     if (onDone) onDone();
   }
 
@@ -2441,9 +2486,11 @@ function startApp() {
     ensureShop();
     renderShop();
     els.shopOverlay.hidden = false;
+    syncModalInert();
   }
   function closeShop() {
     if (els.shopOverlay) els.shopOverlay.hidden = true;
+    syncModalInert();
   }
   function renderShop() {
     var ov = els.shopOverlay;
@@ -2678,6 +2725,7 @@ function startApp() {
     stopMelody();
     stopTimer();
     clearStageTimer();
+    clearSparks();
     state.pausedStage = null;
     window.clearTimeout(state.nextTaskId);
     activeTask = null;
@@ -2842,10 +2890,12 @@ function startApp() {
     els.gateInput.value = "";
     els.gateFeedback.hidden = true;
     els.parentGate.hidden = false;
+    syncModalInert();
     els.gateInput.focus();
   }
   function closeGate(restoreFocus) {
     els.parentGate.hidden = true;
+    syncModalInert();
     state.gate = null;
     var opener = state.gateOpener;
     state.gateOpener = null;
@@ -2887,6 +2937,8 @@ function startApp() {
   // Replace every profile with the ones of a chosen file (after asking).
   function importBackup(file) {
     if (!file) return;
+    // The message of an earlier action ("saved") must not pass for this one.
+    els.backupStatus.textContent = "";
     var reader = new FileReader();
     reader.onload = function () {
       var result = parseBackup(String(reader.result));
@@ -3295,6 +3347,7 @@ function startApp() {
         stopTimer();
         state.pauseOpener = document.activeElement;
         els.pauseOverlay.hidden = false;
+        syncModalInert();
         var resumeBtn = els.pauseOverlay.querySelector(
           '[data-action="resume"]',
         );
@@ -3302,6 +3355,7 @@ function startApp() {
         break;
       case "resume":
         els.pauseOverlay.hidden = true;
+        syncModalInert();
         if (state.pauseOpener && state.pauseOpener.focus) {
           state.pauseOpener.focus();
         }
@@ -3320,6 +3374,7 @@ function startApp() {
         break;
       case "quit":
         els.pauseOverlay.hidden = true;
+        syncModalInert();
         state.pauseOpener = null;
         goHome();
         break;
@@ -3388,6 +3443,41 @@ function startApp() {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         openChest();
+      }
+    });
+
+    // Tab loops inside the open dialog (the app behind it is inert, which
+    // alone would let the focus slip out through the document).
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab") return;
+      var open = [
+        els.shopOverlay,
+        els.parentGate,
+        els.introOverlay,
+        els.pauseOverlay,
+      ].filter(function (overlay) {
+        return overlay && !overlay.hidden;
+      })[0];
+      if (!open) return;
+      var items = Array.prototype.filter.call(
+        open.querySelectorAll("button, input, select, textarea, a[href]"),
+        function (el) {
+          return !el.disabled && el.offsetParent;
+        },
+      );
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      var at = document.activeElement;
+      if (!open.contains(at)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && at === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && at === last) {
+        event.preventDefault();
+        first.focus();
       }
     });
 

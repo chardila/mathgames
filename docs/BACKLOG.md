@@ -410,26 +410,26 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-40 · Al cerrar la presentación de una tabla no se devuelve el foco si se abrió desde "Empezar"
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: al cerrar la presentación abierta desde `start-tables` el foco va a la pregunta (`#game-question`, `tabindex=-1`); prueba en el flujo de presentación).
 - **Dónde:** `showTableIntro`, `hideTableIntro`
 - **Qué pasa:** el foco no vuelve al botón de origen cuando la presentación se abre desde `start-tables`.
 
 #### H-41 · Los diálogos `aria-modal` no atrapan el foco
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: `syncModalInert` pone `inert` en `#app` mientras hay puerta parental, presentación, pausa o tienda abiertas y un Tab que da la vuelta dentro del diálogo; pruebas de Tab y de que no queda inerte al cerrar).
 - **Dónde:** puerta parental, presentación de tabla y demás diálogos de `index.html`
 - **Qué pasa:** con teclado o lector de pantalla se puede llegar al contenido de fondo; no hay trampa de foco ni `inert` en el resto.
 - **A analizar:** `inert` sobre lo que queda detrás o `<dialog>` con `showModal()`.
 
 #### H-42 · El temporizador de las chispas no se cancela
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: las chispas y sus temporizadores se guardan y `clearSparks` los retira al salir de la ronda o cambiar de pantalla; prueba de salida a media ráfaga).
 - **Dónde:** `spark` en `app.js`
 - **Qué pasa:** el `setTimeout` que retira las chispas no se guarda, así que no se cancela al salir de la ronda (inocuo, pero ensucia el DOM si se sale rápido).
 
 #### H-43 · Prueba inestable: "a bad file is refused"
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: la carrera era de la prueba: tras exportar quedaba el texto de copia guardada y la espera `!== ""` pasaba antes de leer el archivo malo; ahora la prueba espera el mensaje propio y `importBackup` borra el estado anterior al empezar).
 - **Dónde:** `tests/browser.test.js` (alrededor de la línea 1784)
 - **Qué pasa:** falló una vez durante la Fase 1 y no se reprodujo; se sospecha una carrera de la prueba. Algo parecido se vio con la prueba del mapa vertical tras `setViewportSize` (la media query cambia después de resolverse la llamada).
 
@@ -440,7 +440,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-45 · Rendimiento: animaciones simultáneas por encima de lo previsto
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: ráfaga de 5 chispas en vez de 8; el pico medido con `tools/perf-check.js` baja de 15 a 12 animaciones simultáneas (sin tareas largas >100 ms); las animaciones infinitas solo corren en lo visible (anillo y marcador de la estación actual en la pantalla de juego). Sigue por encima del objetivo de 3: lo que queda son los pops y la estela de una respuesta correcta).
 - **Dónde:** `tools/perf-check.js`; `.bg-cloud` (`drift`) en `styles.css`, `.spark`, `map-marker-bob`, `map-station-ring`
 - **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegaban a correr hasta 18 animaciones CSS a la vez (15 tras ocultar el cielo en la pantalla de juego): 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
 - **A analizar:** limitar las chispas, y ver si en una Fire real se nota.

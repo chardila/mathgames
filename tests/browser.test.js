@@ -105,6 +105,28 @@ const server = http.createServer((request, response) => {
       await p.locator("#gate-input").fill(String(await gateAnswer(p)));
       await p.locator('[data-action="gate-ok"]').click();
     };
+    // A modal dialog traps the keyboard (H-41): the rest of the app is inert
+    // while it is open, so Tab and Shift+Tab stay inside it.
+    const trapsFocus = async (id, p = page) => {
+      let inside = true;
+      for (let i = 0; i < 14; i++) {
+        await p.keyboard.press(i % 5 === 4 ? "Shift+Tab" : "Tab");
+        inside =
+          inside &&
+          (await p.evaluate(
+            (dialogId) =>
+              document
+                .getElementById(dialogId)
+                .contains(document.activeElement),
+            id,
+          ));
+      }
+      return (
+        inside && (await p.evaluate(() => document.getElementById("app").inert))
+      );
+    };
+    const appFree = (p = page) =>
+      p.evaluate(() => !document.getElementById("app").inert);
     const openParents = async (p = page) => {
       await p.locator('[data-action="open-parents"]').click();
       await passGate(p);
@@ -326,6 +348,10 @@ const server = http.createServer((request, response) => {
         (await page.locator("#shop-cosmetics .cosmetic-card").count()) === 10,
       "classic profile shop sells power-ups and cosmetics",
     );
+    check(
+      await trapsFocus("shop-overlay"),
+      "shop: Tab stays inside the open shop and the app behind is inert",
+    );
     const oldCoins = (await saved()).coins;
     await page
       .locator('.shop-item[data-powerup="joker"]')
@@ -342,6 +368,7 @@ const server = http.createServer((request, response) => {
       "the shop no longer sells buddies",
     );
     await page.locator('[data-action="close-shop"]').click();
+    check(await appFree(), "shop: the app is not inert after closing it");
 
     async function start(mode, quick, diff = "adaptive", timer = false) {
       const s = await store();
@@ -1863,6 +1890,10 @@ const server = http.createServer((request, response) => {
       await parentsBtn.click();
       check(await dialogOk("parent-gate"), "gate is a named modal dialog");
       check(await focusIn("parent-gate"), "gate takes the focus");
+      check(
+        await trapsFocus("parent-gate"),
+        "gate: Tab stays inside the gate and the app behind is inert",
+      );
       await audit("gate over who plays");
       await page.locator('[data-action="gate-cancel"]').click();
       check(
@@ -1873,6 +1904,7 @@ const server = http.createServer((request, response) => {
         ),
         "gate gives the focus back on cancel",
       );
+      check(await appFree(), "gate: the app is not inert after cancelling");
       await pickProfile("Ana");
       check(
         (await page.locator("#home-greeting").textContent()).includes("Ana"),
@@ -1926,6 +1958,10 @@ const server = http.createServer((request, response) => {
         "pause is a named modal dialog and takes the focus",
       );
       await audit("pause over game");
+      check(
+        await trapsFocus("pause-overlay"),
+        "pause: Tab stays inside the pause dialog and the app behind is inert",
+      );
       await page.locator('[data-action="resume"]').click();
       check(
         await page.evaluate(
@@ -1933,6 +1969,7 @@ const server = http.createServer((request, response) => {
         ),
         "pause gives the focus back to its button",
       );
+      check(await appFree(), "pause: the app is not inert after resuming");
       // Finish the round to reach the summary.
       for (let i = 0; i < 80 && (await isActive("#screen-game")); i++) {
         await page.keyboard.type(String((await current()).answer));
@@ -2219,8 +2256,11 @@ const server = http.createServer((request, response) => {
         mimeType: "application/json",
         buffer: Buffer.from("esto no es una copia"),
       });
-      await backupPage.waitForFunction(
-        () => document.getElementById("backup-status").textContent !== "",
+      // Wait for the message of THIS file: the export above left "saved".
+      await backupPage.waitForFunction(() =>
+        document
+          .getElementById("backup-status")
+          .textContent.includes("no es una copia"),
       );
       check(
         (await backupPage.locator("#backup-status").textContent()).includes(
@@ -3019,6 +3059,10 @@ const server = http.createServer((request, response) => {
       "new table 2 is introduced before the first station",
     );
     check(
+      await trapsFocus("intro-overlay", introPage),
+      "intro: Tab stays inside the introduction and the app behind is inert",
+    );
+    check(
       (await introPage.locator("#intro-character .char-svg").count()) === 1 &&
         (await introPage.locator('[data-action="intro-replay"]').count()) === 1,
       "introduction shows the character and a replay button",
@@ -3041,6 +3085,13 @@ const server = http.createServer((request, response) => {
         (await isActive("#screen-game", introPage)) &&
         (await presented()).includes(2),
       "after the introduction the round starts and table 2 is presented",
+    );
+    check(await appFree(introPage), "intro: the app is not inert afterwards");
+    check(
+      await introPage.evaluate(
+        () => document.activeElement.id === "game-question",
+      ),
+      "intro opened from Empezar: the focus goes to the question on close",
     );
     await introPage.locator('[data-action="pause"]').click();
     await introPage.locator('[data-action="quit"]').click();
@@ -4450,6 +4501,15 @@ const server = http.createServer((request, response) => {
           ": " +
           JSON.stringify(coin),
       );
+      // Leaving the round mid-burst drops the spark and its timer (H-42).
+      await fx.locator(".spark").first().waitFor({ state: "attached" });
+      await fx.locator('[data-action="pause"]').click();
+      await fx.locator('[data-action="quit"]').click();
+      check(
+        (await fx.locator(".spark").count()) === 0,
+        "spark: leaving a round mid-burst leaves no spark behind",
+      );
+      await fx.waitForTimeout(800);
       check(
         fxErrors.length === 0,
         "no browser errors (effects): " + fxErrors.join("; "),
@@ -4564,10 +4624,7 @@ const server = http.createServer((request, response) => {
             ],
           };
         });
-        check(
-          sparks && sparks.n >= 6 && sparks.n <= 8,
-          "states: the spark has 6 to 8 pieces",
-        );
+        check(sparks && sparks.n === 5, "states: the spark has 5 pieces");
         check(
           sparks && sparks.ms <= 600,
           "states: the spark lasts 600 ms or less",

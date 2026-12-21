@@ -555,6 +555,10 @@
   gap: var(--s-3);
   min-width: 0;
 }
+/* Focus lands here on purpose (after the table introduction): no ring. */
+.task-question:focus {
+  outline: none;
+}
 .task-question {
   margin: 0;
   /* --q-chars (app.js): about 0.58 em per character. */
