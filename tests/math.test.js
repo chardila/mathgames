@@ -147,6 +147,18 @@ levels.forEach(function (level) {
   assert(Number.isInteger(slow), "budget is an integer");
 });
 
+section("timeWarningAt: 5 s, or half of a short budget (H-38)");
+assert(app.timeWarningAt(40) === 5, "a long budget warns at 5 s");
+assert(app.timeWarningAt(10) === 5, "10 s warns at 5 s");
+assert(app.timeWarningAt(6) === 3, "6 s warns at 3 s");
+assert(app.timeWarningAt(5) === 3, "5 s warns at 3 s");
+assert(app.timeWarningAt(4) === 2, "4 s warns at 2 s");
+assert(app.timeWarningAt(1) === 1, "1 s warns at 1 s");
+for (var b = 1; b <= 40; b++) {
+  var at = app.timeWarningAt(b);
+  assert(at >= 1 && at <= 5 && at <= b, "warning inside the budget " + b);
+}
+
 section("updateAvgMs: EMA seeds, clamps samples, moves toward new value");
 assert(app.updateAvgMs(0, 5000) === 5000, "first sample seeds the average");
 var moved = app.updateAvgMs(4000, 9000);
@@ -232,6 +244,10 @@ assert(app.journeyStops(0) === 1, "0 stations -> at least 1 stop");
 assert(app.journeyStopFor(0, 25) === 0, "first station is stop 0");
 assert(app.journeyStopFor(23, 25) === 8, "station 23 of 25 is stop 8");
 assert(app.journeyStopFor(24, 25) === 9, "last station is the last stop");
+// A one-station round (H-44): a single milestone, the chest, from the start.
+assert(app.journeyStopFor(0, 1) === 0, "one station: stop 0");
+assert(app.journeyStopFor(3, 1) === 0, "one station: never past stop 0");
+assert(app.journeyStopFor(-1, 1) === 0, "one station: never before stop 0");
 (function () {
   var prev = -1;
   var reachedNine = [];

@@ -48,6 +48,7 @@ var buildHint = Logic.buildHint;
 var generateChoices = Logic.generateChoices;
 var choiceCountForLevel = Logic.choiceCountForLevel;
 var computeTimeBudget = Logic.computeTimeBudget;
+var timeWarningAt = Logic.timeWarningAt;
 var updateAvgMs = Logic.updateAvgMs;
 var answerRange = Logic.answerRange;
 var validateAnswer = Logic.validateAnswer;
@@ -270,6 +271,23 @@ function startApp() {
     });
   }
 
+  /* ---------------- Modal dialogs ---------------- */
+  // While a dialog is open the app behind it is inert, so the keyboard and
+  // screen readers stay inside it (the dialogs are siblings of #app).
+  function syncModalInert() {
+    var app = document.getElementById("app");
+    if (!app) return;
+    var open = [
+      els.pauseOverlay,
+      els.introOverlay,
+      els.parentGate,
+      els.shopOverlay,
+    ].some(function (overlay) {
+      return overlay && !overlay.hidden;
+    });
+    app.inert = open;
+  }
+
   /* ---------------- Screen routing ---------------- */
   function showScreen(id) {
     var screens = document.querySelectorAll(".screen");
@@ -278,6 +296,7 @@ function startApp() {
     });
     // The decorative sky stays out of the game screen (see game.css).
     document.body.classList.toggle("is-game", id === "screen-game");
+    if (id !== "screen-game") clearSparks();
     scheduleAim();
   }
 
@@ -602,7 +621,6 @@ function startApp() {
     state.run.diff = state.selectedDiff;
     state.run.level = DIFF_START_LEVEL[state.selectedDiff] || START_LEVEL;
     state.run.modes = createRoundModes(state.selectedMode, total);
-    grantDailyBonus();
     hideComboTag();
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
@@ -611,7 +629,20 @@ function startApp() {
     if (els.powerups) els.powerups.hidden = false;
     renderPowerups();
     els.gameScreen.setAttribute("data-kind", "classic");
+    // A round that may time a task keeps the time row's room in the bar, so
+    // the map below does not move from one task to the next (H-36).
+    els.gameScreen.toggleAttribute(
+      "data-timed",
+      !!(state.settings.timer || state.settings.blitz),
+    );
+    // Typing needs the number pad and Check: a taller panel in portrait.
+    els.gameScreen.setAttribute(
+      "data-entry",
+      state.settings.choices ? "choices" : "typed",
+    );
     showScreen("screen-game");
+    // After the screen is shown, so the toast can sit under its top bar.
+    grantDailyBonus();
     nextTask();
   }
 
@@ -630,7 +661,6 @@ function startApp() {
     state.run.cursor = 0;
     state.run.tablesBefore = JSON.parse(JSON.stringify(state.profile.tables));
     state.run.stage = "ask";
-    grantDailyBonus();
     hideComboTag();
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
@@ -639,7 +669,10 @@ function startApp() {
     if (els.powerups) els.powerups.hidden = true;
     // Tables layout: fixed hint slot, two columns on a tablet (styles.css).
     els.gameScreen.setAttribute("data-kind", "tables");
+    els.gameScreen.toggleAttribute("data-timed", !!state.settings.timer);
+    els.gameScreen.setAttribute("data-entry", "typed");
     showScreen("screen-game");
+    grantDailyBonus();
     presentTables(
       Tables.tablesToPresent(state.run.round, state.profile.tables),
       nextTablesStation,
@@ -1051,6 +1084,10 @@ function startApp() {
 
     var path = els.mapPath;
     var length = path.getTotalLength ? path.getTotalLength() : 0;
+    // A redraw (rotation) shows the current progress at once: no transition
+    // until the trail and the marker are in place (H-44).
+    els.mapTrail.style.transition = "none";
+    els.mapMarker.style.transition = "none";
     if (length) {
       els.mapTrail.style.strokeDasharray = length + " " + length;
       els.mapTrail.style.strokeDashoffset = String(length);
@@ -1091,16 +1128,21 @@ function startApp() {
       els.mapStations.appendChild(g);
     }
     moveWalker(state.run ? state.run.index : 0);
+    // Commit the start state, then let later steps animate again.
+    void els.mapTrail.getBoundingClientRect();
+    els.mapTrail.style.transition = "";
+    els.mapMarker.style.transition = "";
   }
 
   // Puts the marker on the milestone of station `index`, fills the trail up
-  // to index / (total - 1) and marks done, current and future milestones.
+  // to that same milestone (so the trail and the pin always agree, H-44) and
+  // marks done, current and future milestones.
   function moveWalker(index) {
     if (!els.mapStations || !mapStops.length) return;
     var total = state.run ? state.run.total : 1;
     var i = clamp(index, 0, Math.max(0, total - 1));
     var current = journeyStopFor(i, total);
-    var ratio = total > 1 ? i / (total - 1) : 0;
+    var ratio = mapStops.length > 1 ? current / (mapStops.length - 1) : 0;
     var path = els.mapPath;
     if (els.mapTrail && path.getTotalLength) {
       var len = path.getTotalLength();
@@ -1127,6 +1169,21 @@ function startApp() {
     };
     if (query.addEventListener) query.addEventListener("change", rebuild);
     else if (query.addListener) query.addListener(rebuild);
+  }
+
+  // The floating bar grows with the time row or a wrapped label; the map
+  // (in portrait) starts below its measured bottom, so the bar never covers
+  // a milestone, the marker or the chest (H-36).
+  function wireMapRoom() {
+    var screen = document.getElementById("screen-game");
+    var bar = screen && screen.querySelector(".game-bar");
+    if (!bar || typeof window.ResizeObserver !== "function") return;
+    var update = function () {
+      var rect = bar.getBoundingClientRect();
+      if (!rect.height) return;
+      screen.style.setProperty("--bar-h", Math.ceil(rect.bottom + 8) + "px");
+    };
+    new window.ResizeObserver(update).observe(bar);
   }
 
   function updateMapProgressLabel() {
@@ -1313,7 +1370,8 @@ function startApp() {
     burst.className = "spark";
     burst.style.left = box.left + box.width / 2 + "px";
     burst.style.top = box.top + box.height / 2 + "px";
-    var pieces = 8;
+    // Few pieces: each one is a running animation on a low-end tablet (H-45).
+    var pieces = 5;
     for (var i = 0; i < pieces; i++) {
       var angle = (i / pieces) * Math.PI * 2;
       var piece = document.createElement("i");
@@ -1322,9 +1380,23 @@ function startApp() {
       burst.appendChild(piece);
     }
     els.fxLayer.appendChild(burst);
-    window.setTimeout(function () {
-      if (burst.parentNode) burst.parentNode.removeChild(burst);
+    var entry = { node: burst, timer: 0 };
+    entry.timer = window.setTimeout(function () {
+      removeSpark(entry);
     }, 600);
+    sparks.push(entry);
+  }
+  // The bursts alive and their removal timers, so leaving a round can drop
+  // them at once (H-42).
+  var sparks = [];
+  function removeSpark(entry) {
+    window.clearTimeout(entry.timer);
+    if (entry.node.parentNode) entry.node.parentNode.removeChild(entry.node);
+    var at = sparks.indexOf(entry);
+    if (at >= 0) sparks.splice(at, 1);
+  }
+  function clearSparks() {
+    sparks.slice().forEach(removeSpark);
   }
 
   function onCorrect() {
@@ -1633,6 +1705,9 @@ function startApp() {
       showReaction(Mascots.reactionFor(event, n));
     }
     els.mascotBubble.textContent = message;
+    // A tip floating over the map makes room for the bubble.
+    if (tipShown && els.powerupTip && !els.powerupTip.hidden)
+      placePowerupTip(tipShown);
     els.mascot.classList.remove("is-pop");
     void els.mascot.offsetWidth; // restart the pop animation
     els.mascot.classList.add("is-pop");
@@ -1657,11 +1732,18 @@ function startApp() {
   function hideComboTag() {
     if (els.comboTag) els.comboTag.hidden = true;
   }
+  // The "+n" starts at the coin counter of the top bar and drifts away from it.
   function floatCoins(amount) {
     if (!els.fxLayer) return;
     var node = document.createElement("span");
     node.className = "float-coin";
     node.textContent = "+" + amount + " \uD83E\uDE99";
+    var pill = document.querySelector(".game-pill--coins");
+    var box = pill && pill.getBoundingClientRect();
+    if (box && box.width) {
+      node.style.left = box.left + box.width / 2 + "px";
+      node.style.top = box.top + box.height / 2 + "px";
+    }
     els.fxLayer.appendChild(node);
     window.setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
@@ -1672,6 +1754,28 @@ function startApp() {
     var node = document.createElement("div");
     node.className = "toast";
     node.textContent = (icon ? icon + " " : "") + message;
+    // On the game screen the notice hangs under the top bar (and the time
+    // label), above the map, so it never covers the chest.
+    if (document.body.classList.contains("is-game")) {
+      var top = 0;
+      var anchor = document.querySelector("#screen-game .game-center");
+      // Narrow screens dissolve the centre box (display: contents).
+      if (anchor && !anchor.getBoundingClientRect().width) {
+        anchor = document.querySelector("#screen-game .game-label");
+      }
+      [
+        document.querySelector("#screen-game .game-bar"),
+        anchor,
+        els.timeWarning,
+      ].forEach(function (part) {
+        if (part) top = Math.max(top, part.getBoundingClientRect().bottom);
+      });
+      node.style.top = Math.round(top + 8) + "px";
+      if (anchor) {
+        var mid = anchor.getBoundingClientRect();
+        node.style.left = Math.round(mid.left + mid.width / 2) + "px";
+      }
+    }
     els.fxLayer.appendChild(node);
     window.setTimeout(function () {
       node.classList.add("is-out");
@@ -1692,15 +1796,19 @@ function startApp() {
   }
 
   /* ---------------- Adaptive Blitz timer ---------------- */
-  // Seconds left at which the one-off spoken warning is announced.
-  var TIME_WARNING_AT = 5;
   function restartTimer(resume) {
     stopTimer();
     state.timerRemaining = 0;
-    if (els.timeWarning) els.timeWarning.textContent = "";
-    state.timeWarned = false;
+    // A resume keeps the warning of the task (shown once per task).
+    if (!resume) {
+      if (els.timeWarning) els.timeWarning.textContent = "";
+      state.timeWarned = false;
+    }
     if (!activeTask || !activeTask.timed) return;
     if (state.awaitingNext) return;
+    // Nothing was left (the time ran out and the hint is showing): a resume
+    // must not start a 0 s timer that times out again at once.
+    if (resume && state.pausedRemaining <= 0) return;
     var budget = resume
       ? state.pausedRemaining
       : computeTimeBudget(
@@ -1710,10 +1818,11 @@ function startApp() {
         );
     state.timerBudget = budget;
     state.timerRemaining = budget;
-    // A resumed task that is already inside the last seconds does not repeat
-    // the warning it announced before the pause.
-    state.timeWarned = !!resume && budget <= TIME_WARNING_AT;
+    // One threshold per task: the warning and the red bar share it, and a
+    // pause keeps it (time bought later does not move it either).
+    if (!resume) state.timeWarnAt = timeWarningAt(budget);
     if (els.gameTimerChip) els.gameTimerChip.hidden = false;
+    if (els.timeWarning) els.timeWarning.hidden = false;
     if (els.timeBar) {
       els.timeBar.hidden = false;
       els.timeBar.classList.remove("is-low");
@@ -1729,6 +1838,33 @@ function startApp() {
         onTimeout();
       }
     }, 100);
+  }
+  // The warning is spoken (live region) and drawn at the same moment: a clock
+  // icon and the sentence, in the pill under the time bar.
+  function showTimeWarning(seconds) {
+    if (!els.timeWarning) return;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "time-warning-icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var ring = document.createElementNS(ns, "circle");
+    ring.setAttribute("cx", "12");
+    ring.setAttribute("cy", "13");
+    ring.setAttribute("r", "8");
+    var hands = document.createElementNS(ns, "path");
+    hands.setAttribute("d", "M12 8.5V13l3 2M9 2.5h6");
+    svg.appendChild(ring);
+    svg.appendChild(hands);
+    els.timeWarning.textContent = "";
+    els.timeWarning.appendChild(svg);
+    els.timeWarning.appendChild(
+      document.createTextNode(
+        seconds === 1
+          ? t("time_warning_one")
+          : t("time_warning", { n: seconds }),
+      ),
+    );
   }
   // Updates the seconds, the bar fill (transform only) and, about once a
   // second, the progressbar value; announces the 5-second warning once.
@@ -1747,19 +1883,11 @@ function startApp() {
       if (els.timeBar.getAttribute("aria-valuenow") !== String(seconds)) {
         els.timeBar.setAttribute("aria-valuenow", String(seconds));
       }
-      els.timeBar.classList.toggle(
-        "is-low",
-        remaining <= Math.max(3, budget * 0.25),
-      );
+      els.timeBar.classList.toggle("is-low", remaining <= state.timeWarnAt);
     }
-    if (
-      !state.timeWarned &&
-      remaining > 0 &&
-      remaining <= TIME_WARNING_AT &&
-      budget > TIME_WARNING_AT
-    ) {
+    if (!state.timeWarned && remaining > 0 && remaining <= state.timeWarnAt) {
       state.timeWarned = true;
-      if (els.timeWarning) els.timeWarning.textContent = t("time_warning");
+      showTimeWarning(state.timeWarnAt);
     }
   }
   function onTimeout() {
@@ -1794,6 +1922,18 @@ function startApp() {
     }
     if (els.timeBar) els.timeBar.hidden = true;
     if (els.gameTimerChip) els.gameTimerChip.hidden = true;
+    // The warning belongs to the bar: it goes with it and a resume brings it
+    // back (restartTimer) while it still applies.
+    if (els.timeWarning) els.timeWarning.hidden = true;
+  }
+  // Time bought while the warning shows: if it no longer applies, drop it and
+  // let it warn again at the threshold.
+  function refreshTimeWarning() {
+    var remaining = Math.max(0, (state.timerDeadline - Date.now()) / 1000);
+    if (remaining > state.timeWarnAt) {
+      if (els.timeWarning) els.timeWarning.textContent = "";
+      state.timeWarned = false;
+    }
   }
 
   /* ---------------- Finish + rewards ---------------- */
@@ -2106,6 +2246,7 @@ function startApp() {
     );
     intro.opener = document.activeElement;
     els.introOverlay.hidden = false;
+    syncModalInert();
     var done = els.introOverlay.querySelector('[data-action="intro-done"]');
     if (done) done.focus();
     playTableIntro();
@@ -2115,6 +2256,7 @@ function startApp() {
     clearIntroTimers();
     intro.onDone = null;
     if (els.introOverlay) els.introOverlay.hidden = true;
+    syncModalInert();
     var opener = intro.opener;
     intro.opener = null;
     // Back to the control that opened it, when it is still on screen.
@@ -2123,6 +2265,16 @@ function startApp() {
   function finishTableIntro() {
     var onDone = intro.onDone;
     hideTableIntro();
+    // Opened from "Empezar", the opener is gone behind the game screen: the
+    // focus goes to the question instead of getting lost.
+    var focused = document.activeElement;
+    if (
+      state.run &&
+      els.question &&
+      (!focused || focused === document.body || !focused.offsetParent)
+    ) {
+      els.question.focus();
+    }
     if (onDone) onDone();
   }
 
@@ -2155,6 +2307,7 @@ function startApp() {
     state.progress.stars = starBank() - STAR_TIME_COST;
     state.timerDeadline += 10000;
     state.timerBudget = (state.timerBudget || 10) + 10;
+    refreshTimeWarning();
     saveProfiles();
     showToast(t("time_added_10"), "⏳");
     beep(620, 140, "sine");
@@ -2235,17 +2388,55 @@ function startApp() {
     });
     showPowerupTip(tipId);
   }
-  // The bubble's tail points at the button it explains.
+  // The bubble's tail points at the button it explains. When the answer
+  // buttons leave no room above the tray (portrait), it floats over the map
+  // just above the panel instead, so it never hides an answer (H-44).
   function placePowerupTip(id) {
     var tip = els.powerupTip;
     var btn = els.powerups.querySelector('[data-powerup="' + id + '"]');
     if (!btn || !tip.parentNode.clientWidth) return;
+    tip.classList.remove("is-over-map");
+    tip.style.top = "";
+    tip.style.right = "";
     var dock = tip.parentNode.clientWidth;
     var width = Math.min(250, dock);
     var centre = btn.offsetLeft + btn.offsetWidth / 2;
     var left = Math.max(0, Math.min(dock - width, centre - width / 2));
     tip.style.left = left + "px";
     tip.style.setProperty("--tip-tail", centre - left - 9 + "px");
+    var tipBox = tip.getBoundingClientRect();
+    var blocked = [].some.call(
+      document.querySelectorAll("#choices .choice, #game-question"),
+      function (el) {
+        var b = el.getBoundingClientRect();
+        // The answer's lift shadow counts as part of it.
+        return (
+          b.width &&
+          tipBox.left < b.right &&
+          tipBox.right > b.left &&
+          tipBox.top < b.bottom + 8 &&
+          tipBox.bottom > b.top
+        );
+      },
+    );
+    if (!blocked) return;
+    // Above the panel, and above the mascot's bubble when it is speaking.
+    var top = tip.closest(".sheet").getBoundingClientRect().top;
+    var bubble = els.mascotBubble;
+    if (bubble && bubble.textContent && bubble.getClientRects().length)
+      top = Math.min(top, bubble.getBoundingClientRect().top);
+    tip.classList.add("is-over-map");
+    tip.style.left = "";
+    tip.style.right = "16px";
+    tip.style.top =
+      Math.round(top - tip.getBoundingClientRect().height - 12) + "px";
+  }
+  // Rotating while the tip shows places it again.
+  function wirePowerupTipPlacement() {
+    window.addEventListener("resize", function () {
+      if (tipShown && els.powerupTip && !els.powerupTip.hidden)
+        placePowerupTip(tipShown);
+    });
   }
 
   // First-time explanation of a power-up she owns. One at a time, never in
@@ -2346,9 +2537,14 @@ function startApp() {
 
   // Extra time: extend a running Blitz timer by five seconds.
   function addBlitzTime() {
-    if (!activeTask || !activeTask.timed || !state.timerId) return false;
+    if (!activeTask || !activeTask.timed) {
+      showToast(t("time_only_timed"), "\u23F3");
+      return false;
+    }
+    if (!state.timerId) return false;
     state.timerDeadline += 5000;
     state.timerBudget = (state.timerBudget || 5) + 5;
+    refreshTimeWarning();
     showToast(t("time_added"), "⏳");
     beep(600, 120, "sine");
     return true;
@@ -2392,9 +2588,11 @@ function startApp() {
     ensureShop();
     renderShop();
     els.shopOverlay.hidden = false;
+    syncModalInert();
   }
   function closeShop() {
     if (els.shopOverlay) els.shopOverlay.hidden = true;
+    syncModalInert();
   }
   function renderShop() {
     var ov = els.shopOverlay;
@@ -2629,6 +2827,7 @@ function startApp() {
     stopMelody();
     stopTimer();
     clearStageTimer();
+    clearSparks();
     state.pausedStage = null;
     window.clearTimeout(state.nextTaskId);
     activeTask = null;
@@ -2793,10 +2992,12 @@ function startApp() {
     els.gateInput.value = "";
     els.gateFeedback.hidden = true;
     els.parentGate.hidden = false;
+    syncModalInert();
     els.gateInput.focus();
   }
   function closeGate(restoreFocus) {
     els.parentGate.hidden = true;
+    syncModalInert();
     state.gate = null;
     var opener = state.gateOpener;
     state.gateOpener = null;
@@ -2838,6 +3039,8 @@ function startApp() {
   // Replace every profile with the ones of a chosen file (after asking).
   function importBackup(file) {
     if (!file) return;
+    // The message of an earlier action ("saved") must not pass for this one.
+    els.backupStatus.textContent = "";
     var reader = new FileReader();
     reader.onload = function () {
       var result = parseBackup(String(reader.result));
@@ -3246,6 +3449,7 @@ function startApp() {
         stopTimer();
         state.pauseOpener = document.activeElement;
         els.pauseOverlay.hidden = false;
+        syncModalInert();
         var resumeBtn = els.pauseOverlay.querySelector(
           '[data-action="resume"]',
         );
@@ -3253,6 +3457,7 @@ function startApp() {
         break;
       case "resume":
         els.pauseOverlay.hidden = true;
+        syncModalInert();
         if (state.pauseOpener && state.pauseOpener.focus) {
           state.pauseOpener.focus();
         }
@@ -3271,6 +3476,7 @@ function startApp() {
         break;
       case "quit":
         els.pauseOverlay.hidden = true;
+        syncModalInert();
         state.pauseOpener = null;
         goHome();
         break;
@@ -3342,6 +3548,41 @@ function startApp() {
       }
     });
 
+    // Tab loops inside the open dialog (the app behind it is inert, which
+    // alone would let the focus slip out through the document).
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab") return;
+      var open = [
+        els.shopOverlay,
+        els.parentGate,
+        els.introOverlay,
+        els.pauseOverlay,
+      ].filter(function (overlay) {
+        return overlay && !overlay.hidden;
+      })[0];
+      if (!open) return;
+      var items = Array.prototype.filter.call(
+        open.querySelectorAll("button, input, select, textarea, a[href]"),
+        function (el) {
+          return !el.disabled && el.offsetParent;
+        },
+      );
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      var at = document.activeElement;
+      if (!open.contains(at)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && at === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && at === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
     // Physical keyboard support for the number pad.
     document.addEventListener("keydown", function (event) {
       if (
@@ -3349,8 +3590,15 @@ function startApp() {
       ) {
         return;
       }
-      // The introduction is on top: keys belong to its buttons.
-      if (!els.introOverlay.hidden) return;
+      // A dialog is on top (introduction, pause, shop, parent gate): keys
+      // belong to its buttons, not to the round behind it.
+      if (
+        !els.introOverlay.hidden ||
+        !els.pauseOverlay.hidden ||
+        (els.shopOverlay && !els.shopOverlay.hidden) ||
+        (els.parentGate && !els.parentGate.hidden)
+      )
+        return;
       if (/^[0-9]$/.test(event.key)) {
         handleKey(event.key);
       } else if (event.key === "Backspace") {
@@ -3421,14 +3669,16 @@ function startApp() {
   function wireTheme() {
     if (typeof window.matchMedia !== "function") return;
     var query = window.matchMedia("(prefers-color-scheme: dark)");
-    if (query.addEventListener)
-      query.addEventListener("change", function () {
-        applyTheme();
-      });
-    else if (query.addListener)
-      query.addListener(function () {
-        applyTheme();
-      });
+    // In the profile editor the edited profile's theme is the one on show
+    // (a fixed one stays fixed); elsewhere, the active profile's (H-44).
+    var onChange = function () {
+      var editing = document
+        .getElementById("screen-profile-edit")
+        .classList.contains("is-active");
+      applyTheme(editing ? editingProfile() : undefined);
+    };
+    if (query.addEventListener) query.addEventListener("change", onChange);
+    else if (query.addListener) query.addListener(onChange);
   }
 
   /* ---------------- Boot ---------------- */
@@ -3436,6 +3686,8 @@ function startApp() {
     applyTheme();
     wireTheme();
     wireMapOrientation();
+    wireMapRoom();
+    wirePowerupTipPlacement();
     wireVisibilityPause();
     wireStorageSync();
     els.backupFile.addEventListener("change", function () {
@@ -3532,6 +3784,7 @@ if (typeof module !== "undefined" && module.exports) {
     generateChoices: generateChoices,
     choiceCountForLevel: choiceCountForLevel,
     computeTimeBudget: computeTimeBudget,
+    timeWarningAt: timeWarningAt,
     planStorageLoad: planStorageLoad,
     buildBackup: buildBackup,
     parseBackup: parseBackup,

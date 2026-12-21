@@ -428,15 +428,18 @@
                 data-i18n-tpl="station_progress"
                 >Station 1 von 25</span
               >
+            </p>
+            <p class="time-warning" id="time-warning" aria-live="polite"></p>
+            <!-- Time left on a timed task: the Blitz tag, the bar and the
+                 seconds (one row, reserved for the whole of a timed round). -->
+            <div class="game-time">
               <span class="blitz-tag" id="blitz-tag" hidden
                 ><svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M13 2 4 14h6l-1 8 9-12h-6z"></path></svg
-                ><span data-i18n="blitz_tag">¡Relámpago!</span></span
+                ><span class="blitz-tag-text" data-i18n="blitz_tag"
+                  >¡Relámpago!</span
+                ></span
               >
-            </p>
-            <p class="time-warning" id="time-warning" aria-live="polite"></p>
-            <!-- Time left on a timed task: the bar and the seconds. -->
-            <div class="game-time">
               <div
                 class="time-bar"
                 id="time-bar"
@@ -533,7 +536,12 @@
 
           <!-- The question, and the typed answer on the same line -->
           <div class="task-line">
-            <p class="task-question" id="game-question" aria-live="polite">
+            <p
+              class="task-question"
+              id="game-question"
+              tabindex="-1"
+              aria-live="polite"
+            >
               7 + 5 =
             </p>
             <div class="answer-display" id="answer-display" hidden>_</div>

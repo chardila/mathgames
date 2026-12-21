@@ -357,8 +357,8 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-33 · Los temas del mapa de la tienda ya no encajan con el mapa nuevo
 
-- **Estado:** `por-analizar` (anotado al rehacer el mapa; no es trabajo aprobado). La parte de los compañeros **se resolvió el 2026-12-21**: el usuario decidió quitarlos de la tienda (sección, tarjetas, `SHOP_BUDDIES` y su CSS). `progress.buddies` y `progress.buddy` se siguen guardando sin usarse, para que las copias de seguridad antiguas carguen igual. Las monedas ya gastadas en compañeros no se devuelven.
-- **Dónde:** `applyMapTheme` en `app.js`, `.map--ocean`/`--forest`/`--sunset`/`--galaxy` en `styles.css`
+- **Estado:** `hecho` (`22e47c7`; 2026-12-21: los cuatro temas son variantes de los tokens del mapa (`--sea`, `--land`, `--island-*`, `--path`, `--path-done`, `--station*`) de día y de noche en `theme.css`, con mar liso (galaxia añade estrellas); el pin lleva un borde `--marker-edge`, oscuro de día, porque el amarillo sobre el mar claro no llegaba a 3:1; prueba de contraste por tema y tema de la app: números 4,5:1, número actual 4,5:1, marca de hecho, estela y marcador 3:1 sobre el mar. El camino punteado de día sigue claro sobre mar claro, como en el tema base: ver "Restos de la Tarea 4"). La parte de los compañeros **se resolvió el 2026-12-21**: el usuario decidió quitarlos de la tienda (sección, tarjetas, `SHOP_BUDDIES` y su CSS). `progress.buddies` y `progress.buddy` se siguen guardando sin usarse, para que las copias de seguridad antiguas carguen igual. Las monedas ya gastadas en compañeros no se devuelven.
+- **Dónde:** `applyMapTheme` en `app.js`, `.map--ocean`/`--forest`/`--sunset`/`--galaxy` en `theme.css`
 - **Qué pasa:** los temas del mapa comprados solo cambian el color del mar detrás del mapa nuevo y pueden chocar con las islas del tema día o noche (por ejemplo, galaxia de día).
 - **A analizar:** rehacer los temas del mapa como variantes de los tokens (`--sea`, `--land`…) de cada tema.
 
@@ -375,75 +375,112 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-35 · El aviso "Bono diario" tapa el cofre en vertical
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`1a9d3a8`; 2026-12-21: el aviso cuelga bajo la barra y la etiqueta de tiempo de la pantalla de juego, sobre el mapa; prueba de geometría a 800x1280 y 1280x800 contra la estación del cofre).
 - **Dónde:** `grantDailyBonus`, `showToast`; visible en `docs/screenshots/fase-1/despues-*-port.png`
 - **Qué pasa:** en vertical el aviso cae justo sobre el cofre del final del camino.
 - **A analizar:** moverlo a otra altura o dejarlo bajo la barra superior.
 
 #### H-36 · El mapa queda bajo en vertical y en teléfono
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`ca125b1`, `0c54ebe`, `75e442a`; 2026-12-21: en vertical el mapa empieza bajo el borde medido de la barra (`--bar-h` lo escribe un `ResizeObserver`) y el panel mide `62dvh − 110px` con un mínimo por modo de respuesta; con botones el mapa ocupa el 41 % (38 % con cronómetro) a 600×960 y 768×1024, y al teclear el 31 % (28 % con cronómetro), porque el teclado de teclas de 48 px y "Comprobar" no caben en menos; antes era el 24 %. La etiqueta "¡Relámpago!" pasa a la fila del tiempo, que se reserva en toda ronda con cronómetro para que el mapa no se mueva entre tareas; en teléfono la barra ya no tapa estaciones, marcador ni cofre. Pruebas de proporción, de barra contra estaciones y marcador, y de teclas contra "Comprobar" a 600×960, 768×1024 y 390×844).
 - **Dónde:** `game.css`, `buildMap`
 - **Qué pasa:** en vertical a 600×960 y 768×1024 el mapa mide solo unos 220-240 px de alto; en teléfono (390×844) la fila del tiempo se superpone al mapa.
 - **A analizar:** reparto de altura entre mapa y panel, y un diseño propio para teléfono (hoy el objetivo son tablets de 10").
 
 #### H-37 · El "+1" de moneda flota sobre el mapa en horizontal
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`1a9d3a8`, `75e442a` para movimiento reducido; 2026-12-21: el `+n` nace en el centro del contador de monedas de la barra y se aleja hacia abajo; prueba de geometría en ambas orientaciones).
 - **Dónde:** `floatCoins`
 - **Qué pasa:** el efecto de moneda sale sobre el mapa, lejos del contador de monedas.
 - **A analizar:** anclarlo al contador de la barra superior.
 
 #### H-38 · El aviso de tiempo (`#time-warning`) solo es para lectores de pantalla
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`ac388e4`, `75e442a`: se oculta con la barra y se borra al comprar tiempo; 2026-12-21: el aviso se dibuja (icono y texto bajo la barra) cuando se anuncia, la barra se pone roja en el mismo umbral `timeWarningAt` = min(5, ceil(presupuesto/2)), una vez por tarea y sin repetirse tras pausar; pruebas de reinicio por tarea, texto visible y `scaleX`).
 - **Dónde:** `#time-warning`, `#time-bar` en `index.html`, `game.css`
 - **Qué pasa:** a los 5 s se anuncia el aviso pero no hay señal visible en ese momento (la barra se pone roja en otro instante). Con un presupuesto de 5 s o menos nunca avisa.
 - **A analizar:** una señal visible (icono, pulso o texto) al mismo tiempo, y qué hacer con presupuestos cortos.
 
 #### H-39 · El potenciador de tiempo no avisa en una ronda sin cronómetro
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`1a9d3a8`; 2026-12-21: `addBlitzTime` muestra `time_only_timed` en una ronda sin cronómetro y no gasta existencias).
 - **Dónde:** `usePowerup`, `addBlitzTime`
 - **Qué pasa:** si hay existencias y se toca el potenciador de tiempo en una ronda sin cronómetro, no pasa nada y no sale ningún aviso (ya ocurría antes de la Fase 1).
 - **A analizar:** mostrar el aviso `time_only_timed` también en ese caso.
 
 #### H-40 · Al cerrar la presentación de una tabla no se devuelve el foco si se abrió desde "Empezar"
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`9bea7c8`; 2026-12-21: al cerrar la presentación abierta desde `start-tables` el foco va a la pregunta (`#game-question`, `tabindex=-1`); prueba en el flujo de presentación).
 - **Dónde:** `showTableIntro`, `hideTableIntro`
 - **Qué pasa:** el foco no vuelve al botón de origen cuando la presentación se abre desde `start-tables`.
 
 #### H-41 · Los diálogos `aria-modal` no atrapan el foco
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`9bea7c8`, `75e442a` para las teclas; 2026-12-21: `syncModalInert` pone `inert` en `#app` mientras hay puerta parental, presentación, pausa o tienda abiertas y un Tab que da la vuelta dentro del diálogo; pruebas de Tab y de que no queda inerte al cerrar).
 - **Dónde:** puerta parental, presentación de tabla y demás diálogos de `index.html`
 - **Qué pasa:** con teclado o lector de pantalla se puede llegar al contenido de fondo; no hay trampa de foco ni `inert` en el resto.
 - **A analizar:** `inert` sobre lo que queda detrás o `<dialog>` con `showModal()`.
 
 #### H-42 · El temporizador de las chispas no se cancela
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`9bea7c8`; 2026-12-21: las chispas y sus temporizadores se guardan y `clearSparks` los retira al salir de la ronda o cambiar de pantalla; prueba de salida a media ráfaga).
 - **Dónde:** `spark` en `app.js`
 - **Qué pasa:** el `setTimeout` que retira las chispas no se guarda, así que no se cancela al salir de la ronda (inocuo, pero ensucia el DOM si se sale rápido).
 
 #### H-43 · Prueba inestable: "a bad file is refused"
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`9bea7c8`; 2026-12-21: la carrera era de la prueba: tras exportar quedaba el texto de copia guardada y la espera `!== ""` pasaba antes de leer el archivo malo; ahora la prueba espera el mensaje propio y `importBackup` borra el estado anterior al empezar).
 - **Dónde:** `tests/browser.test.js` (alrededor de la línea 1784)
 - **Qué pasa:** falló una vez durante la Fase 1 y no se reprodujo; se sospecha una carrera de la prueba. Algo parecido se vio con la prueba del mapa vertical tras `setViewportSize` (la media query cambia después de resolverse la llamada).
 
 #### H-44 · Restos menores de la Fase 1
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (`1e2a811`, `0c54ebe`; 2026-12-21: la estela llega al mismo hito que el pin (`journeyStopFor`); al girar, el mapa se redibuja en el progreso actual sin transición; pruebas de una sola estación con las funciones puras (ninguna ronda sembrada tiene una estación: el mínimo es 10); la punta del primer potenciador ya no tapa respuestas: si no cabe sobre la bandeja, flota sobre el mapa justo encima del panel, lejos de la mascota (en vertical puede tapar un momento una estación del mapa); con el editor de padres abierto, un cambio del sistema mantiene el tema del perfil editado; la auditoría de títulos también los lee en el momento en que se muestra cada pantalla o diálogo. El reinicio del aviso de tiempo y el `scaleX` se cubrieron en H-38).
 - **Qué hay:** `applyTheme()` sin vista previa vuelve a `auto` si salta el evento de `matchMedia` con el editor de padres abierto en un perfil de tema fijo; el camino se redibuja desde cero al girar; la estela usa `index/(total-1)` y el pin la estación redondeada (decidir cuál manda); falta una prueba con una sola estación; faltan pruebas del reinicio del aviso de tiempo por tarea y la del `scaleX` es débil; la punta del primer potenciador (`#powerup-tip`) tapa la parte baja de las respuestas aunque no capta toques; la auditoría de títulos es solo una instantánea.
 
 #### H-45 · Rendimiento: animaciones simultáneas por encima de lo previsto
 
-- **Estado:** `por-analizar`
+- **Estado:** `por-analizar` (avance en `9bea7c8`, 2026-12-21: ráfaga de 5 chispas en vez de 8, animaciones infinitas solo en lo visible (anillo y marcador de la estación actual en la pantalla de juego); el pico medido con `tools/perf-check.js` a CPU ×4 baja de 15 a 12 animaciones simultáneas, sin tareas largas >100 ms. El objetivo de la Fase 1 era 3 y no se cumple; tampoco se ha comprobado en una Fire real).
+- **Falta por analizar:** los pops de la respuesta correcta (respuesta y mascota), la transición de la estela del camino, la moneda flotante, y pausar el anillo y el vaivén del marcador mientras hay un diálogo encima; y medir en una Fire real antes de seguir.
 - **Dónde:** `tools/perf-check.js`; `.bg-cloud` (`drift`) en `styles.css`, `.spark`, `map-marker-bob`, `map-station-ring`
 - **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegaban a correr hasta 18 animaciones CSS a la vez (15 tras ocultar el cielo en la pantalla de juego): 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
 - **A analizar:** limitar las chispas, y ver si en una Fire real se nota.
+
+### Salidos del bloque B de pendientes (2026-12-21)
+
+#### H-46 · Al teclear, el mapa vertical sigue por debajo del 38 %
+
+- **Estado:** `por-analizar`
+- **Dónde:** `game.css` (`--sheet-min` por `data-entry` y `data-kind`), `.sheet`, `.mascot-bubble`
+- **Qué pasa:** tras H-36, con botones el mapa ocupa el 41 % en vertical (38 % con cronómetro), pero al teclear (ronda clásica con teclado y todas las de tablas, el modo principal) solo el 31 % a 600×960 y 768×1024 (28 % con cronómetro; en teléfono, 25 %): cuatro filas de teclas de 48 px, "Comprobar", la fila de aviso y el hueco de la pista no caben en menos. La parte de la barra de tiempo (unos 40 px con la etiqueta "¡Relámpago!" a 390 y 600 px) se resolvió en `75e442a`: en vertical estrecho la etiqueta es solo el rayo y la fila del tiempo ocupa todo el ancho (la barra mide unos 240 px a 390 y 420 a 600, en una fila propia de la barra superior).
+- **A analizar:** poner la mascota junto a la pregunta (como a 1024×600) ganaría 40-60 px, pero la burbuja nunca se vacía y en vertical quedaría sobre la pregunta; habría que vaciarla o moverla. Otras opciones: teclado de 4 columnas o "Comprobar" junto al teclado.
+
+#### H-47 · Pausar en la pista tras agotar el tiempo salta a la respuesta
+
+- **Estado:** `hecho` (`75e442a`, 2026-12-21: `restartTimer(true)` no arranca nada si `pausedRemaining` es 0; prueba de reanudar en la pista tras agotar el tiempo).
+- **Dónde:** `restartTimer`, `wireVisibilityPause`, acción `pause`/`resume`
+- **Qué pasaba:** en el modo tablas con cronómetro, al agotarse el tiempo se muestra la pista con `activeTask.timed` aún verdadero; al pausar (con facilidad, porque `wireVisibilityPause` pausa al ocultar la página) y reanudar, `pausedRemaining` era 0 y se arrancaba un temporizador de 0 s que llamaba a `onTimeout` y pasaba a la respuesta. Probablemente ya ocurría en `main`.
+
+#### H-48 · El camino avanza por hitos, no con cada respuesta
+
+- **Estado:** `por-analizar` (decisión de producto, anotada en la revisión de la rama de pendientes, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** `journeyStopFor`, `moveWalker`, estela del camino en `buildMap`
+- **Qué pasa:** desde H-44 la estela llega al mismo hito que el pin, así que el camino avanza por hitos: con 25 estaciones solo hay 10 paradas y la mayoría de las respuestas correctas no lo hacen crecer.
+- **A decidir:** si el camino debe avanzar de forma continua con cada respuesta (más recompensa inmediata) o seguir por hitos.
+
+#### H-49 · Una pausa en el instante del tiempo agotado puede saltarse el aviso de tiempo
+
+- **Estado:** `por-analizar` (anotado en la re-revisión de la rama de pendientes, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** guarda de `restartTimer` y el manejador de pausa en `app.js`
+- **Qué pasa:** el reloj marca cada 100 ms. Si la pausa llega después del límite pero antes del siguiente marcado, `pausedRemaining` queda en 0 con `timerId` vivo; al reanudar, la guarda de H-47 sale sin lanzar `onTimeout` y la tarea sigue sin barra. Ventana de 100 ms; la niña aún puede responder.
+- **A analizar:** al pausar, si el tiempo restante es 0 o menos, anotar que el agotamiento está pendiente y dispararlo al reanudar.
+
+#### H-50 · El aviso de tiempo cuelga bajo toda la barra en teléfono y el toast lo esquiva
+
+- **Estado:** `por-analizar` (cosmético; anotado en la re-revisión, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** `showToast` y `#time-warning` en `app.js` y `game.css` (vertical de 700 px o menos)
+- **Qué pasa:** en vertical estrecho la píldora cuelga bajo toda la barra (hasta unos 40 px) y el toast se coloca debajo de ella, tapando más mapa a 390 px.
+- **A analizar:** si merece otra posición para el toast en teléfono.
 
 ---
 

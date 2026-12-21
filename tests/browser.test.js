@@ -105,6 +105,28 @@ const server = http.createServer((request, response) => {
       await p.locator("#gate-input").fill(String(await gateAnswer(p)));
       await p.locator('[data-action="gate-ok"]').click();
     };
+    // A modal dialog traps the keyboard (H-41): the rest of the app is inert
+    // while it is open, so Tab and Shift+Tab stay inside it.
+    const trapsFocus = async (id, p = page) => {
+      let inside = true;
+      for (let i = 0; i < 14; i++) {
+        await p.keyboard.press(i % 5 === 4 ? "Shift+Tab" : "Tab");
+        inside =
+          inside &&
+          (await p.evaluate(
+            (dialogId) =>
+              document
+                .getElementById(dialogId)
+                .contains(document.activeElement),
+            id,
+          ));
+      }
+      return (
+        inside && (await p.evaluate(() => document.getElementById("app").inert))
+      );
+    };
+    const appFree = (p = page) =>
+      p.evaluate(() => !document.getElementById("app").inert);
     const openParents = async (p = page) => {
       await p.locator('[data-action="open-parents"]').click();
       await passGate(p);
@@ -326,6 +348,10 @@ const server = http.createServer((request, response) => {
         (await page.locator("#shop-cosmetics .cosmetic-card").count()) === 10,
       "classic profile shop sells power-ups and cosmetics",
     );
+    check(
+      await trapsFocus("shop-overlay"),
+      "shop: Tab stays inside the open shop and the app behind is inert",
+    );
     const oldCoins = (await saved()).coins;
     await page
       .locator('.shop-item[data-powerup="joker"]')
@@ -342,6 +368,7 @@ const server = http.createServer((request, response) => {
       "the shop no longer sells buddies",
     );
     await page.locator('[data-action="close-shop"]').click();
+    check(await appFree(), "shop: the app is not inert after closing it");
 
     async function start(mode, quick, diff = "adaptive", timer = false) {
       const s = await store();
@@ -732,26 +759,35 @@ const server = http.createServer((request, response) => {
       "time bar drains over time: " + JSON.stringify([bar0, bar1]),
     );
     check(
-      bar1.transform !== "none",
-      "time bar drains with a transform, not the width",
+      bar1.transform !== "none" &&
+        Number(bar1.transform.match(/matrix\(([-\d.e]+)/)[1]) < 1 &&
+        Number(bar1.transform.match(/matrix\(([-\d.e]+)/)[1]) > 0,
+      "time bar drains with a transform (scaleX below 1), not the width: " +
+        bar1.transform,
     );
     check(
       (await page.locator("#blitz-tag").isVisible()) &&
         (await page.evaluate(() => {
           const tag = document.getElementById("blitz-tag");
-          const top = document
+          // The tag heads the time row (H-36); in landscape that row hangs
+          // under the bar's own box, so the top area is bar + centre.
+          const bar = document
             .querySelector(".game-bar")
+            .getBoundingClientRect();
+          const mid = document
+            .querySelector(".game-center")
             .getBoundingClientRect();
           const r = tag.getBoundingClientRect();
           return (
             !!tag.querySelector("svg[aria-hidden='true']") &&
-            r.top >= top.top &&
-            r.bottom <= top.bottom &&
-            r.left >= top.left &&
-            r.right <= top.right
+            tag.parentElement.classList.contains("game-time") &&
+            r.top >= bar.top &&
+            r.bottom <= Math.max(bar.bottom, mid.bottom) &&
+            r.left >= bar.left &&
+            r.right <= bar.right
           );
         })),
-      "Blitz tag has a bolt icon and sits inside the top bar",
+      "Blitz tag has a bolt icon and sits in the time row of the top bar",
     );
     check(
       await page.evaluate(() => {
@@ -771,20 +807,50 @@ const server = http.createServer((request, response) => {
       "the warning is a polite live region",
     );
     const warnBudget = bar0.max;
+    const warnAt = Math.min(5, Math.ceil(warnBudget / 2));
+    const warnText = (n) =>
+      n === 1 ? "¡Queda 1 segundo!" : "¡Quedan " + n + " segundos!";
+    const warnState = () =>
+      page.evaluate(() => {
+        const w = document.getElementById("time-warning");
+        const r = w.getBoundingClientRect();
+        const b = document.getElementById("time-bar");
+        const g = document.querySelector(".game-time").getBoundingClientRect();
+        const l = document.querySelector(".game-label").getBoundingClientRect();
+        return {
+          text: w.textContent,
+          shown: r.width > 8 && r.height > 8,
+          icon: !!w.querySelector("svg[aria-hidden='true']"),
+          low: b.classList.contains("is-low"),
+          layout: [g.top, g.bottom, l.top, l.bottom].join(),
+        };
+      });
+    const warnBefore = await warnState();
     check(
-      (await page.locator("#time-warning").textContent()) === "",
-      "no warning before the last seconds",
+      (await page.locator("#time-warning").textContent()) === "" &&
+        !warnBefore.shown &&
+        !warnBefore.low,
+      "no warning and no red bar before the last seconds",
     );
-    await page.clock.runFor((warnBudget - 6) * 1000 - 1100);
+    await page.clock.runFor((warnBudget - (warnAt + 1)) * 1000 - 1100);
+    const warnNear = await warnState();
     check(
-      (await page.locator("#time-warning").textContent()) === "",
-      "still no warning with 6 s left",
+      warnNear.text === "" && !warnNear.shown && !warnNear.low,
+      "still no warning with " + (warnAt + 1) + " s left",
     );
     await page.clock.runFor(1500);
-    const warned = await page.locator("#time-warning").textContent();
+    const warned = await warnState();
     check(
-      warned === "¡Quedan 5 segundos!",
-      "warning when 5 s remain: " + warned,
+      warned.text === warnText(warnAt),
+      "warning when " + warnAt + " s remain: " + warned.text,
+    );
+    check(
+      warned.shown && warned.icon,
+      "the warning is visible, with an icon, as it is announced",
+    );
+    check(
+      warned.low && warned.layout === warnBefore.layout,
+      "the bar turns red at the same moment and nothing moves",
     );
     await page.evaluate(() => {
       window.__warns = 0;
@@ -793,10 +859,33 @@ const server = http.createServer((request, response) => {
         { childList: true, characterData: true, subtree: true },
       );
     });
-    await page.clock.runFor(2000);
+    await page.clock.runFor(1000);
+    // Pausing and resuming inside the last seconds does not repeat it.
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="resume"]').click();
+    await page.clock.runFor(1000);
     check(
-      (await page.evaluate(() => window.__warns)) === 0,
-      "the warning is announced only once per task",
+      (await page.evaluate(() => window.__warns)) === 0 &&
+        (await warnState()).text === warnText(warnAt),
+      "the warning is announced only once per task, also after pause",
+    );
+    // The next task starts clean and warns again at its own threshold.
+    await solve();
+    const nextTask = await warnState();
+    check(
+      nextTask.text === "" && !nextTask.shown && !nextTask.low,
+      "a new task clears the warning and the red bar",
+    );
+    const nextMax = (await barState()).max;
+    const nextAt = Math.min(5, Math.ceil(nextMax / 2));
+    let again = await warnState();
+    for (let i = 0; i < 400 && again.text === ""; i++) {
+      await page.clock.runFor(100);
+      again = await warnState();
+    }
+    check(
+      again.text === warnText(nextAt) && again.shown && again.low,
+      "the next task warns again: " + again.text,
     );
     await quit();
     await start("mul", false, "adaptive", false);
@@ -845,9 +934,74 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(40000);
     check(await page.locator("#hint").isVisible(), "timeout shows solution");
     check(
+      !(await page.locator("#time-warning").isVisible()),
+      "classic timeout: the warning pill is gone with the time bar",
+    );
+    check(
       !(await page.locator('[data-action="tables-help"]').isVisible()),
       "no help button in the classic round",
     );
+    await quit();
+    // Buying time clears the warning and lets it warn again (H-38).
+    await start("mul", false, "hard", true);
+    {
+      const pillShown = () =>
+        page.evaluate(() => {
+          const w = document.getElementById("time-warning");
+          const r = w.getBoundingClientRect();
+          return r.width > 8 && r.height > 8;
+        });
+      const runUntilWarned = async () => {
+        for (
+          let i = 0;
+          i < 600 && (await page.locator("#time-warning").textContent()) === "";
+          i++
+        )
+          await page.clock.runFor(100);
+      };
+      const overlap = () =>
+        page.evaluate(() => {
+          const a = document
+            .getElementById("time-warning")
+            .getBoundingClientRect();
+          return [...document.querySelectorAll(".toast")].some((n) => {
+            const b = n.getBoundingClientRect();
+            return (
+              a.width > 8 &&
+              b.width > 0 &&
+              a.left < b.right &&
+              a.right > b.left &&
+              a.top < b.bottom &&
+              a.bottom > b.top
+            );
+          });
+        });
+      await runUntilWarned();
+      check(await pillShown(), "the warning shows before buying time");
+      await page.locator(".powerup--star").click();
+      await page.clock.runFor(100);
+      check(
+        (await page.locator("#time-warning").textContent()) === "" &&
+          !(await pillShown()) &&
+          !(await overlap()),
+        "star time clears the warning and the toast sits alone",
+      );
+      await runUntilWarned();
+      check(
+        (await pillShown()) && !(await overlap()),
+        "the warning comes back when the new remaining time reaches it",
+      );
+      await page.locator('.powerup[data-powerup="time"]').click();
+      await page.clock.runFor(100);
+      check(
+        (await page.locator("#time-warning").textContent()) === "" &&
+          !(await pillShown()) &&
+          !(await overlap()),
+        "coin time clears the warning too",
+      );
+      await runUntilWarned();
+      check(await pillShown(), "and it warns again after the coin time");
+    }
     await quit();
     // Cancel a pending task transition when navigating away immediately.
     await start("add", true);
@@ -1624,6 +1778,21 @@ const server = http.createServer((request, response) => {
           "sleepy",
         "time up: the mascot gets sleepy while the hint shows",
       );
+      check(
+        !(await page.locator("#time-warning").isVisible()),
+        "time up in tables: the warning pill goes with the time bar",
+      );
+      // Pausing in the hint stage after a timeout must not start a 0 s timer
+      // that jumps to the answer at once.
+      await page.locator('[data-action="pause"]').click();
+      await page.clock.runFor(1000);
+      await page.locator('[data-action="resume"]').click();
+      await page.clock.runFor(500);
+      check(
+        (await hintStage()) === "hint" &&
+          !(await page.locator("#time-bar").isVisible()),
+        "resume in the hint stage after a timeout keeps the hint",
+      );
       await page.clock.runFor(10100);
       check(
         (await hintStage()) === "answer" &&
@@ -1793,6 +1962,52 @@ const server = http.createServer((request, response) => {
         }, code);
 
       await page.reload();
+      // Headings are also audited the moment a screen or dialog shows, not
+      // only once it has settled (H-44): an observer reads every visible
+      // heading right after each change of screen or overlay.
+      const watchHeadings = () =>
+        page.evaluate(() => {
+          window.__emptyHeadings = [];
+          const read = () => {
+            document.querySelectorAll("h1, h2, h3").forEach((h) => {
+              const shown = !!(
+                h.offsetWidth ||
+                h.offsetHeight ||
+                h.getClientRects().length
+              );
+              if (shown && h.textContent.trim() === "") {
+                const where = h.closest(".screen, .overlay");
+                window.__emptyHeadings.push(
+                  (where ? where.id : "") + " " + (h.id || h.className),
+                );
+              }
+            });
+          };
+          new MutationObserver(read).observe(document.body, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["class", "hidden"],
+          });
+        });
+      const emptyHeadings = () => page.evaluate(() => window.__emptyHeadings);
+      await watchHeadings();
+      // The observer catches a heading that is empty when its screen shows.
+      const probed = await page.evaluate(async () => {
+        const screen = document.querySelector(".screen.is-active");
+        const h = screen.querySelector("h1, h2");
+        const text = h.textContent;
+        h.textContent = "";
+        screen.classList.add("is-probe");
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        h.textContent = text;
+        screen.classList.remove("is-probe");
+        return screen.id;
+      });
+      check(
+        (await emptyHeadings()).some((e) => e.startsWith(probed + " ")),
+        "the heading observer sees an empty heading as the screen changes",
+      );
+      await page.evaluate(() => (window.__emptyHeadings = []));
       await audit("language screen");
       await page.locator('#language-grid [data-lang="es"]').click();
       await audit("who plays");
@@ -1807,6 +2022,10 @@ const server = http.createServer((request, response) => {
       await parentsBtn.click();
       check(await dialogOk("parent-gate"), "gate is a named modal dialog");
       check(await focusIn("parent-gate"), "gate takes the focus");
+      check(
+        await trapsFocus("parent-gate"),
+        "gate: Tab stays inside the gate and the app behind is inert",
+      );
       await audit("gate over who plays");
       await page.locator('[data-action="gate-cancel"]').click();
       check(
@@ -1817,6 +2036,7 @@ const server = http.createServer((request, response) => {
         ),
         "gate gives the focus back on cancel",
       );
+      check(await appFree(), "gate: the app is not inert after cancelling");
       await pickProfile("Ana");
       check(
         (await page.locator("#home-greeting").textContent()).includes("Ana"),
@@ -1870,6 +2090,10 @@ const server = http.createServer((request, response) => {
         "pause is a named modal dialog and takes the focus",
       );
       await audit("pause over game");
+      check(
+        await trapsFocus("pause-overlay"),
+        "pause: Tab stays inside the pause dialog and the app behind is inert",
+      );
       await page.locator('[data-action="resume"]').click();
       check(
         await page.evaluate(
@@ -1877,6 +2101,7 @@ const server = http.createServer((request, response) => {
         ),
         "pause gives the focus back to its button",
       );
+      check(await appFree(), "pause: the app is not inert after resuming");
       // Finish the round to reach the summary.
       for (let i = 0; i < 80 && (await isActive("#screen-game")); i++) {
         await page.keyboard.type(String((await current()).answer));
@@ -1954,6 +2179,11 @@ const server = http.createServer((request, response) => {
         "classic profile: a language change keeps the classic how-to text",
       );
       await switchLang("es");
+      check(
+        (await emptyHeadings()).length === 0,
+        "no heading is empty at the moment its screen or dialog shows: " +
+          (await emptyHeadings()).join(", "),
+      );
       // Empty who-plays shows its message.
       await activeAction("go-menu").click();
       await activeAction("switch-player").click();
@@ -2163,8 +2393,11 @@ const server = http.createServer((request, response) => {
         mimeType: "application/json",
         buffer: Buffer.from("esto no es una copia"),
       });
-      await backupPage.waitForFunction(
-        () => document.getElementById("backup-status").textContent !== "",
+      // Wait for the message of THIS file: the export above left "saved".
+      await backupPage.waitForFunction(() =>
+        document
+          .getElementById("backup-status")
+          .textContent.includes("no es una copia"),
       );
       check(
         (await backupPage.locator("#backup-status").textContent()).includes(
@@ -2963,6 +3196,10 @@ const server = http.createServer((request, response) => {
       "new table 2 is introduced before the first station",
     );
     check(
+      await trapsFocus("intro-overlay", introPage),
+      "intro: Tab stays inside the introduction and the app behind is inert",
+    );
+    check(
       (await introPage.locator("#intro-character .char-svg").count()) === 1 &&
         (await introPage.locator('[data-action="intro-replay"]').count()) === 1,
       "introduction shows the character and a replay button",
@@ -2985,6 +3222,13 @@ const server = http.createServer((request, response) => {
         (await isActive("#screen-game", introPage)) &&
         (await presented()).includes(2),
       "after the introduction the round starts and table 2 is presented",
+    );
+    check(await appFree(introPage), "intro: the app is not inert afterwards");
+    check(
+      await introPage.evaluate(
+        () => document.activeElement.id === "game-question",
+      ),
+      "intro opened from Empezar: the focus goes to the question on close",
     );
     await introPage.locator('[data-action="pause"]').click();
     await introPage.locator('[data-action="quit"]').click();
@@ -3261,7 +3505,8 @@ const server = http.createServer((request, response) => {
     );
     // One screenshot per map theme, to check legibility by eye.
     const allThemes = ["ocean", "forest", "sunset", "galaxy"];
-    for (const theme of allThemes) {
+    // "classic" is the plain day or night map, with no theme bought.
+    for (const theme of ["classic", ...allThemes]) {
       await seedProfiles(
         [
           tablesAna({
@@ -3279,7 +3524,10 @@ const server = http.createServer((request, response) => {
       const map = shopPage.locator("#screen-game .map");
       check(
         await map.evaluate(
-          (el, name) => el.classList.contains("map--" + name),
+          (el, name) =>
+            name === "classic"
+              ? !/map--/.test(el.className)
+              : el.classList.contains("map--" + name),
           theme,
         ),
         theme + " theme applied",
@@ -3301,9 +3549,84 @@ const server = http.createServer((request, response) => {
           i + 1,
         );
       }
-      await map.screenshot({
-        path: path.join(root, ".cache", "theme-" + theme + ".png"),
-      });
+      // Each map theme is a variant of the day and of the night tokens: a
+      // flat sea under islands of the same family, and the numbers, the
+      // trail and the marker stay readable on it (H-33).
+      for (const scheme of ["light", "dark"]) {
+        await shopPage.emulateMedia({ colorScheme: scheme });
+        await shopPage.waitForFunction(
+          (want) =>
+            document.documentElement.getAttribute("data-theme") === want,
+          scheme === "dark" ? "night" : "day",
+        );
+        const c = await map.evaluate((el) => {
+          const rgb = (value) => value.match(/[\d.]+/g).map(Number);
+          const lum = (value) => {
+            const [r, g, b] = rgb(value)
+              .slice(0, 3)
+              .map((v) => v / 255)
+              .map((v) =>
+                v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4),
+              );
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const ratio = (a, b) => {
+            const x = lum(a);
+            const y = lum(b);
+            return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+          };
+          const css = (sel, prop) =>
+            getComputedStyle(el.querySelector(sel)).getPropertyValue(prop);
+          const sea = getComputedStyle(el).backgroundColor;
+          const future = ".map-station.is-future:not(.is-chest)";
+          return {
+            sea,
+            seaAlpha: rgb(sea)[3] === undefined ? 1 : rgb(sea)[3],
+            gradient: /gradient/.test(getComputedStyle(el).backgroundImage)
+              ? getComputedStyle(el).backgroundImage.includes("linear")
+              : false,
+            number: ratio(
+              css(future + " .map-station-num", "fill"),
+              css(future + " .map-station-dot", "fill"),
+            ),
+            current: ratio(
+              css(".map-station.is-current .map-station-num", "fill"),
+              css(".map-station.is-current .map-station-dot", "fill"),
+            ),
+            check: ratio(
+              css(".map-station.is-done .map-station-check", "stroke"),
+              css(".map-station.is-done .map-station-dot", "fill"),
+            ),
+            trail: ratio(css(".map-trail", "stroke"), sea),
+            marker: Math.max(
+              ratio(css(".map-marker-pin", "fill"), sea),
+              ratio(css(".map-marker-pin", "stroke"), sea),
+            ),
+          };
+        });
+        const tag = theme + " (" + scheme + ")";
+        check(
+          c.seaAlpha === 1 && !c.gradient,
+          tag + ": a flat sea colour from the tokens, " + c.sea,
+        );
+        check(c.number >= 4.5, tag + ": station numbers ≥ 4.5:1");
+        check(c.current >= 4.5, tag + ": current station number ≥ 4.5:1");
+        check(c.check >= 3, tag + ": done tick ≥ 3:1");
+        check(c.trail >= 3, tag + ": trail ≥ 3:1 on the sea");
+        check(c.marker >= 3, tag + ": marker ≥ 3:1 on the sea");
+        await map.screenshot({
+          path: path.join(
+            root,
+            ".cache",
+            "theme-" +
+              theme +
+              "-" +
+              (scheme === "dark" ? "night" : "day") +
+              ".png",
+          ),
+        });
+      }
+      await shopPage.emulateMedia({ colorScheme: "light" });
       await shopPage.locator('[data-action="pause"]').click();
       await shopPage.locator('[data-action="quit"]').click();
     }
@@ -3409,6 +3732,8 @@ const server = http.createServer((request, response) => {
         { width: 800, height: 1280 },
         { width: 1024, height: 600 },
         { width: 600, height: 960 },
+        { width: 768, height: 1024 },
+        { width: 390, height: 844 },
       ];
       const mapState = () =>
         mp.evaluate(() => {
@@ -3500,9 +3825,10 @@ const server = http.createServer((request, response) => {
             s.marker.b >= st.t - 8,
           label + ": marker on the current milestone",
         );
+        // The trail ends on the milestone the pin is on (H-44).
         check(
-          Math.abs(s.trail - (total > 1 ? index / (total - 1) : 0)) < 0.01,
-          label + ": trail filled to index / (total - 1)",
+          Math.abs(s.trail - (stops > 1 ? want / (stops - 1) : 0)) < 0.01,
+          label + ": trail filled to the pin's milestone",
         );
         check(
           !s.walker && !s.fx && !s.emoji,
@@ -3636,8 +3962,103 @@ const server = http.createServer((request, response) => {
       await mapContext.close();
     }
     {
+      // Rotating the tablet redraws the map at the current progress: the
+      // trail and the marker do not replay from the start (H-44). Motion on,
+      // so the transitions are real.
+      const rotContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        hasTouch: true,
+      });
+      const rp = await rotContext.newPage();
+      const rotErrors = [];
+      rp.on("pageerror", (error) => rotErrors.push(error.message));
+      await rp.goto(url);
+      await rp.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              tableStations: 10,
+              setbacks: false,
+              sound: false,
+              timer: false,
+            },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ],
+        "p1",
+        rp,
+      );
+      await pickProfile("Ana", rp);
+      await rp.locator('[data-action="start-tables"]').click();
+      for (let i = 1; i <= 3; i++) {
+        const nums = (await rp.locator("#game-question").textContent())
+          .match(/\d+/g)
+          .map(Number);
+        await rp.keyboard.type(String(nums[0] * nums[1]));
+        await rp.keyboard.press("Enter");
+        await rp.waitForFunction(
+          (n) =>
+            Number(
+              document
+                .getElementById("map-progress")
+                .getAttribute("data-station"),
+            ) === n,
+          i + 1,
+        );
+      }
+      await rp.waitForTimeout(800);
+      for (const size of [
+        { width: 800, height: 1280 },
+        { width: 1280, height: 800 },
+      ]) {
+        await rp.setViewportSize(size);
+        await rp.waitForFunction(
+          (v) =>
+            document.getElementById("map-svg").getAttribute("viewBox") === v,
+          size.width > size.height ? "0 0 820 800" : "0 0 800 560",
+        );
+        const r = await rp.evaluate(() => {
+          const trail = document.getElementById("map-trail");
+          const marker = document.getElementById("map-marker");
+          const moving = (el) =>
+            el
+              .getAnimations()
+              .filter(
+                (a) => a instanceof CSSTransition && a.playState !== "finished",
+              ).length;
+          const len = trail.getTotalLength();
+          return {
+            moving: moving(trail) + moving(marker),
+            filled:
+              (len - parseFloat(getComputedStyle(trail).strokeDashoffset)) /
+              len,
+            duration: getComputedStyle(trail).transitionDuration,
+          };
+        });
+        const label = "rotation to " + size.width + "x" + size.height;
+        check(r.moving === 0, label + ": the trail and marker do not replay");
+        check(
+          Math.abs(r.filled - 3 / 9) < 0.01,
+          label + ": the trail is drawn at the current milestone",
+        );
+        check(
+          r.duration === "0.6s",
+          label + ": the trail still animates the next step",
+        );
+      }
+      check(
+        rotErrors.length === 0,
+        "no browser errors (rotation): " + rotErrors.join("; "),
+      );
+      await rotContext.close();
+    }
+    {
       // Question panel: bar, sheet, mascot and answer area over the map, the
-      // same for classic and tables rounds, at the four tablet sizes.
+      // same for classic and tables rounds, at the tablet sizes and a phone.
       const qpContext = await browser.newContext({
         viewport: { width: 1280, height: 800 },
         reducedMotion: "reduce",
@@ -3654,6 +4075,8 @@ const server = http.createServer((request, response) => {
         { width: 800, height: 1280 },
         { width: 1024, height: 600 },
         { width: 600, height: 960 },
+        { width: 768, height: 1024 },
+        { width: 390, height: 844 },
       ];
       const panelState = () =>
         qp.evaluate(() => {
@@ -3683,7 +4106,15 @@ const server = http.createServer((request, response) => {
             [...document.querySelectorAll(sel)].filter(shown).map(box);
           const bubble = document.getElementById("mascot-bubble");
           const hint = document.getElementById("hint");
+          const screen = document.getElementById("screen-game");
           return {
+            entry: screen.getAttribute("data-entry"),
+            timed: screen.hasAttribute("data-timed"),
+            mapContent: [
+              ...document.querySelectorAll(
+                "#map-stations .map-station-dot, #map-marker .map-marker-pin",
+              ),
+            ].map(box),
             barParts: visible(
               "#screen-game .game-pause, #screen-game .game-label," +
                 " #screen-game .game-time > *, #screen-game .game-stats > *",
@@ -3766,6 +4197,45 @@ const server = http.createServer((request, response) => {
             k.r - k.l >= 48 && k.b - k.t >= 48,
             label + ": keys ≥ 48 × 48 px",
           );
+        // The rows of the pad can overflow its own box: every key in the
+        // sheet, apart from the others and above Check (H-36).
+        for (let i = 0; i < s.keys.length; i++) {
+          const k = s.keys[i];
+          check(inside(k, s.sheet), label + ": key " + i + " inside the sheet");
+          for (const c of s.checkBtn)
+            check(
+              overlap(k, c) <= 1 && k.b <= c.t + 1,
+              label + ": key " + i + " above Check",
+            );
+          for (let j = i + 1; j < s.keys.length; j++)
+            check(
+              overlap(k, s.keys[j]) <= 1,
+              label + ": keys " + i + " and " + j + " apart",
+            );
+        }
+        // The bar never covers a milestone, the chest or the marker (H-36).
+        for (const m of s.mapContent)
+          for (const b of s.barParts)
+            check(
+              overlap(m, b) <= 1,
+              label + ": the bar is clear of the map's milestones and marker",
+            );
+        // Portrait: the map keeps a fair share of the height (H-36). On a
+        // tablet ~38 % with answer buttons (a timed bar takes a little of
+        // it); the number pad (48 px keys) and Check need more room, so a
+        // typed round keeps about 31 % (28 % timed), up from 24 % before.
+        // A phone (secondary) keeps less: [buttons, timed, typed, typed timed].
+        if (s.vw < s.vh) {
+          const ratio = (s.map.b - s.map.t) / s.vh;
+          const floors =
+            s.vw >= 600 ? [0.38, 0.37, 0.3, 0.27] : [0.37, 0.33, 0.24, 0.2];
+          const want =
+            floors[(s.entry === "typed" ? 2 : 0) + (s.timed ? 1 : 0)];
+          check(
+            ratio >= want,
+            label + ": map " + ratio.toFixed(3) + " of the height ≥ " + want,
+          );
+        }
         for (const c of s.checkBtn)
           check(c.b - c.t >= 56, label + ": Check ≥ 56 px high");
         if (kind === "tables")
@@ -3808,7 +4278,6 @@ const server = http.createServer((request, response) => {
         await qp.locator('#screen-modes [data-action="start-run"]').click();
         await qp.locator("#game-question").waitFor();
       };
-      const phone = { width: 390, height: 844 };
       const allSizes = async (label, kind, extra = []) => {
         for (const size of [...sizes, ...extra]) {
           await qp.setViewportSize(size);
@@ -3856,7 +4325,7 @@ const server = http.createServer((request, response) => {
           (await qp.locator("#blitz-tag").isVisible()),
         "timed classic round shows the timer and the Blitz tag",
       );
-      await allSizes("classic timed", "classic", [phone]);
+      await allSizes("classic timed", "classic");
       await quitRound();
       // 3) Tables, worst-case hint (10 × 10): the question and the number pad
       // keep their place when the hint and then the answer appear.
@@ -3979,14 +4448,14 @@ const server = http.createServer((request, response) => {
         await qp.clock.runFor(800);
       }
       check(answerOf(await question()) === 32, "panel: 4 × 8 reached");
-      await allSizes("tables timed ask", "tables", [phone]);
+      await allSizes("tables timed ask", "tables");
       await qp.locator('[data-action="tables-help"]').click();
       await qp.clock.runFor(10000);
       check(
         (await qp.locator("#hint").getAttribute("data-stage")) === "answer",
         "panel: 4 × 8 answer stage reached",
       );
-      await allSizes("tables long hint", "tables", [phone]);
+      await allSizes("tables long hint", "tables");
       await quitRound();
       check(
         qpErrors.length === 0,
@@ -4127,6 +4596,75 @@ const server = http.createServer((request, response) => {
         );
       });
       check(above, "power-ups: the tip sits above the tray, inside the sheet");
+      // At every test size the tip leaves the answers, the question, the
+      // mascot and its bubble uncovered: above the tray when there is room,
+      // else over the map just above the panel (H-44). The bubble can still
+      // hold the last round's words when a new tip shows.
+      await pp.evaluate(() => {
+        document.getElementById("mascot-bubble").textContent = "¡Muy bien!";
+      });
+      for (const size of [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 600, height: 960 },
+        { width: 768, height: 1024 },
+        { width: 390, height: 844 },
+      ]) {
+        await pp.setViewportSize(size);
+        // The resize event (which places the tip again) runs before the
+        // next frames.
+        await pp.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
+        const g = await pp.evaluate(() => {
+          const box = (el) => el.getBoundingClientRect();
+          const tipBox = box(document.getElementById("powerup-tip"));
+          const hits = (b, lift = 0) =>
+            tipBox.left < b.right - 1 &&
+            tipBox.right > b.left + 1 &&
+            tipBox.top < b.bottom + lift - 1 &&
+            tipBox.bottom > b.top + 1;
+          return {
+            choices: [...document.querySelectorAll("#choices .choice")].some(
+              (el) => hits(box(el), 6),
+            ),
+            question: hits(box(document.getElementById("game-question"))),
+            mascot:
+              hits(box(document.getElementById("mascot"))) ||
+              hits(box(document.getElementById("mascot-bubble"))),
+            inWindow:
+              tipBox.left >= 0 &&
+              tipBox.top >= 0 &&
+              tipBox.right <= window.innerWidth &&
+              tipBox.bottom <= window.innerHeight,
+            overMap: document
+              .getElementById("powerup-tip")
+              .classList.contains("is-over-map"),
+          };
+        });
+        const name = size.width + "x" + size.height;
+        check(
+          !g.choices && !g.question && !g.mascot && g.inWindow,
+          "power-ups " +
+            name +
+            ": the tip covers no answer, question, mascot or bubble",
+        );
+        check(
+          g.overMap === (size.width < size.height && size.width < 800),
+          "power-ups " +
+            name +
+            ": the tip " +
+            (g.overMap ? "floats over the map" : "sits above the tray"),
+        );
+      }
+      await pp.setViewportSize({ width: 1280, height: 800 });
+      await pp.evaluate(() => {
+        document.getElementById("mascot-bubble").textContent = "";
+      });
       check(
         (await seenIds()).length === 0,
         "power-ups: nothing saved before the tap",
@@ -4241,6 +4779,35 @@ const server = http.createServer((request, response) => {
         (await snapshot()) === before,
         "power-ups: tapping empty ones changes no inventory, stars or answers",
       );
+      // A stocked time power-up in a round without a timer (H-39): it says so
+      // and keeps the stock.
+      await pp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].progress.inventory.time = 2;
+        s.profiles[0].settings.timer = false;
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await pp.locator('[data-action="pause"]').click();
+      await pp.locator('[data-action="quit"]').click();
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      await pp.locator('.powerup[data-powerup="time"]').tap();
+      check(
+        (await pp
+          .locator(".toast", { hasText: "Solo en tareas con tiempo" })
+          .count()) > 0 &&
+          (await pp.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("ms_profiles")).profiles[0]
+                .progress.inventory.time,
+          )) === 2,
+        "power-ups: a stocked time power-up in an untimed round explains and keeps the stock",
+      );
       // Tables mode: no tray and no tip.
       await seedProfiles(
         [
@@ -4268,6 +4835,257 @@ const server = http.createServer((request, response) => {
         "no browser errors (power-ups): " + puErrors.join("; "),
       );
       await puContext.close();
+    }
+    // Effects land next to what they belong to (H-35, H-37): the daily bonus
+    // toast sits under the top bar, clear of the chest, and the "+1" starts at
+    // the coin counter instead of floating over the map.
+    for (const [width, height] of [
+      [800, 1280],
+      [1280, 800],
+    ]) {
+      const fxContext = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion: "no-preference",
+        hasTouch: true,
+      });
+      const fx = await fxContext.newPage();
+      const fxErrors = [];
+      fx.on("pageerror", (error) => fxErrors.push(error.message));
+      await fx.goto(url);
+      await fx.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "mix",
+              sound: false,
+              timer: false,
+              choices: true,
+            },
+          },
+        ],
+        "p1",
+        fx,
+      );
+      await pickProfile("Ana", fx);
+      await activeAction("go-modes", fx).click();
+      await fx.locator('[data-mode="mul"]').click();
+      await fx.locator('[data-diff="adaptive"]').click();
+      await fx.locator('#screen-modes [data-action="start-run"]').click();
+      await fx.locator("#game-question").waitFor();
+      await fx.locator("#fx-layer .toast").waitFor();
+      // The orientation rebuilds the map after the viewport settles.
+      await fx.waitForFunction(() =>
+        document.querySelector(".map-station.is-chest"),
+      );
+      const where = await fx.evaluate(() => {
+        const box = (el) => {
+          const r = el.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        };
+        return {
+          toast: box(document.querySelector("#fx-layer .toast")),
+          chest: box(document.querySelector(".map-station.is-chest")),
+          bar: box(document.querySelector(".game-bar")),
+        };
+      });
+      const apart = (a, b) =>
+        a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
+      check(
+        apart(where.toast, where.chest) && where.toast.t >= where.bar.b - 1,
+        "toast: under the top bar and clear of the chest at " +
+          width +
+          "x" +
+          height +
+          ": " +
+          JSON.stringify(where),
+      );
+      const qText = await fx.locator("#game-question").textContent();
+      const [fa, fb] = qText.match(/\d+/g).map(Number);
+      await fx
+        .locator("#choices .choice")
+        .filter({ hasText: new RegExp("^" + fa * fb + "$") })
+        .tap();
+      await fx.locator(".float-coin").waitFor();
+      const coin = await fx.evaluate(() => {
+        const c = document.querySelector(".float-coin").getBoundingClientRect();
+        const p = document
+          .querySelector(".game-pill--coins")
+          .getBoundingClientRect();
+        return {
+          cx: (c.left + c.right) / 2,
+          cy: (c.top + c.bottom) / 2,
+          pill: { l: p.left, r: p.right, t: p.top, b: p.bottom },
+        };
+      });
+      check(
+        coin.cx >= coin.pill.l - 20 &&
+          coin.cx <= coin.pill.r + 20 &&
+          coin.cy >= coin.pill.t - 20 &&
+          coin.cy <= coin.pill.b + 70,
+        "coin: the +1 starts at the coin counter at " +
+          width +
+          "x" +
+          height +
+          ": " +
+          JSON.stringify(coin),
+      );
+      // Leaving the round mid-burst drops the spark and its timer (H-42).
+      await fx.locator(".spark").first().waitFor({ state: "attached" });
+      await fx.locator('[data-action="pause"]').click();
+      await fx.locator('[data-action="quit"]').click();
+      check(
+        (await fx.locator(".spark").count()) === 0,
+        "spark: leaving a round mid-burst leaves no spark behind",
+      );
+      await fx.waitForTimeout(800);
+      check(
+        fxErrors.length === 0,
+        "no browser errors (effects): " + fxErrors.join("; "),
+      );
+      await fxContext.close();
+    }
+    {
+      // Behind the pause overlay the keyboard belongs to its buttons, and with
+      // reduced motion the "+n" sits under the coin counter, not over it.
+      const rmContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const rm = await rmContext.newPage();
+      const rmErrors = [];
+      rm.on("pageerror", (error) => rmErrors.push(error.message));
+      await rm.goto(url);
+      await rm.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "mix",
+              sound: false,
+              timer: false,
+              choices: false,
+            },
+          },
+        ],
+        "p1",
+        rm,
+      );
+      await pickProfile("Ana", rm);
+      await activeAction("go-modes", rm).click();
+      await rm.locator('[data-mode="mul"]').click();
+      await rm.locator('[data-diff="adaptive"]').click();
+      await rm.locator('#screen-modes [data-action="start-run"]').click();
+      await rm.locator("#game-question").waitFor();
+      const shownAnswer = () => rm.locator("#answer-display").textContent();
+      const answerBefore = await shownAnswer();
+      await rm.locator('[data-action="pause"]').click();
+      await rm.keyboard.type("12");
+      check(
+        (await shownAnswer()) === answerBefore,
+        "pause: digits do not reach the answer behind the overlay",
+      );
+      await rm.keyboard.press("Enter");
+      check(
+        await rm.locator("#pause-overlay").isHidden(),
+        "pause: Enter on Continuar resumes the round",
+      );
+      const rmText = await rm.locator("#game-question").textContent();
+      const [ra, rb] = rmText.match(/\d+/g).map(Number);
+      await rm.keyboard.type(String(ra * rb));
+      await rm.keyboard.press("Enter");
+      await rm.locator(".float-coin").waitFor();
+      const still = await rm.evaluate(() => {
+        const c = document.querySelector(".float-coin").getBoundingClientRect();
+        const p = document
+          .querySelector(".game-pill--coins")
+          .getBoundingClientRect();
+        return {
+          top: c.top,
+          pillBottom: p.bottom,
+          left: c.left,
+          right: c.right,
+        };
+      });
+      check(
+        still.top >= still.pillBottom - 1,
+        "reduced motion: the +n sits below the coin counter: " +
+          JSON.stringify(still),
+      );
+      check(
+        rmErrors.length === 0,
+        "no browser errors (pause keys): " + rmErrors.join("; "),
+      );
+      await rmContext.close();
+    }
+    // The Blitz tag shrinks to its bolt on narrow screens so the draining bar
+    // keeps room (H-46), and its words stay for screen readers.
+    for (const [width, height] of [
+      [600, 960],
+      [390, 844],
+    ]) {
+      const bzContext = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const bz = await bzContext.newPage();
+      await bz.goto(url);
+      await bz.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "mix",
+              sound: false,
+              timer: true,
+              choices: true,
+            },
+          },
+        ],
+        "p1",
+        bz,
+      );
+      await pickProfile("Ana", bz);
+      await activeAction("go-modes", bz).click();
+      await bz.locator('[data-mode="mul"]').click();
+      await bz.locator('[data-diff="adaptive"]').click();
+      await bz.locator('#screen-modes [data-action="start-run"]').click();
+      await bz.locator("#time-bar").waitFor({ state: "visible" });
+      const tag = await bz.evaluate(() => {
+        const t = document.getElementById("blitz-tag");
+        const label = t.querySelector("[data-i18n='blitz_tag']");
+        const lr = label.getBoundingClientRect();
+        return {
+          bar: document.getElementById("time-bar").getBoundingClientRect()
+            .width,
+          visible: t.getBoundingClientRect().width > 0,
+          textWidth: lr.width,
+          text: t.textContent,
+          bolt: !!t.querySelector("svg"),
+        };
+      });
+      check(
+        tag.bar >= 120 &&
+          tag.visible &&
+          tag.bolt &&
+          tag.textWidth <= 1 &&
+          tag.text.includes("Relámpago"),
+        "blitz tag is icon-only and the bar keeps 120 px at " +
+          width +
+          "x" +
+          height +
+          ": " +
+          JSON.stringify(tag),
+      );
+      await bzContext.close();
     }
     {
       // Answer states: right, wrong and revealed, each with an icon and a kind
@@ -4377,10 +5195,7 @@ const server = http.createServer((request, response) => {
             ],
           };
         });
-        check(
-          sparks && sparks.n >= 6 && sparks.n <= 8,
-          "states: the spark has 6 to 8 pieces",
-        );
+        check(sparks && sparks.n === 5, "states: the spark has 5 pieces");
         check(
           sparks && sparks.ms <= 600,
           "states: the spark lasts 600 ms or less",
@@ -4556,6 +5371,37 @@ const server = http.createServer((request, response) => {
       check(
         (await store(darkPage)).profiles[0].settings.theme === "night",
         "theme saved in the profile",
+      );
+      // A system change while the editor is open keeps the edited profile's
+      // fixed theme; it does not fall back to auto (H-44).
+      // Media queries are evaluated once per frame: wait for one between
+      // the two changes so each fires its change event.
+      const frames = () =>
+        darkPage.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
+      const changes = () => darkPage.evaluate(() => window.__themeChanges || 0);
+      await darkPage.evaluate(() => {
+        window.__themeChanges = 0;
+        matchMedia("(prefers-color-scheme: dark)").addEventListener(
+          "change",
+          () => window.__themeChanges++,
+        );
+      });
+      await darkPage.emulateMedia({ colorScheme: "dark" });
+      await frames();
+      await darkPage.emulateMedia({ colorScheme: "light" });
+      await frames();
+      check(
+        (await changes()) === 2,
+        "the system scheme changed twice with the editor open",
+      );
+      check(
+        (await themeOf(darkPage)) === "night",
+        "a system change in the editor keeps the edited fixed theme",
       );
       await darkPage
         .locator('#screen-profile-edit [data-action="back-parents"]')
