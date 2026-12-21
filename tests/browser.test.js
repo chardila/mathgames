@@ -1708,6 +1708,283 @@ const server = http.createServer((request, response) => {
       "no cross-profile writes after switch",
     );
     check(errors.length === 0, "no browser errors: " + errors.join("; "));
+    {
+      // Accessibility pass: translated keys and pause, "Cómo jugar" by mode,
+      // headings never empty, named screens and dialogs, focus in and out.
+      const a11yErrors = [];
+      const onError = (error) => a11yErrors.push(error.message);
+      page.on("pageerror", onError);
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: false,
+            },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+          {
+            id: "p2",
+            name: "Leo",
+            settings: { mainMode: "add", sound: false },
+          },
+        ],
+        "p1",
+      );
+      const seen = new Set();
+      // Language screen first: it is the first thing without a profile.
+      await page.evaluate(() => localStorage.setItem("ms_lang", "es"));
+      const audit = async (label) => {
+        const info = await page.evaluate(() => {
+          const out = { empty: [], screen: null, nameOk: false };
+          const visible = (el) =>
+            !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          document.querySelectorAll("h1, h2, h3").forEach((h) => {
+            if (visible(h) && h.textContent.trim() === "")
+              out.empty.push(h.id || h.className || h.tagName);
+          });
+          const active = document.querySelector(".screen.is-active");
+          if (active) {
+            out.screen = active.id;
+            const ref = active.getAttribute("aria-labelledby");
+            const named = ref ? document.getElementById(ref) : null;
+            out.nameOk = !!(
+              (named && named.textContent.trim() !== "") ||
+              (active.getAttribute("aria-label") || "").trim() !== ""
+            );
+          }
+          return out;
+        });
+        check(
+          info.empty.length === 0,
+          label + ": no empty visible heading " + info.empty.join(","),
+        );
+        check(info.nameOk, label + ": screen has an accessible name");
+        seen.add(info.screen);
+      };
+      const dialogOk = (id) =>
+        page.evaluate((dialogId) => {
+          const d = document.getElementById(dialogId);
+          const ref = d.getAttribute("aria-labelledby");
+          const named = ref ? document.getElementById(ref) : null;
+          return (
+            d.getAttribute("role") === "dialog" &&
+            d.getAttribute("aria-modal") === "true" &&
+            !!named &&
+            named.textContent.trim() !== "" &&
+            [...d.querySelectorAll("h1,h2,h3")].every(
+              (h) => h.textContent.trim() !== "",
+            )
+          );
+        }, id);
+      const focusIn = (id) =>
+        page.evaluate(
+          (dialogId) =>
+            document.getElementById(dialogId).contains(document.activeElement),
+          id,
+        );
+      const switchLang = (code) =>
+        page.evaluate((c) => {
+          document
+            .querySelector('#settings-language-grid [data-lang="' + c + '"]')
+            .click();
+        }, code);
+
+      await page.reload();
+      await audit("language screen");
+      await page.locator('#language-grid [data-lang="es"]').click();
+      await audit("who plays");
+      check(
+        (await page.locator("#who-empty").isHidden()) &&
+          (await page.locator("#who-empty").getAttribute("hidden")) !== null,
+        "who plays: the empty message is hidden when profiles exist",
+      );
+      // Parent gate: dialog, focus in, focus back on cancel.
+      const parentsBtn = page.locator('[data-action="open-parents"]');
+      await parentsBtn.focus();
+      await parentsBtn.click();
+      check(await dialogOk("parent-gate"), "gate is a named modal dialog");
+      check(await focusIn("parent-gate"), "gate takes the focus");
+      await audit("gate over who plays");
+      await page.locator('[data-action="gate-cancel"]').click();
+      check(
+        await page.evaluate(
+          () =>
+            document.activeElement.getAttribute("data-action") ===
+            "open-parents",
+        ),
+        "gate gives the focus back on cancel",
+      );
+      await pickProfile("Ana");
+      check(
+        (await page.locator("#home-greeting").textContent()).includes("Ana"),
+        "tables home greets before it shows",
+      );
+      await audit("tables home");
+      // Introduction dialog: opened from a character card.
+      const card = page.locator('.char-card[data-table="3"]');
+      await card.focus();
+      await card.click();
+      check(
+        (await dialogOk("intro-overlay")) && (await focusIn("intro-overlay")),
+        "intro is a named modal dialog and takes the focus",
+      );
+      await audit("intro over tables home");
+      await page.locator('[data-action="intro-done"]').click();
+      check(
+        await page.evaluate(
+          () => document.activeElement.getAttribute("data-table") === "3",
+        ),
+        "intro gives the focus back to the card",
+      );
+      // Round: keys and pause in Spanish, then in English without reload.
+      await page.locator('[data-action="start-tables"]').click();
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+      await audit("game");
+      const labels = () =>
+        page.evaluate(() => ({
+          clear: document
+            .querySelector('[data-key="clear"]')
+            .getAttribute("aria-label"),
+          del: document
+            .querySelector('[data-key="del"]')
+            .getAttribute("aria-label"),
+          pause: document
+            .querySelector('[data-action="pause"]')
+            .getAttribute("aria-label"),
+        }));
+      const es = await labels();
+      check(
+        es.clear === "Borrar todo" &&
+          es.del === "Borrar" &&
+          es.pause === "Pausa",
+        "keys and pause are labelled in Spanish: " + JSON.stringify(es),
+      );
+      const pauseBtn = page.locator('[data-action="pause"]');
+      await pauseBtn.focus();
+      await pauseBtn.click();
+      check(
+        (await dialogOk("pause-overlay")) && (await focusIn("pause-overlay")),
+        "pause is a named modal dialog and takes the focus",
+      );
+      await audit("pause over game");
+      await page.locator('[data-action="resume"]').click();
+      check(
+        await page.evaluate(
+          () => document.activeElement.getAttribute("data-action") === "pause",
+        ),
+        "pause gives the focus back to its button",
+      );
+      // Finish the round to reach the summary.
+      for (let i = 0; i < 80 && (await isActive("#screen-game")); i++) {
+        await page.keyboard.type(String((await current()).answer));
+        await page.keyboard.press("Enter");
+        await page.clock.runFor(800);
+      }
+      check(await isActive("#screen-summary"), "round ends in the summary");
+      await audit("summary");
+      await page.locator('#screen-summary [data-action="go-menu"]').click();
+      // Other screens of the tables home.
+      await activeAction("go-modes").click();
+      await audit("modes");
+      await activeAction("go-menu").click();
+      await activeAction("go-treasures").click();
+      await audit("treasures");
+      await activeAction("go-menu").click();
+      await activeAction("go-mascots").click();
+      await audit("mascots");
+      await activeAction("go-menu").click();
+      await activeAction("go-howto").click();
+      await audit("how to play");
+      check(
+        (await page.locator(".howto-list").isHidden()) &&
+          (await page.locator(".howto-body").textContent()) ===
+            (await page.evaluate(() => TextCatalog.I18N.es.howto_body)),
+        "tables profile: the how-to text is the tables one",
+      );
+      await activeAction("go-menu").click();
+      await activeAction("switch-player").click();
+      await openParents();
+      await audit("parents");
+      // Language change from the parents zone: keys and pause follow.
+      await switchLang("en");
+      const en = await labels();
+      check(
+        en.clear === "Clear" && en.del === "Delete" && en.pause === "Paused",
+        "keys and pause follow the language without reload: " +
+          JSON.stringify(en),
+      );
+      check(
+        (await page.locator("#feedback").getAttribute("role")) === "status" &&
+          (await page.locator("#game-timer").getAttribute("aria-live")) ===
+            null,
+        "the language switch keeps the feedback and timer live regions",
+      );
+      await switchLang("es");
+      await editProfile("Ana");
+      await audit("profile editor");
+      await page.locator('[data-action="open-album"]').click();
+      await audit("album");
+      // Classic profile: its own "Cómo jugar", also after a language change.
+      await page.locator('[data-action="back-edit"]').click();
+      await page.locator('[data-action="back-parents"]').click();
+      await page.locator('[data-action="go-profiles"]').click();
+      await pickProfile("Leo");
+      await audit("classic menu");
+      await activeAction("go-howto").click();
+      await audit("how to play (classic)");
+      const classicText = await page
+        .locator(".howto-body")
+        .evaluate((el) => el.textContent);
+      const catalog = await page.evaluate(() => ({
+        es: TextCatalog.I18N.es.howto_body_classic,
+        en: TextCatalog.I18N.en.howto_body_classic,
+      }));
+      check(
+        classicText === catalog.es &&
+          (await page.locator(".howto-list").isVisible()),
+        "classic profile: classic how-to text and the list of games",
+      );
+      await switchLang("en");
+      check(
+        (await page.locator(".howto-body").textContent()) === catalog.en &&
+          (await page.locator(".howto-list").isVisible()),
+        "classic profile: a language change keeps the classic how-to text",
+      );
+      await switchLang("es");
+      // Empty who-plays shows its message.
+      await activeAction("go-menu").click();
+      await activeAction("switch-player").click();
+      await page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles = [];
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await page.reload();
+      check(
+        await page.locator("#who-empty").isVisible(),
+        "who plays: the empty message shows with no profiles",
+      );
+      const all = await page.evaluate(() =>
+        [...document.querySelectorAll("section.screen")].map((el) => el.id),
+      );
+      check(
+        all.every((id) => seen.has(id)),
+        "every screen was audited; missing: " +
+          all.filter((id) => !seen.has(id)).join(","),
+      );
+      check(
+        a11yErrors.length === 0,
+        "no browser errors (a11y): " + a11yErrors.join("; "),
+      );
+      page.off("pageerror", onError);
+    }
     await context.close();
     // A damaged profile store is kept aside and never replaced by old data
     // (H-21).

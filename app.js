@@ -165,6 +165,7 @@ function startApp() {
     stageDeadline: 0,
     stageFn: null,
     pausedStage: null,
+    pauseOpener: null,
     lastRunKind: "classic",
   };
 
@@ -453,12 +454,26 @@ function startApp() {
     refreshDynamicText();
   }
 
+  // "Cómo jugar": the tables text for a tables profile, the classic one (with
+  // the list of other games) otherwise.
+  function renderHowto() {
+    var tablesHome = !!state.profile && state.settings.mainMode === "tables";
+    document.querySelector(".howto-list").hidden = tablesHome;
+    els.howtoBody.textContent = t(
+      tablesHome ? "howto_body" : "howto_body_classic",
+    );
+  }
+  function renderNumpadLabels() {
+    var clear = document.querySelector('[data-key="clear"]');
+    var del = document.querySelector('[data-key="del"]');
+    if (clear) clear.setAttribute("aria-label", t("key_clear"));
+    if (del) del.setAttribute("aria-label", t("key_delete"));
+  }
+
   // Refresh strings that are not driven by [data-i18n] attributes.
   function refreshDynamicText() {
-    els.howtoBody.textContent = t("howto_body");
-    document
-      .querySelector('[data-action="pause"]')
-      .setAttribute("aria-label", t("paused"));
+    renderHowto();
+    renderNumpadLabels();
     if (state.run) updateMapProgressLabel();
     if (els.introOverlay && !els.introOverlay.hidden) {
       els.introTitle.textContent = t("intro_title", { n: intro.table });
@@ -499,10 +514,10 @@ function startApp() {
       if (item === "clear" || item === "del") key.className += " key--action";
       if (item === "clear") {
         key.textContent = "C";
-        key.setAttribute("aria-label", "Clear");
+        key.setAttribute("aria-label", t("key_clear"));
       } else if (item === "del") {
         key.textContent = "\u232B";
-        key.setAttribute("aria-label", "Delete");
+        key.setAttribute("aria-label", t("key_delete"));
       } else {
         key.textContent = item;
       }
@@ -2042,7 +2057,7 @@ function startApp() {
   // The table's character counts table x 1 .. table x 10 while a row of
   // `table` blocks is added per step. The count always runs; the notes only
   // sound with music on. Never shown during practice stations.
-  var intro = { table: 0, timers: [], onDone: null };
+  var intro = { table: 0, timers: [], onDone: null, opener: null };
   function clearIntroTimers() {
     intro.timers.forEach(function (id) {
       window.clearTimeout(id);
@@ -2088,6 +2103,7 @@ function startApp() {
       equipped().accessory,
       true,
     );
+    intro.opener = document.activeElement;
     els.introOverlay.hidden = false;
     var done = els.introOverlay.querySelector('[data-action="intro-done"]');
     if (done) done.focus();
@@ -2098,6 +2114,10 @@ function startApp() {
     clearIntroTimers();
     intro.onDone = null;
     if (els.introOverlay) els.introOverlay.hidden = true;
+    var opener = intro.opener;
+    intro.opener = null;
+    // Back to the control that opened it, when it is still on screen.
+    if (opener && opener.focus && opener.offsetParent) opener.focus();
   }
   function finishTableIntro() {
     var onDone = intro.onDone;
@@ -3230,12 +3250,7 @@ function startApp() {
         showScreen("screen-profile-edit");
         break;
       case "go-howto":
-        // The list of other games is for the classic menu only.
-        var tablesHome = state.settings.mainMode === "tables";
-        document.querySelector(".howto-list").hidden = tablesHome;
-        els.howtoBody.textContent = t(
-          tablesHome ? "howto_body" : "howto_body_classic",
-        );
+        renderHowto();
         showScreen("screen-howto");
         break;
       case "start-run":
@@ -3280,10 +3295,19 @@ function startApp() {
         clearStageTimer();
         window.clearTimeout(state.nextTaskId);
         stopTimer();
+        state.pauseOpener = document.activeElement;
         els.pauseOverlay.hidden = false;
+        var resumeBtn = els.pauseOverlay.querySelector(
+          '[data-action="resume"]',
+        );
+        if (resumeBtn) resumeBtn.focus();
         break;
       case "resume":
         els.pauseOverlay.hidden = true;
+        if (state.pauseOpener && state.pauseOpener.focus) {
+          state.pauseOpener.focus();
+        }
+        state.pauseOpener = null;
         if (state.run) {
           state.run.taskStart += now() - state.pausedAt;
           if (activeTask) {
@@ -3298,6 +3322,7 @@ function startApp() {
         break;
       case "quit":
         els.pauseOverlay.hidden = true;
+        state.pauseOpener = null;
         goHome();
         break;
       case "play-again":

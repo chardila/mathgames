@@ -412,6 +412,7 @@
             type="button"
             class="game-pause"
             data-action="pause"
+            data-i18n-aria="paused"
             aria-label="Pausa"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -966,9 +967,16 @@
     </main>
 
     <!-- Pause overlay -->
-    <div id="pause-overlay" class="overlay" hidden>
+    <div
+      id="pause-overlay"
+      class="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pause-title"
+      hidden
+    >
       <div class="card card--centered overlay-card">
-        <h2 data-i18n="paused">Pausa</h2>
+        <h2 id="pause-title" data-i18n="paused">Pausa</h2>
         <div class="menu-buttons">
           <button
             class="btn btn--primary btn--xl"
