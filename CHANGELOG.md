@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 100-cell fact album in the parents area, showing the state and speed of every fact.
 - Cosmetic shop for tables mode (map themes, accessories and victory melodies) and a "My treasures" screen.
 
+### Removed
+
+- Shop buddies (the emoji companions that walked the map) are gone: the new map only carries a position marker. Saved data is kept untouched, so old backups still load; coins already spent on buddies are not refunded.
+
+### Changed (interface, phase 1)
+
+- The game screen is now the map: a full-screen sea with flat islands, a dotted path of at most 10 stops ending in a chest, and a pin that marks where you are. The answer panel, a single mascot, the top bar and the power-ups sit on top of it in landscape and portrait.
+- Day and night themes (`settings.theme`: auto, day or night; auto follows the device), chosen per profile in the parents area, with colour tokens in `theme.css` and the Nunito font bundled in `fonts/`.
+- Answers have clear right and wrong states (colour, icon and shape), a visible time bar with an accessible warning, and touch-sized power-up buttons with a first-use explanation.
+- The parents gate is a multi-step sum with a subtraction, for example (15 − 6) × 3 + 4.
+- Accessibility: translated keypad labels, "How to play" matching the mode, named dialogs and headings.
+- Known leftovers are listed as findings in `docs/BACKLOG.md` (H-33 and H-35 to H-45).
+
 ### Changed
 
 - Forked from AllesSuper/math-treasure-quest v1.3.0 and renamed to "Tablas del Tesoro".

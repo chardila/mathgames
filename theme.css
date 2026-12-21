@@ -1,0 +1,136 @@
+/*
+ * Tablas del Tesoro - theme.css
+ * Design tokens for the day and night themes, plus the local Nunito font.
+ * html[data-theme] is set by applyTheme() in app.js ("day" or "night").
+ * Without the attribute (script not running yet) the day values apply.
+ */
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/nunito-latin-800-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("fonts/nunito-latin-900-normal.woff2") format("woff2");
+}
+
+:root,
+:root[data-theme="day"] {
+  color-scheme: light;
+  --bg: #9fe0da;
+  --surface: #fbf3e0;
+  --surface-2: #ffffff;
+  --card: #ffffff;
+  --ink: #1b2b34;
+  --ink-muted: #4a5b64;
+  --line: #1b2b34;
+  --primary: #0b6e78;
+  --primary-ink: #ffffff;
+  --accent: #ffc53d;
+  --accent-ink: #1b2b34;
+  --ok: #15803d;
+  --ok-ink: #ffffff;
+  --ok-line: #0b4f26;
+  --bad: #b4361b;
+  --bad-ink: #ffffff;
+  --bad-line: #7a2210;
+  --ok-text: #0b4f26;
+  --bad-text: #7a2210;
+  --sea: #9fe0da;
+  --land: #f6e3b4;
+  --path: #ffffff;
+  --path-done: #0b6e78;
+  --path-done-ink: #ffffff;
+  --island-grass: #8fd18a;
+  --island-tree: #4c9a5a;
+  --wave: rgba(255, 255, 255, 0.33);
+  --station: #ffffff;
+  --station-ink: #4b5e68;
+  --pill: #fbf3e0;
+  --answer: #ffffff;
+  --answer-ink: #1b2b34;
+  --answer-line: #0b6e78;
+  --badge: #0b6e78;
+  --badge-ink: #ffffff;
+  --help-ink: #0b6e78;
+  --time-fill: #0b6e78;
+  --flame: #d9480f;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #1b1858;
+  --surface: #211d6b;
+  --surface-2: #2b2784;
+  --card: var(--surface-2);
+  --ink: #f4f1ff;
+  --ink-muted: #b8b4ec;
+  --line: #0b0a28;
+  --primary: #3a35b0;
+  --primary-ink: #ffffff;
+  --accent: #ffd24a;
+  --accent-ink: #15123f;
+  --ok: #4ade80;
+  --ok-ink: #0f1a12;
+  --ok-line: #1c8a4b;
+  --bad: #fb7185;
+  --bad-ink: #2a0b14;
+  --bad-line: #b02a40;
+  --ok-text: #4ade80;
+  --bad-text: #fda4b0;
+  --sea: #1b1858;
+  --land: #2e2a8f;
+  --path: #8f8ae8;
+  --path-done: #4ade80;
+  --path-done-ink: #0f1a12;
+  --island-grass: #3e3ab0;
+  --island-tree: #6c66d8;
+  --wave: rgba(255, 255, 255, 0.13);
+  --station: #3a35b0;
+  --station-ink: #f4f1ff;
+  --pill: #2b2784;
+  --answer: #3a35b0;
+  --answer-ink: #ffffff;
+  --answer-line: #0b0a28;
+  --badge: #15123f;
+  --badge-ink: #ffd24a;
+  --help-ink: #ffd24a;
+  --time-fill: #ffd24a;
+  --flame: #ff9f43;
+}
+
+:root {
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 32px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --lift: 6px;
+  --font: Nunito, "Trebuchet MS", system-ui, sans-serif;
+  /* The treasure chest looks the same by day and by night. */
+  --chest-wood: #b4601e;
+  --chest-lid: #d9822b;
+  --chest-band: #8c4512;
+  --chest-lock: #ffc53d;
+  /* Shared by both themes: the coin, power-up edges and the speech bubble. */
+  --coin: #ffc53d;
+  --coin-edge: #b8860b;
+  --accent-line: #b8860b;
+  --bubble: #ffffff;
+  --bubble-ink: #15123f;
+}
+
+html {
+  background: var(--bg);
+}

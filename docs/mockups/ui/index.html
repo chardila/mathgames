@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Maquetas de la pantalla de juego</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 16px;
+        color: #1b2b34;
+      }
+      h2 {
+        margin-top: 36px;
+      }
+      .r {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      img {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+      }
+      .r img:first-child {
+        width: 64%;
+      }
+      .r img:last-child {
+        width: 34%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pantalla de juego: tres direcciones</h1>
+    <p>
+      Maquetas estáticas, fuera de la app. Abre cada una y toca las respuestas
+      para ver acierto y error; <code>?s=right|wrong|tip</code> fuerza un
+      estado.
+    </p>
+    <h2><a href="a-mapa.html">A · El mapa es la pantalla</a></h2>
+    <div class="r">
+      <img src="shots/a-mapa-land-base.png" alt="" /><img
+        src="shots/a-mapa-port-base.png"
+        alt=""
+      />
+    </div>
+    <h2><a href="b-plano.html">B · Plano minimalista</a></h2>
+    <div class="r">
+      <img src="shots/b-plano-land-base.png" alt="" /><img
+        src="shots/b-plano-port-base.png"
+        alt=""
+      />
+    </div>
+    <h2><a href="c-noche.html">C · Aventura nocturna</a></h2>
+    <div class="r">
+      <img src="shots/c-noche-land-base.png" alt="" /><img
+        src="shots/c-noche-port-base.png"
+        alt=""
+      />
+    </div>
+  </body>
+</html>

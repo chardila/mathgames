@@ -34,6 +34,9 @@ var BADGE_LABELS = TextPack.BADGE_LABELS;
 var randInt = Logic.randInt;
 var clamp = Logic.clamp;
 var START_LEVEL = Logic.START_LEVEL;
+var JOURNEY_MAX_STOPS = Logic.JOURNEY_MAX_STOPS;
+var journeyStops = Logic.journeyStops;
+var journeyStopFor = Logic.journeyStopFor;
 var generateAddition = Logic.generateAddition;
 var generateSubtraction = Logic.generateSubtraction;
 var generateMultiplication = Logic.generateMultiplication;
@@ -51,6 +54,8 @@ var validateAnswer = Logic.validateAnswer;
 var normalizeLearning = Logic.normalizeLearning;
 var migrateLearningStart = Logic.migrateLearningStart;
 var DEFAULT_SETTINGS = Logic.DEFAULT_SETTINGS;
+var THEME_OPTIONS = Logic.THEME_OPTIONS;
+var resolveTheme = Logic.resolveTheme;
 var TABLE_STATION_OPTIONS = Logic.TABLE_STATION_OPTIONS;
 var MAIN_MODES = Logic.MAIN_MODES;
 var PROFILE_AVATARS = Logic.PROFILE_AVATARS;
@@ -76,7 +81,6 @@ var countTreasures = Logic.countTreasures;
 var taskDifficultyScore = Logic.taskDifficultyScore;
 var vibrationForTask = Logic.vibrationForTask;
 var SHOP_POWERUPS = Logic.SHOP_POWERUPS;
-var SHOP_BUDDIES = Logic.SHOP_BUDDIES;
 var SHOP_COSMETICS = Logic.SHOP_COSMETICS;
 var avatarAccessory = Logic.avatarAccessory;
 var VICTORY_MELODIES = Logic.VICTORY_MELODIES;
@@ -160,6 +164,7 @@ function startApp() {
     stageDeadline: 0,
     stageFn: null,
     pausedStage: null,
+    pauseOpener: null,
     lastRunKind: "classic",
   };
 
@@ -271,6 +276,8 @@ function startApp() {
     screens.forEach(function (s) {
       s.classList.toggle("is-active", s.id === id);
     });
+    // The decorative sky stays out of the game screen (see game.css).
+    document.body.classList.toggle("is-game", id === "screen-game");
     scheduleAim();
   }
 
@@ -301,9 +308,12 @@ function startApp() {
     feedback: document.getElementById("feedback"),
     hint: document.getElementById("hint"),
     numpad: document.getElementById("numpad"),
-    mapStations: document.getElementById("map-stations"),
-    mapWalker: document.getElementById("map-walker"),
-    mapPath: document.getElementById("map-path"),
+    mapSvg: document.getElementById("map-svg"),
+    // Filled by buildMap() (the map is rebuilt on rotation).
+    mapStations: null,
+    mapPath: null,
+    mapTrail: null,
+    mapMarker: null,
     mapProgress: document.getElementById("map-progress"),
     sumStars: document.getElementById("sum-stars"),
     sumCoins: document.getElementById("sum-coins"),
@@ -341,6 +351,7 @@ function startApp() {
     editName: document.getElementById("edit-name"),
     editAvatars: document.getElementById("edit-avatars"),
     editMainMode: document.getElementById("edit-main-mode"),
+    editTheme: document.getElementById("edit-theme"),
     editStations: document.getElementById("edit-stations"),
     albumTitle: document.getElementById("album-title"),
     albumSummary: document.getElementById("album-summary"),
@@ -349,16 +360,15 @@ function startApp() {
     numpadWrap: document.getElementById("numpad-wrap"),
     choices: document.getElementById("choices"),
     powerups: document.getElementById("powerups"),
+    powerupTip: document.getElementById("powerup-tip"),
     checkBtn: document.querySelector('[data-action="check"]'),
-    timerRing: document.getElementById("timer-ring"),
-    timerArc: document.getElementById("timer-arc"),
-    timerNum: document.getElementById("timer-num"),
+    timeBar: document.getElementById("time-bar"),
+    timeBarFill: document.getElementById("time-bar-fill"),
+    timeWarning: document.getElementById("time-warning"),
     blitzTag: document.getElementById("blitz-tag"),
     comboTag: document.getElementById("combo-tag"),
     mascot: document.getElementById("mascot"),
     mascotBubble: document.getElementById("mascot-bubble"),
-    mapTrail: document.getElementById("map-trail"),
-    mapStationsFx: document.getElementById("map-stations-fx"),
     reviewBox: document.getElementById("review-box"),
     reviewList: document.getElementById("review-list"),
   };
@@ -445,12 +455,26 @@ function startApp() {
     refreshDynamicText();
   }
 
+  // "Cómo jugar": the tables text for a tables profile, the classic one (with
+  // the list of other games) otherwise.
+  function renderHowto() {
+    var tablesHome = !!state.profile && state.settings.mainMode === "tables";
+    document.querySelector(".howto-list").hidden = tablesHome;
+    els.howtoBody.textContent = t(
+      tablesHome ? "howto_body" : "howto_body_classic",
+    );
+  }
+  function renderNumpadLabels() {
+    var clear = document.querySelector('[data-key="clear"]');
+    var del = document.querySelector('[data-key="del"]');
+    if (clear) clear.setAttribute("aria-label", t("key_clear"));
+    if (del) del.setAttribute("aria-label", t("key_delete"));
+  }
+
   // Refresh strings that are not driven by [data-i18n] attributes.
   function refreshDynamicText() {
-    els.howtoBody.textContent = t("howto_body");
-    document
-      .querySelector('[data-action="pause"]')
-      .setAttribute("aria-label", t("paused"));
+    renderHowto();
+    renderNumpadLabels();
     if (state.run) updateMapProgressLabel();
     if (els.introOverlay && !els.introOverlay.hidden) {
       els.introTitle.textContent = t("intro_title", { n: intro.table });
@@ -491,10 +515,10 @@ function startApp() {
       if (item === "clear" || item === "del") key.className += " key--action";
       if (item === "clear") {
         key.textContent = "C";
-        key.setAttribute("aria-label", "Clear");
+        key.setAttribute("aria-label", t("key_clear"));
       } else if (item === "del") {
         key.textContent = "\u232B";
-        key.setAttribute("aria-label", "Delete");
+        key.setAttribute("aria-label", t("key_delete"));
       } else {
         key.textContent = item;
       }
@@ -524,7 +548,7 @@ function startApp() {
   function renderAnswer() {
     if (!els.answerDisplay) return;
     els.answerDisplay.textContent = currentInput === "" ? "_" : currentInput;
-    els.answerDisplay.classList.remove("is-correct", "is-wrong");
+    els.answerDisplay.classList.remove("is-right", "is-wrong");
   }
 
   /* ---------------- Adventure run ---------------- */
@@ -583,7 +607,6 @@ function startApp() {
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
     buildMap(total);
-    applyBuddy();
     applyMapTheme();
     if (els.powerups) els.powerups.hidden = false;
     renderPowerups();
@@ -612,7 +635,6 @@ function startApp() {
     els.gameStreak.textContent = 0;
     els.gameCoins.textContent = 0;
     buildMap(total);
-    applyBuddy();
     applyMapTheme();
     if (els.powerups) els.powerups.hidden = true;
     // Tables layout: fixed hint slot, two columns on a tablet (styles.css).
@@ -682,7 +704,7 @@ function startApp() {
       item: item,
     };
     currentInput = "";
-    els.question.textContent = activeTask.text;
+    showQuestion(activeTask.text);
     els.feedback.textContent = "";
     els.feedback.className = "feedback";
     els.hint.className = "hint";
@@ -822,13 +844,15 @@ function startApp() {
     run.combo = 1;
     hideComboTag();
     els.gameStreak.textContent = 0;
-    els.feedback.textContent = t("feedback_wrong");
-    els.feedback.className = "feedback is-wrong";
+    // The answer stays hidden until the answer stage, so no solution here.
+    setFeedback("wrong", t("feedback_wrong"));
     mascotSay(pickEncourage(), "wrong");
     haptic([8, 40, 8]);
     beep(180, 220, "sawtooth");
     currentInput = "";
     renderAnswer();
+    els.answerDisplay.textContent = String(value);
+    markDisplay("is-wrong");
     if (run.stage === "ask") enterHintStage(true);
     else if (run.stage === "hint") enterAnswerStage();
   }
@@ -873,72 +897,236 @@ function startApp() {
     }
   }
 
+  // ---- Treasure map (full-screen layer behind the bar and the card) ----
+  // Route points per orientation (docs/mockups/ui/a-mapa.html), joined by a
+  // smooth Catmull-Rom curve. The map is rebuilt when the orientation changes.
+  var MAP_LAYOUTS = {
+    land: {
+      viewBox: "0 0 820 800",
+      points: [
+        [100, 690],
+        [250, 725],
+        [410, 665],
+        [570, 705],
+        [715, 615],
+        [630, 500],
+        [450, 470],
+        [280, 425],
+        [170, 300],
+        [330, 195],
+      ],
+      islands: [
+        [120, 170, 1.1],
+        [690, 330, 0.9],
+        [660, 760, 0.7],
+      ],
+      waves: [
+        [30, 520],
+        [480, 610],
+        [80, 780],
+        [560, 260],
+      ],
+    },
+    port: {
+      viewBox: "0 0 800 560",
+      points: [
+        [110, 430],
+        [260, 458],
+        [430, 438],
+        [590, 458],
+        [700, 382],
+        [605, 290],
+        [445, 258],
+        [285, 262],
+        [135, 205],
+        [290, 150],
+      ],
+      islands: [
+        [660, 160, 0.9],
+        [110, 120, 0.7],
+        [660, 540, 0.6],
+      ],
+      waves: [
+        [40, 400],
+        [450, 250],
+        [300, 540],
+      ],
+    },
+  };
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  // Milestone centres of the current map ({ x, y, r } in map units).
+  var mapStops = [];
+
+  function smoothPath(points) {
+    var d = "M" + points[0][0] + " " + points[0][1];
+    for (var i = 0; i < points.length - 1; i++) {
+      var p0 = points[i - 1] || points[i];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || p2;
+      d +=
+        " C" +
+        Math.round(p1[0] + (p2[0] - p0[0]) / 6) +
+        "," +
+        Math.round(p1[1] + (p2[1] - p0[1]) / 6) +
+        " " +
+        Math.round(p2[0] - (p3[0] - p1[0]) / 6) +
+        "," +
+        Math.round(p2[1] - (p3[1] - p1[1]) / 6) +
+        " " +
+        p2[0] +
+        "," +
+        p2[1];
+    }
+    return d;
+  }
+
+  function mapIsLandscape() {
+    if (typeof window.matchMedia === "function")
+      return window.matchMedia("(orientation: landscape)").matches;
+    return window.innerWidth >= window.innerHeight;
+  }
+
+  var MAP_ISLAND =
+    '<path class="map-island-sand" d="M-80 10c-20-60 40-95 95-80 60 5 90 40 70 85-20 40-110 55-165-5z"/>' +
+    '<path class="map-island-grass" d="M-40 -5c-10-30 20-45 50-40 30 3 40 25 25 45-20 20-65 25-75-5z"/>' +
+    '<g class="map-island-tree"><circle cx="-6" cy="-30" r="14"/>' +
+    '<circle cx="22" cy="-22" r="11"/>' +
+    '<rect x="-9" y="-26" width="6" height="22" rx="3"/></g>';
+  var MAP_CHEST =
+    '<symbol id="map-chest" viewBox="0 0 48 48">' +
+    '<rect class="chest-wood" x="6" y="20" width="36" height="22" rx="5"/>' +
+    '<path class="chest-lid" d="M6 24a18 12 0 0 1 36 0v-2a8 8 0 0 0-8-8H14a8 8 0 0 0-8 8z"/>' +
+    '<rect class="chest-band" x="6" y="22" width="36" height="5"/>' +
+    '<rect class="chest-lock" x="20" y="22" width="8" height="11" rx="2.5"/>' +
+    '<circle class="chest-band" cx="24" cy="28" r="1.8"/></symbol>';
+
+  // Draws the whole map for `total` stations: islands, dotted route, done
+  // trail, journeyStops(total) milestones (the last one is the chest) and the
+  // position marker.
   function buildMap(total) {
-    els.mapStations.innerHTML = "";
-    if (els.mapStationsFx) els.mapStationsFx.innerHTML = "";
+    var layout = mapIsLandscape() ? MAP_LAYOUTS.land : MAP_LAYOUTS.port;
+    var d = smoothPath(layout.points);
+    var html = "<defs>" + MAP_CHEST + "</defs>";
+    layout.islands.forEach(function (isl) {
+      html +=
+        '<g class="map-island" transform="translate(' +
+        isl[0] +
+        " " +
+        isl[1] +
+        ") scale(" +
+        isl[2] +
+        ')">' +
+        MAP_ISLAND +
+        "</g>";
+    });
+    layout.waves.forEach(function (w) {
+      html +=
+        '<path class="map-wave" d="M' +
+        w[0] +
+        " " +
+        w[1] +
+        'q10-12 20 0t20 0t20 0"/>';
+    });
+    html +=
+      '<path id="map-path" class="map-path" d="' +
+      d +
+      '"/><path id="map-trail" class="map-trail" d="' +
+      d +
+      '"/><g id="map-stations"></g>' +
+      '<g id="map-marker" class="map-marker"><g class="map-marker-bob">' +
+      '<g transform="translate(0 -34) scale(0.85)">' +
+      '<path class="map-marker-pin" d="M0 -34C-20 -34 -28 -18 -28 -6C-28 14 0 40 0 40C0 40 28 14 28 -6C28 -18 20 -34 0 -34Z"/>' +
+      '<circle class="map-marker-dot" cy="-6" r="10"/></g></g></g>';
+    els.mapSvg.setAttribute("viewBox", layout.viewBox);
+    els.mapSvg.setAttribute(
+      "data-orientation",
+      layout === MAP_LAYOUTS.land ? "land" : "port",
+    );
+    els.mapSvg.innerHTML = html;
+    els.mapPath = document.getElementById("map-path");
+    els.mapTrail = document.getElementById("map-trail");
+    els.mapStations = document.getElementById("map-stations");
+    els.mapMarker = document.getElementById("map-marker");
+
     var path = els.mapPath;
     var length = path.getTotalLength ? path.getTotalLength() : 0;
-    // Prepare the animated trail (the filled-in part of the route).
-    if (els.mapTrail && length) {
+    if (length) {
       els.mapTrail.style.strokeDasharray = length + " " + length;
       els.mapTrail.style.strokeDashoffset = String(length);
     }
-    for (var i = 0; i < total; i++) {
-      var ratio = total > 1 ? i / (total - 1) : 0;
+    var stops = journeyStops(total);
+    mapStops = [];
+    for (var k = 0; k < stops; k++) {
+      var ratio = stops > 1 ? k / (stops - 1) : 0;
       var point =
         length && path.getPointAtLength
           ? path.getPointAtLength(ratio * length)
-          : { x: 20 + ratio * 960, y: 90 };
-      var circle = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "circle",
-      );
-      circle.setAttribute("cx", point.x);
-      circle.setAttribute("cy", point.y);
-      circle.setAttribute("r", "10");
-      circle.setAttribute("class", "map-station");
-      circle.dataset.index = String(i);
-      els.mapStations.appendChild(circle);
-      // A little flag on every fifth station as a milestone marker.
-      if (els.mapStationsFx && (i % 5 === 4 || i === total - 1)) {
-        var flag = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "text",
-        );
-        flag.setAttribute("x", point.x);
-        flag.setAttribute("y", point.y - 16);
-        flag.setAttribute("text-anchor", "middle");
-        flag.setAttribute("font-size", "22");
-        flag.textContent = i === total - 1 ? "\uD83C\uDFC1" : "\uD83D\uDEA9";
-        els.mapStationsFx.appendChild(flag);
-      }
+          : { x: layout.points[0][0], y: layout.points[0][1] };
+      var chest = k === stops - 1;
+      var stop = {
+        x: Math.round(point.x * 10) / 10,
+        y: Math.round(point.y * 10) / 10,
+        // Radius of the milestone when it is the current one.
+        r: chest ? 40 : 26,
+      };
+      mapStops.push(stop);
+      var g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("class", "map-station" + (chest ? " is-chest" : ""));
+      g.setAttribute("transform", "translate(" + stop.x + " " + stop.y + ")");
+      g.dataset.index = String(k);
+      g.innerHTML =
+        '<circle class="map-station-pulse" r="' +
+        (chest ? 52 : 40) +
+        '"/><g class="map-station-body"><circle class="map-station-dot" r="' +
+        (chest ? 40 : 20) +
+        '"/>' +
+        (chest
+          ? '<use href="#map-chest" x="-27" y="-28" width="54" height="54"/>'
+          : '<path class="map-station-check" d="M-7 0.5l4.7 4.7L7-4.8"/>' +
+            '<text class="map-station-num" y="7">' +
+            (k + 1) +
+            "</text>") +
+        "</g>";
+      els.mapStations.appendChild(g);
     }
-    moveWalker(0);
+    moveWalker(state.run ? state.run.index : 0);
   }
 
+  // Puts the marker on the milestone of station `index`, fills the trail up
+  // to index / (total - 1) and marks done, current and future milestones.
   function moveWalker(index) {
-    var path = els.mapPath;
+    if (!els.mapStations || !mapStops.length) return;
     var total = state.run ? state.run.total : 1;
-    var ratio = total > 1 ? clamp(index, 0, total - 1) / (total - 1) : 0;
-    if (path.getTotalLength && path.getPointAtLength) {
+    var i = clamp(index, 0, Math.max(0, total - 1));
+    var current = journeyStopFor(i, total);
+    var ratio = total > 1 ? i / (total - 1) : 0;
+    var path = els.mapPath;
+    if (els.mapTrail && path.getTotalLength) {
       var len = path.getTotalLength();
-      var pt = path.getPointAtLength(ratio * len);
-      els.mapWalker.setAttribute("x", pt.x);
-      els.mapWalker.setAttribute("y", pt.y - 16);
-      // Fill the colourful trail up to the walker's position.
-      if (els.mapTrail) {
-        els.mapTrail.style.strokeDashoffset = String(len - ratio * len);
-      }
+      els.mapTrail.style.strokeDashoffset = String(len - ratio * len);
     }
+    var stop = mapStops[Math.min(current, mapStops.length - 1)];
+    // The pin's tip rests on the top edge of the current milestone.
+    els.mapMarker.style.transform =
+      "translate(" + stop.x + "px, " + (stop.y - stop.r + 4) + "px)";
     var stations = els.mapStations.querySelectorAll(".map-station");
-    stations.forEach(function (s, i) {
-      s.classList.toggle("is-done", i < index);
-      s.classList.toggle("is-current", i === index);
-      s.classList.toggle(
-        "is-star",
-        !!(state.run && state.run.starStations.indexOf(i) !== -1),
-      );
+    stations.forEach(function (s, k) {
+      s.classList.toggle("is-done", k < current);
+      s.classList.toggle("is-current", k === current);
+      s.classList.toggle("is-future", k > current);
     });
+  }
+
+  // Rotating the tablet redraws the map for the new orientation.
+  function wireMapOrientation() {
+    if (typeof window.matchMedia !== "function") return;
+    var query = window.matchMedia("(orientation: landscape)");
+    var rebuild = function () {
+      if (state.run) buildMap(state.run.total);
+    };
+    if (query.addEventListener) query.addEventListener("change", rebuild);
+    else if (query.addListener) query.addListener(rebuild);
   }
 
   function updateMapProgressLabel() {
@@ -952,6 +1140,12 @@ function startApp() {
   }
 
   var activeTask = null;
+  // The question, and its length for game.css: a long one gets a smaller
+  // font so it always fits the panel's line.
+  function showQuestion(text) {
+    els.question.textContent = text;
+    els.question.parentNode.style.setProperty("--q-chars", String(text.length));
+  }
   function nextTask() {
     if (!state.run) return;
     if (state.run.index >= state.run.total) {
@@ -978,7 +1172,7 @@ function startApp() {
     activeTask.choice = !!state.settings.choices;
 
     currentInput = "";
-    els.question.textContent = activeTask.text;
+    showQuestion(activeTask.text);
     els.feedback.textContent = "";
     els.feedback.className = "feedback";
     els.hint.hidden = true;
@@ -1062,12 +1256,75 @@ function startApp() {
   }
 
   function markChoice(correct, btn) {
-    btn.classList.add(correct ? "is-correct" : "is-wrong");
+    btn.classList.add(correct ? "is-right" : "is-wrong");
+    btn.appendChild(markIcon(correct));
     if (correct && els.choices) {
       els.choices.querySelectorAll(".choice").forEach(function (c) {
         c.disabled = true;
       });
     }
+  }
+
+  // The tick or cross badge of an answer state (colour is never the only cue).
+  function markIcon(ok) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "mark");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute(
+      "d",
+      ok ? "M5 12.5l4.7 4.7L19 7.2" : "M6 6l12 12M18 6L6 18",
+    );
+    svg.appendChild(path);
+    return svg;
+  }
+
+  // The kind sentence under the question, with its icon.
+  function setFeedback(kind, text) {
+    els.feedback.textContent = "";
+    els.feedback.className = "feedback is-" + kind;
+    var icon = markIcon(kind === "right");
+    icon.setAttribute("class", "fb-icon");
+    els.feedback.appendChild(icon);
+    els.feedback.appendChild(document.createTextNode(text));
+  }
+
+  // The typed answer box takes the same states as the answer buttons.
+  function markDisplay(cls) {
+    if (!els.answerDisplay || els.answerDisplay.hidden) return;
+    els.answerDisplay.classList.remove("is-right", "is-wrong");
+    els.answerDisplay.classList.add(cls);
+    els.answerDisplay.appendChild(markIcon(cls === "is-right"));
+  }
+
+  // A short burst of small pieces over the right answer (transform and
+  // opacity only). Nothing at all when the system asks for less motion.
+  function spark(anchor) {
+    if (!els.fxLayer || !anchor) return;
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    var box = anchor.getBoundingClientRect();
+    var burst = document.createElement("div");
+    burst.className = "spark";
+    burst.style.left = box.left + box.width / 2 + "px";
+    burst.style.top = box.top + box.height / 2 + "px";
+    var pieces = 8;
+    for (var i = 0; i < pieces; i++) {
+      var angle = (i / pieces) * Math.PI * 2;
+      var piece = document.createElement("i");
+      piece.style.setProperty("--dx", Math.round(Math.cos(angle) * 56) + "px");
+      piece.style.setProperty("--dy", Math.round(Math.sin(angle) * 56) + "px");
+      burst.appendChild(piece);
+    }
+    els.fxLayer.appendChild(burst);
+    window.setTimeout(function () {
+      if (burst.parentNode) burst.parentNode.removeChild(burst);
+    }, 600);
   }
 
   function onCorrect() {
@@ -1137,9 +1394,18 @@ function startApp() {
     state.run.stars += firstTry ? 1 : 0;
     els.gameStreak.textContent = state.run.streak;
     els.gameCoins.textContent = state.run.coins;
-    if (els.answerDisplay) els.answerDisplay.classList.add("is-correct");
-    els.feedback.textContent = t("feedback_correct");
-    els.feedback.className = "feedback is-correct";
+    markDisplay("is-right");
+    setFeedback(
+      "right",
+      t("fb_correct", {
+        q: activeTask.text.replace(/\s*=\s*$/, ""),
+        a: activeTask.answer,
+      }),
+    );
+    spark(
+      (els.choices && els.choices.querySelector(".is-right")) ||
+        els.answerDisplay,
+    );
     showComboTag();
     if (earned > 0) floatCoins(earned);
     if (timeBonus > 0)
@@ -1173,9 +1439,8 @@ function startApp() {
     state.run.combo = 1;
     hideComboTag();
     els.gameStreak.textContent = 0;
-    if (els.answerDisplay) els.answerDisplay.classList.add("is-wrong");
-    els.feedback.textContent = t("feedback_wrong");
-    els.feedback.className = "feedback is-wrong";
+    markDisplay("is-wrong");
+    setFeedback("wrong", t("fb_missed", { a: activeTask.answer }));
     mascotSay(pickEncourage(), "wrong");
     haptic([8, 40, 8]);
     beep(180, 220, "sawtooth");
@@ -1225,7 +1490,8 @@ function startApp() {
     if (els.choices) {
       els.choices.querySelectorAll(".choice").forEach(function (c) {
         if (parseInt(c.textContent, 10) === activeTask.answer) {
-          c.classList.add("is-correct");
+          c.classList.add("is-reveal");
+          c.appendChild(markIcon(true));
         }
         c.disabled = true;
       });
@@ -1426,15 +1692,14 @@ function startApp() {
   }
 
   /* ---------------- Adaptive Blitz timer ---------------- */
-  // Circumference of the ring (r = 26 -> 2 * pi * 26 ~= 163.36).
-  var RING_LEN = 163.36;
+  // Seconds left at which the one-off spoken warning is announced.
+  var TIME_WARNING_AT = 5;
   function restartTimer(resume) {
     stopTimer();
     state.timerRemaining = 0;
-    if (!activeTask || !activeTask.timed) {
-      if (els.timerRing) els.timerRing.setAttribute("hidden", "");
-      return;
-    }
+    if (els.timeWarning) els.timeWarning.textContent = "";
+    state.timeWarned = false;
+    if (!activeTask || !activeTask.timed) return;
     if (state.awaitingNext) return;
     var budget = resume
       ? state.pausedRemaining
@@ -1445,10 +1710,13 @@ function startApp() {
         );
     state.timerBudget = budget;
     state.timerRemaining = budget;
+    // A resumed task that is already inside the last seconds does not repeat
+    // the warning it announced before the pause.
+    state.timeWarned = !!resume && budget <= TIME_WARNING_AT;
     if (els.gameTimerChip) els.gameTimerChip.hidden = false;
-    if (els.timerRing) {
-      els.timerRing.removeAttribute("hidden");
-      els.timerRing.classList.remove("is-low");
+    if (els.timeBar) {
+      els.timeBar.hidden = false;
+      els.timeBar.classList.remove("is-low");
     }
     updateTimerRing(state.timerBudget, state.timerBudget);
     state.timerDeadline = Date.now() + budget * 1000;
@@ -1462,16 +1730,36 @@ function startApp() {
       }
     }, 100);
   }
+  // Updates the seconds, the bar fill (transform only) and, about once a
+  // second, the progressbar value; announces the 5-second warning once.
   function updateTimerRing(remaining, budget) {
-    if (els.gameTimer) els.gameTimer.textContent = String(Math.ceil(remaining));
-    if (els.timerNum) els.timerNum.textContent = String(Math.ceil(remaining));
-    if (els.timerArc && els.timerRing) {
+    var seconds = Math.ceil(remaining);
+    if (els.gameTimer) els.gameTimer.textContent = String(seconds);
+    if (els.timeBar && els.timeBarFill) {
       var frac = budget > 0 ? clamp(remaining / budget, 0, 1) : 0;
-      els.timerArc.style.strokeDashoffset = String((1 - frac) * RING_LEN);
-      els.timerRing.classList.toggle(
+      els.timeBarFill.style.transform = "scaleX(" + frac.toFixed(3) + ")";
+      // Extra time bought mid-task raises the budget, so keep max in step.
+      if (
+        els.timeBar.getAttribute("aria-valuemax") !== String(Math.ceil(budget))
+      ) {
+        els.timeBar.setAttribute("aria-valuemax", String(Math.ceil(budget)));
+      }
+      if (els.timeBar.getAttribute("aria-valuenow") !== String(seconds)) {
+        els.timeBar.setAttribute("aria-valuenow", String(seconds));
+      }
+      els.timeBar.classList.toggle(
         "is-low",
         remaining <= Math.max(3, budget * 0.25),
       );
+    }
+    if (
+      !state.timeWarned &&
+      remaining > 0 &&
+      remaining <= TIME_WARNING_AT &&
+      budget > TIME_WARNING_AT
+    ) {
+      state.timeWarned = true;
+      if (els.timeWarning) els.timeWarning.textContent = t("time_warning");
     }
   }
   function onTimeout() {
@@ -1504,7 +1792,7 @@ function startApp() {
       window.clearInterval(state.timerId);
       state.timerId = null;
     }
-    if (els.timerRing) els.timerRing.setAttribute("hidden", "");
+    if (els.timeBar) els.timeBar.hidden = true;
     if (els.gameTimerChip) els.gameTimerChip.hidden = true;
   }
 
@@ -1770,7 +2058,7 @@ function startApp() {
   // The table's character counts table x 1 .. table x 10 while a row of
   // `table` blocks is added per step. The count always runs; the notes only
   // sound with music on. Never shown during practice stations.
-  var intro = { table: 0, timers: [], onDone: null };
+  var intro = { table: 0, timers: [], onDone: null, opener: null };
   function clearIntroTimers() {
     intro.timers.forEach(function (id) {
       window.clearTimeout(id);
@@ -1816,6 +2104,7 @@ function startApp() {
       equipped().accessory,
       true,
     );
+    intro.opener = document.activeElement;
     els.introOverlay.hidden = false;
     var done = els.introOverlay.querySelector('[data-action="intro-done"]');
     if (done) done.focus();
@@ -1826,6 +2115,10 @@ function startApp() {
     clearIntroTimers();
     intro.onDone = null;
     if (els.introOverlay) els.introOverlay.hidden = true;
+    var opener = intro.opener;
+    intro.opener = null;
+    // Back to the control that opened it, when it is still on screen.
+    if (opener && opener.focus && opener.offsetParent) opener.focus();
   }
   function finishTableIntro() {
     var onDone = intro.onDone;
@@ -1869,53 +2162,117 @@ function startApp() {
     renderPowerups();
   }
 
+  // Tray icons: the symbols live in the sprite at the top of index.html.
+  var POWERUP_ICONS = {
+    star: "i-star",
+    joker: "i-wand",
+    fifty: "i-cut",
+    time: "i-hourglass",
+    shield: "i-shield",
+  };
+  function powerupIcon(id) {
+    return (
+      '<span class="powerup-icon" aria-hidden="true">' +
+      '<svg class="ic" viewBox="0 0 24 24"><use href="#' +
+      POWERUP_ICONS[id] +
+      '"/></svg></span>'
+    );
+  }
+  // One tray button. An empty one is aria-disabled with a dashed grey look
+  // (a shape cue, not just a colour); its click only shows an explaining toast.
+  function buildPowerupButton(id, count, label, empty) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "powerup" + (id === "star" ? " powerup--star" : "");
+    btn.setAttribute("data-powerup", id);
+    btn.innerHTML =
+      powerupIcon(id) + '<span class="powerup-count">' + count + "</span>";
+    btn.setAttribute("aria-label", label + " (" + count + ")");
+    if (empty) {
+      btn.classList.add("is-empty");
+      // Not `disabled`: a tap still explains why (toast) and does nothing.
+      btn.setAttribute("aria-disabled", "true");
+    }
+    return btn;
+  }
+
   // The little tray of power-up buttons shown during a run.
   function renderPowerups() {
     if (!els.powerups) return;
     els.powerups.innerHTML = "";
+    var tipId = "";
+    function offerTip(id, available) {
+      var seen = state.progress.seenPowerups || [];
+      if (!tipId && available && seen.indexOf(id) === -1) tipId = id;
+    }
     // Stars -> +10s button (handy on timed Blitz tasks).
-    var starBtn = document.createElement("button");
-    starBtn.type = "button";
-    starBtn.className = "powerup powerup--star";
-    starBtn.innerHTML =
-      '<span class="powerup-icon" aria-hidden="true">⭐</span>' +
-      '<span class="powerup-count">' +
-      starBank() +
-      "</span>";
     var canBuyTime =
       starBank() >= STAR_TIME_COST &&
       activeTask &&
       activeTask.timed &&
       state.timerId;
-    if (!canBuyTime) starBtn.classList.add("is-empty");
-    starBtn.setAttribute(
-      "aria-label",
-      t("buy_time") + " (" + STAR_TIME_COST + " ⭐)",
+    var starBtn = buildPowerupButton(
+      "star",
+      starBank(),
+      t("buy_time"),
+      !canBuyTime,
     );
     starBtn.title = t("buy_time");
     starBtn.addEventListener("click", buyTimeWithStars);
     els.powerups.appendChild(starBtn);
+    offerTip("star", !!canBuyTime);
     SHOP_POWERUPS.forEach(function (pu) {
       if (pu.id === "shield" && !state.settings.setbacks) return;
       // 50:50 removes answer buttons: nothing to do when she types.
       if (pu.id === "fifty" && activeTask && !activeTask.choice) return;
       var count = inventoryCount(pu.id);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "powerup" + (count <= 0 ? " is-empty" : "");
-      btn.setAttribute("data-powerup", pu.id);
-      btn.innerHTML =
-        '<span class="powerup-icon" aria-hidden="true">' +
-        pu.icon +
-        '</span><span class="powerup-count">' +
-        count +
-        "</span>";
-      btn.setAttribute("aria-label", shopLabel(pu) + " (" + count + ")");
+      var btn = buildPowerupButton(pu.id, count, shopLabel(pu), count <= 0);
       btn.addEventListener("click", function () {
         usePowerup(pu.id);
       });
       els.powerups.appendChild(btn);
+      offerTip(pu.id, count > 0);
     });
+    showPowerupTip(tipId);
+  }
+  // The bubble's tail points at the button it explains.
+  function placePowerupTip(id) {
+    var tip = els.powerupTip;
+    var btn = els.powerups.querySelector('[data-powerup="' + id + '"]');
+    if (!btn || !tip.parentNode.clientWidth) return;
+    var dock = tip.parentNode.clientWidth;
+    var width = Math.min(250, dock);
+    var centre = btn.offsetLeft + btn.offsetWidth / 2;
+    var left = Math.max(0, Math.min(dock - width, centre - width / 2));
+    tip.style.left = left + "px";
+    tip.style.setProperty("--tip-tail", centre - left - 9 + "px");
+  }
+
+  // First-time explanation of a power-up she owns. One at a time, never in
+  // tables mode, and it does not take space (it floats over the sheet).
+  var tipShown = "";
+  function showPowerupTip(id) {
+    var tip = els.powerupTip;
+    if (!tip) return;
+    if (state.run && state.run.kind === "tables") id = "";
+    if (id) tip.textContent = t("powerup_intro_" + id);
+    tipShown = id;
+    tip.hidden = !id;
+    if (id) placePowerupTip(id);
+  }
+  // Called on any tap and when the power-up is used: the tip is explained
+  // once, so remember the id.
+  function dismissPowerupTip(onlyId) {
+    var tip = els.powerupTip;
+    if (!tipShown || !tip || tip.hidden) return;
+    if (onlyId && onlyId !== tipShown) return;
+    if (!tip.getClientRects().length) return; // its screen is not showing
+    var seen = state.progress.seenPowerups;
+    if (!Array.isArray(seen)) seen = state.progress.seenPowerups = [];
+    if (seen.indexOf(tipShown) === -1) seen.push(tipShown);
+    tipShown = "";
+    tip.hidden = true;
+    saveProfiles();
   }
 
   function usePowerup(id) {
@@ -1925,6 +2282,7 @@ function startApp() {
       showToast(t("no_powerup"), "🛒");
       return;
     }
+    dismissPowerupTip(id);
     var used = false;
     if (id === "joker") used = jokerSolve();
     else if (id === "fifty") used = removeTwoWrong();
@@ -1945,13 +2303,13 @@ function startApp() {
     if (els.choices) {
       els.choices.querySelectorAll(".choice").forEach(function (c) {
         if (parseInt(c.textContent, 10) === activeTask.answer) {
-          c.classList.add("is-correct");
+          c.classList.add("is-right");
+          c.appendChild(markIcon(true));
         }
         c.disabled = true;
       });
     }
-    els.feedback.textContent = t("joker_used");
-    els.feedback.className = "feedback is-correct";
+    setFeedback("right", t("joker_used"));
     mascotSay(t("joker_used"), "help");
     beep(700, 160, "triangle");
     state.run.index++;
@@ -2019,15 +2377,12 @@ function startApp() {
       '<p class="shop-coins"></p>' +
       '<h3 class="shop-section-label shop-h-pu"></h3>' +
       '<div class="shop-list" id="shop-powerups"></div>' +
-      '<h3 class="shop-section-label shop-h-buddy"></h3>' +
-      '<div class="shop-grid" id="shop-buddies"></div>' +
       '<h3 class="shop-section-label shop-h-cosm"></h3>' +
       '<div class="shop-grid" id="shop-cosmetics"></div>' +
       "</div>";
     document.body.appendChild(ov);
     els.shopOverlay = ov;
     els.shopPowerups = ov.querySelector("#shop-powerups");
-    els.shopBuddies = ov.querySelector("#shop-buddies");
     els.shopCosmetics = ov.querySelector("#shop-cosmetics");
     ov.addEventListener("click", function (event) {
       if (event.target === ov) closeShop();
@@ -2046,16 +2401,11 @@ function startApp() {
     ov.querySelector(".shop-title").textContent = t("shop_title");
     ov.querySelector(".shop-coins").textContent = "🪙 " + state.progress.coins;
     ov.querySelector(".shop-h-pu").textContent = t("shop_powerups");
-    ov.querySelector(".shop-h-buddy").textContent = t("shop_buddies");
     ov.querySelector(".shop-h-cosm").textContent = t("shop_cosmetics");
     // Tables mode has no power-ups, so the shop does not sell them.
     var noPowerups = state.settings.mainMode === "tables";
     ov.querySelector(".shop-h-pu").hidden = noPowerups;
     els.shopPowerups.hidden = noPowerups;
-    // Nor companions: the mascot and the table characters already accompany
-    // her, and the coins go to cosmetics. An owned buddy stays equipped.
-    ov.querySelector(".shop-h-buddy").hidden = noPowerups;
-    els.shopBuddies.hidden = noPowerups;
     renderCosmetics();
     els.shopPowerups.innerHTML = "";
     SHOP_POWERUPS.forEach(function (pu) {
@@ -2080,34 +2430,6 @@ function startApp() {
       });
       els.shopPowerups.appendChild(row);
     });
-    els.shopBuddies.innerHTML = "";
-    SHOP_BUDDIES.forEach(function (b) {
-      var owned =
-        b.price === 0 || (state.progress.buddies || []).indexOf(b.id) !== -1;
-      var equipped = state.progress.buddy === b.id;
-      var card = document.createElement("button");
-      card.type = "button";
-      card.className = "buddy-card" + (equipped ? " is-equipped" : "");
-      card.setAttribute("data-buddy", b.id);
-      if (!owned && state.progress.coins < b.price) {
-        card.classList.add("is-locked");
-      }
-      card.innerHTML =
-        '<span class="buddy-emoji" aria-hidden="true">' +
-        b.emoji +
-        '</span><span class="buddy-name"></span><span class="buddy-action"></span>';
-      card.querySelector(".buddy-name").textContent = shopLabel(b);
-      var action = equipped
-        ? t("shop_equipped")
-        : owned
-          ? t("shop_equip")
-          : b.price + " 🪙";
-      card.querySelector(".buddy-action").textContent = action;
-      card.addEventListener("click", function () {
-        buyOrEquipBuddy(b);
-      });
-      els.shopBuddies.appendChild(card);
-    });
   }
   function buyPowerup(pu) {
     if (state.progress.coins < pu.price) {
@@ -2122,25 +2444,6 @@ function startApp() {
     refreshMenuStats();
     renderShop();
     renderPowerups();
-  }
-  function buyOrEquipBuddy(b) {
-    var owned =
-      b.price === 0 || (state.progress.buddies || []).indexOf(b.id) !== -1;
-    if (!owned) {
-      if (state.progress.coins < b.price) {
-        showToast(t("not_enough_coins"), "🪙");
-        return;
-      }
-      state.progress.coins -= b.price;
-      if (!state.progress.buddies) state.progress.buddies = ["kid"];
-      state.progress.buddies.push(b.id);
-      beep(720, 120, "triangle");
-    }
-    state.progress.buddy = b.id;
-    saveProfiles();
-    applyBuddy();
-    refreshMenuStats();
-    renderShop();
   }
   // The equipped cosmetics of the active player (defaults if none).
   // Fill a .profile-avatar with the emoji and the profile's own accessory.
@@ -2316,15 +2619,6 @@ function startApp() {
     goHome();
     showReaction("delighted");
   }
-  // Apply the chosen travelling buddy to the map walker.
-  function applyBuddy() {
-    var id = state.progress.buddy || "kid";
-    var found = SHOP_BUDDIES.filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (found && els.mapWalker) els.mapWalker.textContent = found.emoji;
-  }
-
   /* ---------------- Navigation helpers ---------------- */
   // Stop timers and any pending task transition before leaving a round.
   function leaveRun() {
@@ -2420,6 +2714,7 @@ function startApp() {
     state.profile = null;
     state.settings = normalizeSettings();
     state.progress = defaultProgress();
+    applyTheme();
     renderProfileGrid();
     showScreen("screen-profiles");
   }
@@ -2456,7 +2751,7 @@ function startApp() {
     state.progress = profile.progress;
     state.store.lastId = id;
     saveProfiles();
-    applyBuddy();
+    applyTheme();
     applyMascot();
     refreshMenuStats();
     goHome();
@@ -2494,7 +2789,7 @@ function startApp() {
   function openGate() {
     state.gateOpener = document.activeElement;
     state.gate = parentChallenge();
-    els.gateQuestion.textContent = state.gate.a + " × " + state.gate.b + " = ?";
+    els.gateQuestion.textContent = state.gate.text;
     els.gateInput.value = "";
     els.gateFeedback.hidden = true;
     els.parentGate.hidden = false;
@@ -2514,8 +2809,11 @@ function startApp() {
       goToParents();
       return;
     }
-    state.gate = parentChallenge();
-    els.gateQuestion.textContent = state.gate.a + " × " + state.gate.b + " = ?";
+    var previous = state.gate.text;
+    do {
+      state.gate = parentChallenge();
+    } while (state.gate.text === previous);
+    els.gateQuestion.textContent = state.gate.text;
     els.gateFeedback.hidden = false;
     els.gateInput.value = "";
     els.gateInput.focus();
@@ -2565,6 +2863,8 @@ function startApp() {
   function goToParents() {
     els.backupStatus.textContent = "";
     state.editingId = "";
+    // A theme previewed in the editor must not outlive it.
+    applyTheme();
     renderParentProfiles();
     renderLanguageGrids();
     showScreen("screen-parents");
@@ -2767,6 +3067,7 @@ function startApp() {
       els[pair[0]].checked = profile.settings[pair[1]];
     });
     els.editMainMode.value = profile.settings.mainMode;
+    els.editTheme.value = profile.settings.theme;
     els.editStations.value = String(profile.settings.tableStations);
   }
   function buildEditorSelects() {
@@ -2777,6 +3078,13 @@ function startApp() {
       option.setAttribute("data-i18n", key);
       option.textContent = t(key);
       els.editMainMode.appendChild(option);
+    });
+    THEME_OPTIONS.forEach(function (theme) {
+      var option = document.createElement("option");
+      option.value = theme;
+      option.setAttribute("data-i18n", "theme_" + theme);
+      option.textContent = t("theme_" + theme);
+      els.editTheme.appendChild(option);
     });
     TABLE_STATION_OPTIONS.forEach(function (count) {
       var option = document.createElement("option");
@@ -2801,6 +3109,10 @@ function startApp() {
     });
     els.editMainMode.addEventListener("change", function () {
       update("mainMode", els.editMainMode.value);
+    });
+    els.editTheme.addEventListener("change", function () {
+      update("theme", els.editTheme.value);
+      applyTheme(editingProfile());
     });
     els.editStations.addEventListener("change", function () {
       update("tableStations", parseInt(els.editStations.value, 10));
@@ -2887,12 +3199,7 @@ function startApp() {
         showScreen("screen-profile-edit");
         break;
       case "go-howto":
-        // The list of other games is for the classic menu only.
-        var tablesHome = state.settings.mainMode === "tables";
-        document.querySelector(".howto-list").hidden = tablesHome;
-        els.howtoBody.textContent = t(
-          tablesHome ? "howto_body" : "howto_body_classic",
-        );
+        renderHowto();
         showScreen("screen-howto");
         break;
       case "start-run":
@@ -2937,10 +3244,19 @@ function startApp() {
         clearStageTimer();
         window.clearTimeout(state.nextTaskId);
         stopTimer();
+        state.pauseOpener = document.activeElement;
         els.pauseOverlay.hidden = false;
+        var resumeBtn = els.pauseOverlay.querySelector(
+          '[data-action="resume"]',
+        );
+        if (resumeBtn) resumeBtn.focus();
         break;
       case "resume":
         els.pauseOverlay.hidden = true;
+        if (state.pauseOpener && state.pauseOpener.focus) {
+          state.pauseOpener.focus();
+        }
+        state.pauseOpener = null;
         if (state.run) {
           state.run.taskStart += now() - state.pausedAt;
           if (activeTask) {
@@ -2955,6 +3271,7 @@ function startApp() {
         break;
       case "quit":
         els.pauseOverlay.hidden = true;
+        state.pauseOpener = null;
         goHome();
         break;
       case "play-again":
@@ -2982,6 +3299,14 @@ function startApp() {
   }
 
   function wireActions() {
+    // A tap anywhere closes the first-time power-up tip (it never blocks it).
+    document.addEventListener(
+      "pointerdown",
+      function () {
+        dismissPowerupTip();
+      },
+      true,
+    );
     document.body.addEventListener("click", function (event) {
       var target = event.target.closest("[data-action]");
       if (!target) return;
@@ -3082,8 +3407,35 @@ function startApp() {
     });
   }
 
+  /* ---------------- Theme ---------------- */
+  // Day or night on <html>: the active profile's choice, or "auto" without one.
+  // `preview` is a profile being edited in the parents area (no active one).
+  function applyTheme(preview) {
+    var profile = preview && preview.settings ? preview : state.profile;
+    var setting = profile ? profile.settings.theme : "auto";
+    var dark =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = resolveTheme(setting, dark);
+  }
+  function wireTheme() {
+    if (typeof window.matchMedia !== "function") return;
+    var query = window.matchMedia("(prefers-color-scheme: dark)");
+    if (query.addEventListener)
+      query.addEventListener("change", function () {
+        applyTheme();
+      });
+    else if (query.addListener)
+      query.addListener(function () {
+        applyTheme();
+      });
+  }
+
   /* ---------------- Boot ---------------- */
   function init() {
+    applyTheme();
+    wireTheme();
+    wireMapOrientation();
     wireVisibilityPause();
     wireStorageSync();
     els.backupFile.addEventListener("change", function () {
@@ -3097,7 +3449,6 @@ function startApp() {
     wireHomeCharacters();
     renderLanguageGrids();
     refreshMenuStats();
-    applyBuddy();
 
     if (state.lang && I18N[state.lang]) {
       applyI18n();
@@ -3141,6 +3492,8 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    THEME_OPTIONS: THEME_OPTIONS,
+    resolveTheme: resolveTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,
@@ -3166,6 +3519,9 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeLearning: normalizeLearning,
     migrateLearningStart: migrateLearningStart,
     START_LEVEL: START_LEVEL,
+    JOURNEY_MAX_STOPS: JOURNEY_MAX_STOPS,
+    journeyStops: journeyStops,
+    journeyStopFor: journeyStopFor,
     updateLearning: updateLearning,
     validateAnswer: validateAnswer,
     answerRange: answerRange,

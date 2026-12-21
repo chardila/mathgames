@@ -17,6 +17,7 @@ const mime = {
   ".json": "application/json",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
 };
 const server = http.createServer((request, response) => {
   const file = path.resolve(
@@ -93,12 +94,15 @@ const server = http.createServer((request, response) => {
       await p.reload();
       await pickProfile(name, p);
     };
-    // Answer the open parent gate with the product it asks for.
-    const passGate = async (p = page) => {
-      const [a, b] = (await p.locator("#gate-question").textContent())
+    // Answer the open parent gate: "(A − B) × C + D = ?".
+    const gateAnswer = async (p = page) => {
+      const [a, b, c, d] = (await p.locator("#gate-question").textContent())
         .match(/\d+/g)
         .map(Number);
-      await p.locator("#gate-input").fill(String(a * b));
+      return (a - b) * c + d;
+    };
+    const passGate = async (p = page) => {
+      await p.locator("#gate-input").fill(String(await gateAnswer(p)));
       await p.locator('[data-action="gate-ok"]').click();
     };
     const openParents = async (p = page) => {
@@ -209,8 +213,18 @@ const server = http.createServer((request, response) => {
     await page.locator('#screen-menu [data-action="switch-player"]').click();
     // gate: wrong answer keeps it closed
     await page.locator('[data-action="open-parents"]').click();
+    const gateBefore = await page.locator("#gate-question").textContent();
+    check(
+      /^\(\d+ − \d+\) × \d+ \+ \d+ = \?$/.test(gateBefore),
+      "gate asks a multi-step question",
+    );
     await page.locator("#gate-input").fill("1");
     await page.locator('[data-action="gate-ok"]').click();
+    check(
+      (await page.locator("#gate-feedback").isVisible()) &&
+        (await page.locator("#gate-question").textContent()) !== gateBefore,
+      "wrong gate answer shows feedback and a new question",
+    );
     check(
       (await page.locator("#parent-gate").isVisible()) &&
         (await page.locator("#gate-input").inputValue()) === "" &&
@@ -323,14 +337,10 @@ const server = http.createServer((request, response) => {
     );
     check(
       (await page
-        .locator(".buddy-card")
-        .first()
-        .evaluate((el) => getComputedStyle(el).fontFamily)) ===
-        (await page.evaluate(() => getComputedStyle(document.body).fontFamily)),
-      "buddy cards use the app font",
+        .locator(".buddy-card, .shop-h-buddy, #shop-buddies")
+        .count()) === 0,
+      "the shop no longer sells buddies",
     );
-    await page.locator('.buddy-card[data-buddy="fox"]').click();
-    check((await saved()).buddy === "fox", "buddy purchase and equip");
     await page.locator('[data-action="close-shop"]').click();
 
     async function start(mode, quick, diff = "adaptive", timer = false) {
@@ -392,7 +402,7 @@ const server = http.createServer((request, response) => {
     ]) {
       await start(mode, quick);
       check(
-        !(await page.locator("#timer-ring").isVisible()) &&
+        !(await page.locator("#time-bar").isVisible()) &&
           !(await page.locator("#game-timer-chip").isVisible()) &&
           !(await page.locator("#blitz-tag").isVisible()),
         "untimed task hides all timer UI",
@@ -652,17 +662,17 @@ const server = http.createServer((request, response) => {
     for (const mode of ["add", "sub", "mul", "div", "mix"]) {
       await start(mode, true, "adaptive", true);
       await page.locator("#game-timer-chip").waitFor({ state: "visible" });
-      await page.locator("#timer-ring").waitFor({ state: "visible" });
+      await page.locator("#time-bar").waitFor({ state: "visible" });
       check(
         (await page.locator("#game-timer-chip").isVisible()) &&
-          (await page.locator("#timer-ring").isVisible()),
+          (await page.locator("#time-bar").isVisible()),
         "countdown visible in " +
           mode +
           ": " +
           (await page.evaluate(() =>
             JSON.stringify({
               chip: document.getElementById("game-timer-chip").outerHTML,
-              ringHidden: document.getElementById("timer-ring").hidden,
+              barHidden: document.getElementById("time-bar").hidden,
               settings: (
                 JSON.parse(localStorage.getItem("ms_profiles")) || {
                   profiles: [],
@@ -676,7 +686,9 @@ const server = http.createServer((request, response) => {
       const remaining = Number(await page.locator("#game-timer").textContent());
       check(
         remaining < initial &&
-          remaining === Number(await page.locator("#timer-num").textContent()),
+          Number(
+            await page.locator("#time-bar").getAttribute("aria-valuenow"),
+          ) === remaining,
         "countdown ticks in " + mode,
       );
       await solve();
@@ -686,12 +698,122 @@ const server = http.createServer((request, response) => {
       );
       await quit();
     }
+    // Time bar: a progressbar that drains with transform, one warning at 5 s.
+    await start("mul", false, "hard", true);
+    const bar = page.locator("#time-bar");
+    const barState = () =>
+      page.evaluate(() => {
+        const b = document.getElementById("time-bar");
+        const f = b.querySelector(".time-bar-fill");
+        return {
+          now: Number(b.getAttribute("aria-valuenow")),
+          max: Number(b.getAttribute("aria-valuemax")),
+          role: b.getAttribute("role"),
+          label: b.getAttribute("aria-label"),
+          hidden: b.getAttribute("aria-hidden"),
+          width: f.getBoundingClientRect().width,
+          transform: getComputedStyle(f).transform,
+        };
+      });
+    check(await bar.isVisible(), "time bar visible with the Blitz timer");
+    const bar0 = await barState();
+    check(
+      bar0.role === "progressbar" &&
+        bar0.label === "Tiempo" &&
+        bar0.hidden === null &&
+        bar0.max >= bar0.now &&
+        bar0.now > 6,
+      "time bar is a labelled progressbar: " + JSON.stringify(bar0),
+    );
+    await page.clock.runFor(1100);
+    const bar1 = await barState();
+    check(
+      bar1.now < bar0.now && bar1.width < bar0.width,
+      "time bar drains over time: " + JSON.stringify([bar0, bar1]),
+    );
+    check(
+      bar1.transform !== "none",
+      "time bar drains with a transform, not the width",
+    );
+    check(
+      (await page.locator("#blitz-tag").isVisible()) &&
+        (await page.evaluate(() => {
+          const tag = document.getElementById("blitz-tag");
+          const top = document
+            .querySelector(".game-bar")
+            .getBoundingClientRect();
+          const r = tag.getBoundingClientRect();
+          return (
+            !!tag.querySelector("svg[aria-hidden='true']") &&
+            r.top >= top.top &&
+            r.bottom <= top.bottom &&
+            r.left >= top.left &&
+            r.right <= top.right
+          );
+        })),
+      "Blitz tag has a bolt icon and sits inside the top bar",
+    );
+    check(
+      await page.evaluate(() => {
+        for (
+          let n = document.getElementById("game-timer");
+          n;
+          n = n.parentElement
+        )
+          if (n.hasAttribute("aria-live")) return false;
+        return true;
+      }),
+      "no aria-live ancestor around the seconds",
+    );
+    check(
+      (await page.locator("#time-warning").getAttribute("aria-live")) ===
+        "polite",
+      "the warning is a polite live region",
+    );
+    const warnBudget = bar0.max;
+    check(
+      (await page.locator("#time-warning").textContent()) === "",
+      "no warning before the last seconds",
+    );
+    await page.clock.runFor((warnBudget - 6) * 1000 - 1100);
+    check(
+      (await page.locator("#time-warning").textContent()) === "",
+      "still no warning with 6 s left",
+    );
+    await page.clock.runFor(1500);
+    const warned = await page.locator("#time-warning").textContent();
+    check(
+      warned === "¡Quedan 5 segundos!",
+      "warning when 5 s remain: " + warned,
+    );
+    await page.evaluate(() => {
+      window.__warns = 0;
+      new MutationObserver(() => window.__warns++).observe(
+        document.getElementById("time-warning"),
+        { childList: true, characterData: true, subtree: true },
+      );
+    });
+    await page.clock.runFor(2000);
+    check(
+      (await page.evaluate(() => window.__warns)) === 0,
+      "the warning is announced only once per task",
+    );
+    await quit();
+    await start("mul", false, "adaptive", false);
+    check(
+      !(await bar.isVisible()) &&
+        (await page.locator("#time-warning").textContent()) === "",
+      "untimed round: no time bar and no warning",
+    );
+    await quit();
     await start("div", false, "hard", true);
-    const divisionTime = Number(await page.locator("#timer-num").textContent());
+    const divisionTime = Number(
+      await page.locator("#game-timer").textContent(),
+    );
     check(divisionTime >= 10 && divisionTime <= 30, "actual division timer");
     await quit();
     await start("mul", false, "hard", true);
-    let initialTime = Number(await page.locator("#timer-num").textContent());
+    let initialTime = Number(await page.locator("#game-timer").textContent());
     check(initialTime >= 6 && initialTime <= 20, "actual multiplication timer");
     await page.locator('.powerup[data-powerup="fifty"]').click();
     check((await page.locator("#choices .is-faded").count()) === 2, "50:50");
@@ -700,14 +822,14 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(100);
     check((await saved()).stars === starsBefore - 3, "star time price");
     check(
-      Number(await page.locator("#timer-num").textContent()) ===
+      Number(await page.locator("#game-timer").textContent()) ===
         initialTime + 10,
       "star extra time",
     );
     await page.locator('.powerup[data-powerup="time"]').click();
     await page.clock.runFor(100);
     check(
-      Number(await page.locator("#timer-num").textContent()) ===
+      Number(await page.locator("#game-timer").textContent()) ===
         initialTime + 15,
       "coin extra time",
     );
@@ -716,7 +838,7 @@ const server = http.createServer((request, response) => {
     await page.clock.runFor(5000);
     await page.locator('[data-action="resume"]').click();
     check(
-      Number(await page.locator("#timer-num").textContent()) ===
+      Number(await page.locator("#game-timer").textContent()) ===
         initialTime + 15,
       "purchased time survives pause",
     );
@@ -891,7 +1013,7 @@ const server = http.createServer((request, response) => {
         (await page.locator("#numpad .key").count()) === 12 &&
           !(await page.locator("#choices").isVisible()) &&
           !(await page.locator("#powerups").isVisible()) &&
-          !(await page.locator("#timer-ring").isVisible()) &&
+          !(await page.locator("#time-bar").isVisible()) &&
           !(await page.locator("#game-timer-chip").isVisible()),
         "typing, no tray, no timer",
       );
@@ -1482,19 +1604,19 @@ const server = http.createServer((request, response) => {
       // 11) visible timer: ring and chip; time up shows the hint first
       await seedLeo({ timer: true });
       check(
-        (await page.locator("#timer-ring").isVisible()) &&
+        (await page.locator("#time-bar").isVisible()) &&
           (await page.locator("#game-timer-chip").isVisible()) &&
           !(await page.locator("#blitz-tag").isVisible()) &&
           !(await page.locator("#powerups").isVisible()),
         "timer: ring and chip, no blitz tag, no tray",
       );
       q = await current();
-      const budget = Number(await page.locator("#timer-num").textContent());
+      const budget = Number(await page.locator("#game-timer").textContent());
       await page.clock.runFor(budget * 1000 + 200);
       check(
         (await hintStage()) === "hint" &&
           (await page.locator("#hint .block").count()) === q.answer &&
-          !(await page.locator("#timer-ring").isVisible()),
+          !(await page.locator("#time-bar").isVisible()),
         "time up: the hint comes first and the ring stops (H-14)",
       );
       check(
@@ -1511,7 +1633,7 @@ const server = http.createServer((request, response) => {
           ) &&
           (await page.locator("#feedback").textContent()) === "" &&
           (await station()) === 1 &&
-          !(await page.locator("#timer-ring").isVisible()),
+          !(await page.locator("#time-bar").isVisible()),
         "then the answer, with no miss recorded",
       );
       // pausing in the answer stage does not restart the ring
@@ -1520,20 +1642,20 @@ const server = http.createServer((request, response) => {
       await page.locator('[data-action="resume"]').click();
       await page.clock.runFor(500);
       check(
-        !(await page.locator("#timer-ring").isVisible()) &&
+        !(await page.locator("#time-bar").isVisible()) &&
           (await page.locator("#hint .hint-answer").count()) === 1,
         "resume in answer stage keeps the ring off",
       );
       await pressAnswer(q.answer);
       check(
-        !(await page.locator("#timer-ring").isVisible()),
+        !(await page.locator("#time-bar").isVisible()),
         "ring stops on a correct answer",
       );
       await page.clock.runFor(800);
       // the 3 s threshold is still measured: a quick answer counts as fast
       q = await current();
       check(
-        await page.locator("#timer-ring").isVisible(),
+        await page.locator("#time-bar").isVisible(),
         "ring restarts on the next station",
       );
       const fastWas = (await fact(factOf(q))).fast || 0;
@@ -1582,6 +1704,283 @@ const server = http.createServer((request, response) => {
       "no cross-profile writes after switch",
     );
     check(errors.length === 0, "no browser errors: " + errors.join("; "));
+    {
+      // Accessibility pass: translated keys and pause, "Cómo jugar" by mode,
+      // headings never empty, named screens and dialogs, focus in and out.
+      const a11yErrors = [];
+      const onError = (error) => a11yErrors.push(error.message);
+      page.on("pageerror", onError);
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: false,
+            },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+          {
+            id: "p2",
+            name: "Leo",
+            settings: { mainMode: "add", sound: false },
+          },
+        ],
+        "p1",
+      );
+      const seen = new Set();
+      // Language screen first: it is the first thing without a profile.
+      await page.evaluate(() => localStorage.setItem("ms_lang", "es"));
+      const audit = async (label) => {
+        const info = await page.evaluate(() => {
+          const out = { empty: [], screen: null, nameOk: false };
+          const visible = (el) =>
+            !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          document.querySelectorAll("h1, h2, h3").forEach((h) => {
+            if (visible(h) && h.textContent.trim() === "")
+              out.empty.push(h.id || h.className || h.tagName);
+          });
+          const active = document.querySelector(".screen.is-active");
+          if (active) {
+            out.screen = active.id;
+            const ref = active.getAttribute("aria-labelledby");
+            const named = ref ? document.getElementById(ref) : null;
+            out.nameOk = !!(
+              (named && named.textContent.trim() !== "") ||
+              (active.getAttribute("aria-label") || "").trim() !== ""
+            );
+          }
+          return out;
+        });
+        check(
+          info.empty.length === 0,
+          label + ": no empty visible heading " + info.empty.join(","),
+        );
+        check(info.nameOk, label + ": screen has an accessible name");
+        seen.add(info.screen);
+      };
+      const dialogOk = (id) =>
+        page.evaluate((dialogId) => {
+          const d = document.getElementById(dialogId);
+          const ref = d.getAttribute("aria-labelledby");
+          const named = ref ? document.getElementById(ref) : null;
+          return (
+            d.getAttribute("role") === "dialog" &&
+            d.getAttribute("aria-modal") === "true" &&
+            !!named &&
+            named.textContent.trim() !== "" &&
+            [...d.querySelectorAll("h1,h2,h3")].every(
+              (h) => h.textContent.trim() !== "",
+            )
+          );
+        }, id);
+      const focusIn = (id) =>
+        page.evaluate(
+          (dialogId) =>
+            document.getElementById(dialogId).contains(document.activeElement),
+          id,
+        );
+      const switchLang = (code) =>
+        page.evaluate((c) => {
+          document
+            .querySelector('#settings-language-grid [data-lang="' + c + '"]')
+            .click();
+        }, code);
+
+      await page.reload();
+      await audit("language screen");
+      await page.locator('#language-grid [data-lang="es"]').click();
+      await audit("who plays");
+      check(
+        (await page.locator("#who-empty").isHidden()) &&
+          (await page.locator("#who-empty").getAttribute("hidden")) !== null,
+        "who plays: the empty message is hidden when profiles exist",
+      );
+      // Parent gate: dialog, focus in, focus back on cancel.
+      const parentsBtn = page.locator('[data-action="open-parents"]');
+      await parentsBtn.focus();
+      await parentsBtn.click();
+      check(await dialogOk("parent-gate"), "gate is a named modal dialog");
+      check(await focusIn("parent-gate"), "gate takes the focus");
+      await audit("gate over who plays");
+      await page.locator('[data-action="gate-cancel"]').click();
+      check(
+        await page.evaluate(
+          () =>
+            document.activeElement.getAttribute("data-action") ===
+            "open-parents",
+        ),
+        "gate gives the focus back on cancel",
+      );
+      await pickProfile("Ana");
+      check(
+        (await page.locator("#home-greeting").textContent()).includes("Ana"),
+        "tables home greets before it shows",
+      );
+      await audit("tables home");
+      // Introduction dialog: opened from a character card.
+      const card = page.locator('.char-card[data-table="3"]');
+      await card.focus();
+      await card.click();
+      check(
+        (await dialogOk("intro-overlay")) && (await focusIn("intro-overlay")),
+        "intro is a named modal dialog and takes the focus",
+      );
+      await audit("intro over tables home");
+      await page.locator('[data-action="intro-done"]').click();
+      check(
+        await page.evaluate(
+          () => document.activeElement.getAttribute("data-table") === "3",
+        ),
+        "intro gives the focus back to the card",
+      );
+      // Round: keys and pause in Spanish, then in English without reload.
+      await page.locator('[data-action="start-tables"]').click();
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+      await audit("game");
+      const labels = () =>
+        page.evaluate(() => ({
+          clear: document
+            .querySelector('[data-key="clear"]')
+            .getAttribute("aria-label"),
+          del: document
+            .querySelector('[data-key="del"]')
+            .getAttribute("aria-label"),
+          pause: document
+            .querySelector('[data-action="pause"]')
+            .getAttribute("aria-label"),
+        }));
+      const es = await labels();
+      check(
+        es.clear === "Borrar todo" &&
+          es.del === "Borrar" &&
+          es.pause === "Pausa",
+        "keys and pause are labelled in Spanish: " + JSON.stringify(es),
+      );
+      const pauseBtn = page.locator('[data-action="pause"]');
+      await pauseBtn.focus();
+      await pauseBtn.click();
+      check(
+        (await dialogOk("pause-overlay")) && (await focusIn("pause-overlay")),
+        "pause is a named modal dialog and takes the focus",
+      );
+      await audit("pause over game");
+      await page.locator('[data-action="resume"]').click();
+      check(
+        await page.evaluate(
+          () => document.activeElement.getAttribute("data-action") === "pause",
+        ),
+        "pause gives the focus back to its button",
+      );
+      // Finish the round to reach the summary.
+      for (let i = 0; i < 80 && (await isActive("#screen-game")); i++) {
+        await page.keyboard.type(String((await current()).answer));
+        await page.keyboard.press("Enter");
+        await page.clock.runFor(800);
+      }
+      check(await isActive("#screen-summary"), "round ends in the summary");
+      await audit("summary");
+      await page.locator('#screen-summary [data-action="go-menu"]').click();
+      // Other screens of the tables home.
+      await activeAction("go-modes").click();
+      await audit("modes");
+      await activeAction("go-menu").click();
+      await activeAction("go-treasures").click();
+      await audit("treasures");
+      await activeAction("go-menu").click();
+      await activeAction("go-mascots").click();
+      await audit("mascots");
+      await activeAction("go-menu").click();
+      await activeAction("go-howto").click();
+      await audit("how to play");
+      check(
+        (await page.locator(".howto-list").isHidden()) &&
+          (await page.locator(".howto-body").textContent()) ===
+            (await page.evaluate(() => TextCatalog.I18N.es.howto_body)),
+        "tables profile: the how-to text is the tables one",
+      );
+      await activeAction("go-menu").click();
+      await activeAction("switch-player").click();
+      await openParents();
+      await audit("parents");
+      // Language change from the parents zone: keys and pause follow.
+      await switchLang("en");
+      const en = await labels();
+      check(
+        en.clear === "Clear" && en.del === "Delete" && en.pause === "Paused",
+        "keys and pause follow the language without reload: " +
+          JSON.stringify(en),
+      );
+      check(
+        (await page.locator("#feedback").getAttribute("role")) === "status" &&
+          (await page.locator("#game-timer").getAttribute("aria-live")) ===
+            null,
+        "the language switch keeps the feedback and timer live regions",
+      );
+      await switchLang("es");
+      await editProfile("Ana");
+      await audit("profile editor");
+      await page.locator('[data-action="open-album"]').click();
+      await audit("album");
+      // Classic profile: its own "Cómo jugar", also after a language change.
+      await page.locator('[data-action="back-edit"]').click();
+      await page.locator('[data-action="back-parents"]').click();
+      await page.locator('[data-action="go-profiles"]').click();
+      await pickProfile("Leo");
+      await audit("classic menu");
+      await activeAction("go-howto").click();
+      await audit("how to play (classic)");
+      const classicText = await page
+        .locator(".howto-body")
+        .evaluate((el) => el.textContent);
+      const catalog = await page.evaluate(() => ({
+        es: TextCatalog.I18N.es.howto_body_classic,
+        en: TextCatalog.I18N.en.howto_body_classic,
+      }));
+      check(
+        classicText === catalog.es &&
+          (await page.locator(".howto-list").isVisible()),
+        "classic profile: classic how-to text and the list of games",
+      );
+      await switchLang("en");
+      check(
+        (await page.locator(".howto-body").textContent()) === catalog.en &&
+          (await page.locator(".howto-list").isVisible()),
+        "classic profile: a language change keeps the classic how-to text",
+      );
+      await switchLang("es");
+      // Empty who-plays shows its message.
+      await activeAction("go-menu").click();
+      await activeAction("switch-player").click();
+      await page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles = [];
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+      });
+      await page.reload();
+      check(
+        await page.locator("#who-empty").isVisible(),
+        "who plays: the empty message shows with no profiles",
+      );
+      const all = await page.evaluate(() =>
+        [...document.querySelectorAll("section.screen")].map((el) => el.id),
+      );
+      check(
+        all.every((id) => seen.has(id)),
+        "every screen was audited; missing: " +
+          all.filter((id) => !seen.has(id)).join(","),
+      );
+      check(
+        a11yErrors.length === 0,
+        "no browser errors (a11y): " + a11yErrors.join("; "),
+      );
+      page.off("pageerror", onError);
+    }
     await context.close();
     // A damaged profile store is kept aside and never replaced by old data
     // (H-21).
@@ -1891,7 +2290,8 @@ const server = http.createServer((request, response) => {
         (await mp.locator("#mascot").getAttribute("data-mascot")) === "panda",
         "the round uses the chosen mascot",
       );
-      // In tables mode the mascot fits its row at every width (no overlap).
+      // In tables mode the mascot peeks over the panel, inside the window,
+      // and never covers the question.
       for (const [width, height] of [
         [360, 740],
         [390, 844],
@@ -1901,13 +2301,26 @@ const server = http.createServer((request, response) => {
         await mp.setViewportSize({ width, height });
         const fit = await mp.evaluate(() => {
           const m = document.getElementById("mascot").getBoundingClientRect();
-          const w = document.querySelector("#screen-game .mascot-wrap");
-          const r = w.getBoundingClientRect();
-          return { mascot: m.height, wrap: r.height, top: m.top - r.top };
+          const q = document
+            .getElementById("game-question")
+            .getBoundingClientRect();
+          return {
+            mascot: m.height,
+            inside:
+              m.left >= 0 &&
+              m.top >= 0 &&
+              m.right <= window.innerWidth &&
+              m.bottom <= window.innerHeight,
+            apart:
+              m.right <= q.left ||
+              m.left >= q.right ||
+              m.bottom <= q.top ||
+              m.top >= q.bottom,
+          };
         });
         check(
-          fit.mascot > 20 && fit.mascot <= fit.wrap + 0.5 && fit.top >= -0.5,
-          "the tables mascot fits its row at " +
+          fit.mascot > 20 && fit.inside && fit.apart,
+          "the tables mascot fits beside the question at " +
             width +
             " px: " +
             JSON.stringify(fit),
@@ -2762,12 +3175,6 @@ const server = http.createServer((request, response) => {
       "tables shop hides power-ups and sells cosmetics",
     );
     check(
-      ((await shopPage.locator(".buddy-card").count()) === 0 ||
-        !(await shopPage.locator(".buddy-card").first().isVisible())) &&
-        !(await shopPage.locator(".shop-h-buddy").isVisible()),
-      "tables shop does not sell buddies",
-    );
-    check(
       (await cosmetic("theme-ocean").getAttribute("data-owned")) === "false" &&
         (await cosmetic("theme-ocean").getAttribute("aria-label")).includes(
           "60",
@@ -2984,6 +3391,1492 @@ const server = http.createServer((request, response) => {
         "no second daily bonus on the same local day in UTC-5",
       );
       await bogota.close();
+    }
+    {
+      // Full-screen map: milestones, position marker and rebuild on rotation.
+      const mapContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const mp = await mapContext.newPage();
+      const mapErrors = [];
+      mp.on("pageerror", (error) => mapErrors.push(error.message));
+      await mp.goto(url);
+      await mp.locator('#language-grid [data-lang="es"]').click();
+      const sizes = [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 600, height: 960 },
+      ];
+      const mapState = () =>
+        mp.evaluate(() => {
+          const box = (el) => {
+            const b = el.getBoundingClientRect();
+            return {
+              l: b.left,
+              t: b.top,
+              r: b.right,
+              b: b.bottom,
+              cx: (b.left + b.right) / 2,
+              cy: (b.top + b.bottom) / 2,
+            };
+          };
+          const svg = document.getElementById("map-svg");
+          const stations = [
+            ...document.querySelectorAll("#map-stations .map-station"),
+          ];
+          const marker = document.querySelector("#map-marker .map-marker-pin");
+          const trail = document.getElementById("map-trail");
+          const len = trail.getTotalLength();
+          const progress = document.getElementById("map-progress");
+          return {
+            map: box(svg),
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            viewBox: svg.getAttribute("viewBox"),
+            count: stations.length,
+            currents: stations
+              .map((s, i) => (s.classList.contains("is-current") ? i : -1))
+              .filter((i) => i >= 0),
+            chest:
+              stations.length > 0 &&
+              stations[stations.length - 1].classList.contains("is-chest"),
+            stations: stations.map((s) =>
+              box(s.querySelector(".map-station-dot")),
+            ),
+            marker: marker ? box(marker) : null,
+            trail: (len - parseFloat(trail.style.strokeDashoffset)) / len,
+            walker: !!document.getElementById("map-walker"),
+            fx: !!document.getElementById("map-stations-fx"),
+            emoji: /\u{1F9D2}|\u{1F6A9}|\u{1F3C1}|\u{1F3DD}/u.test(
+              document.getElementById("screen-game").innerHTML,
+            ),
+            station: Number(progress.getAttribute("data-station")),
+            total: Number(progress.getAttribute("data-total")),
+          };
+        });
+      const checkMap = async (label, total) => {
+        const s = await mapState();
+        const index = s.station - 1;
+        const stops = await mp.evaluate(
+          (n) => GameLogic.journeyStops(n),
+          total,
+        );
+        const want = await mp.evaluate(
+          ([i, n]) => GameLogic.journeyStopFor(i, n),
+          [index, total],
+        );
+        const inMap = (b) =>
+          b.l >= s.map.l - 1 &&
+          b.r <= s.map.r + 1 &&
+          b.t >= s.map.t - 1 &&
+          b.b <= s.map.b + 1;
+        check(s.total === total, label + ": real total in #map-progress");
+        check(
+          s.map.l >= -1 &&
+            s.map.t >= -1 &&
+            s.map.r <= s.vw + 1 &&
+            s.map.b <= s.vh + 1,
+          label + ": map inside the window",
+        );
+        check(s.count === stops, label + ": " + stops + " milestones");
+        check(s.chest, label + ": the last milestone is the chest");
+        check(
+          s.currents.length === 1 && s.currents[0] === want,
+          label + ": current milestone is journeyStopFor(" + index + ")",
+        );
+        check(
+          s.stations.every(inMap),
+          label + ": every milestone inside the map",
+        );
+        const st = s.stations[want];
+        check(
+          s.marker &&
+            inMap(s.marker) &&
+            Math.abs(s.marker.cx - st.cx) <= 8 &&
+            s.marker.b <= st.cy + 1 &&
+            s.marker.b >= st.t - 8,
+          label + ": marker on the current milestone",
+        );
+        check(
+          Math.abs(s.trail - (total > 1 ? index / (total - 1) : 0)) < 0.01,
+          label + ": trail filled to index / (total - 1)",
+        );
+        check(
+          !s.walker && !s.fx && !s.emoji,
+          label + ": no walker, flags or island emoji",
+        );
+        return s;
+      };
+      const answerOf = (text) => {
+        const n = text.match(/\d+/g).map(Number);
+        if (text.includes("÷")) return n[0] / n[1];
+        if (text.includes("×")) return n[0] * n[1];
+        if (text.includes("−")) return n[0] - n[1];
+        return n.reduce((sum, x) => sum + x, 0);
+      };
+      const stationNow = () =>
+        mp.locator("#map-progress").getAttribute("data-station").then(Number);
+      const answerRight = async (tables) => {
+        const before = await stationNow();
+        const answer = answerOf(
+          await mp.locator("#game-question").textContent(),
+        );
+        if (tables) {
+          await mp.keyboard.type(String(answer));
+          await mp.keyboard.press("Enter");
+        } else {
+          await mp
+            .locator("#choices .choice")
+            .filter({ hasText: new RegExp("^" + answer + "$") })
+            .tap();
+        }
+        await mp.waitForFunction(
+          (n) =>
+            Number(
+              document
+                .getElementById("map-progress")
+                .getAttribute("data-station"),
+            ) === n,
+          before + 1,
+        );
+        // Wait for the next question to be on screen.
+        await mp.waitForFunction(() =>
+          /\d/.test(document.getElementById("game-question").textContent),
+        );
+      };
+      // setViewportSize resolves before the orientation change event rebuilds
+      // the map, so wait for the viewBox of the new orientation.
+      const resizeMap = async (size) => {
+        await mp.setViewportSize(size);
+        const want = size.width > size.height ? "0 0 820 800" : "0 0 800 560";
+        await mp.waitForFunction(
+          (v) =>
+            document.getElementById("map-svg").getAttribute("viewBox") === v,
+          want,
+        );
+      };
+      const allPresented = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (const kind of ["classic", "tables"]) {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings:
+                kind === "tables"
+                  ? {
+                      mainMode: "tables",
+                      tableStations: 15,
+                      setbacks: false,
+                      sound: false,
+                      timer: false,
+                    }
+                  : {
+                      mainMode: "mix",
+                      quick: false,
+                      sound: false,
+                      timer: false,
+                    },
+              tables: { presented: allPresented },
+            },
+          ],
+          "p1",
+          mp,
+        );
+        await mp.setViewportSize(sizes[0]);
+        await pickProfile("Ana", mp);
+        if (kind === "tables") {
+          await mp.locator('[data-action="start-tables"]').click();
+        } else {
+          await activeAction("go-modes", mp).click();
+          await mp.locator('[data-mode="mix"]').click();
+          await mp.locator('[data-diff="adaptive"]').click();
+          await mp.locator('#screen-modes [data-action="start-run"]').click();
+        }
+        const total = kind === "tables" ? 15 : 25;
+        for (const size of sizes) {
+          await resizeMap(size);
+          await checkMap(kind + " " + size.width + "x" + size.height, total);
+        }
+        // Two right answers (classic: three, so the marker moves a milestone).
+        const rights = kind === "tables" ? 2 : 3;
+        for (let i = 0; i < rights; i++) await answerRight(kind === "tables");
+        const moved = await checkMap(kind + " after right answers", total);
+        check(
+          moved.currents[0] >= 1,
+          kind + ": the marker left the first milestone",
+        );
+        // Rotating rebuilds the map for the new orientation, same round.
+        await resizeMap(sizes[0]);
+        check(
+          (await checkMap(kind + " rotated to landscape", total)).viewBox ===
+            "0 0 820 800",
+          kind + ": landscape map",
+        );
+        await resizeMap(sizes[1]);
+        check(
+          (await checkMap(kind + " rotated to portrait", total)).viewBox ===
+            "0 0 800 560",
+          kind + ": portrait map",
+        );
+        check(
+          (await stationNow()) === rights + 1,
+          kind + ": rotation keeps the round",
+        );
+        await mp.locator('[data-action="pause"]').click();
+        await mp.locator('[data-action="quit"]').click();
+      }
+      check(
+        mapErrors.length === 0,
+        "no browser errors (map): " + mapErrors.join("; "),
+      );
+      await mapContext.close();
+    }
+    {
+      // Question panel: bar, sheet, mascot and answer area over the map, the
+      // same for classic and tables rounds, at the four tablet sizes.
+      const qpContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const qp = await qpContext.newPage();
+      const qpErrors = [];
+      qp.on("pageerror", (error) => qpErrors.push(error.message));
+      await qp.clock.install();
+      await qp.goto(url);
+      await qp.locator('#language-grid [data-lang="es"]').click();
+      const sizes = [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 600, height: 960 },
+      ];
+      const panelState = () =>
+        qp.evaluate(() => {
+          const box = (el) => {
+            const b = el.getBoundingClientRect();
+            return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+          };
+          const shown = (el) =>
+            !!el &&
+            el.getClientRects().length > 0 &&
+            getComputedStyle(el).visibility !== "hidden";
+          const sheet = document.querySelector("#screen-game .sheet");
+          const parts = [
+            "#game-question",
+            "#feedback",
+            ".hint-slot",
+            "#answer-display",
+            "#numpad",
+            '#screen-game [data-action="check"]',
+            "#choices",
+            "#powerups",
+          ]
+            .map((sel) => [sel, document.querySelector(sel)])
+            .filter(([, el]) => shown(el))
+            .map(([sel, el]) => [sel, box(el)]);
+          const visible = (sel) =>
+            [...document.querySelectorAll(sel)].filter(shown).map(box);
+          const bubble = document.getElementById("mascot-bubble");
+          const hint = document.getElementById("hint");
+          return {
+            barParts: visible(
+              "#screen-game .game-pause, #screen-game .game-label," +
+                " #screen-game .game-time > *, #screen-game .game-stats > *",
+            ),
+            hintClip: shown(hint) ? hint.scrollHeight - hint.clientHeight : 0,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            docW: document.documentElement.scrollWidth,
+            docH: document.documentElement.scrollHeight,
+            sheet: sheet ? box(sheet) : null,
+            clipped: sheet ? sheet.scrollHeight - sheet.clientHeight : 0,
+            map: box(document.getElementById("map-svg")),
+            bar: box(document.querySelector("#screen-game .game-bar")),
+            mascot: box(document.getElementById("mascot")),
+            bubble: shown(bubble) && bubble.textContent ? box(bubble) : null,
+            parts,
+            choices: visible("#choices .choice"),
+            keys: visible("#numpad .key"),
+            checkBtn: visible('#screen-game [data-action="check"]'),
+            powerups: shown(document.getElementById("powerups")),
+            streak: shown(document.getElementById("game-streak-chip")),
+            hint: shown(document.getElementById("hint")),
+          };
+        });
+      const overlap = (a, b) =>
+        Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) *
+        Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+      const inside = (a, b) =>
+        a.l >= b.l - 1 && a.r <= b.r + 1 && a.t >= b.t - 1 && a.b <= b.b + 1;
+      const checkPanel = async (label, kind) => {
+        const s = await panelState();
+        const win = { l: 0, t: 0, r: s.vw, b: s.vh };
+        check(
+          s.docW <= s.vw && s.docH <= s.vh,
+          label + ": the document does not scroll",
+        );
+        check(!!s.sheet && inside(s.sheet, win), label + ": sheet in window");
+        check(overlap(s.map, s.sheet) <= 1, label + ": map and sheet apart");
+        check(overlap(s.bar, s.sheet) <= 1, label + ": bar and sheet apart");
+        check(s.clipped <= 1, label + ": nothing clipped inside the sheet");
+        for (const [sel, b] of s.parts)
+          check(
+            inside(b, s.sheet) && inside(b, win),
+            label + ": " + sel + " inside the sheet",
+          );
+        check(inside(s.mascot, win), label + ": mascot in window");
+        check(!s.bubble || inside(s.bubble, win), label + ": bubble in window");
+        check(s.hintClip <= 1, label + ": nothing clipped inside the hint");
+        // The bar: every pill, the label and the time row in the window,
+        // apart from each other and from the mascot and its bubble.
+        for (let i = 0; i < s.barParts.length; i++) {
+          const a = s.barParts[i];
+          check(inside(a, win), label + ": bar part " + i + " in window");
+          check(
+            overlap(a, s.mascot) <= 1 &&
+              (!s.bubble || overlap(a, s.bubble) <= 1),
+            label + ": bar part " + i + " clear of the mascot",
+          );
+          for (let j = i + 1; j < s.barParts.length; j++)
+            check(
+              overlap(a, s.barParts[j]) <= 1,
+              label + ": bar parts " + i + " and " + j + " apart",
+            );
+        }
+        for (const c of s.choices)
+          check(c.b - c.t >= 64, label + ": answer buttons ≥ 64 px high");
+        for (let i = 0; i < s.choices.length; i++)
+          for (let j = i + 1; j < s.choices.length; j++) {
+            const a = s.choices[i];
+            const b = s.choices[j];
+            const gapX = Math.max(b.l - a.r, a.l - b.r);
+            const gapY = Math.max(b.t - a.b, a.t - b.b);
+            check(
+              Math.max(gapX, gapY) >= 12 - 0.5,
+              label + ": answer buttons ≥ 12 px apart",
+            );
+          }
+        for (const k of s.keys)
+          check(
+            k.r - k.l >= 48 && k.b - k.t >= 48,
+            label + ": keys ≥ 48 × 48 px",
+          );
+        for (const c of s.checkBtn)
+          check(c.b - c.t >= 56, label + ": Check ≥ 56 px high");
+        if (kind === "tables")
+          check(
+            !s.powerups && !s.streak,
+            label + ": no power-ups or streak in tables",
+          );
+        else check(s.powerups, label + ": power-ups shown in classic");
+        return s;
+      };
+      const answerOf = (text) => {
+        const n = text.match(/\d+/g).map(Number);
+        if (text.includes("÷")) return n[0] / n[1];
+        if (text.includes("×")) return n[0] * n[1];
+        if (text.includes("−")) return n[0] - n[1];
+        return n.reduce((sum, x) => sum + x, 0);
+      };
+      const startClassic = async (settings, diff) => {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: "mix",
+                sound: false,
+                timer: false,
+                ...settings,
+              },
+            },
+          ],
+          "p1",
+          qp,
+        );
+        await qp.setViewportSize(sizes[0]);
+        await pickProfile("Ana", qp);
+        await activeAction("go-modes", qp).click();
+        await qp.locator('[data-mode="mix"]').click();
+        await qp.locator('[data-diff="' + diff + '"]').click();
+        await qp.locator('#screen-modes [data-action="start-run"]').click();
+        await qp.locator("#game-question").waitFor();
+      };
+      const phone = { width: 390, height: 844 };
+      const allSizes = async (label, kind, extra = []) => {
+        for (const size of [...sizes, ...extra]) {
+          await qp.setViewportSize(size);
+          await checkPanel(label + " " + size.width + "x" + size.height, kind);
+        }
+      };
+      const quitRound = async () => {
+        await qp.locator('[data-action="pause"]').click();
+        await qp.locator('[data-action="quit"]').click();
+      };
+      // 1) Classic, hard: six answer buttons, then a wrong one adds the
+      // worked solution and the continue button.
+      await startClassic({ choices: true }, "hard");
+      check(
+        (await qp.locator("#choices .choice").count()) === 6,
+        "hard classic round shows six answers",
+      );
+      await allSizes("classic 6 answers", "classic");
+      const right = answerOf(await qp.locator("#game-question").textContent());
+      await qp
+        .locator("#choices .choice")
+        .filter({ hasNotText: new RegExp("^" + right + "$") })
+        .first()
+        .tap();
+      await qp.locator(".choice--continue").waitFor();
+      await allSizes("classic wrong answer", "classic");
+      await quitRound();
+      // 2) Classic, typed: the number pad and Check, then a wrong entry.
+      await startClassic({ choices: false }, "adaptive");
+      await allSizes("classic typed", "classic");
+      await qp.keyboard.type(
+        String(answerOf(await qp.locator("#game-question").textContent()) + 1),
+      );
+      await qp.keyboard.press("Enter");
+      await qp.locator(".choice--continue").waitFor();
+      await allSizes("classic typed wrong", "classic");
+      await quitRound();
+      // 2b) Classic, timed: the label, the Blitz tag, the seconds and the
+      // ring join the bar (clock paused, so the time does not run out).
+      await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
+      await startClassic({ choices: true, timer: true }, "adaptive");
+      check(
+        (await qp.locator("#time-bar").isVisible()) &&
+          (await qp.locator("#game-timer-chip").isVisible()) &&
+          (await qp.locator("#blitz-tag").isVisible()),
+        "timed classic round shows the timer and the Blitz tag",
+      );
+      await allSizes("classic timed", "classic", [phone]);
+      await quitRound();
+      // 3) Tables, worst-case hint (10 × 10): the question and the number pad
+      // keep their place when the hint and then the answer appear.
+      const facts = {};
+      for (let a = 1; a <= 10; a++)
+        for (let b = a; b <= 10; b++)
+          facts[a + "-" + b] = {
+            state: "mastered",
+            seen: 5,
+            fast: 3,
+            lastSeen: "2026-01-01",
+            reviewStep: 3,
+            nextReview: "2999-01-01",
+          };
+      facts["10-10"] = { state: "practicing", seen: 1, lastSeen: "2026-01-01" };
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: false,
+            },
+            tables: {
+              facts,
+              presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            },
+          },
+        ],
+        "p1",
+        qp,
+      );
+      await qp.setViewportSize(sizes[0]);
+      await pickProfile("Ana", qp);
+      await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
+      await qp.locator('[data-action="start-tables"]').click();
+      const question = () => qp.locator("#game-question").textContent();
+      for (let i = 0; i < 10 && answerOf(await question()) !== 100; i++) {
+        await qp.keyboard.type(String(answerOf(await question())));
+        await qp.keyboard.press("Enter");
+        await qp.clock.runFor(800);
+      }
+      check(answerOf(await question()) === 100, "panel: 10 × 10 reached");
+      const anchors = () =>
+        qp.evaluate(() =>
+          ["#game-question", "#numpad", "#answer-display"]
+            .map((sel) => {
+              const b = document.querySelector(sel).getBoundingClientRect();
+              return [b.left, b.top, b.width, b.height]
+                .map(Math.round)
+                .join(",");
+            })
+            .join(" "),
+        );
+      const askAnchors = {};
+      const tablesStage = async (stage) => {
+        for (const size of sizes) {
+          const name = size.width + "x" + size.height;
+          await qp.setViewportSize(size);
+          const s = await checkPanel("tables " + stage + " " + name, "tables");
+          check(
+            s.hint === (stage !== "ask"),
+            "tables " + stage + " " + name + ": hint shown only after asking",
+          );
+          if (stage === "ask") askAnchors[name] = await anchors();
+          else
+            check(
+              (await anchors()) === askAnchors[name],
+              "tables " + stage + " " + name + ": question and keys stay put",
+            );
+        }
+      };
+      await tablesStage("ask");
+      await qp.locator('[data-action="tables-help"]').click();
+      check(
+        (await qp.locator("#hint .block").count()) === 100,
+        "panel: 10 × 10 hint blocks",
+      );
+      await tablesStage("hint");
+      await qp.clock.runFor(10000);
+      check(
+        (await qp.locator("#hint").getAttribute("data-stage")) === "answer",
+        "panel: answer stage reached",
+      );
+      await tablesStage("answer");
+      await quitRound();
+      // 4) Tables, the longest hint text (4 × 8: "El doble del doble...")
+      // at the answer stage, also on a phone, with the timer on.
+      delete facts["10-10"];
+      facts["4-8"] = { state: "practicing", seen: 1, lastSeen: "2026-01-01" };
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              setbacks: false,
+              tableStations: 10,
+              sound: false,
+              timer: true,
+            },
+            tables: { facts, presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ],
+        "p1",
+        qp,
+      );
+      await qp.setViewportSize(sizes[0]);
+      await pickProfile("Ana", qp);
+      await qp.clock.pauseAt((await qp.evaluate(() => Date.now())) + 1000);
+      await qp.locator('[data-action="start-tables"]').click();
+      for (let i = 0; i < 10 && answerOf(await question()) !== 32; i++) {
+        await qp.keyboard.type(String(answerOf(await question())));
+        await qp.keyboard.press("Enter");
+        await qp.clock.runFor(800);
+      }
+      check(answerOf(await question()) === 32, "panel: 4 × 8 reached");
+      await allSizes("tables timed ask", "tables", [phone]);
+      await qp.locator('[data-action="tables-help"]').click();
+      await qp.clock.runFor(10000);
+      check(
+        (await qp.locator("#hint").getAttribute("data-stage")) === "answer",
+        "panel: 4 × 8 answer stage reached",
+      );
+      await allSizes("tables long hint", "tables", [phone]);
+      await quitRound();
+      check(
+        qpErrors.length === 0,
+        "no browser errors (panel): " + qpErrors.join("; "),
+      );
+      await qpContext.close();
+    }
+    {
+      // Power-ups: 64 px buttons with their own icon, empty ones disabled, and
+      // a one-time tip that floats over the tray and is remembered.
+      const puContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        hasTouch: true,
+      });
+      const pp = await puContext.newPage();
+      const puErrors = [];
+      pp.on("pageerror", (error) => puErrors.push(error.message));
+      await pp.clock.install();
+      await pp.goto(url);
+      await pp.locator('#language-grid [data-lang="es"]').click();
+      const startPu = async (progress, settings = {}) => {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: "mix",
+                sound: false,
+                timer: false,
+                choices: true,
+                ...settings,
+              },
+              progress,
+            },
+          ],
+          "p1",
+          pp,
+        );
+        await pickProfile("Ana", pp);
+        await activeAction("go-modes", pp).click();
+        await pp.locator('[data-mode="mix"]').click();
+        await pp.locator('[data-diff="adaptive"]').click();
+        await pp.locator('#screen-modes [data-action="start-run"]').click();
+        await pp.locator("#game-question").waitFor();
+      };
+      const rectsOf = () =>
+        pp.evaluate(() =>
+          ["#choices", "#game-question"].map((sel) => {
+            const b = document.querySelector(sel).getBoundingClientRect();
+            return [b.left, b.top, b.width, b.height].join(",");
+          }),
+        );
+      const seenIds = () =>
+        pp.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("ms_profiles")).profiles[0].progress
+              .seenPowerups,
+        );
+      await startPu(
+        { inventory: { joker: 0, fifty: 1, time: 0, shield: 1 } },
+        {
+          setbacks: true,
+        },
+      );
+      const tip = pp.locator("#powerup-tip");
+      check(
+        (await tip.isVisible()) &&
+          (await tip.getAttribute("role")) === "note" &&
+          (await tip.textContent()) === "La tijera quita 2 respuestas malas.",
+        "power-ups: the first-time tip explains the scissors",
+      );
+      check(
+        (await pp.locator("#powerup-tip:visible").count()) === 1,
+        "power-ups: one tip at a time",
+      );
+      const tray = await pp.evaluate(() =>
+        [...document.querySelectorAll("#powerups .powerup")].map((b) => {
+          const r = b.getBoundingClientRect();
+          return {
+            id: b.getAttribute("data-powerup"),
+            w: r.width,
+            h: r.height,
+            icon: !!b.querySelector("svg use"),
+            emoji: /[^\x00-\x7f]/.test(
+              b.querySelector(".powerup-icon").textContent,
+            ),
+            count: !!b.querySelector(".powerup-count"),
+            off: b.disabled,
+            aria: b.getAttribute("aria-disabled"),
+            empty: b.classList.contains("is-empty"),
+            label: b.getAttribute("aria-label"),
+          };
+        }),
+      );
+      check(
+        tray.length === 5 &&
+          tray.every(
+            (b) => b.w === 64 && b.h === 64 && b.icon && !b.emoji && b.count,
+          ),
+        "power-ups: five 64 px buttons with an svg icon and a count",
+      );
+      const byId = Object.fromEntries(tray.map((b) => [b.id, b]));
+      check(
+        byId.joker.aria === "true" &&
+          byId.joker.aria === "true" &&
+          byId.joker.empty &&
+          byId.time.aria === "true" &&
+          byId.star.aria === "true" &&
+          !byId.fifty.off &&
+          !byId.joker.off &&
+          !byId.star.off &&
+          byId.fifty.aria === null &&
+          !byId.fifty.empty &&
+          byId.fifty.label === "50:50 (1)" &&
+          byId.shield.label === "Escudo (1)",
+        "power-ups: empty ones are aria-disabled and dashed, not disabled; owned ones are not",
+      );
+      // The tip floats: it changes nothing else, and it is above the tray.
+      const withTip = await rectsOf();
+      await tip.evaluate((el) => (el.hidden = true));
+      check(
+        JSON.stringify(withTip) === JSON.stringify(await rectsOf()),
+        "power-ups: the tip does not move the choices or the question",
+      );
+      await tip.evaluate((el) => (el.hidden = false));
+      const above = await pp.evaluate(() => {
+        const a = document
+          .getElementById("powerup-tip")
+          .getBoundingClientRect();
+        const b = document.getElementById("powerups").getBoundingClientRect();
+        const sheet = document.querySelector(".sheet").getBoundingClientRect();
+        return (
+          a.bottom <= b.top &&
+          a.left >= sheet.left &&
+          a.right <= sheet.right &&
+          a.top >= sheet.top
+        );
+      });
+      check(above, "power-ups: the tip sits above the tray, inside the sheet");
+      check(
+        (await seenIds()).length === 0,
+        "power-ups: nothing saved before the tap",
+      );
+      // A tap anywhere closes it and remembers it.
+      await pp.locator("#game-question").tap();
+      check(!(await tip.isVisible()), "power-ups: a tap closes the tip");
+      check(
+        (await seenIds()).join() === "fifty",
+        "power-ups: the explained id is saved",
+      );
+      // The next owned power-up gets its own tip, then none are left.
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        (await tip.isVisible()) &&
+          (await tip.textContent()) === "El escudo evita un retroceso.",
+        "power-ups: after a reload only the unexplained power-up has a tip",
+      );
+      // Using the power-up also closes its tip.
+      await pp.locator('.powerup[data-powerup="shield"]').click();
+      check(
+        !(await tip.isVisible()) && (await seenIds()).join() === "fifty,shield",
+        "power-ups: using a power-up closes and remembers its tip",
+      );
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        !(await tip.isVisible()),
+        "power-ups: no tip comes back after a reload",
+      );
+      await pp.locator('[data-action="pause"]').click();
+      await pp.locator('[data-action="quit"]').click();
+      // English text.
+      await pp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        s.profiles[0].progress.seenPowerups = [];
+        s.profiles[0].progress.inventory.fifty = 2;
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+        localStorage.setItem("ms_lang", '"en"');
+      });
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        (await tip.textContent()) === "The scissors remove 2 wrong answers.",
+        "power-ups: the tip is translated",
+      );
+      await pp.locator('[data-action="pause"]').click();
+      await pp.locator('[data-action="quit"]').click();
+      // An old profile without the field still loads and shows the tip.
+      await pp.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem("ms_profiles"));
+        delete s.profiles[0].progress.seenPowerups;
+        localStorage.setItem("ms_profiles", JSON.stringify(s));
+        localStorage.setItem("ms_lang", '"es"');
+      });
+      await pp.reload();
+      await pickProfile("Ana", pp);
+      await activeAction("go-modes", pp).click();
+      await pp.locator('[data-mode="mix"]').click();
+      await pp.locator('[data-diff="adaptive"]').click();
+      await pp.locator('#screen-modes [data-action="start-run"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        (await tip.isVisible()) &&
+          (await tip.textContent()) === "La tijera quita 2 respuestas malas.",
+        "power-ups: a profile saved without seenPowerups loads and shows the tip",
+      );
+      // Tapping an empty power-up explains why and changes nothing.
+      const snapshot = () =>
+        pp.evaluate(() => {
+          const p = JSON.parse(localStorage.getItem("ms_profiles")).profiles[0]
+            .progress;
+          return JSON.stringify([
+            p.inventory,
+            p.stars,
+            document.querySelectorAll("#choices .is-faded").length,
+            document.querySelectorAll("#choices .choice").length,
+            document.getElementById("game-question").textContent,
+          ]);
+        });
+      const before = await snapshot();
+      for (const [id, text] of [
+        ["joker", "Primero cómpralo en la tienda"],
+        ["time", "Primero cómpralo en la tienda"],
+        ["star", "Solo en tareas con tiempo"],
+      ]) {
+        await pp
+          .locator('.powerup[data-powerup="' + id + '"]')
+          .tap({ force: true });
+        check(
+          (await pp.locator(".toast", { hasText: text }).count()) > 0,
+          "power-ups: tapping the empty " + id + " explains why",
+        );
+      }
+      check(
+        (await snapshot()) === before,
+        "power-ups: tapping empty ones changes no inventory, stars or answers",
+      );
+      // Tables mode: no tray and no tip.
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false, timer: false },
+            progress: { inventory: { joker: 1, fifty: 1, time: 1, shield: 1 } },
+            tables: { presented: [1, 2, 3] },
+          },
+        ],
+        "p1",
+        pp,
+      );
+      await pickProfile("Ana", pp);
+      await pp.locator('[data-action="start-tables"]').click();
+      await pp.locator("#game-question").waitFor();
+      check(
+        !(await pp.locator("#powerups").isVisible()) &&
+          !(await pp.locator("#powerup-tip").isVisible()),
+        "power-ups: neither tray nor tip in tables mode",
+      );
+      check(
+        puErrors.length === 0,
+        "no browser errors (power-ups): " + puErrors.join("; "),
+      );
+      await puContext.close();
+    }
+    {
+      // Answer states: right, wrong and revealed, each with an icon and a kind
+      // sentence; a short spark only when motion is allowed.
+      const answerOf = (text) => {
+        const n = text.match(/\d+/g).map(Number);
+        if (text.includes("÷")) return n[0] / n[1];
+        if (text.includes("×")) return n[0] * n[1];
+        if (text.includes("−")) return n[0] - n[1];
+        return n.reduce((sum, x) => sum + x, 0);
+      };
+      const openStates = async (reducedMotion, settings, tables) => {
+        const context = await browser.newContext({
+          viewport: { width: 1280, height: 800 },
+          reducedMotion,
+          hasTouch: true,
+        });
+        const sp = await context.newPage();
+        const errors = [];
+        sp.on("pageerror", (error) => errors.push(error.message));
+        await sp.clock.install();
+        await sp.goto(url);
+        await sp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: {
+                mainMode: tables ? "tables" : "mix",
+                sound: false,
+                timer: false,
+                setbacks: false,
+                ...settings,
+              },
+              tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+            },
+          ],
+          "p1",
+          sp,
+        );
+        await pickProfile("Ana", sp);
+        if (tables) {
+          await sp.locator('[data-action="start-tables"]').click();
+        } else {
+          await activeAction("go-modes", sp).click();
+          await sp.locator('[data-mode="mix"]').click();
+          await sp.locator('[data-diff="adaptive"]').click();
+          await sp.locator('#screen-modes [data-action="start-run"]').click();
+        }
+        await sp.locator("#game-question").waitFor();
+        return { sp, context, errors };
+      };
+      const question = (sp) => sp.locator("#game-question").textContent();
+      const stateOf = (sp, sel) =>
+        sp.evaluate((s) => {
+          const el = document.querySelector(s);
+          return {
+            classes: el.className,
+            mark: !!el.querySelector("svg.mark[aria-hidden='true']"),
+          };
+        }, sel);
+      // 1) Classic with answer buttons, motion allowed.
+      {
+        const { sp, context, errors } = await openStates(
+          "no-preference",
+          { choices: true },
+          false,
+        );
+        check(
+          (await sp.locator("#feedback").getAttribute("role")) === "status",
+          "states: #feedback is a status region",
+        );
+        const q1 = await question(sp);
+        const a1 = answerOf(q1);
+        const right = sp
+          .locator("#choices .choice")
+          .filter({ hasText: new RegExp("^" + a1 + "$") });
+        await right.tap();
+        const rs = await stateOf(sp, "#choices .choice.is-right");
+        check(rs.mark, "states: right answer has the check icon");
+        check(
+          (await sp.locator("#choices .choice.is-right").count()) === 1 &&
+            (await sp.locator("#choices .choice.is-wrong").count()) === 0,
+          "states: exactly one right button, none wrong",
+        );
+        check(
+          (await sp.locator("#feedback").textContent()) ===
+            "¡Correcto! " + q1.replace(/\s*=\s*$/, "") + " = " + a1,
+          "states: kind sentence after a right answer",
+        );
+        const sparks = await sp.evaluate(() => {
+          const el = document.querySelector(".spark");
+          if (!el) return null;
+          const pieces = [...el.children];
+          return {
+            n: pieces.length,
+            ms: Math.max(
+              ...pieces.map(
+                (c) =>
+                  parseFloat(getComputedStyle(c).animationDuration) * 1000 +
+                  parseFloat(getComputedStyle(c).animationDelay) * 1000,
+              ),
+            ),
+            props: [
+              ...new Set(pieces.map((c) => getComputedStyle(c).animationName)),
+            ],
+          };
+        });
+        check(
+          sparks && sparks.n >= 6 && sparks.n <= 8,
+          "states: the spark has 6 to 8 pieces",
+        );
+        check(
+          sparks && sparks.ms <= 600,
+          "states: the spark lasts 600 ms or less",
+        );
+        const dim = await sp.evaluate(() => {
+          const off = [
+            ...document.querySelectorAll("#choices .choice:disabled"),
+          ].find((c) => !/is-right|is-wrong|is-reveal/.test(c.className));
+          const cs = getComputedStyle(off);
+          return { style: cs.borderTopStyle, opacity: Number(cs.opacity) };
+        });
+        check(
+          dim.style === "dashed" && dim.opacity < 1,
+          "states: locked answers are dashed and dimmed, not only recoloured",
+        );
+        await sp.clock.runFor(800);
+        check(
+          (await sp.locator(".spark").count()) === 0,
+          "states: the spark is removed afterwards",
+        );
+        // Wrong answer on the next question.
+        const q2 = await question(sp);
+        const a2 = answerOf(q2);
+        await sp
+          .locator("#choices .choice")
+          .filter({ hasNotText: new RegExp("^" + a2 + "$") })
+          .first()
+          .tap();
+        const ws = await stateOf(sp, "#choices .choice.is-wrong");
+        check(ws.mark, "states: wrong answer has the cross icon");
+        check(
+          (await sp.locator("#choices .choice.is-wrong").count()) === 1,
+          "states: only the tapped button is wrong",
+        );
+        const rv = await stateOf(sp, "#choices .choice.is-reveal");
+        check(rv.mark, "states: the correct answer is revealed with the check");
+        check(
+          (await sp.locator("#choices .choice.is-reveal").textContent()) ===
+            String(a2),
+          "states: the revealed button is the correct one",
+        );
+        check(
+          (await sp.locator("#feedback").textContent()) ===
+            "Casi. La respuesta es " + a2,
+          "states: kind sentence after a miss",
+        );
+        check(
+          (await sp.locator(".spark").count()) === 0,
+          "states: no spark after a miss",
+        );
+        check(
+          errors.length === 0,
+          "no browser errors (states): " + errors.join("; "),
+        );
+        await context.close();
+      }
+      // 2) Classic typed, and tables: the answer box uses the same states.
+      for (const tables of [false, true]) {
+        const { sp, context } = await openStates(
+          "no-preference",
+          { choices: false },
+          tables,
+        );
+        const q = await question(sp);
+        await sp.keyboard.type(String(answerOf(q)));
+        await sp.keyboard.press("Enter");
+        const ok = await stateOf(sp, "#answer-display");
+        check(
+          /\bis-right\b/.test(ok.classes) && ok.mark,
+          (tables ? "tables" : "classic") +
+            ": typed right answer shows is-right and the check",
+        );
+        check(
+          /^¡Correcto! /.test(await sp.locator("#feedback").textContent()),
+          (tables ? "tables" : "classic") + ": kind sentence when typed",
+        );
+        await sp.clock.runFor(900);
+        await sp.keyboard.type(String(answerOf(await question(sp)) + 1));
+        await sp.keyboard.press("Enter");
+        const bad = await stateOf(sp, "#answer-display");
+        check(
+          /\bis-wrong\b/.test(bad.classes) && bad.mark,
+          (tables ? "tables" : "classic") +
+            ": typed wrong answer shows is-wrong and the cross",
+        );
+        check(
+          (await sp.locator("#feedback").textContent()) !== "",
+          (tables ? "tables" : "classic") + ": feedback after a typed miss",
+        );
+        await context.close();
+      }
+      // 3) Reduced motion: no spark and no running animation.
+      {
+        const { sp, context } = await openStates(
+          "reduce",
+          { choices: true },
+          false,
+        );
+        const a = answerOf(await question(sp));
+        await sp
+          .locator("#choices .choice")
+          .filter({ hasText: new RegExp("^" + a + "$") })
+          .tap();
+        check(
+          (await sp.locator("#choices .choice.is-right svg.mark").count()) ===
+            1,
+          "reduced motion: the icon is still there",
+        );
+        check(
+          (await sp.locator(".spark").count()) === 0,
+          "reduced motion: no spark",
+        );
+        check(
+          (await sp.evaluate(
+            () =>
+              document
+                .getElementById("choices")
+                .getAnimations({ subtree: true }).length,
+          )) === 0,
+          "reduced motion: no animation on the answers",
+        );
+        await context.close();
+      }
+    }
+    {
+      // Themes: auto follows the system, a fixed choice wins and survives reload.
+      const themeOf = (p) =>
+        p.evaluate(() => document.documentElement.dataset.theme);
+      const prof = (settings) => [
+        {
+          id: "p1",
+          name: "Ana",
+          settings: { mainMode: "tables", sound: false, ...settings },
+          progress: { coins: 10 },
+        },
+      ];
+      const dark = await browser.newContext({
+        viewport: { width: 1024, height: 768 },
+        colorScheme: "dark",
+        reducedMotion: "reduce",
+      });
+      const darkPage = await dark.newPage();
+      const themeErrors = [];
+      darkPage.on("pageerror", (error) => themeErrors.push(error.message));
+      await darkPage.goto(url);
+      check(
+        (await themeOf(darkPage)) === "night",
+        "language screen without profile follows a dark system",
+      );
+      await darkPage.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(prof({}), "p1", darkPage);
+      await pickProfile("Ana", darkPage);
+      check(
+        (await themeOf(darkPage)) === "night",
+        "auto theme is night with a dark system",
+      );
+      await darkPage.emulateMedia({ colorScheme: "light" });
+      await darkPage.waitForFunction(
+        () => document.documentElement.dataset.theme === "day",
+      );
+      check(
+        (await themeOf(darkPage)) === "day",
+        "auto theme follows the system change event",
+      );
+      await activeAction("switch-player", darkPage).click();
+      await openParents(darkPage);
+      await editProfile("Ana", darkPage);
+      await darkPage.locator("#edit-theme").selectOption("night");
+      check(
+        (await themeOf(darkPage)) === "night",
+        "fixed night wins over a light system",
+      );
+      check(
+        (await store(darkPage)).profiles[0].settings.theme === "night",
+        "theme saved in the profile",
+      );
+      await darkPage
+        .locator('#screen-profile-edit [data-action="back-parents"]')
+        .click();
+      check(
+        (await isActive("#screen-parents", darkPage)) &&
+          (await themeOf(darkPage)) === "day",
+        "a theme previewed in the editor does not stay after leaving it",
+      );
+      await darkPage.reload();
+      await pickProfile("Ana", darkPage);
+      check(
+        (await themeOf(darkPage)) === "night",
+        "fixed theme kept after reload",
+      );
+      // Open a round under an auto profile and flip the system scheme mid-round.
+      await darkPage.evaluate(() => {
+        const p = JSON.parse(localStorage.getItem("ms_profiles"));
+        p.profiles[0].settings.theme = "auto";
+        localStorage.setItem("ms_profiles", JSON.stringify(p));
+      });
+      await darkPage.emulateMedia({ colorScheme: "light" });
+      await darkPage.reload();
+      await pickProfile("Ana", darkPage);
+      await darkPage.locator('[data-action="start-tables"]').click();
+      check(
+        (await themeOf(darkPage)) === "day",
+        "auto theme is day in a round",
+      );
+      const roundOf = async () => ({
+        station: await darkPage
+          .locator("#map-progress")
+          .getAttribute("data-station"),
+        question: await darkPage.locator("#game-question").textContent(),
+      });
+      const roundBefore = await roundOf();
+      await darkPage.emulateMedia({ colorScheme: "dark" });
+      await darkPage.waitForFunction(
+        () => document.documentElement.dataset.theme === "night",
+      );
+      const roundAfter = await roundOf();
+      check(
+        roundAfter.station === roundBefore.station &&
+          roundAfter.question === roundBefore.question &&
+          (await isActive("#screen-game", darkPage)),
+        "a theme change does not touch the open round",
+      );
+      check(
+        (
+          await darkPage.evaluate(() =>
+            getComputedStyle(document.documentElement).getPropertyValue(
+              "--r-md",
+            ),
+          )
+        ).trim() === "20px",
+        "theme.css tokens are loaded",
+      );
+      check(
+        themeErrors.length === 0,
+        "no browser errors (themes): " + themeErrors.join("; "),
+      );
+      await dark.close();
+    }
+    {
+      // Contrast on the non-game screens in both themes: text over fixed light
+      // cards, selected cards, badges and gradient buttons must stay legible.
+      // Returns text elements below AA in the page (visible, inside root selector).
+      const scanContrast = (rootSel) => {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 1;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        const parse = (c) => {
+          cx.clearRect(0, 0, 1, 1);
+          cx.fillStyle = "#000";
+          cx.fillStyle = c;
+          cx.fillRect(0, 0, 1, 1);
+          const d = cx.getImageData(0, 0, 1, 1).data;
+          return [d[0], d[1], d[2], d[3] / 255];
+        };
+        const lum = ([r, g, b]) => {
+          const f = (v) => {
+            v /= 255;
+            return v <= 0.03928
+              ? v / 12.92
+              : Math.pow((v + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        const ratio = (a, b) => {
+          const x = lum(a),
+            y = lum(b);
+          return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        };
+        const over = (top, bottom) => {
+          const a = top[3];
+          return [0, 1, 2]
+            .map((i) => top[i] * a + bottom[i] * (1 - a))
+            .concat([1]);
+        };
+        // candidate backgrounds: list of opaque colors
+        const backgrounds = (el) => {
+          let layers = [];
+          let n = el;
+          let cands = [[255, 255, 255, 1]];
+          const chain = [];
+          while (n && n.nodeType === 1) {
+            chain.push(n);
+            const cs = getComputedStyle(n);
+            const bg = parse(cs.backgroundColor);
+            if (bg[3] === 1 && cs.backgroundImage === "none") break;
+            if (bg[3] === 1) break;
+            n = n.parentElement;
+          }
+          // walk from base to top
+          chain.reverse();
+          let bases = [
+            parse(getComputedStyle(document.documentElement).backgroundColor),
+          ];
+          if (bases[0][3] < 1) bases = [over(bases[0], [255, 255, 255, 1])];
+          for (const node of chain) {
+            const cs = getComputedStyle(node);
+            const bg = parse(cs.backgroundColor);
+            let next = bases.map((b) => (bg[3] > 0 ? over(bg, b) : b));
+            if (cs.backgroundImage !== "none") {
+              const cols = (
+                cs.backgroundImage.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) ||
+                []
+              ).map(parse);
+              if (cols.length) {
+                next = [];
+                for (const c of cols)
+                  for (const b of bases)
+                    next.push(over(c, bg[3] > 0 ? over(bg, b) : b));
+              }
+            }
+            bases = next;
+          }
+          return bases;
+        };
+        const out = [];
+        const root = document.querySelector(rootSel);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const seen = new Set();
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (!/[\p{L}\p{N}]/u.test(tn.nodeValue)) continue;
+          const el = tn.parentElement;
+          if (seen.has(el)) continue;
+          seen.add(el);
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          if (
+            cs.display === "none" ||
+            cs.visibility === "hidden" ||
+            r.width === 0 ||
+            r.height === 0
+          )
+            continue;
+          if (el.closest("[hidden]")) continue;
+          let op = 1;
+          for (let n = el; n; n = n.parentElement)
+            op *= parseFloat(getComputedStyle(n).opacity);
+          const fs = parseFloat(cs.fontSize);
+          const bold = parseInt(cs.fontWeight, 10) >= 700;
+          const large = fs >= 24 || (fs >= 18.66 && bold);
+          const need = large ? 3 : 4.5;
+          let fg = parse(cs.color);
+          let worst = Infinity;
+          if (
+            fg[3] === 0 &&
+            /text/.test(cs.webkitBackgroundClip || cs.backgroundClip)
+          ) {
+            const stops = (
+              cs.backgroundImage.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) || []
+            ).map(parse);
+            for (const bg of backgrounds(el.parentElement))
+              for (const st of stops)
+                worst = Math.min(worst, ratio(over(st, bg), bg));
+            if (worst < need)
+              out.push({
+                text: tn.nodeValue.trim().slice(0, 30),
+                cls: el.className,
+                ratio: Math.round(worst * 100) / 100,
+                need,
+                op,
+              });
+            continue;
+          }
+          for (const bg of backgrounds(el)) {
+            const f = over([fg[0], fg[1], fg[2], fg[3] * op], bg);
+            worst = Math.min(worst, ratio(f, bg));
+          }
+          if (worst < need)
+            out.push({
+              text: tn.nodeValue.trim().slice(0, 30),
+              cls:
+                el.className && el.className.baseVal === undefined
+                  ? el.className
+                  : el.tagName,
+              ratio: Math.round(worst * 100) / 100,
+              need,
+              op,
+            });
+        }
+        return out;
+      };
+      for (const [theme, size] of [
+        ["night", { width: 1280, height: 800 }],
+        ["day", { width: 1280, height: 800 }],
+        ["night", { width: 390, height: 844 }],
+        ["day", { width: 390, height: 844 }],
+      ]) {
+        const cp = await browser.newPage({
+          viewport: size,
+          reducedMotion: "reduce",
+        });
+        const contrastErrors = [];
+        cp.on("pageerror", (error) => contrastErrors.push(error.message));
+        await cp.goto(url);
+        await cp.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "mix", sound: false, theme },
+              progress: { coins: 200, badges: ["first_treasure"] },
+            },
+          ],
+          "p1",
+          cp,
+        );
+        const low = async (name, selector) => {
+          const found = await cp.evaluate(scanContrast, selector);
+          check(
+            found.length === 0,
+            theme +
+              " " +
+              size.width +
+              " contrast on " +
+              name +
+              ": " +
+              JSON.stringify(found),
+          );
+        };
+        await low("the profile list", "#screen-profiles");
+        await pickProfile("Ana", cp);
+        await low("the menu", "#screen-menu");
+        await cp.locator('#screen-menu [data-action="go-shop"]').click();
+        await low("the shop", "#shop-overlay");
+        await cp.locator('[data-action="close-shop"]').click();
+        await cp.locator('#screen-menu [data-action="go-mascots"]').click();
+        await low("the mascot picker", "#screen-mascots");
+        await cp.locator('#screen-mascots [data-action="go-menu"]').click();
+        await cp.locator('#screen-menu [data-action="go-modes"]').click();
+        await cp.locator('[data-mode="mix"]').click();
+        await cp.locator('[data-diff="adaptive"]').click();
+        await low("the mode picker with a selected card", "#screen-modes");
+        await cp.locator('#screen-modes [data-action="start-run"]').click();
+        if (size.width === 1280 && theme === "night") {
+          // The decorative sky is hidden (not just paused) behind the game.
+          const scene = () =>
+            cp.evaluate(() => {
+              const el = document.querySelector(".bg-scene");
+              return {
+                display: getComputedStyle(el).display,
+                animations: el.getAnimations({ subtree: true }).length,
+              };
+            });
+          const inGame = await scene();
+          check(
+            inGame.display === "none" && inGame.animations === 0,
+            "the sky is gone behind the game: " + JSON.stringify(inGame),
+          );
+        }
+        for (let i = 0; i < 60 && (await isActive("#screen-game", cp)); i++) {
+          const n = (await cp.locator("#game-question").textContent()).match(
+            /\d+/g,
+          );
+          const text = await cp.locator("#game-question").textContent();
+          const [x, y] = n.map(Number);
+          const answer = text.includes("÷")
+            ? x / y
+            : text.includes("×")
+              ? x * y
+              : text.includes("−")
+                ? x - y
+                : x + y;
+          await cp
+            .locator("#choices .choice")
+            .filter({ hasText: new RegExp("^" + answer + "$") })
+            .first()
+            .click();
+          await cp.waitForTimeout(900);
+        }
+        check(await isActive("#screen-summary", cp), "contrast round ends");
+        check(
+          (await cp.locator("#badge-shelf .badge").count()) > 0,
+          "the summary shows a badge",
+        );
+        check(
+          (await cp.evaluate(
+            () => getComputedStyle(document.querySelector(".bg-scene")).display,
+          )) !== "none",
+          "the sky is back on the summary screen",
+        );
+        await low("the summary", "#screen-summary");
+        await cp.locator('#screen-summary [data-action="go-menu"]').click();
+        await cp.locator('#screen-menu [data-action="switch-player"]').click();
+        await cp.locator('[data-action="open-parents"]').click();
+        await low("the parent gate", ".overlay:not([hidden]) .overlay-card");
+        await passGate(cp);
+        await low("the parents list", "#screen-parents");
+        await cp.locator("[data-edit-id]").first().click();
+        await low("the profile editor", "#screen-profile-edit");
+        check(
+          contrastErrors.length === 0,
+          "no browser errors (contrast): " + contrastErrors.join("; "),
+        );
+        await cp.close();
+      }
     }
     console.log(
       checks +

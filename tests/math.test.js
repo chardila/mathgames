@@ -222,6 +222,38 @@ assert(Number.isInteger(moved), "average is an integer");
   );
 }
 
+section("Journey stops group stations into at most 10 milestones");
+assert(app.JOURNEY_MAX_STOPS === 10, "journey has at most 10 stops");
+assert(app.journeyStops(25) === 10, "25 stations -> 10 stops");
+assert(app.journeyStops(10) === 10, "10 stations -> 10 stops");
+assert(app.journeyStops(5) === 5, "5 stations -> 5 stops");
+assert(app.journeyStops(1) === 1, "1 station -> 1 stop");
+assert(app.journeyStops(0) === 1, "0 stations -> at least 1 stop");
+assert(app.journeyStopFor(0, 25) === 0, "first station is stop 0");
+assert(app.journeyStopFor(23, 25) === 8, "station 23 of 25 is stop 8");
+assert(app.journeyStopFor(24, 25) === 9, "last station is the last stop");
+(function () {
+  var prev = -1;
+  var reachedNine = [];
+  for (var i = 0; i < 25; i++) {
+    var s = app.journeyStopFor(i, 25);
+    assert(s >= prev, "journey stops never decrease (" + i + ")");
+    if (s === 9) reachedNine.push(i);
+    prev = s;
+  }
+  assert(
+    reachedNine.length === 1 && reachedNine[0] === 24,
+    "only the last of 25 stations reaches stop 9",
+  );
+  for (var j = 0; j < 5; j++) {
+    assert(app.journeyStopFor(j, 5) === j, "5 stations map to identity");
+  }
+})();
+assert(app.journeyStopFor(0, 1) === 0, "single station is stop 0");
+assert(app.journeyStopFor(-3, 25) === 0, "negative index clamps to 0");
+assert(app.journeyStopFor(99, 25) === 9, "large index clamps to last stop");
+assert(app.journeyStopFor(0, 0) === 0, "total below 1 counts as 1");
+
 console.log("\n" + (checks - failures) + "/" + checks + " checks passed.");
 if (failures > 0) {
   console.error(failures + " check(s) failed.");

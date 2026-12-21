@@ -55,6 +55,40 @@ check(
     Object.values(p1.learning).every((r) => r.level === 1.5),
   "default progress",
 );
+// seenPowerups: the ids of the power-ups already explained to the player
+check(
+  Array.isArray(p1.seenPowerups) &&
+    p1.seenPowerups.length === 0 &&
+    p1.seenPowerups !== p2.seenPowerups,
+  "default progress has a fresh empty seenPowerups",
+);
+check(
+  app.normalizeProfile({ id: "p7", progress: {} }).progress.seenPowerups
+    .length === 0,
+  "progress without seenPowerups normalizes to []",
+);
+check(
+  app.normalizeProfile({ id: "p7", progress: { seenPowerups: "fifty" } })
+    .progress.seenPowerups.length === 0,
+  "a wrong-typed seenPowerups falls back to []",
+);
+check(
+  app.normalizeProfile({
+    id: "p7",
+    progress: { coins: 5, inventory: { fifty: 2 }, seenPowerups: ["fifty"] },
+  }).progress.seenPowerups[0] === "fifty",
+  "a saved seenPowerups is kept",
+);
+const legacyStore = app.normalizeProfileStore({
+  version: 1,
+  lastId: "p1",
+  profiles: [{ id: "p1", name: "Ana", progress: { coins: 9 } }],
+});
+check(
+  legacyStore.profiles[0].progress.coins === 9 &&
+    legacyStore.profiles[0].progress.seenPowerups.length === 0,
+  "an old profile without seenPowerups loads",
+);
 // createProfile / cleanProfileName
 const ana = app.createProfile("  Ana  ", "🐼", ["p1", "p2"], "Jugador");
 check(
@@ -287,11 +321,34 @@ check(
   "profile has tables",
 );
 // parentChallenge
-for (let i = 0; i < 1000; i++) {
+for (let i = 0; i < 500; i++) {
   const c = app.parentChallenge();
+  const m = /^\((\d+) − (\d+)\) × (\d+) \+ (\d+) = \?$/.exec(c.text);
+  check(m !== null, "parent challenge text shape");
+  const [A, B, C, D] = m.slice(1).map(Number);
   check(
-    c.a >= 12 && c.a <= 19 && c.b >= 12 && c.b <= 19 && c.answer === c.a * c.b,
-    "parent challenge range",
+    A >= 11 &&
+      A <= 19 &&
+      B >= 3 &&
+      B <= 9 &&
+      C >= 3 &&
+      C <= 6 &&
+      D >= 2 &&
+      D <= 9,
+    "parent challenge operand ranges",
+  );
+  check(
+    c.answer === (A - B) * C + D &&
+      Number.isInteger(c.answer) &&
+      c.answer >= 8 &&
+      c.answer <= 105,
+    "parent challenge answer",
+  );
+  check(
+    c.text.startsWith("(") &&
+      c.text.endsWith(" = ?") &&
+      !/^\d+ × \d+ = \?$/.test(c.text),
+    "parent challenge is not a plain product",
   );
 }
 // cosmetics
@@ -363,6 +420,37 @@ check(
     app.avatarAccessory("🐼", "scarf").slot === "neck",
   "accessories sit in head, face and neck slots",
 );
+// theme setting
+check(
+  app.normalizeSettings({}).theme === "auto" &&
+    app.normalizeSettings({ theme: "night" }).theme === "night" &&
+    app.normalizeSettings({ theme: "day" }).theme === "day" &&
+    app.normalizeSettings({ theme: "rojo" }).theme === "auto" &&
+    app.normalizeSettings({ theme: 3 }).theme === "auto",
+  "theme setting is validated",
+);
+check(
+  app.THEME_OPTIONS.join() === "auto,day,night",
+  "theme options are auto, day, night",
+);
+check(
+  app.resolveTheme("auto", true) === "night" &&
+    app.resolveTheme("auto", false) === "day" &&
+    app.resolveTheme("day", true) === "day" &&
+    app.resolveTheme("night", false) === "night" &&
+    app.resolveTheme("x", true) === "night" &&
+    app.resolveTheme("x", false) === "day",
+  "resolveTheme follows the setting, auto follows the system",
+);
+{
+  const old = app.normalizeProfile({
+    id: "p1",
+    name: "Ana",
+    settings: { sound: false },
+  });
+  check(old.settings.theme === "auto", "old profile gets theme auto");
+}
+
 console.log(
   checks + " profile model, migration and parent challenge checks passed.",
 );

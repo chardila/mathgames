@@ -47,6 +47,28 @@ var GameLogic = (function () {
   var MAX_LEVEL = 5;
   var START_LEVEL = 1.5;
 
+  // The journey path never shows more than this many milestones.
+  var JOURNEY_MAX_STOPS = 10;
+
+  function journeyStops(total) {
+    var n = Math.floor(Number(total));
+    if (!isFinite(n) || n < 1) n = 1;
+    return Math.min(n, JOURNEY_MAX_STOPS);
+  }
+
+  // Maps a station index (0-based) to its milestone, never decreasing; only
+  // the last station reaches the last milestone.
+  function journeyStopFor(index, total) {
+    var n = Math.floor(Number(total));
+    if (!isFinite(n) || n < 1) n = 1;
+    var stops = journeyStops(n);
+    var i = Math.floor(Number(index));
+    if (!isFinite(i)) i = 0;
+    if (n <= 1 || i <= 0) return 0;
+    if (i >= n - 1) return stops - 1;
+    return Math.floor((i * (stops - 1)) / (n - 1));
+  }
+
   /*
    * Addition with 2 or 3 numbers, each between 0 and 100, and a sum that never
    * exceeds 100 so results stay inside the requested range.
@@ -450,7 +472,9 @@ var GameLogic = (function () {
     tableStations: 15,
     mainMode: "tables",
     mascot: DEFAULT_MASCOT,
+    theme: "auto",
   };
+  var THEME_OPTIONS = ["auto", "day", "night"];
   var TABLE_STATION_OPTIONS = [10, 15, 20, 25];
   var MAIN_MODES = ["tables", "add", "sub", "mul", "div", "mix"];
   var PROFILE_AVATARS = [
@@ -486,6 +510,7 @@ var GameLogic = (function () {
       stars: 0,
       collection: [],
       inventory: { joker: 0, fifty: 0, time: 0, shield: 0 },
+      seenPowerups: [],
       buddies: ["kid"],
       buddy: "kid",
       cosmetics: [],
@@ -572,8 +597,17 @@ var GameLogic = (function () {
     if (MAIN_MODES.indexOf(out.mainMode) === -1) {
       out.mainMode = DEFAULT_SETTINGS.mainMode;
     }
+    if (THEME_OPTIONS.indexOf(out.theme) === -1) {
+      out.theme = DEFAULT_SETTINGS.theme;
+    }
     out.mascot = normalizeMascot(src.mascot);
     return out;
+  }
+
+  // Day or night for a theme setting; anything unknown behaves like "auto".
+  function resolveTheme(setting, prefersDark) {
+    if (setting === "day" || setting === "night") return setting;
+    return prefersDark ? "night" : "day";
   }
 
   // Trim, cap the length and fall back when the name ends up empty.
@@ -714,11 +748,17 @@ var GameLogic = (function () {
     return { damaged: true, useLegacy: false };
   }
 
-  // Simple 12-19 multiplication to keep young children out of parent settings.
+  // Multi-step "(A − B) × C + D" to keep young children out of parent
+  // settings: a times-table fact alone is something they might know.
   function parentChallenge() {
-    var a = randInt(12, 19);
-    var b = randInt(12, 19);
-    return { a: a, b: b, answer: a * b };
+    var a = randInt(11, 19);
+    var b = randInt(3, 9);
+    var c = randInt(3, 6);
+    var d = randInt(2, 9);
+    return {
+      text: "(" + a + " − " + b + ") × " + c + " + " + d + " = ?",
+      answer: (a - b) * c + d,
+    };
   }
 
   // Four independent successes raise the rating by just one eighth of a level.
@@ -1255,16 +1295,6 @@ var GameLogic = (function () {
     },
   ];
 
-  var SHOP_BUDDIES = [
-    { id: "kid", price: 0, emoji: "🧒", es: "Ni\u00f1o", en: "Kid" },
-    { id: "fox", price: 80, emoji: "🦊", es: "Zorro", en: "Fox" },
-    { id: "cat", price: 110, emoji: "🐱", es: "Gato", en: "Cat" },
-    { id: "monkey", price: 140, emoji: "🐵", es: "Mono", en: "Monkey" },
-    { id: "robot", price: 180, emoji: "🤖", es: "Robot", en: "Robot" },
-    { id: "unicorn", price: 240, emoji: "🦄", es: "Unicornio", en: "Unicorn" },
-    { id: "dragon", price: 320, emoji: "🐲", es: "Drag\u00f3n", en: "Dragon" },
-  ];
-
   // Cosmetics for the characters and the map (about 20 coins per 15-station
   // round). Bought once; one of each kind can be equipped at a time.
   var SHOP_COSMETICS = [
@@ -1436,6 +1466,9 @@ var GameLogic = (function () {
     MIN_LEVEL: MIN_LEVEL,
     MAX_LEVEL: MAX_LEVEL,
     START_LEVEL: START_LEVEL,
+    JOURNEY_MAX_STOPS: JOURNEY_MAX_STOPS,
+    journeyStops: journeyStops,
+    journeyStopFor: journeyStopFor,
     generateAddition: generateAddition,
     generateSubtraction: generateSubtraction,
     generateMultiplication: generateMultiplication,
@@ -1454,6 +1487,8 @@ var GameLogic = (function () {
     normalizeLearning: normalizeLearning,
     migrateLearningStart: migrateLearningStart,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    THEME_OPTIONS: THEME_OPTIONS,
+    resolveTheme: resolveTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,
@@ -1486,7 +1521,6 @@ var GameLogic = (function () {
     vibrationForTask: vibrationForTask,
     extraTimeForTask: extraTimeForTask,
     SHOP_POWERUPS: SHOP_POWERUPS,
-    SHOP_BUDDIES: SHOP_BUDDIES,
     SHOP_COSMETICS: SHOP_COSMETICS,
     ACCESSORY_SLOTS: ACCESSORY_SLOTS,
     AVATAR_FIT: AVATAR_FIT,

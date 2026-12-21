@@ -27,7 +27,9 @@
     />
     <meta name="apple-mobile-web-app-title" content="Tablas Tesoro" />
 
+    <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="game.css" />
   </head>
   <body>
     <!-- Decorative animated background, purely CSS/SVG, hidden from a11y tree -->
@@ -40,6 +42,77 @@
       <div class="bg-hill bg-hill--front"></div>
     </div>
 
+    <svg
+      class="icon-sprite"
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <symbol id="i-hourglass" viewBox="0 0 24 24">
+        <path
+          d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path
+          d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z"
+          fill="currentColor"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24">
+        <path
+          d="M4.5 19.5L15 9"
+          stroke="currentColor"
+          stroke-width="3.2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M18.5 2.5v5M16 5h5M20.5 11v3M19 12.5h3"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-cut" viewBox="0 0 24 24">
+        <circle
+          cx="6"
+          cy="6.5"
+          r="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+        />
+        <circle
+          cx="6"
+          cy="17.5"
+          r="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+        />
+        <path
+          d="M8.5 8.2L20.5 18M8.5 15.8L20.5 6"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path
+          d="M12 2.8l8 3v6c0 5-3.4 8.2-8 9.4-4.6-1.2-8-4.4-8-9.4v-6z"
+          fill="currentColor"
+        />
+      </symbol>
+    </svg>
     <main id="app" class="app">
       <!-- ============ LANGUAGE SELECTION ============ -->
       <section
@@ -333,105 +406,124 @@
         class="screen screen--game"
         aria-labelledby="game-question"
       >
+        <!-- Floating bar over the map: pause | station and time | streak, coins -->
         <header class="game-bar">
           <button
-            class="btn btn--ghost btn--icon"
+            type="button"
+            class="game-pause"
             data-action="pause"
+            data-i18n-aria="paused"
             aria-label="Pausa"
           >
-            ⏸️
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4.2" height="14" rx="1.6"></rect>
+              <rect x="13.8" y="5" width="4.2" height="14" rx="1.6"></rect>
+            </svg>
           </button>
+          <div class="game-center">
+            <p class="game-label">
+              <span
+                class="map-progress"
+                id="map-progress"
+                data-i18n-tpl="station_progress"
+                >Station 1 von 25</span
+              >
+              <span class="blitz-tag" id="blitz-tag" hidden
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M13 2 4 14h6l-1 8 9-12h-6z"></path></svg
+                ><span data-i18n="blitz_tag">¡Relámpago!</span></span
+              >
+            </p>
+            <p class="time-warning" id="time-warning" aria-live="polite"></p>
+            <!-- Time left on a timed task: the bar and the seconds. -->
+            <div class="game-time">
+              <div
+                class="time-bar"
+                id="time-bar"
+                hidden
+                role="progressbar"
+                aria-label="Tiempo"
+                data-i18n-aria="aria_time"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100"
+              >
+                <i class="time-bar-fill" id="time-bar-fill"></i>
+              </div>
+              <span
+                class="game-pill game-pill--timer"
+                id="game-timer-chip"
+                hidden
+                title="Tiempo"
+                data-i18n-title="aria_time"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"
+                  ></path></svg
+                ><b id="game-timer">0</b></span
+              >
+            </div>
+          </div>
           <div class="game-stats">
             <span
-              class="stat-chip"
+              class="game-pill game-pill--streak"
               id="game-streak-chip"
               title="Racha"
               data-i18n-title="aria_streak"
-              >🔥 <b id="game-streak">0</b></span
-            >
-            <span class="stat-chip" title="Monedas" data-i18n-title="lbl_coins"
-              >🪙 <b id="game-coins">0</b></span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12.5 2.5c.6 4 5.5 6.2 5.5 11.3a6 6 0 0 1-12 0c0-2.2 1-3.7 2.3-4.8.1 1.9.9 3 2 3.3-.6-3.7.3-6.2 2.2-9.8z"
+                ></path></svg
+              ><b id="game-streak">0</b></span
             >
             <span
-              class="stat-chip"
-              id="game-timer-chip"
-              hidden
-              title="Tiempo"
-              data-i18n-title="aria_time"
-              >⏱️ <b id="game-timer">0</b></span
+              class="game-pill game-pill--coins"
+              title="Monedas"
+              data-i18n-title="lbl_coins"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <circle
+                  class="game-pill-ring"
+                  cx="12"
+                  cy="12"
+                  r="5.6"
+                ></circle></svg
+              ><b id="game-coins">0</b></span
             >
           </div>
         </header>
 
-        <!-- Adventure map / journey progress -->
+        <!-- Adventure map: a full-screen layer behind the bar and the panel.
+             buildMap() (app.js) fills #map-svg for the current orientation. -->
         <div class="map" aria-hidden="true">
-          <svg id="map-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="trail-grad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#ffd84d" />
-                <stop offset="50%" stop-color="#ff8a3d" />
-                <stop offset="100%" stop-color="#18c29c" />
-              </linearGradient>
-            </defs>
-            <path
-              id="map-path"
-              d="M 20 120 C 160 20, 260 200, 400 100 S 680 20, 820 110 S 960 120, 980 60"
-              fill="none"
-              stroke="rgba(255,255,255,0.30)"
-              stroke-width="8"
-              stroke-linecap="round"
-              stroke-dasharray="2 16"
-            />
-            <path
-              id="map-trail"
-              d="M 20 120 C 160 20, 260 200, 400 100 S 680 20, 820 110 S 960 120, 980 60"
-              fill="none"
-              stroke="url(#trail-grad)"
-              stroke-width="9"
-              stroke-linecap="round"
-            />
-            <g id="map-stations"></g>
-            <g id="map-stations-fx"></g>
-            <text
-              id="map-walker"
-              x="20"
-              y="112"
-              font-size="44"
-              text-anchor="middle"
-            >
-              🧒
-            </text>
-            <text x="980" y="78" font-size="46" text-anchor="middle">🏝️</text>
-          </svg>
-          <p
-            class="map-progress"
-            id="map-progress"
-            data-i18n-tpl="station_progress"
-          >
-            Station 1 von 25
-          </p>
+          <svg
+            id="map-svg"
+            class="map-svg"
+            viewBox="0 0 820 800"
+            preserveAspectRatio="xMidYMid meet"
+          ></svg>
         </div>
 
-        <!-- Friendly mascot that cheers the player on -->
-        <div class="mascot-wrap">
-          <button
-            type="button"
-            class="mascot"
-            id="mascot"
-            data-mascot-view
-            data-mascot="fox"
-            data-reaction="neutral"
-            data-i18n-aria="mascot_poke_label"
-          ></button>
-          <span
-            class="mascot-bubble"
-            id="mascot-bubble"
-            aria-hidden="true"
-          ></span>
-        </div>
-
-        <!-- Task card -->
-        <div class="task-card">
+        <!-- Question panel, the same for classic and tables rounds: right of
+             the map in landscape, a bottom sheet in portrait (game.css). -->
+        <div class="sheet">
+          <!-- The one mascot, peeking over the panel's top edge -->
+          <div class="sheet-mascot">
+            <button
+              type="button"
+              class="mascot"
+              id="mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
+            <span
+              class="mascot-bubble"
+              id="mascot-bubble"
+              aria-hidden="true"
+            ></span>
+          </div>
           <span
             class="combo-tag"
             id="combo-tag"
@@ -439,80 +531,45 @@
             hidden
           ></span>
 
-          <!-- Question side (tables mode on a tablet: left column) -->
-          <div class="task-main">
-            <div class="task-top">
-              <span
-                class="blitz-tag"
-                id="blitz-tag"
-                hidden
-                data-i18n="blitz_tag"
-                >¡Relámpago!</span
-              >
-              <svg
-                class="timer-ring"
-                id="timer-ring"
-                viewBox="0 0 60 60"
-                hidden
-                aria-hidden="true"
-              >
-                <circle class="timer-ring-bg" cx="30" cy="30" r="26"></circle>
-                <circle
-                  class="timer-ring-arc"
-                  id="timer-arc"
-                  cx="30"
-                  cy="30"
-                  r="26"
-                  transform="rotate(-90 30 30)"
-                ></circle>
-                <text
-                  class="timer-ring-num"
-                  id="timer-num"
-                  x="30"
-                  y="38"
-                  text-anchor="middle"
-                >
-                  0
-                </text>
-              </svg>
-            </div>
-
+          <!-- The question, and the typed answer on the same line -->
+          <div class="task-line">
             <p class="task-question" id="game-question" aria-live="polite">
               7 + 5 =
             </p>
-            <div
-              class="feedback"
-              id="feedback"
-              role="status"
-              aria-live="assertive"
-            ></div>
-            <div class="hint-slot">
-              <button
-                class="btn btn--secondary tables-help"
-                id="tables-help"
-                type="button"
-                data-action="tables-help"
-                data-i18n="tables_help_button"
-              >
-                Help
-              </button>
-              <div class="hint" id="hint" aria-live="polite" hidden></div>
-            </div>
+            <div class="answer-display" id="answer-display" hidden>_</div>
+          </div>
+          <div
+            class="feedback"
+            id="feedback"
+            role="status"
+            aria-live="assertive"
+          ></div>
+          <!-- Help slot: tables keep it reserved, so nothing moves when the
+               hint (5 s) or the answer (10 s) appears. -->
+          <div class="hint-slot">
+            <button
+              class="btn btn--secondary tables-help"
+              id="tables-help"
+              type="button"
+              data-action="tables-help"
+              data-i18n="tables_help_button"
+            >
+              Help
+            </button>
+            <div class="hint" id="hint" aria-live="polite" hidden></div>
           </div>
 
-          <!-- Typed answer side (tables mode on a tablet: right column) -->
-          <div class="task-entry">
-            <div class="answer-display" id="answer-display" hidden>_</div>
-            <div id="numpad-wrap" hidden>
-              <div class="numpad" id="numpad"></div>
-              <button
-                class="btn btn--primary btn--xl"
-                data-action="check"
-                data-i18n="btn_check"
-              >
-                Comprobar
-              </button>
-            </div>
+          <!-- Typed answer: number pad and Check -->
+          <div class="task-entry" id="numpad-wrap" hidden>
+            <div class="numpad" id="numpad"></div>
+            <button
+              type="button"
+              class="check-btn"
+              data-action="check"
+              data-i18n="btn_check"
+            >
+              Comprobar
+            </button>
           </div>
 
           <!-- Multiple-choice answer buttons -->
@@ -525,12 +582,15 @@
             hidden
           ></div>
 
-          <div
-            class="powerups"
-            id="powerups"
-            aria-label="Potenciadores"
-            data-i18n-aria="aria_powerups"
-          ></div>
+          <div class="powerups-dock">
+            <div
+              class="powerups"
+              id="powerups"
+              aria-label="Potenciadores"
+              data-i18n-aria="aria_powerups"
+            ></div>
+            <p class="powerup-tip" id="powerup-tip" role="note" hidden></p>
+          </div>
         </div>
       </section>
 
@@ -722,6 +782,11 @@
             <select id="edit-main-mode" class="field-input"></select>
           </label>
 
+          <label class="field" for="edit-theme">
+            <span class="field-label" data-i18n="set_theme">Tema</span>
+            <select id="edit-theme" class="field-input"></select>
+          </label>
+
           <label class="switch-row">
             <span data-i18n="set_sound">Sonidos</span>
             <span class="switch">
@@ -902,9 +967,16 @@
     </main>
 
     <!-- Pause overlay -->
-    <div id="pause-overlay" class="overlay" hidden>
+    <div
+      id="pause-overlay"
+      class="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pause-title"
+      hidden
+    >
       <div class="card card--centered overlay-card">
-        <h2 data-i18n="paused">Pausa</h2>
+        <h2 id="pause-title" data-i18n="paused">Pausa</h2>
         <div class="menu-buttons">
           <button
             class="btn btn--primary btn--xl"
@@ -970,7 +1042,7 @@
     >
       <div class="card card--centered overlay-card">
         <h2 id="gate-title" data-i18n="gate_title">Solo para adultos</h2>
-        <p id="gate-question" class="gate-question">12 × 12 = ?</p>
+        <p id="gate-question" class="gate-question"></p>
         <input
           type="text"
           id="gate-input"

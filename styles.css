@@ -8,13 +8,6 @@
 /* Design tokens                                                       */
 /* ------------------------------------------------------------------ */
 :root {
-  --c-ink: #0e1b3a;
-  --c-sky-1: #2a6cf0;
-  --c-sky-2: #6ec3ff;
-  --c-card: #ffffff;
-  --c-card-soft: #f4f7ff;
-  --c-text: #1d2748;
-  --c-muted: #5b6588;
   --c-primary: #ff8a3d;
   --c-primary-dark: #f5680f;
   --c-secondary: #6c5ce7;
@@ -30,8 +23,6 @@
   --radius-sm: 12px;
 
   --tap: 64px; /* minimum touch target */
-  --font:
-    "Trebuchet MS", "Segoe UI", Verdana, system-ui, -apple-system, sans-serif;
 
   --space: clamp(12px, 2.2vw, 22px);
 }
@@ -54,9 +45,8 @@ body {
 
 body {
   font-family: var(--font);
-  color: var(--c-text);
-  background: linear-gradient(180deg, var(--c-sky-1) 0%, var(--c-sky-2) 100%);
-  background-attachment: fixed;
+  color: var(--ink);
+  background: var(--bg); /* provisional until the screen redesigns */
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -72,7 +62,7 @@ h2,
 h3 {
   line-height: 1.1;
   margin: 0 0 0.4em;
-  color: var(--c-ink);
+  color: var(--ink);
 }
 
 /* Visible focus styles for keyboard users */
@@ -201,12 +191,6 @@ h3 {
 .screen.is-active {
   display: block;
 }
-.screen--game.is-active {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space);
-}
-
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -219,7 +203,7 @@ h3 {
 }
 
 .card {
-  background: var(--c-card);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   padding: clamp(20px, 4vw, 38px);
   box-shadow:
@@ -232,28 +216,25 @@ h3 {
 }
 
 .muted {
-  color: var(--c-muted);
+  color: var(--ink-muted);
 }
 
 .title-xl {
   font-size: clamp(2rem, 7vw, 3.2rem);
   letter-spacing: -0.5px;
-  background: linear-gradient(90deg, var(--c-primary), var(--c-secondary));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
 }
 
 .tagline {
   font-size: clamp(1rem, 3.4vw, 1.3rem);
-  color: var(--c-muted);
+  color: var(--ink-muted);
   margin-top: -0.2em;
 }
 
 .section-label {
   margin-top: 1.2em;
   font-size: 1.05rem;
-  color: var(--c-muted);
+  color: var(--ink-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -317,22 +298,23 @@ h3 {
 }
 .btn--primary {
   background: linear-gradient(180deg, var(--c-primary), var(--c-primary-dark));
+  color: #0e1b3a; /* fixed orange background */
 }
 .btn--secondary {
-  background: linear-gradient(180deg, #8a7bf0, var(--c-secondary));
+  background: linear-gradient(180deg, var(--c-secondary), #5a4bd1);
 }
 .btn--hint {
   background: linear-gradient(180deg, #ffd45e, var(--c-gold));
-  color: var(--c-ink);
+  color: #0e1b3a; /* fixed gold background */
 }
 .btn--danger {
-  background: linear-gradient(180deg, #f47481, var(--c-danger));
+  background: linear-gradient(180deg, #c93a49, #a82d3a);
   width: 100%;
   margin-top: 1.2em;
 }
 .btn--ghost {
   background: transparent;
-  color: var(--c-secondary);
+  color: var(--ink);
   box-shadow: none;
   font-size: 1rem;
   min-height: 48px;
@@ -373,12 +355,12 @@ h3 {
   flex-wrap: wrap;
 }
 .stat-chip {
-  background: var(--c-card-soft);
+  background: var(--surface-2);
   border-radius: 999px;
   padding: 8px 16px;
   font-size: 1.1rem;
   font-weight: 700;
-  color: var(--c-text);
+  color: var(--ink);
   box-shadow: inset 0 0 0 2px rgba(14, 27, 58, 0.06);
   white-space: nowrap;
 }
@@ -403,8 +385,8 @@ h3 {
   min-height: var(--tap);
   border: 3px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--c-card-soft);
-  color: var(--c-text);
+  background: var(--surface-2);
+  color: var(--ink);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -420,7 +402,8 @@ h3 {
 }
 .lang-btn.is-selected {
   border-color: var(--c-primary);
-  background: #fff4ea;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .lang-btn .flag {
   font-size: 1.4em;
@@ -442,8 +425,8 @@ h3 {
   min-height: calc(var(--tap) * 2);
   border: 3px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--c-card-soft);
-  color: var(--c-text);
+  background: var(--surface-2);
+  color: var(--ink);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -509,7 +492,7 @@ h3 {
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: var(--c-card-soft);
+  background: var(--surface-2);
 }
 .parent-profile .profile-avatar {
   font-size: 2em;
@@ -542,10 +525,10 @@ h3 {
   width: 100%;
   min-width: 0;
   padding: 0 14px;
-  border: 3px solid rgba(14, 27, 58, 0.12);
+  border: 3px solid var(--ink-muted);
   border-radius: var(--radius-md);
-  background: #fff;
-  color: var(--c-text);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .field-input:focus-visible {
   outline: none;
@@ -562,13 +545,14 @@ h3 {
   min-height: 56px;
   border: 3px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--c-card-soft);
+  background: var(--surface-2);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .avatar-btn.is-selected {
   border-color: var(--c-primary);
-  background: #fff4ea;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .gate-question {
   font-size: clamp(1.6rem, 6vw, 2.2rem);
@@ -599,7 +583,7 @@ h3 {
   text-align: center;
   border: 3px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--c-card-soft);
+  background: var(--surface-2);
   padding: 18px 12px;
   cursor: pointer;
   display: flex;
@@ -616,7 +600,8 @@ h3 {
 }
 .mode-card.is-selected {
   border-color: var(--c-secondary);
-  background: #f1eeff;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .mode-emoji {
   font-size: 2.4rem;
@@ -624,11 +609,16 @@ h3 {
 .mode-name {
   font-weight: 800;
   font-size: 1.15rem;
-  color: var(--c-ink);
+  color: var(--ink);
 }
 .mode-desc {
   font-size: 0.92rem;
-  color: var(--c-muted);
+  color: var(--ink-muted);
+}
+/* The selected card is yellow: its text takes the card's own ink. */
+.mode-card.is-selected .mode-name,
+.mode-card.is-selected .mode-desc {
+  color: inherit;
 }
 
 /* ------------------------------------------------------------------ */
@@ -646,8 +636,8 @@ h3 {
   font-size: 1rem;
   border: 3px solid transparent;
   border-radius: 999px;
-  background: var(--c-card-soft);
-  color: var(--c-text);
+  background: var(--surface-2);
+  color: var(--ink);
   min-height: 52px;
   padding: 0 20px;
   cursor: pointer;
@@ -655,7 +645,8 @@ h3 {
 }
 .chip.is-selected {
   border-color: var(--c-accent);
-  background: #e6f9f3;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* ------------------------------------------------------------------ */
@@ -715,180 +706,6 @@ h3 {
 .switch input:focus-visible + .switch-track {
   outline: 4px solid var(--c-secondary);
   outline-offset: 3px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Game bar + map                                                      */
-/* ------------------------------------------------------------------ */
-.game-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-md);
-  padding: 8px 12px;
-  backdrop-filter: blur(4px);
-}
-.game-stats {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.map {
-  background: var(--c-card);
-  border-radius: var(--radius-md);
-  padding: 10px 8px 6px;
-  box-shadow: 0 10px 24px var(--c-shadow);
-}
-.map svg {
-  width: 100%;
-  height: clamp(90px, 18vw, 150px);
-  display: block;
-}
-.map-station {
-  fill: #d9def0;
-  stroke: #fff;
-  stroke-width: 3;
-}
-.map-station.is-done {
-  fill: var(--c-correct);
-}
-.map-station.is-current {
-  fill: var(--c-gold);
-}
-#map-walker {
-  transition:
-    x 0.5s ease,
-    y 0.5s ease;
-}
-.map-progress {
-  text-align: center;
-  margin: 4px 0 2px;
-  font-weight: 700;
-  color: var(--c-muted);
-}
-
-/* ------------------------------------------------------------------ */
-/* Task card                                                           */
-/* ------------------------------------------------------------------ */
-.task-card {
-  background: var(--c-card);
-  border-radius: var(--radius-lg);
-  padding: clamp(16px, 3vw, 28px);
-  box-shadow: 0 14px 34px var(--c-shadow);
-  text-align: center;
-}
-.task-question {
-  font-size: clamp(2.4rem, 9vw, 3.6rem);
-  font-weight: 800;
-  color: var(--c-ink);
-  margin: 0.1em 0;
-  letter-spacing: 1px;
-}
-.answer-display {
-  display: block;
-  font-size: clamp(2rem, 7vw, 2.8rem);
-  font-weight: 800;
-  min-height: 1.4em;
-  color: var(--c-secondary);
-  background: var(--c-card-soft);
-  border-radius: var(--radius-md);
-  padding: 6px 16px;
-  margin: 0.2em auto 0.4em;
-  max-width: 320px;
-  letter-spacing: 2px;
-}
-.answer-display.is-correct {
-  color: #fff;
-  background: var(--c-correct);
-}
-.answer-display.is-wrong {
-  color: #fff;
-  background: var(--c-wrong);
-  animation: shake 0.4s ease;
-}
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20%,
-  60% {
-    transform: translateX(-8px);
-  }
-  40%,
-  80% {
-    transform: translateX(8px);
-  }
-}
-
-.feedback {
-  min-height: 1.4em;
-  font-weight: 700;
-  font-size: 1.15rem;
-  margin-bottom: 0.3em;
-}
-.feedback.is-correct {
-  color: var(--c-correct);
-}
-.feedback.is-wrong {
-  color: var(--c-wrong);
-}
-.hint {
-  background: #fff8e3;
-  border: 2px dashed var(--c-gold);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  font-size: 1.05rem;
-  color: #7a5a00;
-  margin-bottom: 0.6em;
-}
-
-/* Number pad */
-.numpad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  max-width: 360px;
-  margin: 0.4em auto 0;
-}
-.key {
-  font-family: inherit;
-  font-weight: 800;
-  font-size: clamp(1.4rem, 5vw, 2rem);
-  min-height: var(--tap);
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--c-card-soft);
-  color: var(--c-ink);
-  cursor: pointer;
-  box-shadow: 0 4px 0 rgba(14, 27, 58, 0.12);
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 0.06s ease,
-    box-shadow 0.06s ease;
-}
-.key:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgba(14, 27, 58, 0.12);
-}
-.key--action {
-  background: #ffe3cf;
-  color: var(--c-primary-dark);
-}
-
-.task-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 1em;
-}
-.task-actions .btn {
-  flex: 1;
-}
-.btn--check {
-  flex: 2 !important;
 }
 
 /* ------------------------------------------------------------------ */
@@ -954,7 +771,7 @@ h3 {
 .treasure-line {
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--c-primary-dark);
+  color: var(--ink);
 }
 
 .summary-grid {
@@ -964,7 +781,7 @@ h3 {
   margin: 1.2em 0;
 }
 .summary-tile {
-  background: var(--c-card-soft);
+  background: var(--surface-2);
   border-radius: var(--radius-md);
   padding: 14px 6px;
   display: flex;
@@ -974,11 +791,11 @@ h3 {
 .summary-num {
   font-size: 1.8rem;
   font-weight: 800;
-  color: var(--c-secondary);
+  color: var(--ink);
 }
 .summary-lbl {
   font-size: 0.85rem;
-  color: var(--c-muted);
+  color: var(--ink-muted);
 }
 
 .badge-shelf {
@@ -994,6 +811,7 @@ h3 {
   align-items: center;
   gap: 6px;
   background: #fff7df;
+  color: #0e1b3a; /* fixed light background */
   border: 2px solid var(--c-gold);
   border-radius: 999px;
   padding: 6px 14px;
@@ -1046,7 +864,7 @@ h3 {
   font-size: 3rem;
   font-weight: 800;
   line-height: 1;
-  color: var(--c-secondary);
+  color: var(--ink);
 }
 .intro-blocks {
   display: flex;
@@ -1087,7 +905,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--c-card-soft);
+  background: var(--surface-2);
   border-radius: var(--radius-md);
   padding: 12px 16px;
   font-size: 1.05rem;
@@ -1130,12 +948,6 @@ h3 {
   .screen {
     max-width: 860px;
   }
-  .numpad {
-    max-width: 420px;
-  }
-  .screen--game.is-active {
-    max-width: 920px;
-  }
 }
 
 /* RTL support (e.g. Arabic) */
@@ -1157,247 +969,6 @@ h3 {
 /* ================================================================== */
 /* Enhanced gameplay: Blitz timer, choices, mascot, combo, review      */
 /* ================================================================== */
-
-/* --- Blitz badge + adaptive timer ring --- */
-.task-top {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 8px;
-  margin-bottom: 4px;
-}
-.blitz-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 0.85rem;
-  color: #fff;
-  background: linear-gradient(135deg, #ff8a3d, #f5680f);
-  box-shadow: 0 4px 12px rgba(245, 104, 15, 0.35);
-  animation: blitz-pulse 1s ease-in-out infinite;
-}
-@keyframes blitz-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.08);
-  }
-}
-.timer-ring {
-  width: 58px;
-  height: 58px;
-  flex: none;
-}
-.timer-ring-bg {
-  fill: none;
-  stroke: rgba(108, 92, 231, 0.18);
-  stroke-width: 6;
-}
-.timer-ring-arc {
-  fill: none;
-  stroke: #18c29c;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 163.36;
-  stroke-dashoffset: 0;
-  transition:
-    stroke-dashoffset 0.12s linear,
-    stroke 0.3s ease;
-}
-.timer-ring-num {
-  font-size: 20px;
-  font-weight: 800;
-  fill: #0e1b3a;
-}
-.timer-ring.is-low .timer-ring-arc {
-  stroke: #e64b5a;
-}
-.timer-ring.is-low .timer-ring-num {
-  fill: #e64b5a;
-}
-.timer-ring.is-low {
-  animation: ring-shake 0.5s ease-in-out infinite;
-}
-@keyframes ring-shake {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-6deg);
-  }
-  75% {
-    transform: rotate(6deg);
-  }
-}
-
-/* --- Multiple-choice answer buttons --- */
-.choices {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin: 8px 0 4px;
-}
-@media (min-width: 520px) {
-  .choices {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-.choice {
-  min-height: var(--tap, 64px);
-  padding: 14px 8px;
-  border: 3px solid rgba(108, 92, 231, 0.25);
-  border-radius: 18px;
-  background: #fff;
-  color: #0e1b3a;
-  font-size: 1.6rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    transform 0.08s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
-  box-shadow: 0 4px 0 rgba(108, 92, 231, 0.18);
-}
-.choice:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 rgba(108, 92, 231, 0.18);
-}
-.choice:hover {
-  border-color: #6c5ce7;
-}
-.choice.is-correct {
-  background: #18b56a;
-  border-color: #129a59;
-  color: #fff;
-  animation: pop 0.3s ease;
-}
-.choice.is-wrong {
-  background: #ef6a5a;
-  border-color: #d8503f;
-  color: #fff;
-  animation: nudge 0.3s ease;
-}
-.choice:disabled {
-  cursor: default;
-  opacity: 0.65;
-}
-@keyframes nudge {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-5px);
-  }
-  75% {
-    transform: translateX(5px);
-  }
-}
-@keyframes pop {
-  0% {
-    transform: scale(0.9);
-  }
-  60% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* --- Mascot + speech bubble --- */
-.mascot-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: center;
-  margin: 4px 0 6px;
-  min-height: 44px;
-}
-/* The mascot is one cell of a 5x2 sprite sheet (mascots/<id>.webp). */
-.mascot {
-  width: clamp(56px, 14vw, 72px);
-  aspect-ratio: 1;
-  flex: none;
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-size: 500% 200%;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-/* Tables rounds give the mascot a fixed-height row: fit it to that row. */
-.screen--game[data-kind="tables"] .mascot {
-  width: auto;
-  height: 100%;
-  max-height: 72px;
-}
-.mascot:focus-visible {
-  outline: 3px solid #0e1b3a;
-  outline-offset: 2px;
-  border-radius: 12px;
-}
-.mascot.is-pop {
-  animation: mascot-pop 0.5s ease;
-}
-@keyframes mascot-pop {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  40% {
-    transform: scale(1.25) rotate(-8deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-.mascot-bubble {
-  background: #fff;
-  color: #0e1b3a;
-  font-weight: 700;
-  padding: 8px 14px;
-  border-radius: 16px;
-  box-shadow: 0 6px 16px rgba(14, 27, 58, 0.12);
-  position: relative;
-  max-width: 70%;
-}
-.mascot-bubble:empty {
-  display: none;
-}
-.mascot-bubble::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 8px solid transparent;
-  border-right-color: #fff;
-}
-
-/* --- Combo multiplier tag --- */
-.combo-tag {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 0.9rem;
-  color: #0e1b3a;
-  background: linear-gradient(135deg, #ffd84d, #ffc83d);
-  box-shadow: 0 4px 12px rgba(255, 200, 61, 0.45);
-}
-.combo-tag.is-pop {
-  animation: mascot-pop 0.45s ease;
-}
 
 /* --- Floating coin reward --- */
 .float-coin {
@@ -1450,54 +1021,6 @@ h3 {
   transform: translateX(-50%) translateY(-12px);
 }
 
-/* --- Prettier adventure map --- */
-.map-trail {
-  transition: stroke-dashoffset 0.6s ease;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
-}
-.map-station {
-  fill: rgba(255, 255, 255, 0.55);
-  stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 2;
-  transition:
-    fill 0.3s ease,
-    transform 0.3s ease;
-}
-.map-station.is-done {
-  fill: #18c29c;
-}
-.map-station.is-star {
-  fill: #ffd84d;
-}
-.map-station.is-current {
-  fill: #ff8a3d;
-  animation: station-pulse 1.1s ease-in-out infinite;
-}
-@keyframes station-pulse {
-  0%,
-  100% {
-    r: 10;
-  }
-  50% {
-    r: 13;
-  }
-}
-#map-walker {
-  animation: walker-bob 1.4s ease-in-out infinite;
-  transition:
-    x 0.5s ease,
-    y 0.5s ease;
-}
-@keyframes walker-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
 /* --- End-of-run mistake review --- */
 .review-box {
   margin: 8px 0 14px;
@@ -1530,13 +1053,7 @@ h3 {
 
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .blitz-tag,
-  .timer-ring.is-low,
-  .map-station.is-current,
-  #map-walker,
   .tables-home-mascot,
-  .mascot.is-pop,
-  .combo-tag.is-pop,
   .float-coin {
     animation: none;
   }
@@ -1545,68 +1062,6 @@ h3 {
 /* ============================================================
    v1.2.0 — power-up tray, daily treasure reveal, coin shop
    ============================================================ */
-
-/* Power-up tray shown during a run */
-.powerups {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 6px 0 2px;
-}
-.powerup {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 16px;
-  background: var(--card, #fff);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
-  font-size: 1.3rem;
-  cursor: pointer;
-  transition:
-    transform 0.08s ease,
-    box-shadow 0.08s ease,
-    opacity 0.15s ease;
-}
-.powerup:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
-}
-.powerup-icon {
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.powerup-count {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #444;
-  min-width: 1ch;
-}
-.powerup.is-empty {
-  opacity: 0.4;
-  filter: grayscale(0.6);
-}
-.powerup--star {
-  background: linear-gradient(180deg, #fff6d8, #ffe7a8);
-}
-.powerup--star .powerup-count {
-  color: #a86b00;
-}
-
-/* Continue + faded choice states */
-.choice.is-faded {
-  opacity: 0.28;
-  pointer-events: none;
-}
-.choice--continue {
-  grid-column: 1 / -1;
-  background: linear-gradient(180deg, #ffd23f, #ff9f1c) !important;
-  color: #5a3a00 !important;
-  font-weight: 800;
-}
 
 /* Tables home */
 .tables-home-hero {
@@ -1695,8 +1150,8 @@ h3 {
   padding: 6px 2px 4px;
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--c-card-soft);
-  color: var(--c-text);
+  background: var(--surface-2);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
@@ -1723,73 +1178,16 @@ h3 {
 }
 .char-count {
   font-size: 0.8rem;
-  color: var(--c-muted);
+  color: var(--ink-muted);
   line-height: 1.1;
 }
 .char-card[data-fill="10"] {
   border-color: var(--c-gold);
 }
 
-/* Tables hint: a rows x b columns of blocks, then the trick */
-.blocks {
-  /* --n = larger side (set in app.js): the grid stays about 100 px. */
-  --cell: clamp(8px, calc(100px / var(--n, 5) - 2px), 18px);
-  display: grid;
-  gap: 2px;
-  justify-content: center;
-  margin: 0 auto 8px;
-}
-.block {
-  width: var(--cell);
-  height: var(--cell);
-  border-radius: 2px;
-  background: var(--c-gold);
-  box-shadow: inset 0 -2px 0 rgba(122, 90, 0, 0.25);
-}
-.hint-trick,
-.hint-answer {
-  margin: 0;
-  text-align: center;
-}
-.hint-answer {
-  margin-top: 6px;
-  font-size: 1.3rem;
-  font-weight: 800;
-}
-/* Blocks beside the text, so the hint stays short */
-.hint:has(> .blocks) {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 12px;
-  padding: 8px 10px;
-}
-.hint:has(> .blocks) > .blocks {
-  grid-row: 1 / span 2;
-  margin: 0;
-}
-.hint:has(> .blocks) > p {
-  text-align: start;
-}
 .sum-progress-line {
   font-weight: 700;
   margin: 0.4em 0 0;
-}
-
-/* The worked-solution panel (reuses #hint) after a wrong answer */
-.hint.solution {
-  display: block;
-  margin: 10px auto 4px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: #fff3d6;
-  border: 2px dashed #ffb53d;
-  color: #6b4b00;
-  font-size: 1.25rem;
-  font-weight: 800;
-  text-align: center;
-  cursor: pointer;
-  animation: pop 0.25s ease;
 }
 
 /* Daily treasure reveal inside the summary chest */
@@ -1867,12 +1265,12 @@ h3 {
 .shop-coins {
   margin: 0 0 14px;
   font-weight: 800;
-  color: #a86b00;
+  color: var(--ink);
 }
 .shop-section-label {
   text-align: left;
   margin: 14px 4px 8px;
-  color: #6b5b8a;
+  color: var(--ink-muted);
 }
 .shop-list {
   display: flex;
@@ -1903,7 +1301,7 @@ h3 {
 }
 .shop-item-desc {
   font-size: 0.85rem;
-  color: #777;
+  color: var(--ink-muted);
 }
 .shop-buy {
   white-space: nowrap;
@@ -1914,90 +1312,17 @@ h3 {
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 10px;
 }
-.buddy-card {
-  font: inherit;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 6px;
-  border-radius: 16px;
-  background: var(--card, #fff);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
-  border: 3px solid transparent;
-  cursor: pointer;
-}
-.buddy-emoji {
-  font-size: 2rem;
-  line-height: 1;
-}
-.buddy-name {
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-.buddy-action {
-  font-size: 0.75rem;
-  color: #777;
-}
-.buddy-card.is-equipped {
-  border-color: #18b56a;
-}
-.buddy-card.is-locked {
-  opacity: 0.85;
-}
 
 /* ============================================================
-   v1.2.0 — iPhone / small-screen comfort
-   Tap-only layout: keep the map, question, answer buttons and
-   power-ups all in view without awkward scrolling, and keep the
-   power-up row clear of the home indicator.
+   v1.2.0 — small-screen comfort (the game screen: game.css)
    ============================================================ */
-.screen--game.is-active {
-  /* Let the game scroll gracefully if a very short device ever overflows. */
-  overflow-y: auto;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
 @media (max-width: 540px) {
   .app {
     padding: 10px;
     align-items: stretch;
   }
-  .screen--game.is-active {
-    gap: 12px;
-  }
-  .card,
-  .task-card {
+  .card {
     padding: 16px 14px;
-  }
-  .map {
-    padding: 8px 6px 4px;
-  }
-  .map svg {
-    height: clamp(78px, 16vw, 120px);
-  }
-  .task-question {
-    font-size: clamp(2rem, 11vw, 2.8rem);
-    margin: 0.05em 0;
-  }
-  .choices {
-    gap: 10px;
-    margin: 6px 0 2px;
-  }
-  .choice {
-    min-height: 62px;
-    font-size: clamp(1.5rem, 8vw, 1.9rem);
-    padding: 12px 6px;
-  }
-  .powerups {
-    gap: 8px;
-  }
-  .powerup {
-    padding: 7px 11px;
-    font-size: 1.2rem;
-  }
-  .feedback {
-    margin: 4px 0;
   }
   .shop-card {
     padding: 18px 14px 22px;
@@ -2008,204 +1333,11 @@ h3 {
   }
 }
 
-/* Phones in tables mode: map label only and slightly shorter keys, so the
-   reserved hint slot (10 x 10 blocks), the numpad and Check fit without
-   scrolling from the first second (nothing jumps when the hint appears). */
-@media (max-width: 540px) {
-  .screen--game[data-kind="tables"] .map svg {
-    display: none;
-  }
-  .screen--game[data-kind="tables"] .mascot-wrap {
-    height: 44px;
-    margin: 0;
-  }
-  .screen--game[data-kind="tables"] .mascot-bubble {
-    max-width: 82%;
-    padding: 4px 12px;
-    font-size: 0.85rem;
-    line-height: 1.2;
-  }
-  .screen--game[data-kind="tables"] .feedback:empty {
-    min-height: 0;
-    margin: 0;
-  }
-  .screen--game[data-kind="tables"] .numpad {
-    gap: 8px;
-  }
-  .screen--game[data-kind="tables"] .key {
-    min-height: 56px;
-  }
-  .screen--game[data-kind="tables"] [data-action="check"] {
-    min-height: 64px;
-  }
-}
-
-/* Short portrait phones: trim vertical rhythm so answers stay above the fold. */
-@media (max-height: 720px) {
-  .map svg {
-    height: clamp(70px, 14vh, 110px);
-  }
-  .task-card {
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-}
-
-/* Tables mode: the hint slot is kept from the start (hidden, not removed),
-   and the screen is top-aligned, so nothing moves when the hint (5 s) or the
-   answer (10 s) appears under her finger. */
-.screen--game[data-kind="tables"] .hint {
-  min-height: 132px;
-  margin-bottom: 0.4em;
-}
-.screen--game[data-kind="tables"] .hint[hidden] {
-  display: block !important;
-  visibility: hidden;
-}
-/* Tables rounds reward progress, not streaks (H-15). */
-.screen--game[data-kind="tables"] #game-streak-chip {
-  display: none;
-}
-/* Help on request (H-29): the button sits over the hint slot while she is
-   asking, so it never moves anything; the hint takes its place. */
-.hint-slot {
-  position: relative;
-}
-.tables-help {
-  display: none;
-}
-.screen--game[data-kind="tables"] .tables-help {
-  display: inline-flex;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-height: 48px;
-  z-index: 1;
-  visibility: hidden;
-}
-.screen--game[data-kind="tables"]
-  .hint-slot:has(> .hint[data-stage="ask"])
-  .tables-help {
-  visibility: visible;
-}
-.app:has(> .screen--game.is-active[data-kind="tables"]) {
-  align-items: flex-start;
-}
-/* Fixed mascot row (a long milestone message never pushes the loop), and
-   the optional timer ring out of the flow, in the question card's corner. */
-.screen--game[data-kind="tables"] .mascot-wrap {
-  height: 56px;
-  min-height: 0;
-}
-.screen--game[data-kind="tables"] .task-main {
-  position: relative;
-}
-.screen--game[data-kind="tables"] .task-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  margin: 0;
-}
-
-/* Tables mode on a tablet (>= 720 px wide, either orientation): two
-   columns. Map, mascot, question and hint on the left; the typed answer,
-   numpad and Check on the right, all on one screen. */
-@media (min-width: 720px) {
-  .screen--game.is-active[data-kind="tables"] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "bar bar"
-      "map entry"
-      "mascot entry"
-      "main entry";
-    grid-template-rows: auto auto auto 1fr;
-    align-items: start;
-    max-width: 960px;
-    position: relative;
-  }
-  /* The card box is gone (display: contents): pin the combo to the
-     answer card's corner. */
-  .screen--game[data-kind="tables"] .combo-tag {
-    grid-area: entry;
-  }
-  .screen--game[data-kind="tables"] .game-bar {
-    grid-area: bar;
-  }
-  .screen--game[data-kind="tables"] .map {
-    grid-area: map;
-  }
-  .screen--game[data-kind="tables"] .map svg {
-    height: clamp(60px, 11vh, 110px);
-  }
-  .screen--game[data-kind="tables"] .mascot-wrap {
-    grid-area: mascot;
-    margin: 0;
-    /* Room for a two-line bubble. */
-    height: 64px;
-  }
-  .screen--game[data-kind="tables"] .task-card {
-    display: contents;
-  }
-  .screen--game[data-kind="tables"] .task-main,
-  .screen--game[data-kind="tables"] .task-entry {
-    background: var(--c-card);
-    border-radius: var(--radius-lg);
-    padding: clamp(12px, 2vh, 24px);
-    box-shadow: 0 14px 34px var(--c-shadow);
-    text-align: center;
-  }
-  .screen--game[data-kind="tables"] .task-main {
-    grid-area: main;
-  }
-  .screen--game[data-kind="tables"] .task-top {
-    top: 10px;
-    left: 10px;
-  }
-  .screen--game[data-kind="tables"] .task-entry {
-    grid-area: entry;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-  }
-  .screen--game[data-kind="tables"] .task-entry [data-action="check"] {
-    width: 100%;
-    margin-top: 12px;
-  }
-  .screen--game[data-kind="tables"] .task-question {
-    font-size: clamp(2.4rem, 7vh, 3.6rem);
-  }
-  .screen--game[data-kind="tables"] .answer-display {
-    margin-top: 0;
-    width: 100%;
-  }
-  .screen--game[data-kind="tables"] .hint {
-    margin-bottom: 0;
-  }
-}
-
-/* Short tablets (e.g. 960 x 600 in landscape): shorter keys and Check. */
-@media (min-width: 720px) and (max-height: 700px) {
-  .screen--game[data-kind="tables"] .map svg {
-    height: 54px;
-  }
-  .screen--game[data-kind="tables"] .numpad {
-    gap: 8px;
-  }
-  .screen--game[data-kind="tables"] .key {
-    min-height: 54px;
-  }
-  .screen--game[data-kind="tables"] [data-action="check"] {
-    min-height: 58px;
-  }
-}
-
 /* Fact album (parents area): 11 x 11 grid with headers, coloured by state */
 .album-summary {
   margin: 0 0 10px;
   font-weight: 700;
-  color: var(--c-muted);
+  color: var(--ink-muted);
 }
 .album-grid {
   display: grid;
@@ -2229,7 +1361,7 @@ h3 {
 .album-head {
   font-size: clamp(0.6rem, 2.6vw, 0.85rem);
   font-weight: 800;
-  color: var(--c-muted);
+  color: var(--ink-muted);
 }
 .album-cell {
   font-size: clamp(8px, 2.2vw, 11px);
@@ -2246,7 +1378,7 @@ h3 {
 }
 .album-cell[data-state="mastered"] {
   background: var(--c-correct);
-  color: var(--c-ink); /* white on this green is only 2.7:1; ink is 6.3:1 */
+  color: #0e1b3a; /* white on this green is only 2.7:1; ink is 6.3:1 */
 }
 .album-legend {
   display: grid;
@@ -2276,8 +1408,8 @@ h3 {
   min-height: var(--tap);
   padding: 12px 6px;
   border-radius: 16px;
-  background: var(--c-card);
-  color: var(--c-text);
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
   border: 3px solid transparent;
   font: inherit;
@@ -2293,7 +1425,7 @@ h3 {
 }
 .cosmetic-action {
   font-size: 0.75rem;
-  color: var(--c-muted);
+  color: var(--ink-muted);
 }
 .cosmetic-card.is-equipped {
   border-color: var(--c-correct);
@@ -2302,7 +1434,7 @@ h3 {
   opacity: 0.6;
 }
 
-/* Map themes: the trail colours stay, background and route change */
+/* Map themes (shop cosmetics): only the sea behind the map changes */
 .map--ocean {
   background: linear-gradient(180deg, #bfe9ff 0%, #4fa8e0 100%);
 }
@@ -2331,33 +1463,12 @@ h3 {
     ),
     linear-gradient(180deg, #2a1b5e 0%, #120a33 100%);
 }
-.map--ocean #map-path,
-.map--forest #map-path,
-.map--sunset #map-path {
-  stroke: rgba(14, 27, 58, 0.35);
-}
-.map--galaxy #map-path {
-  stroke: rgba(255, 255, 255, 0.45);
-}
-.map--ocean .map-station,
-.map--forest .map-station,
-.map--sunset .map-station {
-  stroke: rgba(14, 27, 58, 0.55);
-}
-.map--ocean .map-progress,
-.map--forest .map-progress,
-.map--sunset .map-progress {
-  color: #0e1b3a;
-}
-.map--galaxy .map-progress {
-  color: #fff;
-}
 
 /* My treasures: 50 tiles, collected ones with picture and name */
 .treasure-total {
   margin: 0 0 12px;
   font-weight: 800;
-  color: var(--c-muted);
+  color: var(--ink-muted);
 }
 .treasure-grid {
   display: grid;
@@ -2373,7 +1484,7 @@ h3 {
   min-height: 96px;
   padding: 6px 4px;
   border-radius: var(--radius-sm);
-  background: var(--c-card-soft);
+  background: var(--surface-2);
   text-align: center;
 }
 .treasure-tile-img {
@@ -2389,7 +1500,7 @@ h3 {
   font-size: 0.7rem;
   font-weight: 700;
   line-height: 1.15;
-  color: var(--c-text);
+  color: var(--ink);
 }
 .treasure-tile.is-locked {
   background: #d7dbe6;

@@ -84,6 +84,16 @@ const { precacheUrls } = require("../scripts/build-site.js");
     },
   });
   await pending;
+  const listed = precacheUrls(
+    fs.readFileSync(path.join(root, "service-worker.js"), "utf8"),
+  );
+  for (const file of [
+    "./theme.css",
+    "./game.css",
+    "./fonts/nunito-latin-800-normal.woff2",
+    "./fonts/nunito-latin-900-normal.woff2",
+  ])
+    assert.ok(listed.includes(file), file + " is precached");
   // Everything PRECACHE_URLS lists is cached on install (no hard-coded count).
   assert.equal(
     stores.size,
