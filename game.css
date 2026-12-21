@@ -1060,6 +1060,16 @@
 .powerup-tip[hidden] {
   display: none;
 }
+/* No room above the tray (app.js): over the map, just above the panel, on
+   the side away from the mascot. */
+.powerup-tip.is-over-map {
+  position: fixed;
+  bottom: auto;
+  left: auto;
+}
+.powerup-tip.is-over-map::after {
+  display: none;
+}
 .powerup-tip::after {
   content: "";
   position: absolute;

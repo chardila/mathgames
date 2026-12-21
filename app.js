@@ -1084,6 +1084,10 @@ function startApp() {
 
     var path = els.mapPath;
     var length = path.getTotalLength ? path.getTotalLength() : 0;
+    // A redraw (rotation) shows the current progress at once: no transition
+    // until the trail and the marker are in place (H-44).
+    els.mapTrail.style.transition = "none";
+    els.mapMarker.style.transition = "none";
     if (length) {
       els.mapTrail.style.strokeDasharray = length + " " + length;
       els.mapTrail.style.strokeDashoffset = String(length);
@@ -1124,16 +1128,21 @@ function startApp() {
       els.mapStations.appendChild(g);
     }
     moveWalker(state.run ? state.run.index : 0);
+    // Commit the start state, then let later steps animate again.
+    void els.mapTrail.getBoundingClientRect();
+    els.mapTrail.style.transition = "";
+    els.mapMarker.style.transition = "";
   }
 
   // Puts the marker on the milestone of station `index`, fills the trail up
-  // to index / (total - 1) and marks done, current and future milestones.
+  // to that same milestone (so the trail and the pin always agree, H-44) and
+  // marks done, current and future milestones.
   function moveWalker(index) {
     if (!els.mapStations || !mapStops.length) return;
     var total = state.run ? state.run.total : 1;
     var i = clamp(index, 0, Math.max(0, total - 1));
     var current = journeyStopFor(i, total);
-    var ratio = total > 1 ? i / (total - 1) : 0;
+    var ratio = mapStops.length > 1 ? current / (mapStops.length - 1) : 0;
     var path = els.mapPath;
     if (els.mapTrail && path.getTotalLength) {
       var len = path.getTotalLength();
@@ -2353,17 +2362,51 @@ function startApp() {
     });
     showPowerupTip(tipId);
   }
-  // The bubble's tail points at the button it explains.
+  // The bubble's tail points at the button it explains. When the answer
+  // buttons leave no room above the tray (portrait), it floats over the map
+  // just above the panel instead, so it never hides an answer (H-44).
   function placePowerupTip(id) {
     var tip = els.powerupTip;
     var btn = els.powerups.querySelector('[data-powerup="' + id + '"]');
     if (!btn || !tip.parentNode.clientWidth) return;
+    tip.classList.remove("is-over-map");
+    tip.style.top = "";
+    tip.style.right = "";
     var dock = tip.parentNode.clientWidth;
     var width = Math.min(250, dock);
     var centre = btn.offsetLeft + btn.offsetWidth / 2;
     var left = Math.max(0, Math.min(dock - width, centre - width / 2));
     tip.style.left = left + "px";
     tip.style.setProperty("--tip-tail", centre - left - 9 + "px");
+    var tipBox = tip.getBoundingClientRect();
+    var blocked = [].some.call(
+      document.querySelectorAll("#choices .choice, #game-question"),
+      function (el) {
+        var b = el.getBoundingClientRect();
+        // The answer's lift shadow counts as part of it.
+        return (
+          b.width &&
+          tipBox.left < b.right &&
+          tipBox.right > b.left &&
+          tipBox.top < b.bottom + 8 &&
+          tipBox.bottom > b.top
+        );
+      },
+    );
+    if (!blocked) return;
+    var sheet = tip.closest(".sheet").getBoundingClientRect();
+    tip.classList.add("is-over-map");
+    tip.style.left = "";
+    tip.style.right = "16px";
+    tip.style.top =
+      Math.round(sheet.top - tip.getBoundingClientRect().height - 12) + "px";
+  }
+  // Rotating while the tip shows places it again.
+  function wirePowerupTipPlacement() {
+    window.addEventListener("resize", function () {
+      if (tipShown && els.powerupTip && !els.powerupTip.hidden)
+        placePowerupTip(tipShown);
+    });
   }
 
   // First-time explanation of a power-up she owns. One at a time, never in
@@ -3588,14 +3631,16 @@ function startApp() {
   function wireTheme() {
     if (typeof window.matchMedia !== "function") return;
     var query = window.matchMedia("(prefers-color-scheme: dark)");
-    if (query.addEventListener)
-      query.addEventListener("change", function () {
-        applyTheme();
-      });
-    else if (query.addListener)
-      query.addListener(function () {
-        applyTheme();
-      });
+    // In the profile editor the edited profile's theme is the one on show
+    // (a fixed one stays fixed); elsewhere, the active profile's (H-44).
+    var onChange = function () {
+      var editing = document
+        .getElementById("screen-profile-edit")
+        .classList.contains("is-active");
+      applyTheme(editing ? editingProfile() : undefined);
+    };
+    if (query.addEventListener) query.addEventListener("change", onChange);
+    else if (query.addListener) query.addListener(onChange);
   }
 
   /* ---------------- Boot ---------------- */
@@ -3604,6 +3649,7 @@ function startApp() {
     wireTheme();
     wireMapOrientation();
     wireMapRoom();
+    wirePowerupTipPlacement();
     wireVisibilityPause();
     wireStorageSync();
     els.backupFile.addEventListener("change", function () {

@@ -244,6 +244,10 @@ assert(app.journeyStops(0) === 1, "0 stations -> at least 1 stop");
 assert(app.journeyStopFor(0, 25) === 0, "first station is stop 0");
 assert(app.journeyStopFor(23, 25) === 8, "station 23 of 25 is stop 8");
 assert(app.journeyStopFor(24, 25) === 9, "last station is the last stop");
+// A one-station round (H-44): a single milestone, the chest, from the start.
+assert(app.journeyStopFor(0, 1) === 0, "one station: stop 0");
+assert(app.journeyStopFor(3, 1) === 0, "one station: never past stop 0");
+assert(app.journeyStopFor(-1, 1) === 0, "one station: never before stop 0");
 (function () {
   var prev = -1;
   var reachedNine = [];

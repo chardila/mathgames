@@ -435,7 +435,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-44 · Restos menores de la Fase 1
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-21: la estela llega al mismo hito que el pin (`journeyStopFor`); al girar, el mapa se redibuja en el progreso actual sin transición; pruebas de una sola estación con las funciones puras (ninguna ronda sembrada tiene una estación: el mínimo es 10); la punta del primer potenciador ya no tapa respuestas: si no cabe sobre la bandeja, flota sobre el mapa justo encima del panel, lejos de la mascota (en vertical puede tapar un momento una estación del mapa); con el editor de padres abierto, un cambio del sistema mantiene el tema del perfil editado; la auditoría de títulos también los lee en el momento en que se muestra cada pantalla o diálogo. El reinicio del aviso de tiempo y el `scaleX` se cubrieron en H-38).
 - **Qué hay:** `applyTheme()` sin vista previa vuelve a `auto` si salta el evento de `matchMedia` con el editor de padres abierto en un perfil de tema fijo; el camino se redibuja desde cero al girar; la estela usa `index/(total-1)` y el pin la estación redondeada (decidir cuál manda); falta una prueba con una sola estación; faltan pruebas del reinicio del aviso de tiempo por tarea y la del `scaleX` es débil; la punta del primer potenciador (`#powerup-tip`) tapa la parte baja de las respuestas aunque no capta toques; la auditoría de títulos es solo una instantánea.
 
 #### H-45 · Rendimiento: animaciones simultáneas por encima de lo previsto

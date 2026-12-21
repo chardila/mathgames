@@ -1882,6 +1882,52 @@ const server = http.createServer((request, response) => {
         }, code);
 
       await page.reload();
+      // Headings are also audited the moment a screen or dialog shows, not
+      // only once it has settled (H-44): an observer reads every visible
+      // heading right after each change of screen or overlay.
+      const watchHeadings = () =>
+        page.evaluate(() => {
+          window.__emptyHeadings = [];
+          const read = () => {
+            document.querySelectorAll("h1, h2, h3").forEach((h) => {
+              const shown = !!(
+                h.offsetWidth ||
+                h.offsetHeight ||
+                h.getClientRects().length
+              );
+              if (shown && h.textContent.trim() === "") {
+                const where = h.closest(".screen, .overlay");
+                window.__emptyHeadings.push(
+                  (where ? where.id : "") + " " + (h.id || h.className),
+                );
+              }
+            });
+          };
+          new MutationObserver(read).observe(document.body, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["class", "hidden"],
+          });
+        });
+      const emptyHeadings = () => page.evaluate(() => window.__emptyHeadings);
+      await watchHeadings();
+      // The observer catches a heading that is empty when its screen shows.
+      const probed = await page.evaluate(async () => {
+        const screen = document.querySelector(".screen.is-active");
+        const h = screen.querySelector("h1, h2");
+        const text = h.textContent;
+        h.textContent = "";
+        screen.classList.add("is-probe");
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        h.textContent = text;
+        screen.classList.remove("is-probe");
+        return screen.id;
+      });
+      check(
+        (await emptyHeadings()).some((e) => e.startsWith(probed + " ")),
+        "the heading observer sees an empty heading as the screen changes",
+      );
+      await page.evaluate(() => (window.__emptyHeadings = []));
       await audit("language screen");
       await page.locator('#language-grid [data-lang="es"]').click();
       await audit("who plays");
@@ -2053,6 +2099,11 @@ const server = http.createServer((request, response) => {
         "classic profile: a language change keeps the classic how-to text",
       );
       await switchLang("es");
+      check(
+        (await emptyHeadings()).length === 0,
+        "no heading is empty at the moment its screen or dialog shows: " +
+          (await emptyHeadings()).join(", "),
+      );
       // Empty who-plays shows its message.
       await activeAction("go-menu").click();
       await activeAction("switch-player").click();
@@ -3694,9 +3745,10 @@ const server = http.createServer((request, response) => {
             s.marker.b >= st.t - 8,
           label + ": marker on the current milestone",
         );
+        // The trail ends on the milestone the pin is on (H-44).
         check(
-          Math.abs(s.trail - (total > 1 ? index / (total - 1) : 0)) < 0.01,
-          label + ": trail filled to index / (total - 1)",
+          Math.abs(s.trail - (stops > 1 ? want / (stops - 1) : 0)) < 0.01,
+          label + ": trail filled to the pin's milestone",
         );
         check(
           !s.walker && !s.fx && !s.emoji,
@@ -3828,6 +3880,101 @@ const server = http.createServer((request, response) => {
         "no browser errors (map): " + mapErrors.join("; "),
       );
       await mapContext.close();
+    }
+    {
+      // Rotating the tablet redraws the map at the current progress: the
+      // trail and the marker do not replay from the start (H-44). Motion on,
+      // so the transitions are real.
+      const rotContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        hasTouch: true,
+      });
+      const rp = await rotContext.newPage();
+      const rotErrors = [];
+      rp.on("pageerror", (error) => rotErrors.push(error.message));
+      await rp.goto(url);
+      await rp.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: {
+              mainMode: "tables",
+              tableStations: 10,
+              setbacks: false,
+              sound: false,
+              timer: false,
+            },
+            tables: { presented: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          },
+        ],
+        "p1",
+        rp,
+      );
+      await pickProfile("Ana", rp);
+      await rp.locator('[data-action="start-tables"]').click();
+      for (let i = 1; i <= 3; i++) {
+        const nums = (await rp.locator("#game-question").textContent())
+          .match(/\d+/g)
+          .map(Number);
+        await rp.keyboard.type(String(nums[0] * nums[1]));
+        await rp.keyboard.press("Enter");
+        await rp.waitForFunction(
+          (n) =>
+            Number(
+              document
+                .getElementById("map-progress")
+                .getAttribute("data-station"),
+            ) === n,
+          i + 1,
+        );
+      }
+      await rp.waitForTimeout(800);
+      for (const size of [
+        { width: 800, height: 1280 },
+        { width: 1280, height: 800 },
+      ]) {
+        await rp.setViewportSize(size);
+        await rp.waitForFunction(
+          (v) =>
+            document.getElementById("map-svg").getAttribute("viewBox") === v,
+          size.width > size.height ? "0 0 820 800" : "0 0 800 560",
+        );
+        const r = await rp.evaluate(() => {
+          const trail = document.getElementById("map-trail");
+          const marker = document.getElementById("map-marker");
+          const moving = (el) =>
+            el
+              .getAnimations()
+              .filter(
+                (a) => a instanceof CSSTransition && a.playState !== "finished",
+              ).length;
+          const len = trail.getTotalLength();
+          return {
+            moving: moving(trail) + moving(marker),
+            filled:
+              (len - parseFloat(getComputedStyle(trail).strokeDashoffset)) /
+              len,
+            duration: getComputedStyle(trail).transitionDuration,
+          };
+        });
+        const label = "rotation to " + size.width + "x" + size.height;
+        check(r.moving === 0, label + ": the trail and marker do not replay");
+        check(
+          Math.abs(r.filled - 3 / 9) < 0.01,
+          label + ": the trail is drawn at the current milestone",
+        );
+        check(
+          r.duration === "0.6s",
+          label + ": the trail still animates the next step",
+        );
+      }
+      check(
+        rotErrors.length === 0,
+        "no browser errors (rotation): " + rotErrors.join("; "),
+      );
+      await rotContext.close();
     }
     {
       // Question panel: bar, sheet, mascot and answer area over the map, the
@@ -4373,6 +4520,66 @@ const server = http.createServer((request, response) => {
         );
       });
       check(above, "power-ups: the tip sits above the tray, inside the sheet");
+      // At every test size the tip leaves the answers, the question and the
+      // mascot uncovered: above the tray when there is room, else over the
+      // map just above the panel (H-44).
+      for (const size of [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 600, height: 960 },
+        { width: 768, height: 1024 },
+        { width: 390, height: 844 },
+      ]) {
+        await pp.setViewportSize(size);
+        // The resize event (which places the tip again) runs before the
+        // next frames.
+        await pp.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
+        const g = await pp.evaluate(() => {
+          const box = (el) => el.getBoundingClientRect();
+          const tipBox = box(document.getElementById("powerup-tip"));
+          const hits = (b, lift = 0) =>
+            tipBox.left < b.right - 1 &&
+            tipBox.right > b.left + 1 &&
+            tipBox.top < b.bottom + lift - 1 &&
+            tipBox.bottom > b.top + 1;
+          return {
+            choices: [...document.querySelectorAll("#choices .choice")].some(
+              (el) => hits(box(el), 6),
+            ),
+            question: hits(box(document.getElementById("game-question"))),
+            mascot: hits(box(document.getElementById("mascot"))),
+            inWindow:
+              tipBox.left >= 0 &&
+              tipBox.top >= 0 &&
+              tipBox.right <= window.innerWidth &&
+              tipBox.bottom <= window.innerHeight,
+            overMap: document
+              .getElementById("powerup-tip")
+              .classList.contains("is-over-map"),
+          };
+        });
+        const name = size.width + "x" + size.height;
+        check(
+          !g.choices && !g.question && !g.mascot && g.inWindow,
+          "power-ups " +
+            name +
+            ": the tip covers no answer, question or mascot",
+        );
+        check(
+          g.overMap === (size.width < size.height && size.width < 800),
+          "power-ups " +
+            name +
+            ": the tip " +
+            (g.overMap ? "floats over the map" : "sits above the tray"),
+        );
+      }
+      await pp.setViewportSize({ width: 1280, height: 800 });
       check(
         (await seenIds()).length === 0,
         "power-ups: nothing saved before the tap",
@@ -4939,6 +5146,37 @@ const server = http.createServer((request, response) => {
       check(
         (await store(darkPage)).profiles[0].settings.theme === "night",
         "theme saved in the profile",
+      );
+      // A system change while the editor is open keeps the edited profile's
+      // fixed theme; it does not fall back to auto (H-44).
+      // Media queries are evaluated once per frame: wait for one between
+      // the two changes so each fires its change event.
+      const frames = () =>
+        darkPage.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
+      const changes = () => darkPage.evaluate(() => window.__themeChanges || 0);
+      await darkPage.evaluate(() => {
+        window.__themeChanges = 0;
+        matchMedia("(prefers-color-scheme: dark)").addEventListener(
+          "change",
+          () => window.__themeChanges++,
+        );
+      });
+      await darkPage.emulateMedia({ colorScheme: "dark" });
+      await frames();
+      await darkPage.emulateMedia({ colorScheme: "light" });
+      await frames();
+      check(
+        (await changes()) === 2,
+        "the system scheme changed twice with the editor open",
+      );
+      check(
+        (await themeOf(darkPage)) === "night",
+        "a system change in the editor keeps the edited fixed theme",
       );
       await darkPage
         .locator('#screen-profile-edit [data-action="back-parents"]')
