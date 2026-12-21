@@ -2009,7 +2009,8 @@ const server = http.createServer((request, response) => {
               "100% 50%",
           "with a mouse the mascot looks right at a cursor on its right",
         );
-        await dp.mouse.move(cx - 300, cy);
+        // The row's width depends on the font, so keep the cursor inside the window.
+        await dp.mouse.move(Math.max(5, cx - 300), cy);
         await looking("left");
         await dp.mouse.move(cx, cy + 300);
         await looking("down");
