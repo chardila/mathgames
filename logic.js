@@ -450,7 +450,9 @@ var GameLogic = (function () {
     tableStations: 15,
     mainMode: "tables",
     mascot: DEFAULT_MASCOT,
+    theme: "auto",
   };
+  var THEME_OPTIONS = ["auto", "day", "night"];
   var TABLE_STATION_OPTIONS = [10, 15, 20, 25];
   var MAIN_MODES = ["tables", "add", "sub", "mul", "div", "mix"];
   var PROFILE_AVATARS = [
@@ -572,8 +574,17 @@ var GameLogic = (function () {
     if (MAIN_MODES.indexOf(out.mainMode) === -1) {
       out.mainMode = DEFAULT_SETTINGS.mainMode;
     }
+    if (THEME_OPTIONS.indexOf(out.theme) === -1) {
+      out.theme = DEFAULT_SETTINGS.theme;
+    }
     out.mascot = normalizeMascot(src.mascot);
     return out;
+  }
+
+  // Day or night for a theme setting; anything unknown behaves like "auto".
+  function resolveTheme(setting, prefersDark) {
+    if (setting === "day" || setting === "night") return setting;
+    return prefersDark ? "night" : "day";
   }
 
   // Trim, cap the length and fall back when the name ends up empty.
@@ -1454,6 +1465,8 @@ var GameLogic = (function () {
     normalizeLearning: normalizeLearning,
     migrateLearningStart: migrateLearningStart,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    THEME_OPTIONS: THEME_OPTIONS,
+    resolveTheme: resolveTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,

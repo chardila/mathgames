@@ -51,6 +51,8 @@ var validateAnswer = Logic.validateAnswer;
 var normalizeLearning = Logic.normalizeLearning;
 var migrateLearningStart = Logic.migrateLearningStart;
 var DEFAULT_SETTINGS = Logic.DEFAULT_SETTINGS;
+var THEME_OPTIONS = Logic.THEME_OPTIONS;
+var resolveTheme = Logic.resolveTheme;
 var TABLE_STATION_OPTIONS = Logic.TABLE_STATION_OPTIONS;
 var MAIN_MODES = Logic.MAIN_MODES;
 var PROFILE_AVATARS = Logic.PROFILE_AVATARS;
@@ -3141,6 +3143,8 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    THEME_OPTIONS: THEME_OPTIONS,
+    resolveTheme: resolveTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,

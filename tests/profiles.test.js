@@ -363,6 +363,37 @@ check(
     app.avatarAccessory("🐼", "scarf").slot === "neck",
   "accessories sit in head, face and neck slots",
 );
+// theme setting
+check(
+  app.normalizeSettings({}).theme === "auto" &&
+    app.normalizeSettings({ theme: "night" }).theme === "night" &&
+    app.normalizeSettings({ theme: "day" }).theme === "day" &&
+    app.normalizeSettings({ theme: "rojo" }).theme === "auto" &&
+    app.normalizeSettings({ theme: 3 }).theme === "auto",
+  "theme setting is validated",
+);
+check(
+  app.THEME_OPTIONS.join() === "auto,day,night",
+  "theme options are auto, day, night",
+);
+check(
+  app.resolveTheme("auto", true) === "night" &&
+    app.resolveTheme("auto", false) === "day" &&
+    app.resolveTheme("day", true) === "day" &&
+    app.resolveTheme("night", false) === "night" &&
+    app.resolveTheme("x", true) === "night" &&
+    app.resolveTheme("x", false) === "day",
+  "resolveTheme follows the setting, auto follows the system",
+);
+{
+  const old = app.normalizeProfile({
+    id: "p1",
+    name: "Ana",
+    settings: { sound: false },
+  });
+  check(old.settings.theme === "auto", "old profile gets theme auto");
+}
+
 console.log(
   checks + " profile model, migration and parent challenge checks passed.",
 );
