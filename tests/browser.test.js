@@ -17,6 +17,7 @@ const mime = {
   ".json": "application/json",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
 };
 const server = http.createServer((request, response) => {
   const file = path.resolve(
@@ -2997,6 +2998,91 @@ const server = http.createServer((request, response) => {
         "no second daily bonus on the same local day in UTC-5",
       );
       await bogota.close();
+    }
+    {
+      // Themes: auto follows the system, a fixed choice wins and survives reload.
+      const themeOf = (p) =>
+        p.evaluate(() => document.documentElement.dataset.theme);
+      const prof = (settings) => [
+        {
+          id: "p1",
+          name: "Ana",
+          settings: { mainMode: "tables", sound: false, ...settings },
+          progress: { coins: 10 },
+        },
+      ];
+      const dark = await browser.newContext({
+        viewport: { width: 1024, height: 768 },
+        colorScheme: "dark",
+        reducedMotion: "reduce",
+      });
+      const darkPage = await dark.newPage();
+      const themeErrors = [];
+      darkPage.on("pageerror", (error) => themeErrors.push(error.message));
+      await darkPage.goto(url);
+      check(
+        (await themeOf(darkPage)) === "night",
+        "language screen without profile follows a dark system",
+      );
+      await darkPage.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(prof({}), "p1", darkPage);
+      await pickProfile("Ana", darkPage);
+      check(
+        (await themeOf(darkPage)) === "night",
+        "auto theme is night with a dark system",
+      );
+      await darkPage.emulateMedia({ colorScheme: "light" });
+      await darkPage.waitForFunction(
+        () => document.documentElement.dataset.theme === "day",
+      );
+      check(
+        (await themeOf(darkPage)) === "day",
+        "auto theme follows the system change event",
+      );
+      await activeAction("switch-player", darkPage).click();
+      await openParents(darkPage);
+      await editProfile("Ana", darkPage);
+      await darkPage.locator("#edit-theme").selectOption("night");
+      check(
+        (await themeOf(darkPage)) === "night",
+        "fixed night wins over a light system",
+      );
+      check(
+        (await store(darkPage)).profiles[0].settings.theme === "night",
+        "theme saved in the profile",
+      );
+      await darkPage.reload();
+      await pickProfile("Ana", darkPage);
+      check(
+        (await themeOf(darkPage)) === "night",
+        "fixed theme kept after reload",
+      );
+      await darkPage.locator('[data-action="start-tables"]').click();
+      const stationBefore = await darkPage
+        .locator("#map-progress")
+        .getAttribute("data-station");
+      await darkPage.emulateMedia({ colorScheme: "dark" });
+      check(
+        (await darkPage
+          .locator("#map-progress")
+          .getAttribute("data-station")) === stationBefore,
+        "a theme change does not touch the open round",
+      );
+      check(
+        (
+          await darkPage.evaluate(() =>
+            getComputedStyle(document.documentElement).getPropertyValue(
+              "--r-md",
+            ),
+          )
+        ).trim() === "20px",
+        "theme.css tokens are loaded",
+      );
+      check(
+        themeErrors.length === 0,
+        "no browser errors (themes): " + themeErrors.join("; "),
+      );
+      await dark.close();
     }
     console.log(
       checks +

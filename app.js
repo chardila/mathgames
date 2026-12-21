@@ -346,6 +346,7 @@ function startApp() {
     editName: document.getElementById("edit-name"),
     editAvatars: document.getElementById("edit-avatars"),
     editMainMode: document.getElementById("edit-main-mode"),
+    editTheme: document.getElementById("edit-theme"),
     editStations: document.getElementById("edit-stations"),
     albumTitle: document.getElementById("album-title"),
     albumSummary: document.getElementById("album-summary"),
@@ -2425,6 +2426,7 @@ function startApp() {
     state.profile = null;
     state.settings = normalizeSettings();
     state.progress = defaultProgress();
+    applyTheme();
     renderProfileGrid();
     showScreen("screen-profiles");
   }
@@ -2461,6 +2463,7 @@ function startApp() {
     state.progress = profile.progress;
     state.store.lastId = id;
     saveProfiles();
+    applyTheme();
     applyBuddy();
     applyMascot();
     refreshMenuStats();
@@ -2775,6 +2778,7 @@ function startApp() {
       els[pair[0]].checked = profile.settings[pair[1]];
     });
     els.editMainMode.value = profile.settings.mainMode;
+    els.editTheme.value = profile.settings.theme;
     els.editStations.value = String(profile.settings.tableStations);
   }
   function buildEditorSelects() {
@@ -2785,6 +2789,13 @@ function startApp() {
       option.setAttribute("data-i18n", key);
       option.textContent = t(key);
       els.editMainMode.appendChild(option);
+    });
+    THEME_OPTIONS.forEach(function (theme) {
+      var option = document.createElement("option");
+      option.value = theme;
+      option.setAttribute("data-i18n", "theme_" + theme);
+      option.textContent = t("theme_" + theme);
+      els.editTheme.appendChild(option);
     });
     TABLE_STATION_OPTIONS.forEach(function (count) {
       var option = document.createElement("option");
@@ -2809,6 +2820,10 @@ function startApp() {
     });
     els.editMainMode.addEventListener("change", function () {
       update("mainMode", els.editMainMode.value);
+    });
+    els.editTheme.addEventListener("change", function () {
+      update("theme", els.editTheme.value);
+      applyTheme(editingProfile());
     });
     els.editStations.addEventListener("change", function () {
       update("tableStations", parseInt(els.editStations.value, 10));
@@ -3090,8 +3105,34 @@ function startApp() {
     });
   }
 
+  /* ---------------- Theme ---------------- */
+  // Day or night on <html>: the active profile's choice, or "auto" without one.
+  // `preview` is a profile being edited in the parents area (no active one).
+  function applyTheme(preview) {
+    var profile = preview && preview.settings ? preview : state.profile;
+    var setting = profile ? profile.settings.theme : "auto";
+    var dark =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = resolveTheme(setting, dark);
+  }
+  function wireTheme() {
+    if (typeof window.matchMedia !== "function") return;
+    var query = window.matchMedia("(prefers-color-scheme: dark)");
+    if (query.addEventListener)
+      query.addEventListener("change", function () {
+        applyTheme();
+      });
+    else if (query.addListener)
+      query.addListener(function () {
+        applyTheme();
+      });
+  }
+
   /* ---------------- Boot ---------------- */
   function init() {
+    applyTheme();
+    wireTheme();
     wireVisibilityPause();
     wireStorageSync();
     els.backupFile.addEventListener("change", function () {
