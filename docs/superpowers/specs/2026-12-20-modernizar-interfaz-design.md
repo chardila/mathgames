@@ -1,6 +1,6 @@
 # Modernizar la interfaz: "El mapa es la pantalla", día y noche
 
-Estado: Fase 1 implementada (pendiente de revisión final y de fusionar); Fases 2 y 3 pendientes. Dirección visual y decisiones de producto cerradas con el usuario el 2026-12-20.
+Estado: Fase 1 fusionada (PR #13); Fase 2 en diseño (`2026-12-21-interfaz-fase-2-design.md`); Fase 3 pendiente. Dirección visual y decisiones de producto cerradas con el usuario el 2026-12-20.
 
 ## Intención
 

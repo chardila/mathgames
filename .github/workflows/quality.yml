@@ -30,6 +30,7 @@ jobs:
           node --check characters.js
           node --check mascots.js
           node --check service-worker.js
+          node --check tools/screens.js
 
       - name: Validate JSON files
         run: node scripts/validate-json.js

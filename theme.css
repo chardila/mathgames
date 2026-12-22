@@ -64,6 +64,15 @@
   --help-ink: #0b6e78;
   --time-fill: #0b6e78;
   --flame: #d9480f;
+  /* Menus: focus ring, dialog scrim, locked items, switches and album. */
+  --focus: #0b6e78;
+  --scrim: rgba(27, 43, 52, 0.6);
+  --locked: #d7dbe6;
+  --locked-ink: #3d4d57;
+  --switch-off: #6f828c;
+  --album-practicing: #ffc53d;
+  --album-almost: #b8e05a;
+  --album-mastered: #2fc272;
 }
 
 :root[data-theme="night"] {
@@ -107,6 +116,14 @@
   --help-ink: #ffd24a;
   --time-fill: #ffd24a;
   --flame: #ff9f43;
+  --focus: #ffd24a;
+  --scrim: rgba(5, 4, 24, 0.7);
+  --locked: #4a478f;
+  --locked-ink: #e4e2ff;
+  --switch-off: #8f8ae8;
+  --album-practicing: #ffc53d;
+  --album-almost: #b8e05a;
+  --album-mastered: #4ade80;
 }
 
 :root {
@@ -132,6 +149,16 @@
   --accent-line: #b8860b;
   --bubble: #ffffff;
   --bubble-ink: #15123f;
+  --knob: #ffffff;
+  --album-ink: #0e1b3a;
+  /* The same by day and by night: notices, the "+n" and the chest glow. */
+  --toast-bg: rgba(14, 27, 58, 0.92);
+  --toast-ink: #ffffff;
+  --toast-shadow: rgba(14, 27, 58, 0.3);
+  --float-ink: #f5680f;
+  --float-glow: rgba(255, 255, 255, 0.8);
+  --glow: rgba(255, 200, 61, 0.5);
+  --shade: rgba(0, 0, 0, 0.18);
 }
 
 html {

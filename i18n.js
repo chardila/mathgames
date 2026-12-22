@@ -34,6 +34,9 @@ var TextCatalog = (function () {
    */
   var I18N = {
     en: {
+      stat_coins: "Coins",
+      stat_treasures: "Treasures",
+      stat_badges: "Badges",
       load_error: "A game file did not load. Close the app and open it again.",
       lang_title: "Choose your language",
       lang_hint: "You can change it later in the settings.",
@@ -146,7 +149,7 @@ var TextCatalog = (function () {
       daily_treasure: "Treasure of the day!",
       treasure_count: "{n} of {total} treasures",
       new_treasure: "New treasure! +{n} coins",
-      coin_treasure: "Coins in the treasure! +{n} \uD83E\uDE99",
+      coin_treasure: "Coins in the treasure! +{n}",
       next_task: "Next ➜",
       buy_time: "+10 seconds for 3 stars",
       time_added_10: "+10 seconds!",
@@ -157,6 +160,7 @@ var TextCatalog = (function () {
       shop_title: "Coin shop",
       shop_powerups: "Power-ups",
       shop_buy: "Buy",
+      btn_close: "Close",
       shop_equip: "Select",
       shop_equipped: "Active",
       shop_cosmetics: "For your buddies and your map",
@@ -218,6 +222,9 @@ var TextCatalog = (function () {
       album_cell_detail: "{q} · {seen} times · {secs} s",
     },
     es: {
+      stat_coins: "Monedas",
+      stat_treasures: "Tesoros",
+      stat_badges: "Logros",
       load_error:
         "Un archivo del juego no se carg\u00f3. Cierra la app y \u00e1brela de nuevo.",
       lang_title: "Elige tu idioma",
@@ -333,7 +340,7 @@ var TextCatalog = (function () {
       daily_treasure: "\u00a1Tesoro del d\u00eda!",
       treasure_count: "{n} de {total} tesoros",
       new_treasure: "\u00a1Nuevo tesoro! +{n} monedas",
-      coin_treasure: "\u00a1Monedas en el tesoro! +{n} \ud83e\ude99",
+      coin_treasure: "\u00a1Monedas en el tesoro! +{n}",
       next_task: "Siguiente \u279c",
       buy_time: "+10 segundos por 3 estrellas",
       time_added_10: "\u00a1+10 segundos!",
@@ -344,6 +351,7 @@ var TextCatalog = (function () {
       shop_title: "Tienda de monedas",
       shop_powerups: "Potenciadores",
       shop_buy: "Comprar",
+      btn_close: "Cerrar",
       shop_equip: "Elegir",
       shop_equipped: "Activo",
       shop_cosmetics: "Para tus personajes y tu mapa",
@@ -441,22 +449,22 @@ var TextCatalog = (function () {
     first_treasure: {
       es: "Primer tesoro",
       en: "First treasure",
-      icon: "\uD83D\uDC8E",
+      icon: "i-gem",
     },
-    streak5: { es: "Racha de 5", en: "5 streak", icon: "\uD83D\uDD25" },
-    streak10: { es: "Racha de 10", en: "10 streak", icon: "\u26A1" },
-    coins100: { es: "100 monedas", en: "100 coins", icon: "\uD83E\uDE99" },
-    perfect: { es: "Sin errores", en: "Flawless", icon: "\uD83C\uDFAF" },
-    explorer: { es: "Explorador", en: "Explorer", icon: "\uD83E\uDDED" },
+    streak5: { es: "Racha de 5", en: "5 streak", icon: "i-flame" },
+    streak10: { es: "Racha de 10", en: "10 streak", icon: "i-bolt" },
+    coins100: { es: "100 monedas", en: "100 coins", icon: "i-coin" },
+    perfect: { es: "Sin errores", en: "Flawless", icon: "i-target" },
+    explorer: { es: "Explorador", en: "Explorer", icon: "i-compass" },
     speedy: {
       es: "Calculadora veloz",
       en: "Speed solver",
-      icon: "\uD83D\uDE80",
+      icon: "i-rocket",
     },
     combo_master: {
       es: "Maestro del combo",
       en: "Combo master",
-      icon: "\uD83C\uDF1F",
+      icon: "i-star",
     },
   };
 

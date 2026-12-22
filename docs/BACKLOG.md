@@ -349,7 +349,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 ### Restos de la Tarea 4 (tema nocturno provisional) para la Fase 2
 
-- **Estado:** `por-analizar` (anotado al aplicar los tokens, 2026-12-20; no es trabajo aprobado).
+- **Estado:** `hecho` en parte (`9efcfde`, `b875596`; 2026-12-21: fuera el decorado diurno, botones y tarjetas con tokens, sin `--c-*` ni colores fijos en `styles.css`. Queda el camino punteado de día, claro sobre mar claro, que es de la pantalla de juego. Aceptado al aprobar el diseño de la Fase 2; anotado al aplicar los tokens, 2026-12-20).
 - **Qué queda feo en `night`:** el sol, las nubes y las colinas verdes del fondo siguen siendo de día; el camino del mapa (puntos blancos tenues) se pierde sobre la tarjeta crema en día y sobre azul oscuro en noche; los botones naranja y violeta degradados conservan los colores antiguos (`--c-primary`, `--c-secondary`) en vez de `--primary`/`--accent`; el texto naranja del resumen y los enlaces secundarios usan `--ink` provisionalmente; varias tarjetas conservan colores fijos (`#fff`, `rgba(...)`) que no salen de los tokens.
 - **Para la Fase 2:** retirar el decorado diurno por tema, recolorear botones y tarjetas con tokens y unificar `--c-*` con `--*`.
 
@@ -442,7 +442,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 - **Estado:** `por-analizar` (avance en `9bea7c8`, 2026-12-21: ráfaga de 5 chispas en vez de 8, animaciones infinitas solo en lo visible (anillo y marcador de la estación actual en la pantalla de juego); el pico medido con `tools/perf-check.js` a CPU ×4 baja de 15 a 12 animaciones simultáneas, sin tareas largas >100 ms. El objetivo de la Fase 1 era 3 y no se cumple; tampoco se ha comprobado en una Fire real).
 - **Falta por analizar:** los pops de la respuesta correcta (respuesta y mascota), la transición de la estela del camino, la moneda flotante, y pausar el anillo y el vaivén del marcador mientras hay un diálogo encima; y medir en una Fire real antes de seguir.
-- **Dónde:** `tools/perf-check.js`; `.bg-cloud` (`drift`) en `styles.css`, `.spark`, `map-marker-bob`, `map-station-ring`
+- **Dónde:** `tools/perf-check.js`; `.spark`, `map-marker-bob`, `map-station-ring`
 - **Qué pasa:** con CPU ×4 a 1280×800 y 10 s de ronda no hay tareas largas por encima de 100 ms (la peor ronda los 53 ms), pero llegaban a correr hasta 18 animaciones CSS a la vez (15 tras ocultar el cielo en la pantalla de juego): 8 chispas, el pulso del marcador, el anillo de estación, la estela del camino, el pop de la respuesta y de la mascota y la moneda flotante. Supera el objetivo de 3 de la Fase 1.
 - **A analizar:** limitar las chispas, y ver si en una Fire real se nota.
 
@@ -512,6 +512,12 @@ Formato sugerido al aceptar un hallazgo:
 - Prioridad:
 - Estado: aceptado
 ```
+
+#### H-53 · En pantallas estrechas la bandeja de potenciadores tapa «Siguiente»
+
+- **Estado:** `por-analizar` (visto al probar la piel de la Fase 2, 2026-12-21; ya pasaba antes; no es trabajo aprobado).
+- **Dónde:** `.powerups-dock` y `.choice--continue` en la ronda clásica (`game.css`).
+- **Qué pasa:** a 390×844 y 600×960, tras un fallo el botón «Siguiente» queda debajo de la bandeja y no se puede tocar. La ronda sigue tocando la explicación, que también avanza.
 
 ## Descartados
 

@@ -150,4 +150,11 @@ check(
   );
 }
 
+// ---- accessory drawings for the shop ----
+["hat", "glasses", "scarf", "crown"].forEach((id) =>
+  check(C.accessoryPreviewSvg(id).includes("acc-" + id), id + " preview"),
+);
+check(C.accessoryPreviewSvg("none") === "", "no preview for none");
+check(C.accessoryPreviewSvg("bogus") === "", "no preview for an unknown id");
+
 console.log(checks + " character checks passed.");
