@@ -1,6 +1,7 @@
 "use strict";
 // Captures every screen and dialog, by day and by night, to review the look.
-// Usage: node tools/screens.js <prefix>
+// Usage: node tools/screens.js <prefix> [--home]
+// --home: only the two home screens, at the tablet and phone sizes.
 // Saves docs/screenshots/fase-2/<prefix>-<day|night>-<land|port>-<screen>.png
 // Math.random is seeded and the clock is paused, so two runs give the same
 // pictures and `compare -metric AE` can tell whether a screen changed.
@@ -14,8 +15,9 @@ const root = path.join(__dirname, "..");
 const outDir =
   process.env.SCREENS_DIR || path.join(root, "docs", "screenshots", "fase-2");
 const prefix = process.argv[2];
-if (!prefix || !/^[\w.]+$/.test(prefix)) {
-  console.error("Usage: node tools/screens.js <prefix>");
+const homeOnly = process.argv[3] === "--home";
+if (!prefix || !/^[\w.-]+$/.test(prefix)) {
+  console.error("Usage: node tools/screens.js <prefix> [--home]");
   process.exit(1);
 }
 const mime = {
@@ -81,10 +83,15 @@ const VIEWPORTS = {
   land: { width: 1280, height: 800 },
   port: { width: 800, height: 1280 },
 };
+const HOME_VIEWPORTS = {
+  short: { width: 1024, height: 600 },
+  p600: { width: 600, height: 960 },
+  phone: { width: 390, height: 844 },
+};
 
 async function openPage(browser, url, theme, size, language) {
   const context = await browser.newContext({
-    viewport: VIEWPORTS[size],
+    viewport: VIEWPORTS[size] || HOME_VIEWPORTS[size],
     reducedMotion: "reduce",
     colorScheme: theme === "night" ? "dark" : "light",
     serviceWorkers: "block",
@@ -241,6 +248,18 @@ async function capture(browser, url, theme, size) {
   await p.context.close();
 }
 
+async function captureHomes(browser, url, theme, size) {
+  for (const [name, screen] of [
+    ["Ana", "tables-home"],
+    ["Leo", "menu"],
+  ]) {
+    const p = await openPage(browser, url, theme, size, true);
+    await p.pick(name);
+    await p.shot(screen);
+    await p.context.close();
+  }
+}
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -248,8 +267,11 @@ async function capture(browser, url, theme, size) {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const theme of ["day", "night"]) {
-      for (const size of Object.keys(VIEWPORTS)) {
-        await capture(browser, url, theme, size);
+      const sizes = Object.keys(
+        homeOnly ? { ...VIEWPORTS, ...HOME_VIEWPORTS } : VIEWPORTS,
+      );
+      for (const size of sizes) {
+        await (homeOnly ? captureHomes : capture)(browser, url, theme, size);
         console.log("captured", theme, size);
       }
     }

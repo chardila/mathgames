@@ -442,6 +442,10 @@ check(
     app.resolveTheme("x", false) === "day",
   "resolveTheme follows the setting, auto follows the system",
 );
+check(app.nextTheme("auto") === "day", "auto -> day");
+check(app.nextTheme("day") === "night", "day -> night");
+check(app.nextTheme("night") === "auto", "night -> auto");
+check(app.nextTheme("bogus") === "day", "unknown counts as auto");
 {
   const old = app.normalizeProfile({
     id: "p1",

@@ -58,6 +58,7 @@ var migrateLearningStart = Logic.migrateLearningStart;
 var DEFAULT_SETTINGS = Logic.DEFAULT_SETTINGS;
 var THEME_OPTIONS = Logic.THEME_OPTIONS;
 var resolveTheme = Logic.resolveTheme;
+var nextTheme = Logic.nextTheme;
 var TABLE_STATION_OPTIONS = Logic.TABLE_STATION_OPTIONS;
 var MAIN_MODES = Logic.MAIN_MODES;
 var PROFILE_AVATARS = Logic.PROFILE_AVATARS;
@@ -297,6 +298,12 @@ function startApp() {
     });
     // The decorative sky stays out of the game screen (see game.css).
     document.body.classList.toggle("is-game", id === "screen-game");
+    // The home screens take the whole window (see home.css).
+    var active = document.getElementById(id);
+    document.body.classList.toggle(
+      "is-home",
+      !!active && active.classList.contains("screen--home"),
+    );
     if (id !== "screen-game") clearSparks();
     scheduleAim();
   }
@@ -318,6 +325,8 @@ function startApp() {
     treasureGrid: document.getElementById("treasure-grid"),
     mascotGrid: document.getElementById("mascot-grid"),
     homeMascot: document.getElementById("home-mascot"),
+    menuMascot: document.getElementById("menu-mascot"),
+    menuTitle: document.getElementById("menu-title"),
     homeGreeting: document.getElementById("home-greeting"),
     gameStreak: document.getElementById("game-streak"),
     gameCoins: document.getElementById("game-coins"),
@@ -494,6 +503,7 @@ function startApp() {
   // Refresh strings that are not driven by [data-i18n] attributes.
   function refreshDynamicText() {
     renderHowto();
+    applyTheme();
     renderNumpadLabels();
     if (state.run) updateMapProgressLabel();
     if (els.introOverlay && !els.introOverlay.hidden) {
@@ -2879,6 +2889,7 @@ function startApp() {
       showScreen("screen-tables-home");
       return;
     }
+    renderHomeGreeting();
     selectModeCard(state.settings.mainMode);
     showScreen("screen-menu");
   }
@@ -2904,13 +2915,18 @@ function startApp() {
         ch.table,
         fill,
         equipped().accessory,
+        true,
       );
+      var table = document.createElement("span");
+      table.className = "char-table";
+      table.textContent = t("table_label", { n: ch.table });
       var name = document.createElement("span");
       name.className = "char-name";
       name.textContent = ch.name;
       var count = document.createElement("span");
       count.className = "char-count";
       count.textContent = fill + "/10";
+      card.appendChild(table);
       card.appendChild(name);
       card.appendChild(count);
       box.appendChild(card);
@@ -2933,9 +2949,11 @@ function startApp() {
     });
   }
   function renderHomeGreeting() {
-    els.homeGreeting.textContent = t("home_greeting", {
+    var greeting = t("home_greeting", {
       name: state.profile ? state.profile.name : "",
     });
+    els.homeGreeting.textContent = greeting;
+    els.menuTitle.textContent = greeting;
   }
 
   /* ---------------- Profiles ---------------- */
@@ -2998,6 +3016,15 @@ function startApp() {
     });
   }
   function wireModeSelection() {
+    // The islands of the classic home open the mode picker on their mode.
+    document
+      .querySelector(".home-modes")
+      .addEventListener("click", function (event) {
+        var isle = event.target.closest("[data-home-mode]");
+        if (!isle) return;
+        selectModeCard(isle.getAttribute("data-home-mode"));
+        showScreen("screen-modes");
+      });
     document.querySelectorAll(".mode-card").forEach(function (card) {
       card.addEventListener("click", function () {
         selectModeCard(card.dataset.mode);
@@ -3531,6 +3558,9 @@ function startApp() {
       case "go-mascots":
         openMascots();
         break;
+      case "cycle-theme":
+        cycleTheme();
+        break;
       default:
         break;
     }
@@ -3559,6 +3589,7 @@ function startApp() {
     // The mascot is a button, but only to make it react (no data-action).
     els.mascot.addEventListener("click", pokeMascot);
     els.homeMascot.addEventListener("click", pokeMascot);
+    els.menuMascot.addEventListener("click", pokeMascot);
     if (canLook) {
       window.addEventListener(
         "pointermove",
@@ -3697,6 +3728,24 @@ function startApp() {
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = resolveTheme(setting, dark);
+    renderThemeToggles(setting);
+  }
+  // The home's theme button shows the setting: its icon and its name.
+  function renderThemeToggles(setting) {
+    var icon = { auto: "i-auto", day: "i-sun", night: "i-moon" }[setting];
+    var name = t(setting === "auto" ? "theme_short_auto" : "theme_" + setting);
+    document.querySelectorAll(".theme-toggle").forEach(function (button) {
+      button.setAttribute("data-theme-setting", setting);
+      button.setAttribute("aria-label", t("theme_button", { name: name }));
+      button.querySelector("use").setAttribute("href", "#" + icon);
+      button.querySelector(".theme-name").textContent = name;
+    });
+  }
+  function cycleTheme() {
+    if (!state.profile) return;
+    state.settings.theme = nextTheme(state.settings.theme);
+    saveProfiles();
+    applyTheme();
   }
   function wireTheme() {
     if (typeof window.matchMedia !== "function") return;
@@ -3778,6 +3827,7 @@ if (typeof module !== "undefined" && module.exports) {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     THEME_OPTIONS: THEME_OPTIONS,
     resolveTheme: resolveTheme,
+    nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,

@@ -5970,6 +5970,21 @@ const server = http.createServer((request, response) => {
         const action = (name) =>
           sp.locator('.screen.is-active [data-action="' + name + '"]').click();
         await low("the language screen", "#screen-language");
+        // A broken selector silently drops the rule after it.
+        const brand = await sp.evaluate(() => ({
+          size: parseFloat(
+            getComputedStyle(document.querySelector(".brand-badge")).fontSize,
+          ),
+          bob: [...document.styleSheets].some((sheet) =>
+            [...sheet.cssRules].some((rule) => rule.name === "bob"),
+          ),
+        }));
+        check(
+          brand.size >= 48 && brand.bob,
+          label +
+            "the brand icon and the bob survive: " +
+            JSON.stringify(brand),
+        );
         await sp.locator('#language-grid [data-lang="es"]').click();
         await seedProfiles(
           [
@@ -6229,6 +6244,367 @@ const server = http.createServer((request, response) => {
           "no browser errors (skin): " + skinErrors.join("; "),
         );
         await sp.close();
+      }
+      // The home screens: a map of islands to tap and a panel, at every
+      // tablet size, with nothing cut or on top of something else.
+      const homeSizes = [
+        [1280, 800],
+        [800, 1280],
+        [1024, 600],
+        [600, 960],
+        [768, 1024],
+      ];
+      const measureHome = (screen) => {
+        const root = document.querySelector(screen);
+        const rect = (node) => node.getBoundingClientRect();
+        const targets = [
+          ...root.querySelectorAll(".home-map button, .home-panel .btn"),
+        ].map(rect);
+        const bad = [];
+        targets.forEach((a, i) => {
+          if (a.width < 64 || a.height < 64) {
+            bad.push("small " + i + " " + [a.width, a.height].join("x"));
+          }
+          if (
+            a.left < -0.5 ||
+            a.top < -0.5 ||
+            a.right > window.innerWidth + 0.5 ||
+            a.bottom > window.innerHeight + 0.5
+          ) {
+            bad.push("outside " + i);
+          }
+          targets.slice(i + 1).forEach((b, j) => {
+            if (
+              a.left < b.right - 0.5 &&
+              b.left < a.right - 0.5 &&
+              a.top < b.bottom - 0.5 &&
+              b.top < a.bottom - 0.5
+            ) {
+              bad.push("overlap " + i + "/" + (i + 1 + j));
+            }
+          });
+        });
+        const map = rect(root.querySelector(".home-map"));
+        const panel = rect(root.querySelector(".home-panel"));
+        return {
+          count: targets.length,
+          bad,
+          wide: panel.left >= map.right - 0.5,
+          below: panel.top >= map.bottom - 0.5,
+          panelWidth: panel.width,
+        };
+      };
+      // Blocks high of each table's character (two columns from table 6 on).
+      const rowsOf = (i) => (i < 5 ? i + 1 : Math.ceil((i + 1) / 2));
+      const measureCharacters = () => {
+        const cards = [...document.querySelectorAll(".char-card")];
+        const bodies = cards.map(
+          (card) =>
+            card.querySelector(".char-empty").getBoundingClientRect().height,
+        );
+        const inside = cards.every((card) => {
+          const box = card.querySelector(".char-svg").getBoundingClientRect();
+          const hat = card.querySelector(".acc");
+          if (!hat) return false;
+          const r = hat.getBoundingClientRect();
+          return (
+            r.top >= box.top - 0.5 &&
+            r.bottom <= box.bottom + 0.5 &&
+            r.left >= box.left - 0.5 &&
+            r.right <= box.right + 0.5
+          );
+        });
+        return {
+          bodies,
+          inside,
+          labels: cards.map(
+            (card) => card.querySelector(".char-table").textContent,
+          ),
+          counts: cards.map(
+            (card) => card.querySelector(".char-count").textContent,
+          ),
+        };
+      };
+      const sizeChecks = async (hp, screen, label, targets) => {
+        for (const [width, height] of homeSizes) {
+          await hp.setViewportSize({ width, height });
+          const found = await hp.evaluate(measureHome, screen);
+          const at = label + width + "x" + height + " " + screen + " ";
+          check(
+            found.count === targets && found.bad.length === 0,
+            at + "targets: " + found.count + " " + found.bad.join(", "),
+          );
+          check(
+            width > height ? found.wide : found.below,
+            at + "the panel is beside the map, or under it",
+          );
+          if (width >= 1280) {
+            check(
+              Math.abs(found.panelWidth - 480) < 1,
+              at + "panel of 480: " + found.panelWidth,
+            );
+          }
+        }
+        await hp.setViewportSize({ width: 390, height: 844 });
+        check(await noOverflow(hp), label + screen + " 390 no sideways scroll");
+        check(
+          await hp.evaluate(
+            (root) =>
+              [...document.querySelectorAll(root + " .home-map button")].every(
+                (node) => {
+                  const r = node.getBoundingClientRect();
+                  return r.left >= 0 && r.right <= window.innerWidth;
+                },
+              ) &&
+              document
+                .querySelector(root + " .home-panel .btn--primary")
+                .getBoundingClientRect().bottom <= window.innerHeight,
+            screen,
+          ),
+          label + screen + " 390: islands whole, main button without scrolling",
+        );
+      };
+      for (const [lang, label7] of [
+        ["es", "Tabla del 7"],
+        ["en", "7 times table"],
+      ]) {
+        const hp = await browser.newPage({
+          viewport: { width: 1280, height: 800 },
+          reducedMotion: "reduce",
+          colorScheme: "light",
+        });
+        const homeErrors = [];
+        hp.on("pageerror", (error) => homeErrors.push(error.message));
+        await hp.goto(url);
+        await hp.locator('#language-grid [data-lang="' + lang + '"]').click();
+        const owner = (theme) => [
+          {
+            id: "p1",
+            name: "Maximilianoarredondo",
+            settings: { mainMode: "tables", sound: false, theme },
+            progress: {
+              coins: 99999,
+              cosmetics: ["acc-hat"],
+              equipped: { accessory: "hat" },
+            },
+          },
+        ];
+        await seedProfiles(owner("day"), "p1", hp);
+        await pickProfile("Maximilianoarredondo", hp);
+        const label = "home " + lang + " ";
+        // 10 islands, theme, start, 3 tiles, 3 links.
+        await sizeChecks(hp, "#screen-tables-home", label, 18);
+        for (const [width, height] of [...homeSizes, [390, 844]]) {
+          await hp.setViewportSize({ width, height });
+          const found = await hp.evaluate(measureCharacters);
+          const at = label + width + "x" + height + " ";
+          check(
+            found.bodies.length === 10 &&
+              found.bodies[0] >= found.bodies[9] * 0.5 &&
+              found.bodies.every((h, a) =>
+                found.bodies.every(
+                  (other, b) => rowsOf(a) > rowsOf(b) || h <= other + 0.5,
+                ),
+              ),
+            at + "characters grow with their table: " + found.bodies.join(),
+          );
+          check(found.inside, at + "hats are whole");
+          check(
+            found.labels[6] === label7 &&
+              found.counts.every((text) => /^\d+\/10$/.test(text)),
+            at + "island texts: " + found.labels[6] + " " + found.counts[0],
+          );
+        }
+        // Turning the tablet keeps the screen and every island.
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        await hp.setViewportSize({ width: 800, height: 1280 });
+        const turned = await hp.evaluate(measureHome, "#screen-tables-home");
+        check(
+          turned.below && turned.count === 18,
+          label + "turning the tablet moves the panel under the map",
+        );
+        for (const theme of ["day", "night"]) {
+          await seedProfiles(owner(theme), "p1", hp);
+          await pickProfile("Maximilianoarredondo", hp);
+          const found = await hp.evaluate(scanContrast, "#screen-tables-home");
+          check(
+            found.length === 0,
+            label + theme + " contrast: " + JSON.stringify(found),
+          );
+        }
+        // The classic home: the same panel, with the modes as islands.
+        const classic = (theme) => [
+          {
+            ...owner(theme)[0],
+            settings: { mainMode: "mix", sound: false, theme },
+            progress: { coins: 99999, treasures: 3 },
+          },
+        ];
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        await seedProfiles(classic("day"), "p1", hp);
+        await pickProfile("Maximilianoarredondo", hp);
+        // 5 islands, theme, start, 3 tiles, 2 links.
+        await sizeChecks(hp, "#screen-menu", label, 12);
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        for (const mode of ["add", "sub", "mul", "div", "mix"]) {
+          await hp.locator('[data-home-mode="' + mode + '"]').click();
+          check(
+            (await isActive("#screen-modes", hp)) &&
+              (await hp
+                .locator('.mode-card[data-mode="' + mode + '"]')
+                .getAttribute("aria-checked")) === "true",
+            label + "the " + mode + " island opens its mode",
+          );
+          await hp.locator('#screen-modes [data-action="go-menu"]').click();
+        }
+        check(
+          (await hp.locator("#menu-title").textContent()).includes(
+            "Maximilianoarredondo",
+          ) &&
+            (await hp.locator("#menu-title").textContent()).startsWith(
+              lang === "es" ? "¡Hola" : "Hi",
+            ),
+          label + "the classic home greets by name",
+        );
+        check(
+          (await hp.locator("#menu-coins").textContent()) === "99999" &&
+            (await hp.locator("#menu-treasures").textContent()) === "3" &&
+            (await hp.locator("#menu-badges").textContent()) === "0",
+          label + "the classic home keeps its counters",
+        );
+        await hp.locator("#menu-mascot").click();
+        check(
+          (await hp.locator("#menu-mascot").getAttribute("data-reaction")) !==
+            "neutral",
+          label + "the classic home's mascot answers a poke",
+        );
+        for (const theme of ["day", "night"]) {
+          await seedProfiles(classic(theme), "p1", hp);
+          await pickProfile("Maximilianoarredondo", hp);
+          const found = await hp.evaluate(scanContrast, "#screen-menu");
+          check(
+            found.length === 0,
+            label + theme + " menu contrast: " + JSON.stringify(found),
+          );
+        }
+        // The theme button cycles day, night and automatic, on both homes.
+        const names =
+          lang === "es"
+            ? { auto: "Automático", day: "Día", night: "Noche" }
+            : { auto: "Automatic", day: "Day", night: "Night" };
+        const themeState = (screen) =>
+          hp.evaluate((root) => {
+            const button = document.querySelector(root + " .theme-toggle");
+            const use = button.querySelector("use").getAttribute("href");
+            return {
+              setting: button.getAttribute("data-theme-setting"),
+              shown: button.textContent.trim(),
+              named: button.getAttribute("aria-label"),
+              icon: use,
+              drawn: !!document.querySelector("symbol" + use),
+              theme: document.documentElement.dataset.theme,
+              focused: document.activeElement === button,
+              here: document
+                .querySelector(root)
+                .classList.contains("is-active"),
+            };
+          }, screen);
+        const themeIs = async (screen, setting, theme, what) => {
+          const found = await themeState(screen);
+          const icon = { auto: "#i-auto", day: "#i-sun", night: "#i-moon" };
+          check(
+            found.here &&
+              found.setting === setting &&
+              found.theme === theme &&
+              found.shown === names[setting] &&
+              found.named.endsWith(": " + names[setting]) &&
+              found.icon === icon[setting] &&
+              found.drawn,
+            label + screen + " " + what + ": " + JSON.stringify(found),
+          );
+          return found;
+        };
+        for (const [screen, profiles] of [
+          ["#screen-tables-home", owner],
+          ["#screen-menu", classic],
+        ]) {
+          const other = {
+            ...owner("night")[0],
+            id: "p2",
+            name: "Leo",
+          };
+          await seedProfiles([...profiles("auto"), other], "p1", hp);
+          await pickProfile("Maximilianoarredondo", hp);
+          await themeIs(screen, "auto", "day", "starts automatic");
+          await hp.emulateMedia({ colorScheme: "dark" });
+          await hp.waitForFunction(
+            (want) => document.documentElement.dataset.theme === want,
+            "night",
+          );
+          await themeIs(screen, "auto", "night", "follows the system");
+          await hp.emulateMedia({ colorScheme: "light" });
+          await hp.waitForFunction(
+            (want) => document.documentElement.dataset.theme === want,
+            "day",
+          );
+          await themeIs(screen, "auto", "day", "follows the system back");
+          const toggle = hp.locator(screen + " .theme-toggle");
+          for (const [setting, theme] of [
+            ["day", "day"],
+            ["night", "night"],
+            ["auto", "day"],
+            ["day", "day"],
+            ["night", "night"],
+          ]) {
+            await toggle.click();
+            const found = await themeIs(screen, setting, theme, "tap");
+            check(
+              found.focused,
+              label + screen + " the button keeps the focus",
+            );
+          }
+          await hp.reload();
+          await pickProfile("Maximilianoarredondo", hp);
+          await themeIs(screen, "night", "night", "survives a reload");
+          await hp.locator(screen + ' [data-action="switch-player"]').click();
+          await hp.locator('[data-action="open-parents"]').click();
+          await passGate(hp);
+          await hp.locator('[data-edit-id="p1"]').click();
+          check(
+            (await hp.locator("#edit-theme").inputValue()) === "night",
+            label + "the parents' editor shows the chosen theme",
+          );
+          await seedProfiles([...profiles("day"), other], "p1", hp);
+          await pickProfile("Leo", hp);
+          check(
+            (await themeState("#screen-tables-home")).setting === "night",
+            label + "each profile shows its own theme",
+          );
+        }
+        // A second tap lands on the theme button again: it never moves, not
+        // even with long counters that leave the row nearly full.
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        const rich = classic("auto");
+        rich[0].progress = { coins: 99999, treasures: 999 };
+        await seedProfiles(rich, "p1", hp);
+        await pickProfile("Maximilianoarredondo", hp);
+        const boxes = [];
+        for (let i = 0; i < 3; i++) {
+          const box = await hp
+            .locator("#screen-menu .theme-toggle")
+            .boundingBox();
+          boxes.push([box.x, box.y, box.width].map(Math.round).join("/"));
+          await hp.locator("#screen-menu .theme-toggle").click();
+        }
+        check(
+          new Set(boxes).size === 1,
+          label + "the theme button stays put: " + boxes.join(" "),
+        );
+        check(
+          homeErrors.length === 0,
+          "no browser errors (home): " + homeErrors.join("; "),
+        );
+        await hp.close();
       }
     }
     console.log(
