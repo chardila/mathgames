@@ -504,6 +504,7 @@ function startApp() {
 
   // Refresh strings that are not driven by [data-i18n] attributes.
   function refreshDynamicText() {
+    describeMode();
     renderHowto();
     applyTheme();
     renderNumpadLabels();
@@ -3022,6 +3023,14 @@ function startApp() {
       c.classList.toggle("is-selected", selected);
       c.setAttribute("aria-checked", selected ? "true" : "false");
     });
+    describeMode();
+  }
+  // The panel of the mode picker says what the chosen island practises.
+  function describeMode() {
+    var desc = document.querySelector(".mode-card.is-selected .mode-desc");
+    document.getElementById("mode-summary").textContent = desc
+      ? desc.textContent.trim()
+      : "";
   }
   function wireModeSelection() {
     // The islands of the classic home open the mode picker on their mode.
@@ -3575,11 +3584,15 @@ function startApp() {
     els.mascot.addEventListener("click", pokeMascot);
     els.homeMascot.addEventListener("click", pokeMascot);
     els.menuMascot.addEventListener("click", pokeMascot);
-    ["treasures-mascot", "mascots-mascot", "howto-mascot"].forEach(
-      function (id) {
-        document.getElementById(id).addEventListener("click", pokeMascot);
-      },
-    );
+    [
+      "treasures-mascot",
+      "mascots-mascot",
+      "howto-mascot",
+      "modes-mascot",
+      "summary-mascot",
+    ].forEach(function (id) {
+      document.getElementById(id).addEventListener("click", pokeMascot);
+    });
     if (canLook) {
       window.addEventListener(
         "pointermove",

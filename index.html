@@ -953,16 +953,10 @@
       <!-- ============ MODE + DIFFICULTY ============ -->
       <section
         id="screen-modes"
-        class="screen screen--modes"
+        class="screen screen--modes screen--full screen--split"
         aria-labelledby="modes-title"
       >
-        <div class="card">
-          <button class="btn btn--ghost btn--back" data-action="go-menu">
-            <span aria-hidden="true">←</span>
-            <span data-i18n="btn_back">Atrás</span>
-          </button>
-          <h2 id="modes-title" data-i18n="mode_title">Elige tu cálculo</h2>
-
+        <div class="split-map">
           <div
             class="mode-grid"
             role="radiogroup"
@@ -1064,8 +1058,21 @@
               >
             </button>
           </div>
-
-          <h3 class="section-label" data-i18n="diff_title">Dificultad</h3>
+        </div>
+        <div class="card split-panel">
+          <div class="split-head">
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="modes-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
+            <h2 id="modes-title" data-i18n="mode_title">Elige tu cálculo</h2>
+          </div>
+          <p id="mode-summary" aria-live="polite"></p>
           <div
             class="chip-row"
             role="radiogroup"
@@ -1109,7 +1116,6 @@
               Difícil
             </button>
           </div>
-
           <button class="btn btn--primary btn--xl" data-action="start-run">
             <svg
               class="ui-ic btn-emoji"
@@ -1120,6 +1126,10 @@
               <use href="#i-compass" />
             </svg>
             <span data-i18n="btn_start">¡Vamos!</span>
+          </button>
+          <button class="btn btn--ghost btn--back" data-action="go-menu">
+            <span aria-hidden="true">←</span>
+            <span data-i18n="btn_back">Atrás</span>
           </button>
         </div>
       </section>
@@ -1329,10 +1339,10 @@
       <!-- ============ SUMMARY ============ -->
       <section
         id="screen-summary"
-        class="screen screen--summary"
+        class="screen screen--summary screen--full screen--split"
         aria-labelledby="summary-title"
       >
-        <div class="card card--centered">
+        <div class="split-map">
           <div
             class="chest"
             id="chest"
@@ -1354,9 +1364,6 @@
             <span class="chest-shine" aria-hidden="true"></span>
           </div>
           <div class="treasure-reveal" id="treasure-reveal" hidden></div>
-          <h2 id="summary-title" data-i18n="run_complete">
-            ¡Viaje completado!
-          </h2>
           <p
             class="treasure-line"
             id="treasure-line"
@@ -1364,7 +1371,29 @@
           >
             ¡Has encontrado el tesoro!
           </p>
-
+          <p class="sum-progress-line" id="sum-progress-line" hidden></p>
+          <div class="review-box" id="review-box" hidden>
+            <h3 class="review-title" data-i18n="review_title">
+              Practiquemos estas otra vez
+            </h3>
+            <ul class="review-list" id="review-list"></ul>
+          </div>
+        </div>
+        <div class="card split-panel">
+          <div class="split-head">
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="summary-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
+            <h2 id="summary-title" data-i18n="run_complete">
+              ¡Viaje completado!
+            </h2>
+          </div>
           <div class="summary-grid">
             <div class="summary-tile">
               <span class="summary-num" id="sum-stars">0</span
@@ -1390,17 +1419,7 @@
               >
             </div>
           </div>
-          <p class="sum-progress-line" id="sum-progress-line" hidden></p>
-
           <div class="badge-shelf" id="badge-shelf" aria-live="polite"></div>
-
-          <div class="review-box" id="review-box" hidden>
-            <h3 class="review-title" data-i18n="review_title">
-              Practiquemos estas otra vez
-            </h3>
-            <ul class="review-list" id="review-list"></ul>
-          </div>
-
           <div class="menu-buttons">
             <button
               class="btn btn--primary btn--xl"

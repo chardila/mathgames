@@ -3574,6 +3574,120 @@ const server = http.createServer((request, response) => {
           "how to play shows the mascot",
         );
       }
+      // Mode picker and end of round, also map and panel.
+      const badgeIds = Object.keys(require("../i18n.js").BADGE_LABELS);
+      // Answer the whole round, missing the first task so there is a review.
+      const playRound = async () => {
+        let missed = false;
+        for (let i = 0; i < 80; i++) {
+          if (!(await isActive("#screen-game", cp))) return;
+          if (await cp.locator(".choice--continue").isVisible()) {
+            await cp.locator(".choice--continue").click();
+            continue;
+          }
+          const text = await cp.locator("#game-question").textContent();
+          const numbers = (text.match(/\d+/g) || []).map(Number);
+          const [x, y] = numbers;
+          const answer = text.includes("÷")
+            ? x / y
+            : text.includes("×")
+              ? x * y
+              : text.includes("−")
+                ? x - y
+                : numbers.reduce((sum, n) => sum + n, 0);
+          const choices = cp.locator("#choices .choice:not([disabled])");
+          const values = (await choices.allTextContents()).map((v) =>
+            parseInt(v, 10),
+          );
+          const index = values.findIndex((v) => (v === answer) === missed);
+          if (index < 0) {
+            await cp.waitForTimeout(200);
+            continue;
+          }
+          missed = true;
+          await choices.nth(index).click();
+          await cp.waitForTimeout(900);
+        }
+      };
+      for (const lang of ["es", "en"]) {
+        await cp.evaluate(
+          (code) => localStorage.setItem("ms_lang", JSON.stringify(code)),
+          lang,
+        );
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Leo",
+              settings: {
+                mainMode: "mix",
+                mascot: "panda",
+                sound: false,
+                quick: true,
+                choices: true,
+              },
+              progress: { badges: badgeIds },
+            },
+          ],
+          "p1",
+          cp,
+        );
+        await cp.locator(".profile-btn").first().click();
+        await activeAction("go-modes", cp).click();
+        await fullChecks(
+          cp,
+          "#screen-modes",
+          '[data-action="start-run"]',
+          lang + " modes",
+        );
+        await split("#screen-modes");
+        const described = async () =>
+          (await cp.locator("#mode-summary").textContent()) ===
+          (await cp.locator(".mode-card.is-selected .mode-desc").textContent());
+        check(await described(), "the panel describes the preselected mode");
+        await cp.locator('.mode-card[data-mode="div"]').click();
+        check(
+          (await described()) &&
+            (await cp
+              .locator('.mode-card[data-mode="div"]')
+              .getAttribute("aria-checked")) === "true",
+          "the panel describes the chosen mode, the island stays a radio",
+        );
+        await cp.locator('.mode-card[data-mode="add"]').click();
+        await activeAction("start-run", cp).click();
+        await playRound();
+        check(await isActive("#screen-summary", cp), "the round ends");
+        check(
+          (await cp.locator("#review-list li").count()) > 0 &&
+            (await cp.locator("#badge-shelf .badge").count()) >=
+              badgeIds.length,
+          "the summary shows the review and every badge",
+        );
+        await fullChecks(
+          cp,
+          "#screen-summary",
+          '[data-action="play-again"]',
+          lang + " summary",
+        );
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          const chest = await sizeOf(cp, "#chest");
+          check(
+            chest.y >= 0 && chest.y + chest.height <= height,
+            "the chest is in view at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+        check(
+          (await sizeOf(cp, "#chest")).width >= 200,
+          "a big chest on a big screen",
+        );
+        await cp.locator("#chest").press("Enter");
+        check(
+          await cp.locator("#treasure-reveal").isVisible(),
+          "the chest still opens from the keyboard",
+        );
+      }
       check(childErrors.length === 0, "child screens: " + childErrors.join());
       await childContext.close();
     }
