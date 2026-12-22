@@ -188,17 +188,7 @@ h3 {
   color: var(--ink-muted);
 }
 
-.title-xl {
-  font-size: clamp(2rem, 7vw, 3.2rem);
-  letter-spacing: -0.5px;
-  color: var(--ink);
-}
 
-.tagline {
-  font-size: clamp(1rem, 3.4vw, 1.3rem);
-  color: var(--ink-muted);
-  margin-top: -0.2em;
-}
 
 .section-label {
   margin-top: 1.2em;
@@ -212,14 +202,6 @@ h3 {
 /* Brand / hero                                                        */
 /* ------------------------------------------------------------------ */
 .brand-badge,
-.hero-logo {
-  font-size: clamp(3rem, 12vw, 5rem);
-  margin-bottom: 0.2em;
-  filter: drop-shadow(0 8px 10px var(--shade));
-}
-.hero-logo {
-  animation: bob 3s ease-in-out infinite;
-}
 @keyframes bob {
   0%,
   100% {

@@ -584,26 +584,80 @@
       <!-- ============ MAIN MENU ============ -->
       <section
         id="screen-menu"
-        class="screen screen--menu"
+        class="screen screen--home screen--menu"
         aria-labelledby="menu-title"
       >
-        <div class="card card--centered">
-          <div class="hero-logo" aria-hidden="true">
-            <span class="hero-chest"
-              ><svg
-                class="chest-art"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <use href="#i-chest" /></svg
-            ></span>
+        <div class="home-map home-modes">
+          <button type="button" class="mode-isle" data-home-mode="add">
+            <svg
+              class="ui-ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#i-plus" />
+            </svg>
+            <span data-i18n="m_add">Sumas</span>
+          </button>
+          <button type="button" class="mode-isle" data-home-mode="sub">
+            <svg
+              class="ui-ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#i-minus" />
+            </svg>
+            <span data-i18n="m_sub">Restas</span>
+          </button>
+          <button type="button" class="mode-isle" data-home-mode="mul">
+            <svg
+              class="ui-ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#i-times" />
+            </svg>
+            <span data-i18n="m_mul">Multiplicación</span>
+          </button>
+          <button type="button" class="mode-isle" data-home-mode="div">
+            <svg
+              class="ui-ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#i-divide" />
+            </svg>
+            <span data-i18n="m_div">División</span>
+          </button>
+          <button type="button" class="mode-isle" data-home-mode="mix">
+            <svg
+              class="ui-ic"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#i-rainbow" />
+            </svg>
+            <span data-i18n="m_mix">Mezcla colorida</span>
+          </button>
+        </div>
+        <div class="card home-panel">
+          <div class="home-hero">
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="menu-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
+            <h1 id="menu-title" class="tables-home-greeting"></h1>
           </div>
-          <h1 id="menu-title" class="title-xl">Tablas del Tesoro</h1>
-          <p class="tagline" data-i18n="tagline">
-            ¡Resuelve acertijos de números y encuentra el gran tesoro!
-          </p>
-
+          <div class="home-status">
           <div class="stat-strip" aria-live="polite">
             <span class="stat-chip"
               ><svg
@@ -639,8 +693,8 @@
               <b id="menu-badges">0</b></span
             >
           </div>
-
-          <div class="menu-buttons">
+          </div>
+          <div class="menu-buttons home-actions">
             <button class="btn btn--primary btn--xl" data-action="go-modes">
               <svg
                 class="ui-ic btn-emoji"
@@ -652,18 +706,7 @@
               </svg>
               <span data-i18n="btn_play">Empezar aventura</span>
             </button>
-            <button class="btn btn--secondary" data-action="go-howto">
-              <svg
-                class="ui-ic btn-emoji"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <use href="#i-book" />
-              </svg>
-              <span data-i18n="btn_howto">Cómo jugar</span>
-            </button>
-            <button class="btn btn--secondary" data-action="go-shop">
+            <button class="btn btn--secondary home-tile" data-action="go-shop">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -674,7 +717,7 @@
               </svg>
               <span data-i18n="btn_shop">Tienda</span>
             </button>
-            <button class="btn btn--secondary" data-action="go-treasures">
+            <button class="btn btn--secondary home-tile" data-action="go-treasures">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -685,7 +728,7 @@
               </svg>
               <span data-i18n="btn_treasures">Mis tesoros</span>
             </button>
-            <button class="btn btn--secondary" data-action="go-mascots">
+            <button class="btn btn--secondary home-tile" data-action="go-mascots">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -696,7 +739,18 @@
               </svg>
               <span data-i18n="mascot_change">Cambiar mascota</span>
             </button>
-            <button class="btn btn--ghost" data-action="switch-player">
+            <button class="btn btn--ghost home-link" data-action="go-howto">
+              <svg
+                class="ui-ic btn-emoji"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#i-book" />
+              </svg>
+              <span data-i18n="btn_howto">Cómo jugar</span>
+            </button>
+            <button class="btn btn--ghost home-link" data-action="switch-player">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"

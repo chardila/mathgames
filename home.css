@@ -151,6 +151,98 @@ body.is-home .bg-isle {
   width: auto;
 }
 
+/* The classic home: five islands, one per mode. In two columns they go down
+   in a zigzag; upright, three and two. */
+.home-modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.mode-isle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  grid-row: span 2;
+  min-width: 0;
+  min-height: 80px;
+  padding: 8px;
+  border: 3px solid var(--line);
+  border-radius: 44px 60px 48px 64px / 48px 40px 60px 44px;
+  background: var(--land);
+  box-shadow: 0 5px 0 var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mode-isle .ui-ic {
+  width: 2em;
+  height: 2em;
+}
+.mode-isle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.mode-isle:active {
+  transform: scale(0.96);
+}
+.mode-isle:nth-child(1) {
+  grid-area: 1 / 1 / span 2;
+}
+.mode-isle:nth-child(2) {
+  grid-area: 2 / 2 / span 2;
+}
+.mode-isle:nth-child(3) {
+  grid-area: 3 / 1 / span 2;
+}
+.mode-isle:nth-child(4) {
+  grid-area: 4 / 2 / span 2;
+}
+.mode-isle:nth-child(5) {
+  grid-area: 5 / 1 / span 2;
+}
+/* Only two links on the classic home. */
+.screen--menu .home-actions .home-link {
+  grid-column: span 3;
+}
+@media (orientation: portrait) {
+  .home-modes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 220px));
+    align-content: space-evenly;
+    gap: 12px 8px;
+  }
+  .mode-isle:nth-child(1) {
+    grid-area: 1 / 1 / auto / span 2;
+  }
+  .mode-isle:nth-child(2) {
+    grid-area: 1 / 3 / auto / span 2;
+  }
+  .mode-isle:nth-child(3) {
+    grid-area: 1 / 5 / auto / span 2;
+  }
+  .mode-isle:nth-child(4) {
+    grid-area: 2 / 2 / auto / span 2;
+  }
+  .mode-isle:nth-child(5) {
+    grid-area: 2 / 4 / auto / span 2;
+  }
+}
+@media (max-width: 480px) {
+  .home-modes {
+    grid-template-rows: repeat(2, 110px);
+  }
+  .mode-isle {
+    padding: 4px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+}
+
 /* Five columns with the character on top: upright, or a short screen. */
 @media (orientation: portrait), (max-height: 720px) {
   .home-characters {

@@ -6417,6 +6417,61 @@ const server = http.createServer((request, response) => {
             label + theme + " contrast: " + JSON.stringify(found),
           );
         }
+        // The classic home: the same panel, with the modes as islands.
+        const classic = (theme) => [
+          {
+            ...owner(theme)[0],
+            settings: { mainMode: "mix", sound: false, theme },
+            progress: { coins: 99999, treasures: 3 },
+          },
+        ];
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        await seedProfiles(classic("day"), "p1", hp);
+        await pickProfile("Maximilianoarredondo", hp);
+        // 5 islands, start, 3 tiles, 2 links.
+        await sizeChecks(hp, "#screen-menu", label, 11);
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        for (const mode of ["add", "sub", "mul", "div", "mix"]) {
+          await hp.locator('[data-home-mode="' + mode + '"]').click();
+          check(
+            (await isActive("#screen-modes", hp)) &&
+              (await hp
+                .locator('.mode-card[data-mode="' + mode + '"]')
+                .getAttribute("aria-checked")) === "true",
+            label + "the " + mode + " island opens its mode",
+          );
+          await hp.locator('#screen-modes [data-action="go-menu"]').click();
+        }
+        check(
+          (await hp.locator("#menu-title").textContent()).includes(
+            "Maximilianoarredondo",
+          ) &&
+            (await hp.locator("#menu-title").textContent()).startsWith(
+              lang === "es" ? "¡Hola" : "Hi",
+            ),
+          label + "the classic home greets by name",
+        );
+        check(
+          (await hp.locator("#menu-coins").textContent()) === "99999" &&
+            (await hp.locator("#menu-treasures").textContent()) === "3" &&
+            (await hp.locator("#menu-badges").textContent()) === "0",
+          label + "the classic home keeps its counters",
+        );
+        await hp.locator("#menu-mascot").click();
+        check(
+          (await hp.locator("#menu-mascot").getAttribute("data-reaction")) !==
+            "neutral",
+          label + "the classic home's mascot answers a poke",
+        );
+        for (const theme of ["day", "night"]) {
+          await seedProfiles(classic(theme), "p1", hp);
+          await pickProfile("Maximilianoarredondo", hp);
+          const found = await hp.evaluate(scanContrast, "#screen-menu");
+          check(
+            found.length === 0,
+            label + theme + " menu contrast: " + JSON.stringify(found),
+          );
+        }
         check(
           homeErrors.length === 0,
           "no browser errors (home): " + homeErrors.join("; "),

@@ -40,7 +40,6 @@ var TextCatalog = (function () {
       load_error: "A game file did not load. Close the app and open it again.",
       lang_title: "Choose your language",
       lang_hint: "You can change it later in the settings.",
-      tagline: "Solve number puzzles and find the great treasure!",
       btn_play: "Start adventure",
       btn_switch_player: "Switch player",
       who_title: "Who's playing?",
@@ -230,8 +229,6 @@ var TextCatalog = (function () {
         "Un archivo del juego no se carg\u00f3. Cierra la app y \u00e1brela de nuevo.",
       lang_title: "Elige tu idioma",
       lang_hint: "Puedes cambiarlo m\u00e1s tarde en los ajustes.",
-      tagline:
-        "\u00a1Resuelve acertijos de n\u00fameros y encuentra el gran tesoro!",
       btn_play: "Empezar aventura",
       btn_switch_player: "Cambiar jugador",
       who_title: "\u00bfQui\u00e9n juega?",

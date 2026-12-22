@@ -324,6 +324,8 @@ function startApp() {
     treasureGrid: document.getElementById("treasure-grid"),
     mascotGrid: document.getElementById("mascot-grid"),
     homeMascot: document.getElementById("home-mascot"),
+    menuMascot: document.getElementById("menu-mascot"),
+    menuTitle: document.getElementById("menu-title"),
     homeGreeting: document.getElementById("home-greeting"),
     gameStreak: document.getElementById("game-streak"),
     gameCoins: document.getElementById("game-coins"),
@@ -2885,6 +2887,7 @@ function startApp() {
       showScreen("screen-tables-home");
       return;
     }
+    renderHomeGreeting();
     selectModeCard(state.settings.mainMode);
     showScreen("screen-menu");
   }
@@ -2944,9 +2947,11 @@ function startApp() {
     });
   }
   function renderHomeGreeting() {
-    els.homeGreeting.textContent = t("home_greeting", {
+    var greeting = t("home_greeting", {
       name: state.profile ? state.profile.name : "",
     });
+    els.homeGreeting.textContent = greeting;
+    els.menuTitle.textContent = greeting;
   }
 
   /* ---------------- Profiles ---------------- */
@@ -3009,6 +3014,15 @@ function startApp() {
     });
   }
   function wireModeSelection() {
+    // The islands of the classic home open the mode picker on their mode.
+    document
+      .querySelector(".home-modes")
+      .addEventListener("click", function (event) {
+        var isle = event.target.closest("[data-home-mode]");
+        if (!isle) return;
+        selectModeCard(isle.getAttribute("data-home-mode"));
+        showScreen("screen-modes");
+      });
     document.querySelectorAll(".mode-card").forEach(function (card) {
       card.addEventListener("click", function () {
         selectModeCard(card.dataset.mode);
@@ -3570,6 +3584,7 @@ function startApp() {
     // The mascot is a button, but only to make it react (no data-action).
     els.mascot.addEventListener("click", pokeMascot);
     els.homeMascot.addEventListener("click", pokeMascot);
+    els.menuMascot.addEventListener("click", pokeMascot);
     if (canLook) {
       window.addEventListener(
         "pointermove",
