@@ -1646,33 +1646,55 @@
       <!-- ============ MY TREASURES ============ -->
       <section
         id="screen-treasures"
-        class="screen screen--treasures"
+        class="screen screen--treasures screen--full screen--split"
         aria-labelledby="treasures-title"
       >
-        <div class="card">
-          <button class="btn btn--ghost btn--back" data-action="go-menu">
+        <div class="split-map">
+          <div id="treasure-grid" class="treasure-grid"></div>
+        </div>
+        <div class="card split-panel">
+          <button
+            type="button"
+            class="tables-home-mascot"
+            id="treasures-mascot"
+            data-mascot-view
+            data-mascot="fox"
+            data-reaction="neutral"
+            data-i18n-aria="mascot_poke_label"
+          ></button>
+          <h2 id="treasures-title" data-i18n="treasures_title">Mis tesoros</h2>
+          <p id="treasure-total" class="treasure-total" aria-live="polite"></p>
+          <button class="btn btn--primary btn--xl" data-action="go-menu">
             <span aria-hidden="true">←</span>
             <span data-i18n="btn_back">Atrás</span>
           </button>
-          <h2 id="treasures-title" data-i18n="treasures_title">Mis tesoros</h2>
-          <p id="treasure-total" class="treasure-total" aria-live="polite"></p>
-          <div id="treasure-grid" class="treasure-grid"></div>
         </div>
       </section>
 
       <!-- ============ CHOOSE MASCOT ============ -->
       <section
         id="screen-mascots"
-        class="screen screen--mascots"
+        class="screen screen--mascots screen--full screen--split"
         aria-labelledby="mascots-title"
       >
-        <div class="card">
-          <button class="btn btn--ghost btn--back" data-action="mascots-back">
+        <div class="split-map">
+          <div id="mascot-grid" class="mascot-grid" role="group"></div>
+        </div>
+        <div class="card split-panel">
+          <h2 id="mascots-title" data-i18n="mascots_title">Elige tu mascota</h2>
+          <button
+            type="button"
+            class="tables-home-mascot"
+            id="mascots-mascot"
+            data-mascot-view
+            data-mascot="fox"
+            data-reaction="neutral"
+            data-i18n-aria="mascot_poke_label"
+          ></button>
+          <button class="btn btn--primary btn--xl" data-action="mascots-back">
             <span aria-hidden="true">←</span>
             <span data-i18n="btn_back">Atrás</span>
           </button>
-          <h2 id="mascots-title" data-i18n="mascots_title">Elige tu mascota</h2>
-          <div id="mascot-grid" class="mascot-grid" role="group"></div>
         </div>
       </section>
 
@@ -1687,7 +1709,18 @@
             <span aria-hidden="true">←</span>
             <span data-i18n="btn_back">Atrás</span>
           </button>
-          <h2 id="howto-title" data-i18n="howto_title">Cómo jugar</h2>
+          <div class="howto-head">
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="howto-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
+            <h2 id="howto-title" data-i18n="howto_title">Cómo jugar</h2>
+          </div>
           <p class="howto-body" data-i18n="howto_body">
             Viaja por el mapa y resuelve una multiplicación en cada estación.
             Escribe el resultado con las teclas grandes y pulsa Comprobar. Si

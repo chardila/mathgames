@@ -3432,8 +3432,7 @@ const server = http.createServer((request, response) => {
         }
         await p.setViewportSize({ width: 1280, height: 800 });
       };
-      const sizeOf = (p, selector) =>
-        p.locator(selector).first().boundingBox();
+      const sizeOf = (p, selector) => p.locator(selector).first().boundingBox();
       await cp.goto(url);
       for (const lang of ["es", "en"]) {
         await cp.evaluate(() => localStorage.clear());
@@ -3450,10 +3449,7 @@ const server = http.createServer((request, response) => {
           "the language title speaks both languages",
         );
         const flag = await sizeOf(cp, "#language-grid button");
-        check(
-          flag.width >= 240 && flag.height >= 240,
-          "big language islands",
-        );
+        check(flag.width >= 240 && flag.height >= 240, "big language islands");
         await cp.locator('#language-grid [data-lang="' + lang + '"]').click();
         await seedProfiles(
           [1, 2, 3, 4].map((n) => ({
@@ -3483,6 +3479,99 @@ const server = http.createServer((request, response) => {
           "#screen-howto",
           '[data-action="go-menu"]',
           lang + " how to",
+        );
+      }
+      // Panel at the right when wide, below when upright.
+      const split = async (screen) => {
+        for (const [width, height] of [
+          [1280, 800],
+          [800, 1280],
+        ]) {
+          await cp.setViewportSize({ width, height });
+          const map = await sizeOf(cp, screen + " .split-map");
+          const panel = await sizeOf(cp, screen + " .split-panel");
+          check(
+            width > height
+              ? panel.x >= map.x + map.width - 1
+              : panel.y >= map.y + map.height - 1,
+            screen + " panel beside the map at " + width + "x" + height,
+          );
+          check(
+            await cp.evaluate((sel) => {
+              const m = document.querySelector(sel + " .split-map");
+              return (
+                m.scrollHeight <= m.clientHeight + 1 &&
+                document.documentElement.scrollHeight <= window.innerHeight
+              );
+            }, screen),
+            screen + " the collection fits at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      };
+      const all = require("../app.js").TREASURES.map((tr) => tr.id);
+      for (const lang of ["es", "en"]) {
+        await cp.evaluate(
+          (code) => localStorage.setItem("ms_lang", JSON.stringify(code)),
+          lang,
+        );
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "tables", mascot: "panda", sound: false },
+              progress: { collection: all },
+            },
+          ],
+          "p1",
+          cp,
+        );
+        await cp.locator(".profile-btn").first().click();
+        await activeAction("go-treasures", cp).click();
+        await fullChecks(
+          cp,
+          "#screen-treasures",
+          '[data-action="go-menu"]',
+          lang + " treasures",
+        );
+        await split("#screen-treasures");
+        check(
+          await cp.evaluate(() =>
+            [...document.querySelectorAll(".treasure-tile")].every(
+              (t) => t.scrollWidth <= t.clientWidth,
+            ),
+          ),
+          lang + " every treasure name stays in its tile",
+        );
+        await activeAction("go-menu", cp).click();
+        await activeAction("go-mascots", cp).click();
+        await fullChecks(
+          cp,
+          "#screen-mascots",
+          '[data-action="mascots-back"]',
+          lang + " mascots",
+        );
+        await split("#screen-mascots");
+        check(
+          (await cp.locator("#mascots-mascot").getAttribute("data-mascot")) ===
+            "panda",
+          "the panel shows the chosen mascot",
+        );
+        await cp.locator("#mascots-mascot").click();
+        check(
+          (await isActive("#screen-mascots", cp)) &&
+            (await cp
+              .locator("#mascots-mascot")
+              .getAttribute("data-reaction")) !== "neutral",
+          "petting it only changes its face",
+        );
+        await activeAction("mascots-back", cp).click();
+        await activeAction("go-howto", cp).click();
+        check(
+          (await cp.locator("#howto-mascot").getAttribute("data-mascot")) ===
+            "panda",
+          "how to play shows the mascot",
         );
       }
       check(childErrors.length === 0, "child screens: " + childErrors.join());

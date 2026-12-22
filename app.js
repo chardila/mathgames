@@ -3575,6 +3575,11 @@ function startApp() {
     els.mascot.addEventListener("click", pokeMascot);
     els.homeMascot.addEventListener("click", pokeMascot);
     els.menuMascot.addEventListener("click", pokeMascot);
+    ["treasures-mascot", "mascots-mascot", "howto-mascot"].forEach(
+      function (id) {
+        document.getElementById(id).addEventListener("click", pokeMascot);
+      },
+    );
     if (canLook) {
       window.addEventListener(
         "pointermove",

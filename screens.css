@@ -16,8 +16,7 @@ body.is-full .bg-isle {
   min-height: 100vh;
   min-height: 100dvh;
   padding: max(16px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
   animation: none;
 }
@@ -89,4 +88,143 @@ body.is-full .bg-isle {
 .screen--howto .howto-body,
 .screen--howto .howto-list li {
   font-size: clamp(1.15rem, 3vh, 1.45rem);
+}
+.screen--howto .card {
+  display: flex;
+  flex-direction: column;
+}
+.screen--howto .btn--back {
+  align-self: flex-start;
+}
+.screen--howto h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vh, 2.8rem);
+}
+.howto-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 0.6em;
+}
+.screen--full .tables-home-mascot {
+  width: clamp(5rem, 14vh, 8rem);
+}
+
+/* ---------------- Map and panel ---------------- */
+.screen--split.is-active {
+  --panel: clamp(300px, 37.5vw, 480px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  height: 100vh;
+  height: 100dvh;
+}
+/* The map scrolls inside itself, so the panel never leaves the screen. */
+.split-map {
+  display: grid;
+  align-content: safe center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 4px 10px;
+  overflow: auto;
+}
+.split-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: clamp(8px, 2vh, 16px);
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px;
+  text-align: center;
+}
+.split-panel h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 4.5vh, 2.4rem);
+  overflow-wrap: anywhere;
+}
+.split-panel .btn--xl {
+  width: 100%;
+}
+@media (orientation: portrait) {
+  .screen--split.is-active {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .split-panel {
+    justify-self: center;
+    width: 100%;
+    max-width: 640px;
+  }
+}
+
+/* ---------------- Treasures and mascots ---------------- */
+.screen--split .treasure-total {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.screen--split .treasure-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.screen--split .treasure-tile {
+  min-height: 84px;
+  min-width: 0;
+  padding: 4px 2px;
+  overflow-wrap: anywhere;
+}
+.screen--split .treasure-tile-img {
+  width: min(56px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+.screen--mascots.is-active {
+  --panel: clamp(280px, 30vw, 360px);
+}
+.screen--mascots .mascot-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.screen--mascots .mascot-card {
+  min-width: 0;
+  padding: 8px 2px;
+  overflow-wrap: anywhere;
+}
+.screen--mascots .tables-home-mascot {
+  width: clamp(6rem, 28vh, 14rem);
+}
+@media (orientation: portrait) {
+  .screen--split .treasure-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .screen--mascots .mascot-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .screen--mascots .tables-home-mascot {
+    width: clamp(5rem, 12vh, 9rem);
+  }
+}
+/* A phone scrolls as a whole. */
+@media (max-width: 480px) {
+  .screen--split.is-active {
+    height: auto;
+    grid-template-rows: auto auto;
+    padding-inline: 8px;
+  }
+  .split-map,
+  .split-panel {
+    max-height: none;
+    overflow: visible;
+  }
+  .screen--split .treasure-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .screen--mascots .mascot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
