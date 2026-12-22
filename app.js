@@ -297,6 +297,12 @@ function startApp() {
     });
     // The decorative sky stays out of the game screen (see game.css).
     document.body.classList.toggle("is-game", id === "screen-game");
+    // The home screens take the whole window (see home.css).
+    var active = document.getElementById(id);
+    document.body.classList.toggle(
+      "is-home",
+      !!active && active.classList.contains("screen--home"),
+    );
     if (id !== "screen-game") clearSparks();
     scheduleAim();
   }
@@ -2904,13 +2910,18 @@ function startApp() {
         ch.table,
         fill,
         equipped().accessory,
+        true,
       );
+      var table = document.createElement("span");
+      table.className = "char-table";
+      table.textContent = t("table_label", { n: ch.table });
       var name = document.createElement("span");
       name.className = "char-name";
       name.textContent = ch.name;
       var count = document.createElement("span");
       count.className = "char-count";
       count.textContent = fill + "/10";
+      card.appendChild(table);
       card.appendChild(name);
       card.appendChild(count);
       box.appendChild(card);

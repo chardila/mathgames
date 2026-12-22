@@ -13,15 +13,20 @@ function check(value, message) {
   checks++;
 }
 
-const css = read("styles.css").replace(/\/\*[\s\S]*?\*\//g, "");
-const found = (re) => JSON.stringify(css.match(re));
-check(!/--c-[a-z]/.test(css), "no --c-* variables left");
 const colours = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g;
-check(!css.match(colours), "colours come from theme.css: " + found(colours));
-check(
-  !/backdrop-filter|blur\(|linear-gradient/.test(css),
-  "no blur, no linear gradients",
-);
+for (const sheet of ["styles.css", "home.css"]) {
+  const css = read(sheet).replace(/\/\*[\s\S]*?\*\//g, "");
+  const found = (re) => JSON.stringify(css.match(re));
+  check(!/--c-[a-z]/.test(css), sheet + ": no --c-* variables left");
+  check(
+    !css.match(colours),
+    sheet + ": colours come from theme.css: " + found(colours),
+  );
+  check(
+    !/backdrop-filter|blur\(|linear-gradient/.test(css),
+    sheet + ": no blur, no linear gradients",
+  );
+}
 
 const emoji = /\p{Extended_Pictographic}/u;
 const html = read("index.html").replace(/&#x?([0-9a-f]+);/gi, (m, code) =>

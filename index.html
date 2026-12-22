@@ -29,6 +29,7 @@
 
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="home.css" />
     <link rel="stylesheet" href="game.css" />
   </head>
   <body>
@@ -713,11 +714,12 @@
       <!-- ============ TABLES HOME ============ -->
       <section
         id="screen-tables-home"
-        class="screen screen--tables-home"
+        class="screen screen--home"
         aria-labelledby="home-greeting"
       >
-        <div class="card card--centered tables-home">
-          <div class="tables-home-hero">
+        <div class="home-map home-characters" id="home-characters"></div>
+        <div class="card home-panel">
+          <div class="home-hero">
             <button
               type="button"
               class="tables-home-mascot"
@@ -729,6 +731,7 @@
             ></button>
             <h1 id="home-greeting" class="tables-home-greeting"></h1>
           </div>
+          <div class="home-status">
           <div class="stat-strip" aria-live="polite">
             <span class="stat-chip"
               ><svg
@@ -742,8 +745,8 @@
               <b id="home-coins">0</b></span
             >
           </div>
-          <div class="home-characters char-row" id="home-characters"></div>
-          <div class="menu-buttons">
+          </div>
+          <div class="menu-buttons home-actions">
             <button class="btn btn--primary btn--xl" data-action="start-tables">
               <svg
                 class="ui-ic btn-emoji"
@@ -755,7 +758,7 @@
               </svg>
               <span data-i18n="btn_continue_learning">Seguir aprendiendo</span>
             </button>
-            <button class="btn btn--secondary" data-action="go-shop">
+            <button class="btn btn--secondary home-tile" data-action="go-shop">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -766,7 +769,7 @@
               </svg>
               <span data-i18n="btn_shop">Tienda</span>
             </button>
-            <button class="btn btn--secondary" data-action="go-treasures">
+            <button class="btn btn--secondary home-tile" data-action="go-treasures">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -777,7 +780,7 @@
               </svg>
               <span data-i18n="btn_treasures">Mis tesoros</span>
             </button>
-            <button class="btn btn--secondary" data-action="go-mascots">
+            <button class="btn btn--secondary home-tile" data-action="go-mascots">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -788,7 +791,7 @@
               </svg>
               <span data-i18n="mascot_change">Cambiar mascota</span>
             </button>
-            <button class="btn btn--ghost" data-action="go-modes">
+            <button class="btn btn--ghost home-link" data-action="go-modes">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -799,7 +802,7 @@
               </svg>
               <span data-i18n="btn_other_games">Otros juegos</span>
             </button>
-            <button class="btn btn--ghost" data-action="go-howto">
+            <button class="btn btn--ghost home-link" data-action="go-howto">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -810,7 +813,7 @@
               </svg>
               <span data-i18n="btn_howto">Cómo jugar</span>
             </button>
-            <button class="btn btn--ghost" data-action="switch-player">
+            <button class="btn btn--ghost home-link" data-action="switch-player">
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"

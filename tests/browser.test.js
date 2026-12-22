@@ -6230,6 +6230,199 @@ const server = http.createServer((request, response) => {
         );
         await sp.close();
       }
+      // The home screens: a map of islands to tap and a panel, at every
+      // tablet size, with nothing cut or on top of something else.
+      const homeSizes = [
+        [1280, 800],
+        [800, 1280],
+        [1024, 600],
+        [600, 960],
+        [768, 1024],
+      ];
+      const measureHome = (screen) => {
+        const root = document.querySelector(screen);
+        const rect = (node) => node.getBoundingClientRect();
+        const targets = [
+          ...root.querySelectorAll(".home-map button, .home-panel .btn"),
+        ].map(rect);
+        const bad = [];
+        targets.forEach((a, i) => {
+          if (a.width < 64 || a.height < 64) {
+            bad.push("small " + i + " " + [a.width, a.height].join("x"));
+          }
+          if (
+            a.left < -0.5 ||
+            a.top < -0.5 ||
+            a.right > window.innerWidth + 0.5 ||
+            a.bottom > window.innerHeight + 0.5
+          ) {
+            bad.push("outside " + i);
+          }
+          targets.slice(i + 1).forEach((b, j) => {
+            if (
+              a.left < b.right - 0.5 &&
+              b.left < a.right - 0.5 &&
+              a.top < b.bottom - 0.5 &&
+              b.top < a.bottom - 0.5
+            ) {
+              bad.push("overlap " + i + "/" + (i + 1 + j));
+            }
+          });
+        });
+        const map = rect(root.querySelector(".home-map"));
+        const panel = rect(root.querySelector(".home-panel"));
+        return {
+          count: targets.length,
+          bad,
+          wide: panel.left >= map.right - 0.5,
+          below: panel.top >= map.bottom - 0.5,
+          panelWidth: panel.width,
+        };
+      };
+      // Blocks high of each table's character (two columns from table 6 on).
+      const rowsOf = (i) => (i < 5 ? i + 1 : Math.ceil((i + 1) / 2));
+      const measureCharacters = () => {
+        const cards = [...document.querySelectorAll(".char-card")];
+        const bodies = cards.map(
+          (card) =>
+            card.querySelector(".char-empty").getBoundingClientRect().height,
+        );
+        const inside = cards.every((card) => {
+          const box = card.querySelector(".char-svg").getBoundingClientRect();
+          const hat = card.querySelector(".acc");
+          if (!hat) return false;
+          const r = hat.getBoundingClientRect();
+          return (
+            r.top >= box.top - 0.5 &&
+            r.bottom <= box.bottom + 0.5 &&
+            r.left >= box.left - 0.5 &&
+            r.right <= box.right + 0.5
+          );
+        });
+        return {
+          bodies,
+          inside,
+          labels: cards.map(
+            (card) => card.querySelector(".char-table").textContent,
+          ),
+          counts: cards.map(
+            (card) => card.querySelector(".char-count").textContent,
+          ),
+        };
+      };
+      const sizeChecks = async (hp, screen, label, targets) => {
+        for (const [width, height] of homeSizes) {
+          await hp.setViewportSize({ width, height });
+          const found = await hp.evaluate(measureHome, screen);
+          const at = label + width + "x" + height + " " + screen + " ";
+          check(
+            found.count === targets && found.bad.length === 0,
+            at + "targets: " + found.count + " " + found.bad.join(", "),
+          );
+          check(
+            width > height ? found.wide : found.below,
+            at + "the panel is beside the map, or under it",
+          );
+          if (width >= 1280) {
+            check(
+              Math.abs(found.panelWidth - 480) < 1,
+              at + "panel of 480: " + found.panelWidth,
+            );
+          }
+        }
+        await hp.setViewportSize({ width: 390, height: 844 });
+        check(await noOverflow(hp), label + screen + " 390 no sideways scroll");
+        check(
+          await hp.evaluate(
+            (root) =>
+              [...document.querySelectorAll(root + " .home-map button")].every(
+                (node) => {
+                  const r = node.getBoundingClientRect();
+                  return r.left >= 0 && r.right <= window.innerWidth;
+                },
+              ) &&
+              document
+                .querySelector(root + " .home-panel .btn--primary")
+                .getBoundingClientRect().bottom <= window.innerHeight,
+            screen,
+          ),
+          label + screen + " 390: islands whole, main button without scrolling",
+        );
+      };
+      for (const [lang, label7] of [
+        ["es", "Tabla del 7"],
+        ["en", "7 times table"],
+      ]) {
+        const hp = await browser.newPage({
+          viewport: { width: 1280, height: 800 },
+          reducedMotion: "reduce",
+          colorScheme: "light",
+        });
+        const homeErrors = [];
+        hp.on("pageerror", (error) => homeErrors.push(error.message));
+        await hp.goto(url);
+        await hp.locator('#language-grid [data-lang="' + lang + '"]').click();
+        const owner = (theme) => [
+          {
+            id: "p1",
+            name: "Maximilianoarredondo",
+            settings: { mainMode: "tables", sound: false, theme },
+            progress: {
+              coins: 99999,
+              cosmetics: ["acc-hat"],
+              equipped: { accessory: "hat" },
+            },
+          },
+        ];
+        await seedProfiles(owner("day"), "p1", hp);
+        await pickProfile("Maximilianoarredondo", hp);
+        const label = "home " + lang + " ";
+        // 10 islands, start, 3 tiles, 3 links.
+        await sizeChecks(hp, "#screen-tables-home", label, 17);
+        for (const [width, height] of [...homeSizes, [390, 844]]) {
+          await hp.setViewportSize({ width, height });
+          const found = await hp.evaluate(measureCharacters);
+          const at = label + width + "x" + height + " ";
+          check(
+            found.bodies.length === 10 &&
+              found.bodies[0] >= found.bodies[9] * 0.5 &&
+              found.bodies.every((h, a) =>
+                found.bodies.every(
+                  (other, b) => rowsOf(a) > rowsOf(b) || h <= other + 0.5,
+                ),
+              ),
+            at + "characters grow with their table: " + found.bodies.join(),
+          );
+          check(found.inside, at + "hats are whole");
+          check(
+            found.labels[6] === label7 &&
+              found.counts.every((text) => /^\d+\/10$/.test(text)),
+            at + "island texts: " + found.labels[6] + " " + found.counts[0],
+          );
+        }
+        // Turning the tablet keeps the screen and every island.
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        await hp.setViewportSize({ width: 800, height: 1280 });
+        const turned = await hp.evaluate(measureHome, "#screen-tables-home");
+        check(
+          turned.below && turned.count === 17,
+          label + "turning the tablet moves the panel under the map",
+        );
+        for (const theme of ["day", "night"]) {
+          await seedProfiles(owner(theme), "p1", hp);
+          await pickProfile("Maximilianoarredondo", hp);
+          const found = await hp.evaluate(scanContrast, "#screen-tables-home");
+          check(
+            found.length === 0,
+            label + theme + " contrast: " + JSON.stringify(found),
+          );
+        }
+        check(
+          homeErrors.length === 0,
+          "no browser errors (home): " + homeErrors.join("; "),
+        );
+        await hp.close();
+      }
     }
     console.log(
       checks +

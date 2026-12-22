@@ -1104,13 +1104,6 @@ h3 {
    v1.2.0 — power-up tray, daily treasure reveal, coin shop
    ============================================================ */
 
-/* Tables home */
-.tables-home-hero {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
 .tables-home-mascot {
   width: clamp(5rem, 22vw, 7rem);
   aspect-ratio: 1;
@@ -1166,66 +1159,6 @@ h3 {
   font-weight: 700;
   font-size: 0.9rem;
 }
-.tables-home-greeting {
-  font-size: clamp(1.4rem, 5.5vw, 2rem);
-  text-align: start;
-}
-.home-characters:empty {
-  display: none;
-}
-/* One character per table: 5 per row, filled from the bottom */
-.char-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-  margin: 4px 0 8px;
-}
-.char-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  min-width: 0;
-  min-height: var(--tap);
-  padding: 6px 2px 4px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.char-card:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-.char-card:active {
-  transform: scale(0.96);
-}
-.char-svg {
-  display: block;
-  height: clamp(48px, 9vh, 72px);
-  width: auto;
-}
-.char-name {
-  font-size: 0.78rem;
-  font-weight: 800;
-  line-height: 1.1;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.char-count {
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  line-height: 1.1;
-}
-.char-card[data-fill="10"] {
-  border-color: var(--coin);
-}
-
 .sum-progress-line {
   font-weight: 700;
   margin: 0.4em 0 0;
