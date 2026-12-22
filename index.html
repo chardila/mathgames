@@ -30,9 +30,10 @@
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="home.css" />
+    <link rel="stylesheet" href="screens.css" />
     <link rel="stylesheet" href="game.css" />
   </head>
-  <body>
+  <body class="is-full">
     <!-- Still sea and islands behind the menus, coloured by the theme -->
     <div class="bg-scene" aria-hidden="true">
       <svg width="0" height="0">
@@ -536,10 +537,10 @@
       <!-- ============ LANGUAGE SELECTION ============ -->
       <section
         id="screen-language"
-        class="screen screen--language is-active"
+        class="screen screen--language screen--full is-active"
         aria-labelledby="language-title"
       >
-        <div class="card card--centered">
+        <div class="card card--centered card--bare">
           <div class="brand-badge" aria-hidden="true">
             <svg
               class="ui-ic"
@@ -550,7 +551,9 @@
               <use href="#i-sparkle" />
             </svg>
           </div>
-          <h1 id="language-title" data-i18n="lang_title">Elige tu idioma</h1>
+          <h1 id="language-title" data-i18n="lang_title_both">
+            Elige tu idioma · Choose your language
+          </h1>
           <p class="muted" data-i18n="lang_hint">
             Puedes cambiarlo más tarde en los ajustes.
           </p>
@@ -566,10 +569,10 @@
       <!-- ============ WHO PLAYS ============ -->
       <section
         id="screen-profiles"
-        class="screen screen--profiles"
+        class="screen screen--profiles screen--full"
         aria-labelledby="who-title"
       >
-        <div class="card card--centered">
+        <div class="card card--centered card--bare">
           <h1 id="who-title" data-i18n="who_title">¿Quién juega?</h1>
           <div
             id="profile-grid"
@@ -1676,7 +1679,7 @@
       <!-- ============ HOW TO PLAY ============ -->
       <section
         id="screen-howto"
-        class="screen screen--howto"
+        class="screen screen--howto screen--full"
         aria-labelledby="howto-title"
       >
         <div class="card">

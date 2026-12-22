@@ -14,7 +14,7 @@ function check(value, message) {
 }
 
 const colours = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g;
-for (const sheet of ["styles.css", "home.css"]) {
+for (const sheet of ["styles.css", "home.css", "screens.css"]) {
   const css = read(sheet).replace(/\/\*[\s\S]*?\*\//g, "");
   const found = (re) => JSON.stringify(css.match(re));
   check(!/--c-[a-z]/.test(css), sheet + ": no --c-* variables left");

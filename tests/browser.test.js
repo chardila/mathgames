@@ -3373,6 +3373,121 @@ const server = http.createServer((request, response) => {
       "no browser errors (intro): " + introErrors.join("; "),
     );
     await introContext.close();
+    // The child screens take the whole window, with big pieces to tap.
+    {
+      const childContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const cp = await childContext.newPage();
+      const childErrors = [];
+      cp.on("pageerror", (error) => childErrors.push(error.message));
+      const fullSizes = [
+        [1280, 800],
+        [800, 1280],
+        [1024, 600],
+        [600, 960],
+      ];
+      // The screen takes the window, nothing sticks out sideways, every button
+      // is at least 64 px, and the main action shows without scrolling.
+      const fullChecks = async (p, screen, main, label) => {
+        for (const [width, height] of [...fullSizes, [390, 844]]) {
+          await p.setViewportSize({ width, height });
+          const found = await p.evaluate(
+            ({ screen, main }) => {
+              const root = document.querySelector(screen);
+              const box = (e) => e.getBoundingClientRect();
+              const small = [...root.querySelectorAll("button, [role=button]")]
+                .filter((e) => box(e).width > 0)
+                .filter((e) => box(e).width < 63.5 || box(e).height < 63.5)
+                .map(
+                  (e) =>
+                    e.className +
+                    " " +
+                    Math.round(box(e).width) +
+                    "x" +
+                    Math.round(box(e).height),
+                );
+              return {
+                width: box(root).width,
+                wide: document.documentElement.scrollWidth > window.innerWidth,
+                small,
+                main: box(root.querySelector(main)).bottom,
+              };
+            },
+            { screen, main },
+          );
+          const at = label + " " + width + "x" + height + " ";
+          check(
+            found.width >= width - 1 && !found.wide,
+            at + "takes the window",
+          );
+          check(
+            found.small.length === 0,
+            at + "64 px targets: " + found.small.join(),
+          );
+          if (width > 480)
+            check(found.main <= height + 0.5, at + "main action in view");
+        }
+        await p.setViewportSize({ width: 1280, height: 800 });
+      };
+      const sizeOf = (p, selector) =>
+        p.locator(selector).first().boundingBox();
+      await cp.goto(url);
+      for (const lang of ["es", "en"]) {
+        await cp.evaluate(() => localStorage.clear());
+        await cp.reload();
+        await fullChecks(
+          cp,
+          "#screen-language",
+          "#language-grid button",
+          lang + " language",
+        );
+        check(
+          (await cp.locator("#language-title").textContent()) ===
+            "Elige tu idioma · Choose your language",
+          "the language title speaks both languages",
+        );
+        const flag = await sizeOf(cp, "#language-grid button");
+        check(
+          flag.width >= 240 && flag.height >= 240,
+          "big language islands",
+        );
+        await cp.locator('#language-grid [data-lang="' + lang + '"]').click();
+        await seedProfiles(
+          [1, 2, 3, 4].map((n) => ({
+            id: "p" + n,
+            name: "Maximilianoarredon" + n + "x",
+            settings: { mainMode: n === 1 ? "tables" : "mix", sound: false },
+          })),
+          "p1",
+          cp,
+        );
+        await fullChecks(cp, "#screen-profiles", ".profile-btn", lang + " who");
+        const island = await sizeOf(cp, ".profile-btn");
+        check(
+          island.width >= 240 && island.height >= 240,
+          "big player islands",
+        );
+        check(
+          (await sizeOf(cp, "#profile-grid .profile-mascot")).width >= 160,
+          "big mascots on who plays at 1280x800",
+        );
+        await cp.locator(".profile-btn").first().click();
+        await cp
+          .locator('#screen-tables-home [data-action="go-howto"]')
+          .click();
+        await fullChecks(
+          cp,
+          "#screen-howto",
+          '[data-action="go-menu"]',
+          lang + " how to",
+        );
+      }
+      check(childErrors.length === 0, "child screens: " + childErrors.join());
+      await childContext.close();
+    }
     // Cosmetic shop in tables mode, map themes and "My treasures".
     const shopContext = await browser.newContext({
       viewport: { width: 390, height: 844 },

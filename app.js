@@ -302,6 +302,11 @@ function startApp() {
       "is-home",
       !!active && active.classList.contains("screen--home"),
     );
+    // Other screens that take the whole window (see screens.css).
+    document.body.classList.toggle(
+      "is-full",
+      !!active && active.classList.contains("screen--full"),
+    );
     if (id !== "screen-game") clearSparks();
     scheduleAim();
   }
