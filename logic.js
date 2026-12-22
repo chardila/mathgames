@@ -489,6 +489,7 @@ var GameLogic = (function () {
     tableStations: 15,
     mainMode: "tables",
     mascot: DEFAULT_MASCOT,
+    mascotChosen: false,
     theme: "auto",
   };
   var THEME_OPTIONS = ["auto", "day", "night"];

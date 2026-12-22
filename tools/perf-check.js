@@ -52,7 +52,7 @@ const store = {
     {
       id: "p1",
       name: "Ana",
-      settings: { mainMode: "mul", sound: false, timer: true, blitz: true },
+      settings: { mascotChosen: true, mainMode: "mul", sound: false, timer: true, blitz: true },
     },
   ],
 };

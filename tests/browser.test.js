@@ -66,8 +66,10 @@ const server = http.createServer((request, response) => {
       const s = await store(p);
       return s.profiles.find((profile) => profile.id === s.lastId).progress;
     };
-    const pickProfile = (name, p = page) =>
-      p
+    // A profile the app created itself is asked for its mascot on first entry:
+    // the helper keeps the marked one. The asking has its own checks below.
+    const pickProfile = async (name, p = page) => {
+      await p
         .locator("#profile-grid .profile-btn")
         .filter({
           has: p.locator(".profile-name", {
@@ -75,10 +77,18 @@ const server = http.createServer((request, response) => {
           }),
         })
         .click();
+      if (await isActive("#screen-mascots", p)) {
+        await p.locator('.mascot-card[aria-pressed="true"]').click();
+      }
+    };
     const seedProfiles = async (profiles, lastId, p = page) => {
+      const chosen = profiles.map((profile) => ({
+        ...profile,
+        settings: { mascotChosen: true, ...profile.settings },
+      }));
       await p.evaluate(
         (value) => localStorage.setItem("ms_profiles", JSON.stringify(value)),
-        { version: 1, lastId, profiles },
+        { version: 1, lastId, profiles: chosen },
       );
       await p.reload();
     };
@@ -2119,7 +2129,7 @@ const server = http.createServer((request, response) => {
       await activeAction("go-menu").click();
       await activeAction("go-mascots").click();
       await audit("mascots");
-      await activeAction("go-menu").click();
+      await activeAction("mascots-back").click();
       await activeAction("go-howto").click();
       await audit("how to play");
       check(
@@ -3547,6 +3557,74 @@ const server = http.createServer((request, response) => {
     check(
       (await shopPage.locator("#edit-avatars, .avatar-btn").count()) === 0,
       "the editor has no avatar row",
+    );
+    // The mascot is asked for once, on the first entry.
+    const ask = (extra, progress) => [
+      {
+        id: "p1",
+        name: "Ana",
+        settings: {
+          mascot: "panda",
+          mascotChosen: false,
+          mainMode: "tables",
+          sound: false,
+          ...extra,
+        },
+        progress,
+      },
+    ];
+    const enter = () =>
+      shopPage.locator("#profile-grid .profile-btn").first().click();
+    await seedProfiles(ask(), "p1", shopPage);
+    await enter();
+    check(
+      (await isActive("#screen-mascots", shopPage)) &&
+        (await shopPage
+          .locator('.mascot-card[data-mascot-id="panda"]')
+          .getAttribute("aria-pressed")) === "true",
+      "first entry asks for a mascot, current one marked",
+    );
+    await shopPage.reload();
+    await enter();
+    check(
+      await isActive("#screen-mascots", shopPage),
+      "asked again if it was never answered",
+    );
+    await shopPage.locator('.mascot-card[data-mascot-id="panda"]').click();
+    check(
+      await isActive("#screen-tables-home", shopPage),
+      "tapping the marked one is enough",
+    );
+    await shopPage.reload();
+    await enter();
+    check(await isActive("#screen-tables-home", shopPage), "asked only once");
+    await seedProfiles(ask({ mainMode: "mix" }), "p1", shopPage);
+    await enter();
+    await shopPage
+      .locator('#screen-mascots [data-action="mascots-back"]')
+      .click();
+    check(
+      (await isActive("#screen-menu", shopPage)) &&
+        (await store(shopPage)).profiles[0].settings.mascotChosen === true,
+      "back keeps the current mascot and does not ask again",
+    );
+    await seedProfiles(
+      ask({}, { coins: 0, cosmetics: ["acc-hat"] }),
+      "p1",
+      shopPage,
+    );
+    await enter();
+    const refundToast = shopPage
+      .locator(".toast")
+      .filter({ hasText: "Te devolvimos 40 monedas" });
+    check(
+      (await refundToast.count()) === 0,
+      "no refund notice over the mascot picker",
+    );
+    await shopPage.locator('.mascot-card[data-mascot-id="cat"]').click();
+    check(
+      (await refundToast.count()) === 1,
+      "the refund notice follows the choice",
     );
     // One screenshot per map theme, to check legibility by eye.
     const allThemes = ["ocean", "forest", "sunset", "galaxy"];
@@ -5880,7 +5958,7 @@ const server = http.createServer((request, response) => {
         await cp.locator('[data-action="close-shop"]').click();
         await cp.locator('#screen-menu [data-action="go-mascots"]').click();
         await low("the mascot picker", "#screen-mascots");
-        await cp.locator('#screen-mascots [data-action="go-menu"]').click();
+        await cp.locator('#screen-mascots [data-action="mascots-back"]').click();
         await cp.locator('#screen-menu [data-action="go-modes"]').click();
         await cp.locator('[data-mode="mix"]').click();
         await cp.locator('[data-diff="adaptive"]').click();
@@ -6119,7 +6197,7 @@ const server = http.createServer((request, response) => {
         await action("go-menu");
         await action("go-mascots");
         await ticked("mascot", ".mascot-card", '[aria-pressed="true"]');
-        await action("go-menu");
+        await action("mascots-back");
         await action("go-modes");
         await ticked("mode", ".mode-card", ".is-selected");
         await ticked("difficulty", "#screen-modes .chip", ".is-selected");

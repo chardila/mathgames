@@ -79,7 +79,13 @@ function profileStore(mainMode) {
       {
         id: "p1",
         name: "Ana",
-        settings: { mainMode, sound: false, timer: timed, choices: !typed },
+        settings: {
+          mascotChosen: true,
+          mainMode,
+          sound: false,
+          timer: timed,
+          choices: !typed,
+        },
         progress: mapTheme
           ? {
               cosmetics: ["theme-" + mapTheme],

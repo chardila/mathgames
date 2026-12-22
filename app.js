@@ -2844,10 +2844,16 @@ function startApp() {
     renderMascotPicker();
     showScreen("screen-mascots");
   }
-  function chooseMascot(id) {
-    state.settings.mascot = Mascots.normalizeMascot(id);
+  // Leaving the picker, by a card or by "Back", answers the first-entry
+  // question: it is not asked again.
+  function keepMascot() {
+    state.settings.mascotChosen = true;
     saveProfiles();
     goHome();
+  }
+  function chooseMascot(id) {
+    state.settings.mascot = Mascots.normalizeMascot(id);
+    keepMascot();
     showReaction("delighted");
   }
   /* ---------------- Navigation helpers ---------------- */
@@ -3000,7 +3006,8 @@ function startApp() {
     applyTheme();
     applyMascot();
     refreshMenuStats();
-    goHome();
+    if (state.settings.mascotChosen) goHome();
+    else openMascots();
   }
 
   /* ---------------- Mode + difficulty selection ---------------- */
@@ -3525,6 +3532,9 @@ function startApp() {
         break;
       case "go-treasures":
         openTreasures();
+        break;
+      case "mascots-back":
+        keepMascot();
         break;
       case "go-mascots":
         openMascots();

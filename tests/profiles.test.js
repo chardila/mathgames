@@ -460,6 +460,13 @@ check(
   old.ok && old.store.profiles[0].progress.coins === 130,
   "an old backup is refunded on import",
 );
+// the mascot is asked for once
+check(
+  app.normalizeSettings({}).mascotChosen === false &&
+    app.normalizeSettings({ mascotChosen: true }).mascotChosen === true &&
+    app.normalizeSettings({ mascotChosen: "si" }).mascotChosen === false,
+  "mascotChosen is a validated flag",
+);
 // theme setting
 check(
   app.normalizeSettings({}).theme === "auto" &&

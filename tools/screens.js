@@ -66,13 +66,13 @@ const STORE = {
     {
       id: "p1",
       name: "Ana",
-      settings: { mainMode: "tables", sound: false },
+      settings: { mascotChosen: true, mainMode: "tables", sound: false },
       progress,
     },
     {
       id: "p2",
       name: "Leo",
-      settings: { mainMode: "mix", sound: false, quick: true },
+      settings: { mascotChosen: true, mainMode: "mix", sound: false, quick: true },
       progress,
     },
   ],
@@ -202,7 +202,7 @@ async function capture(browser, url, theme, size) {
   await p.action("go-menu");
   await p.action("go-mascots");
   await p.shot("mascots");
-  await p.action("go-menu");
+  await p.action("mascots-back");
   await p.click('.char-card[data-table="7"]');
   await p.shot("intro");
   await p.click('[data-action="intro-done"]');

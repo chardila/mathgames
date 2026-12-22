@@ -1,6 +1,6 @@
 # La mascota como única identidad, sin accesorios: diseño
 
-**Estado:** APROBADO (2026-12-22).
+**Estado:** APROBADO (2026-12-22); implementado.
 **Fecha:** 2026-12-22.
 
 ## 1. Intención
