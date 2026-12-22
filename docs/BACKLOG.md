@@ -515,7 +515,7 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-53 · En pantallas estrechas la bandeja de potenciadores tapa «Siguiente»
 
-- **Estado:** `por-analizar` (visto al probar la piel de la Fase 2, 2026-12-21; ya pasaba antes; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-22, corregido con H-59 en el PR #21; visto al probar la piel de la Fase 2, 2026-12-21).
 - **Dónde:** `.powerups-dock` y `.choice--continue` en la ronda clásica (`game.css`).
 - **Qué pasa:** a 390×844 y 600×960, tras un fallo el botón «Siguiente» queda debajo de la bandeja y no se puede tocar. La ronda sigue tocando la explicación, que también avanza.
 
