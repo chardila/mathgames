@@ -455,3 +455,64 @@ body.is-full .bg-isle {
     grid-area: buttons;
   }
 }
+
+/* Upright and not tall (7" tablets): a shorter panel leaves the map room. */
+@media (orientation: portrait) and (max-height: 1000px) and (min-width: 481px) {
+  .split-panel {
+    gap: 6px;
+    padding: 10px 16px;
+  }
+  .split-panel h2 {
+    font-size: 1.5rem;
+  }
+  .screen--split .split-head .tables-home-mascot {
+    width: 4rem;
+  }
+  .screen--modes .chip-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .screen--modes .mode-emoji {
+    font-size: 2.2rem;
+  }
+  .screen--modes .mode-card {
+    min-height: 80px;
+  }
+  .screen--summary .chest {
+    width: 130px;
+    height: 130px;
+    font-size: 4.5rem;
+  }
+}
+
+/* Four players or more: shorter islands, so two rows fit the screen. */
+@media (min-width: 481px) {
+  .screen--full .profile-btn:nth-last-child(n + 4),
+  .screen--full .profile-btn:nth-last-child(n + 4) ~ .profile-btn {
+    min-height: min(30vh, 320px);
+    padding: 8px;
+    font-size: clamp(1.1rem, 3.5vh, 1.8rem);
+  }
+  .screen--full .profile-btn:nth-last-child(n + 4) .profile-mascot,
+  .screen--full
+    .profile-btn:nth-last-child(n + 4)
+    ~ .profile-btn
+    .profile-mascot {
+    width: clamp(80px, 20vh, 200px);
+  }
+}
+/* Wide: all four in one row. */
+@media (orientation: landscape) and (min-width: 481px) {
+  .screen--full .profile-btn:nth-last-child(n + 4),
+  .screen--full .profile-btn:nth-last-child(n + 4) ~ .profile-btn {
+    flex-basis: 20vw;
+  }
+}
+
+/* A wide character (tables 1 and 2) never pushes past the card. */
+.intro-card .intro-character {
+  min-width: 0;
+}
+.intro-card .intro-character .char-svg {
+  display: block;
+  max-width: min(100%, 45vw);
+}

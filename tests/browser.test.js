@@ -3576,6 +3576,9 @@ const server = http.createServer((request, response) => {
       }
       // Mode picker and end of round, also map and panel.
       const badgeIds = Object.keys(require("../i18n.js").BADGE_LABELS);
+      const oldBadges = badgeIds.filter(
+        (id) => !["coins100", "streak5", "combo_master"].includes(id),
+      );
       // Answer the whole round, missing the first task so there is a review.
       const playRound = async () => {
         let missed = false;
@@ -3626,7 +3629,7 @@ const server = http.createServer((request, response) => {
                 quick: true,
                 choices: true,
               },
-              progress: { badges: badgeIds },
+              progress: { badges: oldBadges },
             },
           ],
           "p1",
@@ -3641,6 +3644,17 @@ const server = http.createServer((request, response) => {
           lang + " modes",
         );
         await split("#screen-modes");
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          check(
+            await cp.evaluate(() => {
+              const m = document.querySelector("#screen-modes .split-map");
+              return m.scrollHeight <= m.clientHeight + 1;
+            }),
+            "every mode island shows at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
         const described = async () =>
           (await cp.locator("#mode-summary").textContent()) ===
           (await cp.locator(".mode-card.is-selected .mode-desc").textContent());
@@ -3659,9 +3673,18 @@ const server = http.createServer((request, response) => {
         check(await isActive("#screen-summary", cp), "the round ends");
         check(
           (await cp.locator("#review-list li").count()) > 0 &&
-            (await cp.locator("#badge-shelf .badge").count()) >=
-              badgeIds.length,
+            (await cp.locator("#badge-shelf .badge").count()) >
+              oldBadges.length,
           "the summary shows the review and every badge",
+        );
+        check(
+          await cp.evaluate(() => {
+            const fresh = [...document.querySelectorAll("#badge-shelf .badge")]
+              .map((b) => b.classList.contains("badge--new"));
+            const count = fresh.filter(Boolean).length;
+            return count > 0 && fresh.slice(0, count).every(Boolean);
+          }),
+          "the new badges come first, where they are seen",
         );
         await fullChecks(
           cp,
@@ -3687,6 +3710,22 @@ const server = http.createServer((request, response) => {
           await cp.locator("#treasure-reveal").isVisible(),
           "the chest still opens from the keyboard",
         );
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          check(
+            await cp.evaluate(() => {
+              const map = document.querySelector("#screen-summary .split-map");
+              const name = document.querySelector(".treasure-count");
+              map.scrollTop = 0;
+              return (
+                name.getBoundingClientRect().bottom <=
+                map.getBoundingClientRect().bottom + 1
+              );
+            }),
+            "the opened treasure shows at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
       }
       // Shop and table introduction, the two dialogs a child uses.
       // The card fits the width and the way out can be tapped without
@@ -3749,6 +3788,67 @@ const server = http.createServer((request, response) => {
         '[data-action="intro-done"]',
         "table introduction",
       );
+      // Four or six players still show at once on a tablet.
+      for (const count of [4, 6]) {
+        await seedProfiles(
+          Array.from({ length: count }, (_, n) => ({
+            id: "p" + (n + 1),
+            name: count === 4 ? "Maximilianoarredon" + n + "x" : "Ana" + n,
+            settings: { mainMode: "tables", sound: false },
+          })),
+          "p1",
+          cp,
+        );
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          check(
+            await cp.evaluate(
+              (limit) =>
+                [
+                  ...document.querySelectorAll(
+                    '.profile-btn, [data-action="open-parents"]',
+                  ),
+                ].every((e) => e.getBoundingClientRect().bottom <= limit),
+              height + 0.5,
+            ),
+            count + " players all show at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      }
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false },
+          },
+        ],
+        "p1",
+        cp,
+      );
+      await cp.locator(".profile-btn").first().click();
+      for (const [width, height] of [
+        [600, 960],
+        [390, 844],
+      ]) {
+        await cp.setViewportSize({ width, height });
+        for (let table = 1; table <= 10; table++) {
+          await cp
+            .locator(
+              '#screen-tables-home .char-card[data-table="' + table + '"]',
+            )
+            .click();
+          check(
+            await cp.evaluate(() => {
+              const card = document.querySelector(".intro-card");
+              return card.scrollWidth <= card.clientWidth;
+            }),
+            "table " + table + " introduction fits at " + width,
+          );
+          await cp.locator('[data-action="intro-done"]').click();
+        }
+      }
       check(childErrors.length === 0, "child screens: " + childErrors.join());
       await childContext.close();
     }

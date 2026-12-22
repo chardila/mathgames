@@ -2066,7 +2066,14 @@ function startApp() {
 
   function renderBadges() {
     els.badgeShelf.innerHTML = "";
-    state.progress.badges.forEach(function (id) {
+    // The new ones first: a long list scrolls and they must be seen.
+    var fresh = function (id) {
+      return state.run.newBadges.indexOf(id) !== -1 ? 1 : 0;
+    };
+    var ordered = state.progress.badges.slice().sort(function (a, b) {
+      return fresh(b) - fresh(a);
+    });
+    ordered.forEach(function (id) {
       var span = document.createElement("span");
       span.className = "badge";
       if (state.run.newBadges.indexOf(id) !== -1)
