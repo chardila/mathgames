@@ -3373,6 +3373,104 @@ const server = http.createServer((request, response) => {
       "no browser errors (intro): " + introErrors.join("; "),
     );
     await introContext.close();
+    // After a miss in a round with choices, "Next" can be tapped: nothing
+    // sits on it or on the right answer (H-59).
+    {
+      const missContext = await browser.newContext({
+        viewport: { width: 600, height: 960 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const mp = await missContext.newPage();
+      await mp.goto(url);
+      await mp.locator('#language-grid [data-lang="es"]').click();
+      for (const mode of ["add", "div"]) {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Leo",
+              settings: {
+                mainMode: "mix",
+                sound: false,
+                timer: false,
+                choices: true,
+              },
+              progress: { inventory: { joker: 1 } },
+            },
+          ],
+          "p1",
+          mp,
+        );
+        await mp.locator(".profile-btn").first().click();
+        await activeAction("go-modes", mp).click();
+        await mp.locator('.mode-card[data-mode="' + mode + '"]').click();
+        await mp.locator('.chip[data-diff="hard"]').click();
+        await activeAction("start-run", mp).click();
+        const numbers = (
+          (await mp.locator("#game-question").textContent()).match(/\d+/g) || []
+        ).map(Number);
+        const answer =
+          mode === "div"
+            ? numbers[0] / numbers[1]
+            : numbers.reduce((sum, n) => sum + n, 0);
+        const choices = mp.locator("#choices .choice");
+        const wrong = (await choices.allTextContents()).findIndex(
+          (v) => parseInt(v, 10) !== answer,
+        );
+        await choices.nth(wrong).click();
+        await mp.locator(".choice--continue").waitFor();
+        for (const [width, height] of [
+          [600, 960],
+          [768, 1024],
+          [390, 844],
+          [800, 1280],
+          [1280, 800],
+          [1024, 600],
+        ]) {
+          await mp.setViewportSize({ width, height });
+          const bad = await mp.evaluate(() => {
+            const sheet = document.querySelector("#screen-game .sheet");
+            const floor = Math.min(
+              sheet.getBoundingClientRect().bottom,
+              window.innerHeight,
+            );
+            return [".choice--continue", ".choice.is-reveal"].filter((sel) => {
+              const e = document.querySelector(sel);
+              const box = e.getBoundingClientRect();
+              return (
+                box.bottom > floor + 0.5 ||
+                [
+                  [0.5, 0.5],
+                  [0.5, 0.9],
+                  [0.1, 0.5],
+                  [0.9, 0.5],
+                ].some(
+                  ([x, y]) =>
+                    !e.contains(
+                      document.elementFromPoint(
+                        box.x + box.width * x,
+                        box.y + box.height * y,
+                      ),
+                    ),
+                )
+              );
+            });
+          });
+          check(
+            bad.length === 0,
+            mode + " miss " + width + "x" + height + " covered: " + bad.join(),
+          );
+        }
+        await mp.setViewportSize({ width: 600, height: 960 });
+        await mp.locator(".choice--continue").click();
+        check(
+          await mp.locator("#powerups").isVisible(),
+          "the power-ups are back on the next task",
+        );
+      }
+      await missContext.close();
+    }
     // The child screens take the whole window, with big pieces to tap.
     {
       const childContext = await browser.newContext({
@@ -5034,7 +5132,14 @@ const server = http.createServer((request, response) => {
             !s.powerups && !s.streak,
             label + ": no power-ups or streak in tables",
           );
-        else check(s.powerups, label + ": power-ups shown in classic");
+        else {
+          // Upright and short, after a miss, "Next" takes their room (H-59).
+          const yields = label.includes("wrong") && s.vw < s.vh && s.vh <= 1100;
+          check(
+            s.powerups !== yields,
+            label + ": power-ups shown in classic, or gone for Next",
+          );
+        }
         return s;
       };
       const answerOf = (text) => {

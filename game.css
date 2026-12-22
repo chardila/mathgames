@@ -974,6 +974,13 @@
 .powerups-dock:has(> .powerups[hidden]) {
   display: none;
 }
+/* Upright and short, after a miss: the power-ups can do nothing then and
+   "Next" needs their room (H-59). */
+@media (orientation: portrait) and (max-height: 1100px) {
+  .sheet:has(.choice--continue) > .powerups-dock {
+    display: none;
+  }
+}
 .powerups {
   display: flex;
   justify-content: space-evenly;
