@@ -545,6 +545,17 @@ Formato sugerido al aceptar un hallazgo:
 - **Qué pasa:** se podría dar, sin venderlo, un adorno (por ejemplo una corona) al personaje de cada tabla dominada.
 - **A analizar:** si aporta algo sobre el llenado del personaje; la primera corona tardaría días.
 
+#### H-57 · Restos menores de la mascota como única identidad
+
+- **Estado:** `por-analizar` (revisión final de la rama, 2026-12-22; no es trabajo aprobado).
+- **Dónde:** `tellRefund`, `showToast`, «Elige tu mascota», `CHANGELOG.md`, comentarios.
+- **Qué pasa:**
+  - «Elige tu mascota» no dice de quién es: si un niño toca el nombre de su hermano, puede elegirle la mascota.
+  - `CHANGELOG.md` (sin publicar) sigue listando accesorios y no menciona la devolución ni el fin del avatar.
+  - Un `refundCoins` negativo (datos dañados) se anunciaría tal cual.
+  - El aviso de la devolución dura 7 s; si se empieza una ronda enseguida, queda donde estaba en el inicio, sobre el juego.
+  - Comentarios desplazados o viejos en `app.js`, `styles.css` y `characters.js`, y campos `face.*` sin uso.
+
 ## Descartados
 
 _(ninguno)_
