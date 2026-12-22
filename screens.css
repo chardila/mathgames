@@ -336,6 +336,8 @@ body.is-full .bg-isle {
   max-height: 20vh;
   margin: 0;
   overflow: auto;
+  /* room for the glow of the new ones */
+  padding: 5px;
 }
 .screen--summary .split-panel > :not(.badge-shelf) {
   flex-shrink: 0;
