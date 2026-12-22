@@ -369,3 +369,89 @@ body.is-full .bg-isle {
     overflow: visible;
   }
 }
+
+/* ---------------- Shop ---------------- */
+.shop-overlay .shop-card {
+  width: min(860px, 94vw);
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+.shop-card .shop-close {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  font-size: 1.8rem;
+}
+.shop-card .shop-title {
+  font-size: 2rem;
+}
+.shop-card .shop-buy {
+  min-height: 64px;
+}
+.shop-card .shop-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.shop-card .cosmetic-card {
+  justify-content: center;
+  min-height: 170px;
+}
+.shop-card .cosmetic-icon {
+  width: 100%;
+  height: 72px;
+  font-size: 3.4rem;
+}
+.shop-card .cosmetic-name {
+  font-size: 1.1rem;
+}
+.shop-card .cosmetic-action {
+  font-size: 0.95rem;
+}
+
+/* ---------------- Table introduction ---------------- */
+.overlay-card.intro-card {
+  max-width: 720px;
+  max-height: 94vh;
+  max-height: 94dvh;
+  overflow-y: auto;
+}
+.intro-card .intro-character .char-svg {
+  height: clamp(130px, 40vh, 420px);
+}
+.intro-card .intro-number {
+  font-size: clamp(3rem, 11vh, 7rem);
+}
+.intro-card .intro-block {
+  width: clamp(12px, 2.2vh, 24px);
+  height: clamp(12px, 2.2vh, 24px);
+}
+.intro-card .btn {
+  min-height: 64px;
+}
+/* Wide: the blocks grow beside the character, so the buttons stay in view. */
+@media (orientation: landscape) and (min-width: 720px) {
+  .overlay-card.intro-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "title title"
+      "stage blocks"
+      "buttons buttons";
+    align-items: center;
+    column-gap: 24px;
+  }
+  .intro-card h2 {
+    grid-area: title;
+  }
+  .intro-card .intro-stage {
+    grid-area: stage;
+  }
+  .intro-card .intro-blocks {
+    grid-area: blocks;
+    margin: 0;
+  }
+  .intro-card .menu-buttons {
+    grid-area: buttons;
+  }
+}

@@ -3688,6 +3688,67 @@ const server = http.createServer((request, response) => {
           "the chest still opens from the keyboard",
         );
       }
+      // Shop and table introduction, the two dialogs a child uses.
+      // The card fits the width and the way out can be tapped without
+      // scrolling.
+      const dialogChecks = async (card, way, label) => {
+        for (const [width, height] of [
+          [800, 1280],
+          [1024, 600],
+        ]) {
+          await cp.setViewportSize({ width, height });
+          const box = await sizeOf(cp, card);
+          const out = await sizeOf(cp, way);
+          check(
+            box.x >= 0 &&
+              box.x + box.width <= width &&
+              out.y >= 0 &&
+              out.y + out.height <= height &&
+              out.height >= 63.5 &&
+              out.width >= 63.5,
+            label + " usable at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      };
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false },
+            progress: { coins: 500 },
+          },
+        ],
+        "p1",
+        cp,
+      );
+      await cp.locator(".profile-btn").first().click();
+      await activeAction("go-shop", cp).click();
+      check(
+        (await sizeOf(cp, ".shop-card")).width >= 800,
+        "a wide shop on a big screen",
+      );
+      check(
+        await cp.evaluate(() =>
+          [...document.querySelectorAll(".cosmetic-card")].every(
+            (c) => c.getBoundingClientRect().height >= 160,
+          ),
+        ),
+        "big cosmetic cards",
+      );
+      await dialogChecks(".shop-card", ".shop-close", "shop");
+      await cp.locator(".shop-close").click();
+      await cp.locator("#screen-tables-home .char-card").first().click();
+      check(
+        (await sizeOf(cp, ".intro-character .char-svg")).height >= 300,
+        "a big table character",
+      );
+      await dialogChecks(
+        ".intro-card",
+        '[data-action="intro-done"]',
+        "table introduction",
+      );
       check(childErrors.length === 0, "child screens: " + childErrors.join());
       await childContext.close();
     }

@@ -556,6 +556,12 @@ Formato sugerido al aceptar un hallazgo:
   - El aviso de la devolución dura 7 s; si se empieza una ronda enseguida, queda donde estaba en el inicio, sobre el juego.
   - Comentarios desplazados o viejos en `app.js`, `styles.css` y `characters.js`, y campos `face.*` sin uso.
 
+#### H-58 · Restos menores de las pantallas a toda la ventana
+
+- **Estado:** `por-analizar` (entrega 3 de la Fase 2, 2026-12-22; no es trabajo aprobado).
+- **Qué pasa:** en vertical, tesoros y mascotas dejan mucho mar libre arriba y abajo de la colección, con el panel pegado al borde inferior. En la tienda clásica, que se desplaza, el botón de cerrar se va con el desplazamiento (tocar fuera sigue cerrando).
+- **Ideas (sin decidir):** casillas más altas en vertical; cerrar fijo en la cabecera de la tienda.
+
 ## Descartados
 
 _(ninguno)_
