@@ -66,8 +66,10 @@ const server = http.createServer((request, response) => {
       const s = await store(p);
       return s.profiles.find((profile) => profile.id === s.lastId).progress;
     };
-    const pickProfile = (name, p = page) =>
-      p
+    // A profile the app created itself is asked for its mascot on first entry:
+    // the helper keeps the marked one. The asking has its own checks below.
+    const pickProfile = async (name, p = page) => {
+      await p
         .locator("#profile-grid .profile-btn")
         .filter({
           has: p.locator(".profile-name", {
@@ -75,10 +77,18 @@ const server = http.createServer((request, response) => {
           }),
         })
         .click();
+      if (await isActive("#screen-mascots", p)) {
+        await p.locator('.mascot-card[aria-pressed="true"]').click();
+      }
+    };
     const seedProfiles = async (profiles, lastId, p = page) => {
+      const chosen = profiles.map((profile) => ({
+        ...profile,
+        settings: { mascotChosen: true, ...profile.settings },
+      }));
       await p.evaluate(
         (value) => localStorage.setItem("ms_profiles", JSON.stringify(value)),
-        { version: 1, lastId, profiles },
+        { version: 1, lastId, profiles: chosen },
       );
       await p.reload();
     };
@@ -303,7 +313,7 @@ const server = http.createServer((request, response) => {
       "hint is announced and numpad keys have stable attributes",
     );
     await page.locator('#settings-language-grid [data-lang="es"]').click();
-    // add + rename + avatar
+    // add + rename
     await page.locator('[data-action="add-profile"]').click();
     await page.locator("#edit-name").fill("Ana");
     check(
@@ -311,14 +321,13 @@ const server = http.createServer((request, response) => {
       "the name is saved while typing",
     );
     await page.locator("#edit-name").blur();
-    await page.locator('#edit-avatars [data-avatar="🐼"]').click();
     await page
       .locator("#toggle-timer")
       .locator("xpath=ancestor::label")
       .click();
     const ana = (await store()).profiles.find((p) => p.name === "Ana");
     check(
-      ana.avatar === "🐼" && ana.settings.timer === true,
+      !("avatar" in ana) && ana.settings.timer === true,
       "editor saves to edited profile",
     );
     check(
@@ -345,7 +354,7 @@ const server = http.createServer((request, response) => {
     check(
       (await page.locator("#shop-powerups").isVisible()) &&
         (await page.locator(".shop-h-pu").isVisible()) &&
-        (await page.locator("#shop-cosmetics .cosmetic-card").count()) === 10,
+        (await page.locator("#shop-cosmetics .cosmetic-card").count()) === 6,
       "classic profile shop sells power-ups and cosmetics",
     );
     check(
@@ -2120,7 +2129,7 @@ const server = http.createServer((request, response) => {
       await activeAction("go-menu").click();
       await activeAction("go-mascots").click();
       await audit("mascots");
-      await activeAction("go-menu").click();
+      await activeAction("mascots-back").click();
       await activeAction("go-howto").click();
       await audit("how to play");
       check(
@@ -3437,7 +3446,7 @@ const server = http.createServer((request, response) => {
         !(await shopPage.locator(".shop-h-pu").isVisible()) &&
         (await shopPage.locator(".shop-h-cosm").isVisible()) &&
         (await shopPage.locator("#shop-cosmetics .cosmetic-card").count()) ===
-          10,
+          6,
       "tables shop hides power-ups and sells cosmetics",
     );
     check(
@@ -3469,61 +3478,161 @@ const server = http.createServer((request, response) => {
     await shopPage.locator('[data-action="pause"]').click();
     await shopPage.locator('[data-action="quit"]').click();
     await activeAction("go-shop", shopPage).click();
-    await cosmetic("acc-crown").click();
-    check(
-      (await saved(shopPage)).coins === 20 &&
-        (await saved(shopPage)).equipped.accessory === "crown" &&
-        (
-          await shopPage
-            .locator('#home-characters .char-card[data-table="1"]')
-            .innerHTML()
-        ).includes("acc-crown"),
-      "buy crown and see it on the home characters",
-    );
     await cosmetic("theme-galaxy").click();
     check(
-      (await saved(shopPage)).coins === 20 &&
+      (await saved(shopPage)).coins === 140 &&
         (await saved(shopPage)).equipped.theme === "ocean" &&
         (await cosmetic("theme-galaxy").getAttribute("data-owned")) === "false",
       "cannot buy without coins",
     );
-    await cosmetic("acc-crown").click();
-    check(
-      (await saved(shopPage)).equipped.accessory === "none" &&
-        (await saved(shopPage)).cosmetics.includes("acc-crown") &&
-        !(
-          await shopPage
-            .locator('#home-characters .char-card[data-table="1"]')
-            .innerHTML()
-        ).includes("acc-crown"),
-      "tapping the equipped crown removes it",
-    );
     await shopPage.locator('[data-action="close-shop"]').click();
-    // The profile emoji wears its own accessory in the picker and the parents list.
+    // Accessories are retired: the coins come back, announced once.
     await seedProfiles(
       [
         tablesAna({
+          coins: 20,
           cosmetics: ["acc-crown"],
           equipped: { accessory: "crown" },
+          lastPlayed: require("../tables.js").localDateKey(new Date()),
         }),
       ],
       "p1",
       shopPage,
     );
+    await pickProfile("Ana", shopPage);
+    const notice = shopPage.locator('.toast[data-toast="refund"]');
+    check(
+      (await notice.getAttribute("data-amount")) === "120" &&
+        (await notice.textContent()).includes("120"),
+      "the refund is announced",
+    );
+    // Long enough for a child to read it, unlike the other notices.
+    await shopPage.waitForTimeout(4000);
+    check(
+      (await notice.count()) === 1 &&
+        !(await notice.getAttribute("class")).includes("is-out"),
+      "the refund notice stays readable",
+    );
+    check(
+      (await saved(shopPage)).coins === 140 &&
+        (await saved(shopPage)).refundCoins === 0,
+      "refunded and notice spent",
+    );
+    await shopPage.reload();
+    await pickProfile("Ana", shopPage);
+    check(
+      (await shopPage.locator(".toast").count()) === 0 &&
+        (await saved(shopPage)).coins === 140,
+      "announced and refunded only once",
+    );
+    // Each button shows that profile's own mascot.
+    await seedProfiles(
+      ["panda", "cat", "owl", "fox"].map((mascot, i) => ({
+        id: "p" + (i + 1),
+        name: "Nombre muy largo " + (i + 1) + "xx",
+        settings: { mascot },
+      })),
+      "p1",
+      shopPage,
+    );
+    const pics = shopPage.locator("#profile-grid .profile-mascot");
     check(
       (
-        await shopPage
-          .locator("#profile-grid .profile-avatar .avatar-acc")
-          .allTextContents()
-      ).join("") === "👑",
-      "profile picker shows the crown on the emoji",
+        await pics.evaluateAll((els) =>
+          els.map(
+            (e) => e.style.backgroundImage.match(/mascots\/(\w+)\.webp/)[1],
+          ),
+        )
+      ).join() === "panda,cat,owl,fox",
+      "who plays shows each profile's mascot",
+    );
+    check(
+      (await pics.evaluateAll((els) =>
+        els.every((e) => {
+          const b = e.getBoundingClientRect();
+          return b.width >= 64 && Math.abs(b.width - b.height) < 1;
+        }),
+      )) && (await noOverflow(shopPage)),
+      "square mascots, no overflow at 390 px",
     );
     await openParents(shopPage);
     check(
-      (await shopPage
-        .locator("#parent-profiles .profile-avatar .avatar-acc")
-        .count()) === 1,
-      "parents list shows the crown on the emoji",
+      (await shopPage.locator("#parent-profiles .profile-mascot").count()) ===
+        4,
+      "parents list shows the mascots",
+    );
+    await shopPage.locator("#parent-profiles [data-edit-id]").first().click();
+    check(
+      (await shopPage.locator("#edit-avatars, .avatar-btn").count()) === 0,
+      "the editor has no avatar row",
+    );
+    // The mascot is asked for once, on the first entry.
+    const ask = (extra, progress) => [
+      {
+        id: "p1",
+        name: "Ana",
+        settings: {
+          mascot: "panda",
+          mascotChosen: false,
+          mainMode: "tables",
+          sound: false,
+          ...extra,
+        },
+        progress,
+      },
+    ];
+    const enter = () =>
+      shopPage.locator("#profile-grid .profile-btn").first().click();
+    await seedProfiles(ask(), "p1", shopPage);
+    await enter();
+    check(
+      (await isActive("#screen-mascots", shopPage)) &&
+        (await shopPage
+          .locator('.mascot-card[data-mascot-id="panda"]')
+          .getAttribute("aria-pressed")) === "true",
+      "first entry asks for a mascot, current one marked",
+    );
+    await shopPage.reload();
+    await enter();
+    check(
+      await isActive("#screen-mascots", shopPage),
+      "asked again if it was never answered",
+    );
+    await shopPage.locator('.mascot-card[data-mascot-id="panda"]').click();
+    check(
+      await isActive("#screen-tables-home", shopPage),
+      "tapping the marked one is enough",
+    );
+    await shopPage.reload();
+    await enter();
+    check(await isActive("#screen-tables-home", shopPage), "asked only once");
+    await seedProfiles(ask({ mainMode: "mix" }), "p1", shopPage);
+    await enter();
+    await shopPage
+      .locator('#screen-mascots [data-action="mascots-back"]')
+      .click();
+    check(
+      (await isActive("#screen-menu", shopPage)) &&
+        (await store(shopPage)).profiles[0].settings.mascotChosen === true,
+      "back keeps the current mascot and does not ask again",
+    );
+    await seedProfiles(
+      ask({}, { coins: 0, cosmetics: ["acc-hat"] }),
+      "p1",
+      shopPage,
+    );
+    await enter();
+    const refundToast = shopPage.locator(
+      '.toast[data-toast="refund"][data-amount="40"]',
+    );
+    check(
+      (await refundToast.count()) === 0,
+      "no refund notice over the mascot picker",
+    );
+    await shopPage.locator('.mascot-card[data-mascot-id="cat"]').click();
+    check(
+      (await refundToast.count()) === 1,
+      "the refund notice follows the choice",
     );
     // One screenshot per map theme, to check legibility by eye.
     const allThemes = ["ocean", "forest", "sunset", "galaxy"];
@@ -5857,7 +5966,9 @@ const server = http.createServer((request, response) => {
         await cp.locator('[data-action="close-shop"]').click();
         await cp.locator('#screen-menu [data-action="go-mascots"]').click();
         await low("the mascot picker", "#screen-mascots");
-        await cp.locator('#screen-mascots [data-action="go-menu"]').click();
+        await cp
+          .locator('#screen-mascots [data-action="mascots-back"]')
+          .click();
         await cp.locator('#screen-menu [data-action="go-modes"]').click();
         await cp.locator('[data-mode="mix"]').click();
         await cp.locator('[data-diff="adaptive"]').click();
@@ -6068,18 +6179,18 @@ const server = http.createServer((request, response) => {
               .getAttribute("aria-label"),
             coins: document.querySelector(".shop-coins .sr-only").textContent,
             price: document
-              .querySelector('[data-cosmetic-id="acc-hat"]')
+              .querySelector('[data-cosmetic-id="mel-marimba"]')
               .getAttribute("aria-label"),
           };
         });
         check(
-          shop.drawn.length >= 10 && shop.drawn.every(Boolean),
+          shop.drawn.length >= 6 && shop.drawn.every(Boolean),
           label + "every shop article is drawn: " + shop.drawn.join(),
         );
         check(
           shop.close === "Cerrar" &&
             shop.coins === "Monedas" &&
-            shop.price.includes("40 monedas"),
+            shop.price.includes("50 monedas"),
           label + "shop names: " + JSON.stringify(shop),
         );
         await sp.locator('[data-action="close-shop"]').click();
@@ -6096,7 +6207,7 @@ const server = http.createServer((request, response) => {
         await action("go-menu");
         await action("go-mascots");
         await ticked("mascot", ".mascot-card", '[aria-pressed="true"]');
-        await action("go-menu");
+        await action("mascots-back");
         await action("go-modes");
         await ticked("mode", ".mode-card", ".is-selected");
         await ticked("difficulty", "#screen-modes .chip", ".is-selected");
@@ -6222,7 +6333,6 @@ const server = http.createServer((request, response) => {
         await sp.locator('#screen-parents [data-lang="es"]').click();
         await sp.locator("[data-edit-id]").first().click();
         await low("the profile editor", "#screen-profile-edit");
-        await ticked("avatar", ".avatar-btn", ".is-selected");
         check(await noOverflow(sp), label + "the profile editor fits");
         await sp.locator('[data-action="open-album"]').click();
         await low("the album", "#screen-album");
@@ -6304,9 +6414,8 @@ const server = http.createServer((request, response) => {
         );
         const inside = cards.every((card) => {
           const box = card.querySelector(".char-svg").getBoundingClientRect();
-          const hat = card.querySelector(".acc");
-          if (!hat) return false;
-          const r = hat.getBoundingClientRect();
+          const body = card.querySelector(".char-empty");
+          const r = body.getBoundingClientRect();
           return (
             r.top >= box.top - 0.5 &&
             r.bottom <= box.bottom + 0.5 &&
@@ -6384,8 +6493,6 @@ const server = http.createServer((request, response) => {
             settings: { mainMode: "tables", sound: false, theme },
             progress: {
               coins: 99999,
-              cosmetics: ["acc-hat"],
-              equipped: { accessory: "hat" },
             },
           },
         ];
@@ -6408,7 +6515,7 @@ const server = http.createServer((request, response) => {
               ),
             at + "characters grow with their table: " + found.bodies.join(),
           );
-          check(found.inside, at + "hats are whole");
+          check(found.inside, at + "characters are whole");
           check(
             found.labels[6] === label7 &&
               found.counts.every((text) => /^\d+\/10$/.test(text)),

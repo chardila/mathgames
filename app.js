@@ -61,7 +61,6 @@ var resolveTheme = Logic.resolveTheme;
 var nextTheme = Logic.nextTheme;
 var TABLE_STATION_OPTIONS = Logic.TABLE_STATION_OPTIONS;
 var MAIN_MODES = Logic.MAIN_MODES;
-var PROFILE_AVATARS = Logic.PROFILE_AVATARS;
 var PROFILE_NAME_MAX = Logic.PROFILE_NAME_MAX;
 var isPlainObject = Logic.isPlainObject;
 var defaultProgress = Logic.defaultProgress;
@@ -85,7 +84,6 @@ var taskDifficultyScore = Logic.taskDifficultyScore;
 var vibrationForTask = Logic.vibrationForTask;
 var SHOP_POWERUPS = Logic.SHOP_POWERUPS;
 var SHOP_COSMETICS = Logic.SHOP_COSMETICS;
-var avatarAccessory = Logic.avatarAccessory;
 var VICTORY_MELODIES = Logic.VICTORY_MELODIES;
 var earnedBadges = Logic.earnedBadges;
 
@@ -378,7 +376,6 @@ function startApp() {
     gateFeedback: document.getElementById("gate-feedback"),
     parentProfiles: document.getElementById("parent-profiles"),
     editName: document.getElementById("edit-name"),
-    editAvatars: document.getElementById("edit-avatars"),
     editMainMode: document.getElementById("edit-main-mode"),
     editTheme: document.getElementById("edit-theme"),
     editStations: document.getElementById("edit-stations"),
@@ -1761,7 +1758,9 @@ function startApp() {
       if (node.parentNode) node.parentNode.removeChild(node);
     }, 1200);
   }
-  function showToast(message, iconId) {
+  // `ms` is how long the notice stays, fade included.
+  function showToast(message, iconId, ms) {
+    var life = ms || 2000;
     if (!els.fxLayer) return;
     var node = document.createElement("div");
     node.className = "toast";
@@ -1792,10 +1791,10 @@ function startApp() {
     els.fxLayer.appendChild(node);
     window.setTimeout(function () {
       node.classList.add("is-out");
-    }, 1400);
+    }, life - 600);
     window.setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
-    }, 2000);
+    }, life);
     return node;
   }
   function haptic(pattern) {
@@ -2243,12 +2242,7 @@ function startApp() {
     els.introOverlay.setAttribute("data-table", table);
     els.introTitle.setAttribute("data-table", table);
     els.introTitle.textContent = t("intro_title", { n: table });
-    els.introCharacter.innerHTML = Characters.characterSvg(
-      table,
-      fill,
-      equipped().accessory,
-      true,
-    );
+    els.introCharacter.innerHTML = Characters.characterSvg(table, fill, true);
     intro.opener = document.activeElement;
     els.introOverlay.hidden = false;
     syncModalInert();
@@ -2673,19 +2667,17 @@ function startApp() {
     renderPowerups();
   }
   // The equipped cosmetics of the active player (defaults if none).
-  // Fill a .profile-avatar with the emoji and the profile's own accessory.
-  function fillAvatar(el, profile) {
-    el.textContent = profile.avatar;
-    var eq = profile.progress && profile.progress.equipped;
-    var acc = avatarAccessory(profile.avatar, eq && eq.accessory);
-    if (!acc) return;
-    var piece = document.createElement("span");
-    piece.className = "avatar-acc avatar-acc--" + acc.slot;
-    piece.setAttribute("aria-hidden", "true");
-    piece.style.setProperty("--dx", acc.dx + "em");
-    piece.style.setProperty("--dy", acc.dy + "em");
-    piece.textContent = acc.icon;
-    el.appendChild(piece);
+  // The still, calm face of that profile's own mascot. No data-mascot-view:
+  // applyMascot would paint every one with the active player's.
+  function profileMascot(profile) {
+    var id = Mascots.normalizeMascot(profile.settings.mascot);
+    var el = document.createElement("span");
+    el.className = "profile-mascot";
+    el.setAttribute("aria-hidden", "true");
+    el.setAttribute("data-mascot-id", id);
+    el.style.backgroundImage = "url(" + Mascots.sheetUrl(id) + ")";
+    el.style.backgroundPosition = Mascots.cellPosition("neutral");
+    return el;
   }
   function equipped() {
     return (state.progress && state.progress.equipped) || defaultEquipped();
@@ -2693,12 +2685,9 @@ function startApp() {
   function ownsCosmetic(c) {
     return (state.progress.cosmetics || []).indexOf(c.id) !== -1;
   }
-  // What the article looks like: the accessory itself, a note for a tune, or
+  // What the article looks like: a note for a tune, or
   // the sea and land of a map theme.
   function cosmeticArt(c) {
-    if (c.kind === "accessory") {
-      return Characters.accessoryPreviewSvg(c.value);
-    }
     if (c.kind === "melody") return iconSvg("i-note");
     return '<span class="theme-swatch map--' + c.value + '"></span>';
   }
@@ -2853,10 +2842,16 @@ function startApp() {
     renderMascotPicker();
     showScreen("screen-mascots");
   }
-  function chooseMascot(id) {
-    state.settings.mascot = Mascots.normalizeMascot(id);
+  // Leaving the picker, by a card or by "Back", answers the first-entry
+  // question: it is not asked again.
+  function keepMascot() {
+    state.settings.mascotChosen = true;
     saveProfiles();
     goHome();
+  }
+  function chooseMascot(id) {
+    state.settings.mascot = Mascots.normalizeMascot(id);
+    keepMascot();
     showReaction("delighted");
   }
   /* ---------------- Navigation helpers ---------------- */
@@ -2878,6 +2873,19 @@ function startApp() {
   }
   // Home depends on the profile: tables home, or the classic menu with the
   // profile's main mode preselected.
+  // Say once how many coins came back for the retired accessories.
+  function tellRefund() {
+    var amount = state.progress.refundCoins;
+    if (!amount) return;
+    // Long enough for a child to read: it is said only once.
+    var notice = showToast(t("refund_notice", { n: amount }), "i-coin", 7000);
+    if (notice) {
+      notice.setAttribute("data-toast", "refund");
+      notice.setAttribute("data-amount", amount);
+    }
+    state.progress.refundCoins = 0;
+    saveProfiles();
+  }
   function goHome() {
     hideTableIntro();
     leaveRun();
@@ -2887,11 +2895,13 @@ function startApp() {
       renderHomeGreeting();
       renderHomeCharacters();
       showScreen("screen-tables-home");
+      tellRefund();
       return;
     }
     renderHomeGreeting();
     selectModeCard(state.settings.mainMode);
     showScreen("screen-menu");
+    tellRefund();
   }
   // One card per table: the character, filled by mastered facts, and "n/10".
   function renderHomeCharacters() {
@@ -2911,12 +2921,7 @@ function startApp() {
         "aria-label",
         t("char_status", { name: ch.name, n: ch.table, fill: fill }),
       );
-      card.innerHTML = Characters.characterSvg(
-        ch.table,
-        fill,
-        equipped().accessory,
-        true,
-      );
+      card.innerHTML = Characters.characterSvg(ch.table, fill, true);
       var table = document.createElement("span");
       table.className = "char-table";
       table.textContent = t("table_label", { n: ch.table });
@@ -2974,14 +2979,11 @@ function startApp() {
       btn.type = "button";
       btn.className = "profile-btn";
       btn.setAttribute("data-profile-id", profile.id);
-      var avatar = document.createElement("span");
-      avatar.className = "profile-avatar";
-      avatar.setAttribute("aria-hidden", "true");
-      fillAvatar(avatar, profile);
+      var mascot = profileMascot(profile);
       var name = document.createElement("span");
       name.className = "profile-name";
       name.textContent = profile.name;
-      btn.appendChild(avatar);
+      btn.appendChild(mascot);
       btn.appendChild(name);
       btn.addEventListener("click", function () {
         useProfile(profile.id);
@@ -3003,7 +3005,8 @@ function startApp() {
     applyTheme();
     applyMascot();
     refreshMenuStats();
-    goHome();
+    if (state.settings.mascotChosen) goHome();
+    else openMascots();
   }
 
   /* ---------------- Mode + difficulty selection ---------------- */
@@ -3136,10 +3139,7 @@ function startApp() {
     state.store.profiles.forEach(function (profile) {
       var row = document.createElement("li");
       row.className = "parent-profile";
-      var avatar = document.createElement("span");
-      avatar.className = "profile-avatar";
-      avatar.setAttribute("aria-hidden", "true");
-      fillAvatar(avatar, profile);
+      var mascot = profileMascot(profile);
       var name = document.createElement("span");
       name.className = "parent-profile-name";
       name.textContent = profile.name;
@@ -3152,7 +3152,7 @@ function startApp() {
       edit.addEventListener("click", function () {
         openEditor(profile.id);
       });
-      row.appendChild(avatar);
+      row.appendChild(mascot);
       row.appendChild(name);
       row.appendChild(edit);
       els.parentProfiles.appendChild(row);
@@ -3164,7 +3164,6 @@ function startApp() {
     });
     var profile = createProfile(
       fallback,
-      PROFILE_AVATARS[0],
       state.store.profiles.map(function (p) {
         return p.id;
       }),
@@ -3184,30 +3183,8 @@ function startApp() {
     var profile = editingProfile();
     if (!profile) return;
     els.editName.value = profile.name;
-    renderAvatarPicker(profile);
     syncToggles();
     showScreen("screen-profile-edit");
-  }
-  function renderAvatarPicker(profile) {
-    els.editAvatars.innerHTML = "";
-    PROFILE_AVATARS.forEach(function (emoji) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "avatar-btn";
-      btn.setAttribute("data-avatar", emoji);
-      var selected = emoji === profile.avatar;
-      btn.classList.toggle("is-selected", selected);
-      btn.setAttribute("aria-pressed", selected ? "true" : "false");
-      btn.textContent = emoji;
-      btn.addEventListener("click", function () {
-        var current = editingProfile();
-        if (!current) return;
-        current.avatar = emoji;
-        saveProfiles();
-        renderAvatarPicker(current);
-      });
-      els.editAvatars.appendChild(btn);
-    });
   }
   function deleteEditingProfile() {
     var profile = editingProfile();
@@ -3555,6 +3532,9 @@ function startApp() {
       case "go-treasures":
         openTreasures();
         break;
+      case "mascots-back":
+        keepMascot();
+        break;
       case "go-mascots":
         openMascots();
         break;
@@ -3830,7 +3810,6 @@ if (typeof module !== "undefined" && module.exports) {
     nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
-    PROFILE_AVATARS: PROFILE_AVATARS,
     PROFILE_NAME_MAX: PROFILE_NAME_MAX,
     defaultProgress: defaultProgress,
     normalizeSettings: normalizeSettings,
@@ -3876,7 +3855,6 @@ if (typeof module !== "undefined" && module.exports) {
     updateAvgMs: updateAvgMs,
     TREASURES: TREASURES,
     SHOP_COSMETICS: SHOP_COSMETICS,
-    avatarAccessory: avatarAccessory,
     VICTORY_MELODIES: VICTORY_MELODIES,
     dailyTreasureIndex: dailyTreasureIndex,
     taskDifficultyScore: taskDifficultyScore,

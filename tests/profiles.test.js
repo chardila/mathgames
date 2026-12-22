@@ -90,9 +90,9 @@ check(
   "an old profile without seenPowerups loads",
 );
 // createProfile / cleanProfileName
-const ana = app.createProfile("  Ana  ", "🐼", ["p1", "p2"], "Jugador");
+const ana = app.createProfile("  Ana  ", ["p1", "p2"], "Jugador");
 check(
-  ana.name === "Ana" && ana.avatar === "🐼" && !["p1", "p2"].includes(ana.id),
+  ana.name === "Ana" && !("avatar" in ana) && !["p1", "p2"].includes(ana.id),
   "create profile",
 );
 assert.deepEqual(ana.settings, app.DEFAULT_SETTINGS);
@@ -102,8 +102,9 @@ check(
   "empty name fallback",
 );
 check(
-  app.createProfile("A", "🚀", [], "J").avatar === app.PROFILE_AVATARS[0],
-  "unknown avatar -> first",
+  !("avatar" in app.normalizeProfile({ id: "p1", avatar: "🐼" })) &&
+    app.PROFILE_AVATARS === undefined,
+  "there is no avatar any more",
 );
 // normalizeProfile
 check(
@@ -141,7 +142,7 @@ check(np.name.length > 0, "nameless profile gets a name");
     name: "X",
     progress: {
       cosmetics: ["constructor", "toString"],
-      equipped: { theme: "constructor", accessory: "none", melody: "classic" },
+      equipped: { theme: "constructor", melody: "classic" },
     },
   });
   check(
@@ -317,7 +318,7 @@ check(
   "an existing empty store stays empty (all profiles deleted)",
 );
 check(
-  Object.keys(app.createProfile("A", "🐼", [], "J").tables.facts).length === 55,
+  Object.keys(app.createProfile("A", [], "J").tables.facts).length === 55,
   "profile has tables",
 );
 // parentChallenge
@@ -353,11 +354,11 @@ for (let i = 0; i < 500; i++) {
 }
 // cosmetics
 check(
-  app.SHOP_COSMETICS.length === 10 &&
-    new Set(app.SHOP_COSMETICS.map((c) => c.id)).size === 10 &&
+  app.SHOP_COSMETICS.length === 6 &&
+    new Set(app.SHOP_COSMETICS.map((c) => c.id)).size === 6 &&
     app.SHOP_COSMETICS.every(
       (c) =>
-        ["theme", "accessory", "melody"].includes(c.kind) &&
+        ["theme", "melody"].includes(c.kind) &&
         c.price >= 40 &&
         c.price <= 150 &&
         c.es &&
@@ -373,7 +374,6 @@ check(
 );
 assert.deepEqual(app.defaultProgress().equipped, {
   theme: "classic",
-  accessory: "none",
   melody: "classic",
 });
 const eq = (cosmetics, equipped) =>
@@ -381,44 +381,91 @@ const eq = (cosmetics, equipped) =>
     .equipped;
 check(
   eq([], { theme: "ocean" }).theme === "classic" &&
-    eq(["theme-ocean"], { theme: "ocean" }).theme === "ocean" &&
-    eq(["acc-crown"], { accessory: "cape" }).accessory === "none",
+    eq(["theme-ocean"], { theme: "ocean" }).theme === "ocean",
   "equipped must be owned",
 );
 check(
   eq(["theme-ocean"], { theme: "ocean" }).melody === "classic" &&
-    eq(["acc-crown"], "broken").accessory === "none",
+    eq(["theme-ocean"], "broken").theme === "classic",
   "missing or broken equipped keys fall back",
 );
 check(
   JSON.stringify(
     app.normalizeProfile({
       id: "p1",
-      progress: { cosmetics: ["acc-hat", "acc-hat", "nope", 3] },
+      progress: { cosmetics: ["theme-ocean", "theme-ocean", "nope", 3] },
     }).progress.cosmetics,
-  ) === '["acc-hat"]' &&
+  ) === '["theme-ocean"]' &&
     app.normalizeProfile({ id: "p1", progress: { cosmetics: "x" } }).progress
       .cosmetics.length === 0,
   "cosmetics keep known ids once",
 );
-// avatarAccessory
-check(app.avatarAccessory("🦊", "none") === null, "no accessory, no overlay");
-check(app.avatarAccessory("🦊", "bogus") === null, "unknown accessory ignored");
-["hat", "glasses", "scarf", "crown"].forEach(function (acc) {
-  const a = app.avatarAccessory("🐱", acc);
-  const cosmetic = app.SHOP_COSMETICS.find(function (c) {
-    return c.kind === "accessory" && c.value === acc;
-  });
-  check(
-    a && a.icon === cosmetic.icon && ["head", "face", "neck"].includes(a.slot),
-    "overlay for " + acc,
-  );
+// accessories are retired: what was paid comes back, once
+const refund = (progress) =>
+  app.normalizeProfile({ id: "p1", progress }).progress;
+const one = refund({
+  coins: 120,
+  cosmetics: ["acc-hat", "theme-ocean"],
+  equipped: { accessory: "hat", theme: "ocean" },
+});
+check(one.coins === 160 && one.refundCoins === 40, "one accessory refunded");
+check(
+  JSON.stringify(one.cosmetics) === '["theme-ocean"]' &&
+    one.equipped.theme === "ocean" &&
+    !("accessory" in one.equipped),
+  "accessory removed, theme kept",
+);
+const all = refund({
+  coins: 0,
+  cosmetics: ["acc-hat", "acc-glasses", "acc-scarf", "acc-crown", "acc-hat"],
 });
 check(
-  app.avatarAccessory("🐼", "hat").slot === "head" &&
-    app.avatarAccessory("🐼", "glasses").slot === "face" &&
-    app.avatarAccessory("🐼", "scarf").slot === "neck",
-  "accessories sit in head, face and neck slots",
+  all.coins === 270 && all.refundCoins === 270,
+  "each accessory refunded once",
+);
+const again = refund(JSON.parse(JSON.stringify(all)));
+check(
+  again.coins === 270 && again.refundCoins === 270,
+  "a second load refunds nothing and keeps the pending notice",
+);
+const odd = refund({
+  coins: "x",
+  cosmetics: ["__proto__", "constructor", "acc-hat"],
+});
+check(
+  odd.coins === 40 && odd.refundCoins === 40,
+  "damaged data never gives NaN",
+);
+check(
+  refund({ coins: 5 }).coins === 5 && refund({ coins: 5 }).refundCoins === 0,
+  "nothing bought, nothing changes",
+);
+const old = app.parseBackup(
+  app.buildBackup(
+    {
+      version: 1,
+      lastId: "p1",
+      profiles: [
+        {
+          id: "p1",
+          name: "A",
+          progress: { coins: 10, cosmetics: ["acc-crown"] },
+        },
+      ],
+    },
+    "2026-12-22",
+  ),
+);
+check(
+  old.ok && old.store.profiles[0].progress.coins === 130,
+  "an old backup is refunded on import",
+);
+// the mascot is asked for once
+check(
+  app.normalizeSettings({}).mascotChosen === false &&
+    app.normalizeSettings({ mascotChosen: true }).mascotChosen === true &&
+    app.normalizeSettings({ mascotChosen: "si" }).mascotChosen === false,
+  "mascotChosen is a validated flag",
 );
 // theme setting
 check(

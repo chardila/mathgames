@@ -489,23 +489,12 @@ var GameLogic = (function () {
     tableStations: 15,
     mainMode: "tables",
     mascot: DEFAULT_MASCOT,
+    mascotChosen: false,
     theme: "auto",
   };
   var THEME_OPTIONS = ["auto", "day", "night"];
   var TABLE_STATION_OPTIONS = [10, 15, 20, 25];
   var MAIN_MODES = ["tables", "add", "sub", "mul", "div", "mix"];
-  var PROFILE_AVATARS = [
-    "🦊",
-    "🐱",
-    "🐼",
-    "🦁",
-    "🐸",
-    "🐵",
-    "🦄",
-    "🐲",
-    "🐧",
-    "🐢",
-  ];
   var PROFILE_NAME_MAX = 20;
 
   function isPlainObject(value) {
@@ -516,6 +505,7 @@ var GameLogic = (function () {
   function defaultProgress() {
     return {
       coins: 0,
+      refundCoins: 0,
       treasures: 0,
       badges: [],
       bestStreak: 0,
@@ -570,12 +560,31 @@ var GameLogic = (function () {
   }
 
   function defaultEquipped() {
-    return { theme: "classic", accessory: "none", melody: "classic" };
+    return { theme: "classic", melody: "classic" };
+  }
+
+  // Accessories are no longer sold: what was paid for each comes back. The id
+  // is dropped below, so it is refunded once; refundCoins waits to be told.
+  var RETIRED_ACCESSORIES = {
+    "acc-hat": 40,
+    "acc-glasses": 50,
+    "acc-scarf": 60,
+    "acc-crown": 120,
+  };
+  function refundAccessories(progress) {
+    var bought = Array.isArray(progress.cosmetics) ? progress.cosmetics : [];
+    var amount = 0;
+    Object.keys(RETIRED_ACCESSORIES).forEach(function (id) {
+      if (bought.indexOf(id) !== -1) amount += RETIRED_ACCESSORIES[id];
+    });
+    progress.coins = (Number(progress.coins) || 0) + amount;
+    progress.refundCoins = (Number(progress.refundCoins) || 0) + amount;
   }
 
   // Keep only known cosmetic ids, and only equipped items that were bought;
   // anything else goes back to its default.
   function normalizeCosmetics(progress) {
+    refundAccessories(progress);
     var known = Object.create(null);
     SHOP_COSMETICS.forEach(function (c) {
       known[c.id] = c;
@@ -647,12 +656,10 @@ var GameLogic = (function () {
     return "p" + n;
   }
 
-  function createProfile(name, avatar, existingIds, fallbackName) {
+  function createProfile(name, existingIds, fallbackName) {
     return {
       id: nextProfileId(existingIds || []),
       name: cleanProfileName(name, fallbackName),
-      avatar:
-        PROFILE_AVATARS.indexOf(avatar) === -1 ? PROFILE_AVATARS[0] : avatar,
       settings: normalizeSettings(),
       progress: defaultProgress(),
       tables: Tables.normalizeTables(),
@@ -667,10 +674,6 @@ var GameLogic = (function () {
     var profile = {
       id: saved.id,
       name: cleanProfileName(saved.name, "Jugador"),
-      avatar:
-        PROFILE_AVATARS.indexOf(saved.avatar) === -1
-          ? PROFILE_AVATARS[0]
-          : saved.avatar,
       settings: normalizeSettings(saved.settings),
       progress: normalizeCosmetics(
         migrateLearningStart(coerceProgress(saved.progress)),
@@ -705,12 +708,7 @@ var GameLogic = (function () {
     if (isPlainObject(savedStore) && Array.isArray(savedStore.profiles)) {
       return normalizeProfileStore(savedStore);
     }
-    var profile = createProfile(
-      defaultName,
-      PROFILE_AVATARS[0],
-      [],
-      defaultName,
-    );
+    var profile = createProfile(defaultName, [], defaultName);
     if (isPlainObject(legacyProgress)) {
       profile.progress = migrateLearningStart(coerceProgress(legacyProgress));
     }
@@ -1318,24 +1316,6 @@ var GameLogic = (function () {
   // round). Bought once; one of each kind can be equipped at a time.
   var SHOP_COSMETICS = [
     {
-      id: "acc-hat",
-      kind: "accessory",
-      value: "hat",
-      price: 40,
-      icon: "🎩",
-      es: "Sombrero",
-      en: "Top hat",
-    },
-    {
-      id: "acc-glasses",
-      kind: "accessory",
-      value: "glasses",
-      price: 50,
-      icon: "👓",
-      es: "Gafas",
-      en: "Glasses",
-    },
-    {
       id: "mel-marimba",
       kind: "melody",
       value: "marimba",
@@ -1360,15 +1340,6 @@ var GameLogic = (function () {
       en: "Forest",
     },
     {
-      id: "acc-scarf",
-      kind: "accessory",
-      value: "scarf",
-      price: 60,
-      icon: "🧣",
-      es: "Bufanda",
-      en: "Scarf",
-    },
-    {
       id: "mel-fanfare",
       kind: "melody",
       value: "fanfare",
@@ -1385,15 +1356,6 @@ var GameLogic = (function () {
       en: "Sunset",
     },
     {
-      id: "acc-crown",
-      kind: "accessory",
-      value: "crown",
-      price: 120,
-      icon: "👑",
-      es: "Corona",
-      en: "Crown",
-    },
-    {
       id: "theme-galaxy",
       kind: "theme",
       value: "galaxy",
@@ -1404,32 +1366,6 @@ var GameLogic = (function () {
   ];
 
   // End-of-round tunes, as [frequency Hz, duration ms] notes.
-  // Where an accessory sits on a profile emoji. Slots: head, face, neck.
-  var ACCESSORY_SLOTS = {
-    hat: "head",
-    crown: "head",
-    glasses: "face",
-    scarf: "neck",
-  };
-  // Per-animal nudge of each slot, in em, [dx, dy]; missing means [0, 0].
-  var AVATAR_FIT = {
-    "\uD83D\uDC27": { head: [-0.15, 0], face: [-0.1, 0] },
-    "\uD83D\uDC22": { head: [-0.4, 0.1], face: [-0.4, 0.05] },
-  };
-
-  // What to draw over a profile emoji: null when nothing is equipped.
-  function avatarAccessory(avatar, accessory) {
-    var slot = ACCESSORY_SLOTS[accessory];
-    if (!slot) return null;
-    var cosmetic = null;
-    SHOP_COSMETICS.forEach(function (c) {
-      if (c.kind === "accessory" && c.value === accessory) cosmetic = c;
-    });
-    if (!cosmetic) return null;
-    var fit = (AVATAR_FIT[avatar] && AVATAR_FIT[avatar][slot]) || [0, 0];
-    return { icon: cosmetic.icon, slot: slot, dx: fit[0], dy: fit[1] };
-  }
-
   var VICTORY_MELODIES = {
     classic: [
       [523, 150],
@@ -1507,7 +1443,6 @@ var GameLogic = (function () {
     nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
-    PROFILE_AVATARS: PROFILE_AVATARS,
     PROFILE_NAME_MAX: PROFILE_NAME_MAX,
     isPlainObject: isPlainObject,
     defaultProgress: defaultProgress,
@@ -1538,9 +1473,6 @@ var GameLogic = (function () {
     extraTimeForTask: extraTimeForTask,
     SHOP_POWERUPS: SHOP_POWERUPS,
     SHOP_COSMETICS: SHOP_COSMETICS,
-    ACCESSORY_SLOTS: ACCESSORY_SLOTS,
-    AVATAR_FIT: AVATAR_FIT,
-    avatarAccessory: avatarAccessory,
     VICTORY_MELODIES: VICTORY_MELODIES,
     earnedBadges: earnedBadges,
   };

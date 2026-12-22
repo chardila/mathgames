@@ -135,8 +135,6 @@ var CHARACTERS = [
   },
 ];
 
-var ACCESSORIES = ["none", "hat", "glasses", "scarf", "crown"];
-
 // Geometry (SVG units): blocks of 16 with a gap of 2, up to 5 rows.
 var BLOCK = 16;
 var STEP = 18;
@@ -195,115 +193,13 @@ function blocksSvg(cols, x0, cls, fill, stroke) {
   return out;
 }
 
-function accessorySvg(id, face) {
-  var cx = face.cx;
-  var top = face.top;
-  var inner = "";
-  if (id === "hat") {
-    inner =
-      '<rect x="' +
-      (cx - 9) +
-      '" y="' +
-      (top - 3) +
-      '" width="18" height="3" rx="1" fill="#343a40"/>' +
-      '<rect x="' +
-      (cx - 6) +
-      '" y="' +
-      (top - 13) +
-      '" width="12" height="11" rx="2" fill="#343a40"/>' +
-      '<rect x="' +
-      (cx - 6) +
-      '" y="' +
-      (top - 6) +
-      '" width="12" height="2" fill="#e03131"/>';
-  } else if (id === "crown") {
-    inner =
-      '<polygon points="' +
-      [
-        [cx - 8, top - 1],
-        [cx - 8, top - 11],
-        [cx - 4, top - 6],
-        [cx, top - 13],
-        [cx + 4, top - 6],
-        [cx + 8, top - 11],
-        [cx + 8, top - 1],
-      ].join(" ") +
-      '" fill="#ffd43b" stroke="#b08900" stroke-width="1" stroke-linejoin="round"/>';
-  } else if (id === "glasses") {
-    inner =
-      '<circle cx="' +
-      face.eyeL +
-      '" cy="' +
-      face.eyeY +
-      '" r="3.2" fill="none" stroke="#212529" stroke-width="1.2"/>' +
-      '<circle cx="' +
-      face.eyeR +
-      '" cy="' +
-      face.eyeY +
-      '" r="3.2" fill="none" stroke="#212529" stroke-width="1.2"/>' +
-      '<line x1="' +
-      (face.eyeL + 3.2) +
-      '" y1="' +
-      face.eyeY +
-      '" x2="' +
-      (face.eyeR - 3.2) +
-      '" y2="' +
-      face.eyeY +
-      '" stroke="#212529" stroke-width="1.2"/>';
-  } else if (id === "scarf") {
-    inner =
-      '<rect x="' +
-      (face.left - 1) +
-      '" y="' +
-      (top + BLOCK - 3) +
-      '" width="' +
-      (face.width + 2) +
-      '" height="4" rx="2" fill="#e03131"/>' +
-      '<rect x="' +
-      (face.left + face.width - 6) +
-      '" y="' +
-      (top + BLOCK) +
-      '" width="4" height="8" rx="1.5" fill="#c92a2a"/>';
-  }
-  return '<g class="acc acc-' + id + '">' + inner + "</g>";
-}
-
-// One accessory on its own, for the shop: the same drawing on a fixed face,
-// with the view box around the piece.
-var PREVIEW_FACE = {
-  cx: 20,
-  top: 20,
-  left: 12,
-  width: 16,
-  eyeL: 17,
-  eyeR: 23,
-  eyeY: 26,
-};
-var PREVIEW_BOXES = {
-  hat: "10 6 20 16",
-  glasses: "12 19 16 14",
-  scarf: "9 28 22 18",
-  crown: "10 5 20 16",
-};
-function accessoryPreviewSvg(id) {
-  if (!Object.prototype.hasOwnProperty.call(PREVIEW_BOXES, id)) return "";
-  return (
-    '<svg class="acc-preview" viewBox="' +
-    PREVIEW_BOXES[id] +
-    '" aria-hidden="true" focusable="false">' +
-    accessorySvg(id, PREVIEW_FACE) +
-    "</svg>"
-  );
-}
-
 // SVG for the character of `table` with `fill` of its 10 facts mastered.
 // `fit` crops the view box to the character's real height (plus room for a
 // hat or crown), so short characters are not tiny in the introduction.
-function characterSvg(table, fill, accessory, fit) {
+function characterSvg(table, fill, fit) {
   var ch = characterFor(table);
   var n = ch.table;
   var f = clampFill(fill);
-  var acc = ACCESSORIES.indexOf(accessory) > 0 ? accessory : "none";
   var cols = columnsFor(n);
   var width = cols.length * STEP - 2;
   var x0 = (VIEW_W - width) / 2;
@@ -385,7 +281,6 @@ function characterSvg(table, fill, accessory, fit) {
     (bodyTop + 10) +
     '" fill="none" stroke="#212529" stroke-width="1.4" stroke-linecap="round"/>' +
     "</g>" +
-    (acc === "none" ? "" : accessorySvg(acc, face)) +
     "</svg>"
   );
 }
@@ -410,10 +305,8 @@ function introSequence(table) {
 
 var TableCharacters = {
   CHARACTERS: CHARACTERS,
-  ACCESSORIES: ACCESSORIES,
   characterFor: characterFor,
   characterSvg: characterSvg,
-  accessoryPreviewSvg: accessoryPreviewSvg,
   introSequence: introSequence,
 };
 

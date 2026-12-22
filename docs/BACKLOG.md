@@ -531,6 +531,31 @@ Formato sugerido al aceptar un hallazgo:
   - El comentario de `resolveTheme` quedó encima de `nextTheme`.
   - La prueba sin conexión no nombra `home.css`.
 
+#### H-55 · En modo tablas las monedas pueden quedarse sin uso
+
+- **Estado:** `por-analizar` (2026-12-22; revisar después de unos días de uso; no es trabajo aprobado).
+- **Dónde:** tienda de tablas (`SHOP_COSMETICS`).
+- **Qué pasa:** al quitar los accesorios quedan 4 temas de mapa y 2 melodías (490 monedas, unas 30 a 40 rondas). Después las monedas solo se acumulan.
+- **A analizar:** si los niños las echan de menos; si conviene algo nuevo que comprar y que se vea en el inicio, o quitar monedas y tienda del modo tablas.
+
+#### H-56 · Premio visible por dominar una tabla
+
+- **Estado:** `por-analizar` (idea del consejo sobre accesorios, 2026-12-22; no es trabajo aprobado).
+- **Dónde:** `renderHomeCharacters`, `characters.js`.
+- **Qué pasa:** se podría dar, sin venderlo, un adorno (por ejemplo una corona) al personaje de cada tabla dominada.
+- **A analizar:** si aporta algo sobre el llenado del personaje; la primera corona tardaría días.
+
+#### H-57 · Restos menores de la mascota como única identidad
+
+- **Estado:** `por-analizar` (revisión final de la rama, 2026-12-22; no es trabajo aprobado).
+- **Dónde:** `tellRefund`, `showToast`, «Elige tu mascota», `CHANGELOG.md`, comentarios.
+- **Qué pasa:**
+  - «Elige tu mascota» no dice de quién es: si un niño toca el nombre de su hermano, puede elegirle la mascota.
+  - `CHANGELOG.md` (sin publicar) sigue listando accesorios y no menciona la devolución ni el fin del avatar.
+  - Un `refundCoins` negativo (datos dañados) se anunciaría tal cual.
+  - El aviso de la devolución dura 7 s; si se empieza una ronda enseguida, queda donde estaba en el inicio, sobre el juego.
+  - Comentarios desplazados o viejos en `app.js`, `styles.css` y `characters.js`, y campos `face.*` sin uso.
+
 ## Descartados
 
 _(ninguno)_
