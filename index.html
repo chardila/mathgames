@@ -363,6 +363,23 @@
           stroke-linejoin="round"
         />
       </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path
+          d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol id="i-auto" viewBox="0 0 24 24">
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+        />
+        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+      </symbol>
       <symbol id="i-sun" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="5" fill="currentColor" />
         <path
@@ -658,41 +675,56 @@
             <h1 id="menu-title" class="tables-home-greeting"></h1>
           </div>
           <div class="home-status">
-          <div class="stat-strip" aria-live="polite">
-            <span class="stat-chip"
-              ><svg
+            <div class="stat-strip" aria-live="polite">
+              <span class="stat-chip"
+                ><svg
+                  class="ui-ic"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-coin" /></svg
+                ><span class="sr-only" data-i18n="stat_coins">Monedas</span>
+                <b id="menu-coins">0</b></span
+              >
+              <span class="stat-chip"
+                ><svg
+                  class="ui-ic"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-gem" /></svg
+                ><span class="sr-only" data-i18n="stat_treasures">Tesoros</span>
+                <b id="menu-treasures">0</b></span
+              >
+              <span class="stat-chip"
+                ><svg
+                  class="ui-ic"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-medal" /></svg
+                ><span class="sr-only" data-i18n="stat_badges">Logros</span>
+                <b id="menu-badges">0</b></span
+              >
+            </div>
+            <button
+              type="button"
+              class="btn btn--secondary theme-toggle"
+              data-action="cycle-theme"
+            >
+              <svg
                 class="ui-ic"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
                 focusable="false"
               >
-                <use href="#i-coin" /></svg
-              ><span class="sr-only" data-i18n="stat_coins">Monedas</span>
-              <b id="menu-coins">0</b></span
-            >
-            <span class="stat-chip"
-              ><svg
-                class="ui-ic"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <use href="#i-gem" /></svg
-              ><span class="sr-only" data-i18n="stat_treasures">Tesoros</span>
-              <b id="menu-treasures">0</b></span
-            >
-            <span class="stat-chip"
-              ><svg
-                class="ui-ic"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <use href="#i-medal" /></svg
-              ><span class="sr-only" data-i18n="stat_badges">Logros</span>
-              <b id="menu-badges">0</b></span
-            >
-          </div>
+                <use href="#i-auto" />
+              </svg>
+              <span class="theme-name"></span>
+            </button>
           </div>
           <div class="menu-buttons home-actions">
             <button class="btn btn--primary btn--xl" data-action="go-modes">
@@ -717,7 +749,10 @@
               </svg>
               <span data-i18n="btn_shop">Tienda</span>
             </button>
-            <button class="btn btn--secondary home-tile" data-action="go-treasures">
+            <button
+              class="btn btn--secondary home-tile"
+              data-action="go-treasures"
+            >
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -728,7 +763,10 @@
               </svg>
               <span data-i18n="btn_treasures">Mis tesoros</span>
             </button>
-            <button class="btn btn--secondary home-tile" data-action="go-mascots">
+            <button
+              class="btn btn--secondary home-tile"
+              data-action="go-mascots"
+            >
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -750,7 +788,10 @@
               </svg>
               <span data-i18n="btn_howto">Cómo jugar</span>
             </button>
-            <button class="btn btn--ghost home-link" data-action="switch-player">
+            <button
+              class="btn btn--ghost home-link"
+              data-action="switch-player"
+            >
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -786,19 +827,34 @@
             <h1 id="home-greeting" class="tables-home-greeting"></h1>
           </div>
           <div class="home-status">
-          <div class="stat-strip" aria-live="polite">
-            <span class="stat-chip"
-              ><svg
+            <div class="stat-strip" aria-live="polite">
+              <span class="stat-chip"
+                ><svg
+                  class="ui-ic"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-coin" /></svg
+                ><span class="sr-only" data-i18n="stat_coins">Monedas</span>
+                <b id="home-coins">0</b></span
+              >
+            </div>
+            <button
+              type="button"
+              class="btn btn--secondary theme-toggle"
+              data-action="cycle-theme"
+            >
+              <svg
                 class="ui-ic"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
                 focusable="false"
               >
-                <use href="#i-coin" /></svg
-              ><span class="sr-only" data-i18n="stat_coins">Monedas</span>
-              <b id="home-coins">0</b></span
-            >
-          </div>
+                <use href="#i-auto" />
+              </svg>
+              <span class="theme-name"></span>
+            </button>
           </div>
           <div class="menu-buttons home-actions">
             <button class="btn btn--primary btn--xl" data-action="start-tables">
@@ -823,7 +879,10 @@
               </svg>
               <span data-i18n="btn_shop">Tienda</span>
             </button>
-            <button class="btn btn--secondary home-tile" data-action="go-treasures">
+            <button
+              class="btn btn--secondary home-tile"
+              data-action="go-treasures"
+            >
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -834,7 +893,10 @@
               </svg>
               <span data-i18n="btn_treasures">Mis tesoros</span>
             </button>
-            <button class="btn btn--secondary home-tile" data-action="go-mascots">
+            <button
+              class="btn btn--secondary home-tile"
+              data-action="go-mascots"
+            >
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"
@@ -867,7 +929,10 @@
               </svg>
               <span data-i18n="btn_howto">Cómo jugar</span>
             </button>
-            <button class="btn btn--ghost home-link" data-action="switch-player">
+            <button
+              class="btn btn--ghost home-link"
+              data-action="switch-player"
+            >
               <svg
                 class="ui-ic btn-emoji"
                 viewBox="0 0 24 24"

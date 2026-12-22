@@ -6377,8 +6377,8 @@ const server = http.createServer((request, response) => {
         await seedProfiles(owner("day"), "p1", hp);
         await pickProfile("Maximilianoarredondo", hp);
         const label = "home " + lang + " ";
-        // 10 islands, start, 3 tiles, 3 links.
-        await sizeChecks(hp, "#screen-tables-home", label, 17);
+        // 10 islands, theme, start, 3 tiles, 3 links.
+        await sizeChecks(hp, "#screen-tables-home", label, 18);
         for (const [width, height] of [...homeSizes, [390, 844]]) {
           await hp.setViewportSize({ width, height });
           const found = await hp.evaluate(measureCharacters);
@@ -6405,7 +6405,7 @@ const server = http.createServer((request, response) => {
         await hp.setViewportSize({ width: 800, height: 1280 });
         const turned = await hp.evaluate(measureHome, "#screen-tables-home");
         check(
-          turned.below && turned.count === 17,
+          turned.below && turned.count === 18,
           label + "turning the tablet moves the panel under the map",
         );
         for (const theme of ["day", "night"]) {
@@ -6428,8 +6428,8 @@ const server = http.createServer((request, response) => {
         await hp.setViewportSize({ width: 1280, height: 800 });
         await seedProfiles(classic("day"), "p1", hp);
         await pickProfile("Maximilianoarredondo", hp);
-        // 5 islands, start, 3 tiles, 2 links.
-        await sizeChecks(hp, "#screen-menu", label, 11);
+        // 5 islands, theme, start, 3 tiles, 2 links.
+        await sizeChecks(hp, "#screen-menu", label, 12);
         await hp.setViewportSize({ width: 1280, height: 800 });
         for (const mode of ["add", "sub", "mul", "div", "mix"]) {
           await hp.locator('[data-home-mode="' + mode + '"]').click();
@@ -6470,6 +6470,100 @@ const server = http.createServer((request, response) => {
           check(
             found.length === 0,
             label + theme + " menu contrast: " + JSON.stringify(found),
+          );
+        }
+        // The theme button cycles day, night and automatic, on both homes.
+        const names =
+          lang === "es"
+            ? { auto: "Automático", day: "Día", night: "Noche" }
+            : { auto: "Automatic", day: "Day", night: "Night" };
+        const themeState = (screen) =>
+          hp.evaluate((root) => {
+            const button = document.querySelector(root + " .theme-toggle");
+            const use = button.querySelector("use").getAttribute("href");
+            return {
+              setting: button.getAttribute("data-theme-setting"),
+              shown: button.textContent.trim(),
+              named: button.getAttribute("aria-label"),
+              icon: use,
+              drawn: !!document.querySelector("symbol" + use),
+              theme: document.documentElement.dataset.theme,
+              focused: document.activeElement === button,
+              here: document
+                .querySelector(root)
+                .classList.contains("is-active"),
+            };
+          }, screen);
+        const themeIs = async (screen, setting, theme, what) => {
+          const found = await themeState(screen);
+          const icon = { auto: "#i-auto", day: "#i-sun", night: "#i-moon" };
+          check(
+            found.here &&
+              found.setting === setting &&
+              found.theme === theme &&
+              found.shown === names[setting] &&
+              found.named.endsWith(": " + names[setting]) &&
+              found.icon === icon[setting] &&
+              found.drawn,
+            label + screen + " " + what + ": " + JSON.stringify(found),
+          );
+          return found;
+        };
+        for (const [screen, profiles] of [
+          ["#screen-tables-home", owner],
+          ["#screen-menu", classic],
+        ]) {
+          const other = {
+            ...owner("night")[0],
+            id: "p2",
+            name: "Leo",
+          };
+          await seedProfiles([...profiles("auto"), other], "p1", hp);
+          await pickProfile("Maximilianoarredondo", hp);
+          await themeIs(screen, "auto", "day", "starts automatic");
+          await hp.emulateMedia({ colorScheme: "dark" });
+          await hp.waitForFunction(
+            (want) => document.documentElement.dataset.theme === want,
+            "night",
+          );
+          await themeIs(screen, "auto", "night", "follows the system");
+          await hp.emulateMedia({ colorScheme: "light" });
+          await hp.waitForFunction(
+            (want) => document.documentElement.dataset.theme === want,
+            "day",
+          );
+          await themeIs(screen, "auto", "day", "follows the system back");
+          const toggle = hp.locator(screen + " .theme-toggle");
+          for (const [setting, theme] of [
+            ["day", "day"],
+            ["night", "night"],
+            ["auto", "day"],
+            ["day", "day"],
+            ["night", "night"],
+          ]) {
+            await toggle.click();
+            const found = await themeIs(screen, setting, theme, "tap");
+            check(
+              found.focused,
+              label + screen + " the button keeps the focus",
+            );
+          }
+          await hp.reload();
+          await pickProfile("Maximilianoarredondo", hp);
+          await themeIs(screen, "night", "night", "survives a reload");
+          await hp.locator(screen + ' [data-action="switch-player"]').click();
+          await hp.locator('[data-action="open-parents"]').click();
+          await passGate(hp);
+          await hp.locator('[data-edit-id="p1"]').click();
+          check(
+            (await hp.locator("#edit-theme").inputValue()) === "night",
+            label + "the parents' editor shows the chosen theme",
+          );
+          await seedProfiles([...profiles("day"), other], "p1", hp);
+          await pickProfile("Leo", hp);
+          check(
+            (await themeState("#screen-tables-home")).setting === "night",
+            label + "each profile shows its own theme",
           );
         }
         check(

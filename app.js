@@ -58,6 +58,7 @@ var migrateLearningStart = Logic.migrateLearningStart;
 var DEFAULT_SETTINGS = Logic.DEFAULT_SETTINGS;
 var THEME_OPTIONS = Logic.THEME_OPTIONS;
 var resolveTheme = Logic.resolveTheme;
+var nextTheme = Logic.nextTheme;
 var TABLE_STATION_OPTIONS = Logic.TABLE_STATION_OPTIONS;
 var MAIN_MODES = Logic.MAIN_MODES;
 var PROFILE_AVATARS = Logic.PROFILE_AVATARS;
@@ -502,6 +503,7 @@ function startApp() {
   // Refresh strings that are not driven by [data-i18n] attributes.
   function refreshDynamicText() {
     renderHowto();
+    applyTheme();
     renderNumpadLabels();
     if (state.run) updateMapProgressLabel();
     if (els.introOverlay && !els.introOverlay.hidden) {
@@ -3556,6 +3558,9 @@ function startApp() {
       case "go-mascots":
         openMascots();
         break;
+      case "cycle-theme":
+        cycleTheme();
+        break;
       default:
         break;
     }
@@ -3723,6 +3728,24 @@ function startApp() {
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = resolveTheme(setting, dark);
+    renderThemeToggles(setting);
+  }
+  // The home's theme button shows the setting: its icon and its name.
+  function renderThemeToggles(setting) {
+    var icon = { auto: "i-auto", day: "i-sun", night: "i-moon" }[setting];
+    var name = t(setting === "auto" ? "theme_short_auto" : "theme_" + setting);
+    document.querySelectorAll(".theme-toggle").forEach(function (button) {
+      button.setAttribute("data-theme-setting", setting);
+      button.setAttribute("aria-label", t("theme_button", { name: name }));
+      button.querySelector("use").setAttribute("href", "#" + icon);
+      button.querySelector(".theme-name").textContent = name;
+    });
+  }
+  function cycleTheme() {
+    if (!state.profile) return;
+    state.settings.theme = nextTheme(state.settings.theme);
+    saveProfiles();
+    applyTheme();
   }
   function wireTheme() {
     if (typeof window.matchMedia !== "function") return;
@@ -3804,6 +3827,7 @@ if (typeof module !== "undefined" && module.exports) {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     THEME_OPTIONS: THEME_OPTIONS,
     resolveTheme: resolveTheme,
+    nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,

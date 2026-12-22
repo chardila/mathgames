@@ -622,6 +622,12 @@ var GameLogic = (function () {
   }
 
   // Day or night for a theme setting; anything unknown behaves like "auto".
+  // The home's theme button goes round THEME_OPTIONS; anything else is "auto".
+  function nextTheme(setting) {
+    var index = Math.max(0, THEME_OPTIONS.indexOf(setting));
+    return THEME_OPTIONS[(index + 1) % THEME_OPTIONS.length];
+  }
+
   function resolveTheme(setting, prefersDark) {
     if (setting === "day" || setting === "night") return setting;
     return prefersDark ? "night" : "day";
@@ -1498,6 +1504,7 @@ var GameLogic = (function () {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     THEME_OPTIONS: THEME_OPTIONS,
     resolveTheme: resolveTheme,
+    nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
     PROFILE_AVATARS: PROFILE_AVATARS,
