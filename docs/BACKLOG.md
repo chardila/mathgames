@@ -519,6 +519,18 @@ Formato sugerido al aceptar un hallazgo:
 - **Dónde:** `.powerups-dock` y `.choice--continue` en la ronda clásica (`game.css`).
 - **Qué pasa:** a 390×844 y 600×960, tras un fallo el botón «Siguiente» queda debajo de la bandeja y no se puede tocar. La ronda sigue tocando la explicación, que también avanza.
 
+#### H-54 · Restos menores de los inicios con mapa y panel
+
+- **Estado:** `por-analizar` (revisión de la entrega 2 de la Fase 2, 2026-12-21; no es trabajo aprobado).
+- **Dónde:** `home.css`, `index.html`, `logic.js`, `tests/offline.test.js`.
+- **Qué pasa:**
+  - Inicio clásico en vertical estrecho (601×880, 481×850) con un nombre largo: la pantalla se desplaza entre 4 y 181 px, porque las filas de islas no dependen del alto.
+  - Inicio de tablas justo por encima de 720 px de alto (1280×721): sobran hasta 8 px.
+  - Teléfono pequeño en horizontal (667×375, 740×360): las islas de las tablas quedan por debajo de 64 px de ancho.
+  - El grupo de islas de modos no tiene `role="group"` ni nombre.
+  - El comentario de `resolveTheme` quedó encima de `nextTheme`.
+  - La prueba sin conexión no nombra `home.css`.
+
 ## Descartados
 
 _(ninguno)_

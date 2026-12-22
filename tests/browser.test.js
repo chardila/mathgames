@@ -5970,6 +5970,21 @@ const server = http.createServer((request, response) => {
         const action = (name) =>
           sp.locator('.screen.is-active [data-action="' + name + '"]').click();
         await low("the language screen", "#screen-language");
+        // A broken selector silently drops the rule after it.
+        const brand = await sp.evaluate(() => ({
+          size: parseFloat(
+            getComputedStyle(document.querySelector(".brand-badge")).fontSize,
+          ),
+          bob: [...document.styleSheets].some((sheet) =>
+            [...sheet.cssRules].some((rule) => rule.name === "bob"),
+          ),
+        }));
+        check(
+          brand.size >= 48 && brand.bob,
+          label +
+            "the brand icon and the bob survive: " +
+            JSON.stringify(brand),
+        );
         await sp.locator('#language-grid [data-lang="es"]').click();
         await seedProfiles(
           [
@@ -6566,6 +6581,25 @@ const server = http.createServer((request, response) => {
             label + "each profile shows its own theme",
           );
         }
+        // A second tap lands on the theme button again: it never moves, not
+        // even with long counters that leave the row nearly full.
+        await hp.setViewportSize({ width: 1280, height: 800 });
+        const rich = classic("auto");
+        rich[0].progress = { coins: 99999, treasures: 999 };
+        await seedProfiles(rich, "p1", hp);
+        await pickProfile("Maximilianoarredondo", hp);
+        const boxes = [];
+        for (let i = 0; i < 3; i++) {
+          const box = await hp
+            .locator("#screen-menu .theme-toggle")
+            .boundingBox();
+          boxes.push([box.x, box.y, box.width].map(Math.round).join("/"));
+          await hp.locator("#screen-menu .theme-toggle").click();
+        }
+        check(
+          new Set(boxes).size === 1,
+          label + "the theme button stays put: " + boxes.join(" "),
+        );
         check(
           homeErrors.length === 0,
           "no browser errors (home): " + homeErrors.join("; "),

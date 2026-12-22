@@ -201,7 +201,11 @@ h3 {
 /* ------------------------------------------------------------------ */
 /* Brand / hero                                                        */
 /* ------------------------------------------------------------------ */
-.brand-badge,
+.brand-badge {
+  font-size: clamp(3rem, 12vw, 5rem);
+  margin-bottom: 0.2em;
+  filter: drop-shadow(0 8px 10px var(--shade));
+}
 @keyframes bob {
   0%,
   100% {
