@@ -429,11 +429,13 @@ h3 {
 .profile-btn:focus-visible {
   border-color: var(--focus);
 }
-.profile-avatar {
-  position: relative;
-  display: inline-block;
-  font-size: 2.4em;
-  line-height: 1;
+.profile-mascot {
+  display: block;
+  flex: none;
+  width: 80px;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  background-size: 500% 200%;
 }
 .profile-name {
   overflow-wrap: anywhere;
@@ -461,8 +463,8 @@ h3 {
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
-.parent-profile .profile-avatar {
-  font-size: 2em;
+.parent-profile .profile-mascot {
+  width: 56px;
 }
 .parent-profile-name {
   flex: 1;
@@ -500,25 +502,6 @@ h3 {
 .field-input:focus-visible {
   outline: none;
   border-color: var(--focus);
-}
-.avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 8px;
-  margin: 0.6em 0 0.4em;
-}
-.avatar-btn {
-  font-size: 1.8rem;
-  min-height: 56px;
-  border: 3px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.avatar-btn.is-selected {
-  background: var(--accent);
-  color: var(--accent-ink);
 }
 .gate-question {
   font-size: clamp(1.6rem, 6vw, 2.2rem);
@@ -629,8 +612,7 @@ h3 {
 .lang-btn,
 .mode-card,
 .chip,
-.mascot-card,
-.avatar-btn {
+.mascot-card {
   position: relative;
 }
 .lang-btn.is-selected::after,
@@ -641,8 +623,7 @@ h3 {
   font-weight: 900;
 }
 .mode-card.is-selected::after,
-.mascot-card[aria-pressed="true"]::after,
-.avatar-btn.is-selected::after {
+.mascot-card[aria-pressed="true"]::after {
   content: "\2713";
   content: "\2713" / "";
   position: absolute;

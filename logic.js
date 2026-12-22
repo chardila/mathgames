@@ -494,18 +494,6 @@ var GameLogic = (function () {
   var THEME_OPTIONS = ["auto", "day", "night"];
   var TABLE_STATION_OPTIONS = [10, 15, 20, 25];
   var MAIN_MODES = ["tables", "add", "sub", "mul", "div", "mix"];
-  var PROFILE_AVATARS = [
-    "🦊",
-    "🐱",
-    "🐼",
-    "🦁",
-    "🐸",
-    "🐵",
-    "🦄",
-    "🐲",
-    "🐧",
-    "🐢",
-  ];
   var PROFILE_NAME_MAX = 20;
 
   function isPlainObject(value) {
@@ -667,12 +655,10 @@ var GameLogic = (function () {
     return "p" + n;
   }
 
-  function createProfile(name, avatar, existingIds, fallbackName) {
+  function createProfile(name, existingIds, fallbackName) {
     return {
       id: nextProfileId(existingIds || []),
       name: cleanProfileName(name, fallbackName),
-      avatar:
-        PROFILE_AVATARS.indexOf(avatar) === -1 ? PROFILE_AVATARS[0] : avatar,
       settings: normalizeSettings(),
       progress: defaultProgress(),
       tables: Tables.normalizeTables(),
@@ -687,10 +673,6 @@ var GameLogic = (function () {
     var profile = {
       id: saved.id,
       name: cleanProfileName(saved.name, "Jugador"),
-      avatar:
-        PROFILE_AVATARS.indexOf(saved.avatar) === -1
-          ? PROFILE_AVATARS[0]
-          : saved.avatar,
       settings: normalizeSettings(saved.settings),
       progress: normalizeCosmetics(
         migrateLearningStart(coerceProgress(saved.progress)),
@@ -725,12 +707,7 @@ var GameLogic = (function () {
     if (isPlainObject(savedStore) && Array.isArray(savedStore.profiles)) {
       return normalizeProfileStore(savedStore);
     }
-    var profile = createProfile(
-      defaultName,
-      PROFILE_AVATARS[0],
-      [],
-      defaultName,
-    );
+    var profile = createProfile(defaultName, [], defaultName);
     if (isPlainObject(legacyProgress)) {
       profile.progress = migrateLearningStart(coerceProgress(legacyProgress));
     }
@@ -1465,7 +1442,6 @@ var GameLogic = (function () {
     nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
-    PROFILE_AVATARS: PROFILE_AVATARS,
     PROFILE_NAME_MAX: PROFILE_NAME_MAX,
     isPlainObject: isPlainObject,
     defaultProgress: defaultProgress,

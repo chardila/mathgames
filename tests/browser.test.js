@@ -303,7 +303,7 @@ const server = http.createServer((request, response) => {
       "hint is announced and numpad keys have stable attributes",
     );
     await page.locator('#settings-language-grid [data-lang="es"]').click();
-    // add + rename + avatar
+    // add + rename
     await page.locator('[data-action="add-profile"]').click();
     await page.locator("#edit-name").fill("Ana");
     check(
@@ -311,14 +311,13 @@ const server = http.createServer((request, response) => {
       "the name is saved while typing",
     );
     await page.locator("#edit-name").blur();
-    await page.locator('#edit-avatars [data-avatar="🐼"]').click();
     await page
       .locator("#toggle-timer")
       .locator("xpath=ancestor::label")
       .click();
     const ana = (await store()).profiles.find((p) => p.name === "Ana");
     check(
-      ana.avatar === "🐼" && ana.settings.timer === true,
+      !("avatar" in ana) && ana.settings.timer === true,
       "editor saves to edited profile",
     );
     check(
@@ -3509,6 +3508,46 @@ const server = http.createServer((request, response) => {
         (await saved(shopPage)).coins === 140,
       "announced and refunded only once",
     );
+    // Each button shows that profile's own mascot.
+    await seedProfiles(
+      ["panda", "cat", "owl", "fox"].map((mascot, i) => ({
+        id: "p" + (i + 1),
+        name: "Nombre muy largo " + (i + 1) + "xx",
+        settings: { mascot },
+      })),
+      "p1",
+      shopPage,
+    );
+    const pics = shopPage.locator("#profile-grid .profile-mascot");
+    check(
+      (
+        await pics.evaluateAll((els) =>
+          els.map(
+            (e) => e.style.backgroundImage.match(/mascots\/(\w+)\.webp/)[1],
+          ),
+        )
+      ).join() === "panda,cat,owl,fox",
+      "who plays shows each profile's mascot",
+    );
+    check(
+      (await pics.evaluateAll((els) =>
+        els.every((e) => {
+          const b = e.getBoundingClientRect();
+          return b.width >= 64 && Math.abs(b.width - b.height) < 1;
+        }),
+      )) && (await noOverflow(shopPage)),
+      "square mascots, no overflow at 390 px",
+    );
+    await openParents(shopPage);
+    check(
+      (await shopPage.locator("#parent-profiles .profile-mascot").count()) === 4,
+      "parents list shows the mascots",
+    );
+    await shopPage.locator("#parent-profiles [data-edit-id]").first().click();
+    check(
+      (await shopPage.locator("#edit-avatars, .avatar-btn").count()) === 0,
+      "the editor has no avatar row",
+    );
     // One screenshot per map theme, to check legibility by eye.
     const allThemes = ["ocean", "forest", "sunset", "galaxy"];
     // "classic" is the plain day or night map, with no theme bought.
@@ -6206,7 +6245,6 @@ const server = http.createServer((request, response) => {
         await sp.locator('#screen-parents [data-lang="es"]').click();
         await sp.locator("[data-edit-id]").first().click();
         await low("the profile editor", "#screen-profile-edit");
-        await ticked("avatar", ".avatar-btn", ".is-selected");
         check(await noOverflow(sp), label + "the profile editor fits");
         await sp.locator('[data-action="open-album"]').click();
         await low("the album", "#screen-album");

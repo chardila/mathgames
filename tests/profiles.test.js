@@ -90,9 +90,9 @@ check(
   "an old profile without seenPowerups loads",
 );
 // createProfile / cleanProfileName
-const ana = app.createProfile("  Ana  ", "🐼", ["p1", "p2"], "Jugador");
+const ana = app.createProfile("  Ana  ", ["p1", "p2"], "Jugador");
 check(
-  ana.name === "Ana" && ana.avatar === "🐼" && !["p1", "p2"].includes(ana.id),
+  ana.name === "Ana" && !("avatar" in ana) && !["p1", "p2"].includes(ana.id),
   "create profile",
 );
 assert.deepEqual(ana.settings, app.DEFAULT_SETTINGS);
@@ -102,8 +102,9 @@ check(
   "empty name fallback",
 );
 check(
-  app.createProfile("A", "🚀", [], "J").avatar === app.PROFILE_AVATARS[0],
-  "unknown avatar -> first",
+  !("avatar" in app.normalizeProfile({ id: "p1", avatar: "🐼" })) &&
+    app.PROFILE_AVATARS === undefined,
+  "there is no avatar any more",
 );
 // normalizeProfile
 check(
@@ -317,7 +318,7 @@ check(
   "an existing empty store stays empty (all profiles deleted)",
 );
 check(
-  Object.keys(app.createProfile("A", "🐼", [], "J").tables.facts).length === 55,
+  Object.keys(app.createProfile("A", [], "J").tables.facts).length === 55,
   "profile has tables",
 );
 // parentChallenge

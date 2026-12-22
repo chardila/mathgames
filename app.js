@@ -61,7 +61,6 @@ var resolveTheme = Logic.resolveTheme;
 var nextTheme = Logic.nextTheme;
 var TABLE_STATION_OPTIONS = Logic.TABLE_STATION_OPTIONS;
 var MAIN_MODES = Logic.MAIN_MODES;
-var PROFILE_AVATARS = Logic.PROFILE_AVATARS;
 var PROFILE_NAME_MAX = Logic.PROFILE_NAME_MAX;
 var isPlainObject = Logic.isPlainObject;
 var defaultProgress = Logic.defaultProgress;
@@ -377,7 +376,6 @@ function startApp() {
     gateFeedback: document.getElementById("gate-feedback"),
     parentProfiles: document.getElementById("parent-profiles"),
     editName: document.getElementById("edit-name"),
-    editAvatars: document.getElementById("edit-avatars"),
     editMainMode: document.getElementById("edit-main-mode"),
     editTheme: document.getElementById("edit-theme"),
     editStations: document.getElementById("edit-stations"),
@@ -2671,9 +2669,17 @@ function startApp() {
     renderPowerups();
   }
   // The equipped cosmetics of the active player (defaults if none).
-  // Fill a .profile-avatar with the profile's emoji.
-  function fillAvatar(el, profile) {
-    el.textContent = profile.avatar;
+  // The still, calm face of that profile's own mascot. No data-mascot-view:
+  // applyMascot would paint every one with the active player's.
+  function profileMascot(profile) {
+    var id = Mascots.normalizeMascot(profile.settings.mascot);
+    var el = document.createElement("span");
+    el.className = "profile-mascot";
+    el.setAttribute("aria-hidden", "true");
+    el.setAttribute("data-mascot-id", id);
+    el.style.backgroundImage = "url(" + Mascots.sheetUrl(id) + ")";
+    el.style.backgroundPosition = Mascots.cellPosition("neutral");
+    return el;
   }
   function equipped() {
     return (state.progress && state.progress.equipped) || defaultEquipped();
@@ -2968,14 +2974,11 @@ function startApp() {
       btn.type = "button";
       btn.className = "profile-btn";
       btn.setAttribute("data-profile-id", profile.id);
-      var avatar = document.createElement("span");
-      avatar.className = "profile-avatar";
-      avatar.setAttribute("aria-hidden", "true");
-      fillAvatar(avatar, profile);
+      var mascot = profileMascot(profile);
       var name = document.createElement("span");
       name.className = "profile-name";
       name.textContent = profile.name;
-      btn.appendChild(avatar);
+      btn.appendChild(mascot);
       btn.appendChild(name);
       btn.addEventListener("click", function () {
         useProfile(profile.id);
@@ -3130,10 +3133,7 @@ function startApp() {
     state.store.profiles.forEach(function (profile) {
       var row = document.createElement("li");
       row.className = "parent-profile";
-      var avatar = document.createElement("span");
-      avatar.className = "profile-avatar";
-      avatar.setAttribute("aria-hidden", "true");
-      fillAvatar(avatar, profile);
+      var mascot = profileMascot(profile);
       var name = document.createElement("span");
       name.className = "parent-profile-name";
       name.textContent = profile.name;
@@ -3146,7 +3146,7 @@ function startApp() {
       edit.addEventListener("click", function () {
         openEditor(profile.id);
       });
-      row.appendChild(avatar);
+      row.appendChild(mascot);
       row.appendChild(name);
       row.appendChild(edit);
       els.parentProfiles.appendChild(row);
@@ -3158,7 +3158,6 @@ function startApp() {
     });
     var profile = createProfile(
       fallback,
-      PROFILE_AVATARS[0],
       state.store.profiles.map(function (p) {
         return p.id;
       }),
@@ -3178,30 +3177,8 @@ function startApp() {
     var profile = editingProfile();
     if (!profile) return;
     els.editName.value = profile.name;
-    renderAvatarPicker(profile);
     syncToggles();
     showScreen("screen-profile-edit");
-  }
-  function renderAvatarPicker(profile) {
-    els.editAvatars.innerHTML = "";
-    PROFILE_AVATARS.forEach(function (emoji) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "avatar-btn";
-      btn.setAttribute("data-avatar", emoji);
-      var selected = emoji === profile.avatar;
-      btn.classList.toggle("is-selected", selected);
-      btn.setAttribute("aria-pressed", selected ? "true" : "false");
-      btn.textContent = emoji;
-      btn.addEventListener("click", function () {
-        var current = editingProfile();
-        if (!current) return;
-        current.avatar = emoji;
-        saveProfiles();
-        renderAvatarPicker(current);
-      });
-      els.editAvatars.appendChild(btn);
-    });
   }
   function deleteEditingProfile() {
     var profile = editingProfile();
@@ -3824,7 +3801,6 @@ if (typeof module !== "undefined" && module.exports) {
     nextTheme: nextTheme,
     TABLE_STATION_OPTIONS: TABLE_STATION_OPTIONS,
     MAIN_MODES: MAIN_MODES,
-    PROFILE_AVATARS: PROFILE_AVATARS,
     PROFILE_NAME_MAX: PROFILE_NAME_MAX,
     defaultProgress: defaultProgress,
     normalizeSettings: normalizeSettings,
