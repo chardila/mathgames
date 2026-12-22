@@ -565,8 +565,13 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-59 · Los potenciadores tapan «Siguiente» en una tablet de 7 pulgadas
 
-- **Estado:** `por-analizar` (lo vio la revisión de la entrega 3, 2026-12-22; ya pasaba antes; sin reproducir aparte; no es trabajo aprobado).
+- **Estado:** `por-analizar` (lo vio la revisión de la entrega 3 y se reprodujo el 2026-12-22 a 600×960; a 800×1280, 1280×800 y 1024×600 el botón se toca; según la revisión ya pasaba antes; no es trabajo aprobado).
 - **Qué pasa:** a 600×960, en una ronda clásica de opciones, tras fallar, la barra de potenciadores queda sobre el botón «Siguiente» y el toque le llega a la barra. La niña podría quedarse atascada en esa pantalla.
+
+#### H-60 · La prueba de la barra de tiempo falló una vez
+
+- **Estado:** `por-analizar` (2026-12-22; no es trabajo aprobado).
+- **Qué pasa:** «time bar is a labelled progressbar» falló en una corrida de `npm run test:browser` y pasó en las siguientes sin cambiar esa parte. No se investigó la causa; parece depender del reloj.
 
 ## Descartados
 

@@ -3679,8 +3679,9 @@ const server = http.createServer((request, response) => {
         );
         check(
           await cp.evaluate(() => {
-            const fresh = [...document.querySelectorAll("#badge-shelf .badge")]
-              .map((b) => b.classList.contains("badge--new"));
+            const fresh = [
+              ...document.querySelectorAll("#badge-shelf .badge"),
+            ].map((b) => b.classList.contains("badge--new"));
             const count = fresh.filter(Boolean).length;
             return count > 0 && fresh.slice(0, count).every(Boolean);
           }),
