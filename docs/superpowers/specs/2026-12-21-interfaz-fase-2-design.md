@@ -75,6 +75,11 @@ Se empieza enseñando maquetas de estas pantallas y se aprueban antes de program
 - `profiles`, `language` y `howto`: sin panel, contenido grande y centrado sobre el mar.
 - Tienda: sigue siendo un diálogo, más grande. Presentación de tabla: sigue siendo un diálogo, con el personaje grande.
 
+Maquetas aprobadas por el usuario el 2026-12-22: `docs/mockups/ui/f-entrega3.html`. Deciden la distribución; los textos y dibujos de la maqueta son aproximados. Dos añadidos aprobados con ellas:
+
+- El título de `language` se muestra en los dos idiomas a la vez.
+- `mascots` lleva en el panel la mascota elegida en grande, sin el nombre del jugador (H-57 sigue sin aprobar).
+
 ## Cómo se comprueba cada entrega
 
 - `npm test`, `npm run validate` y `npm run test:browser` en verde, y `tools/perf-check.js` sin tareas largas nuevas.
