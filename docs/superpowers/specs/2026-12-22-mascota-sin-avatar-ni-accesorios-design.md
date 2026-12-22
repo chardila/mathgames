@@ -1,6 +1,6 @@
 # La mascota como única identidad, sin accesorios: diseño
 
-**Estado:** BORRADOR (pendiente de aprobación del usuario).
+**Estado:** APROBADO (2026-12-22).
 **Fecha:** 2026-12-22.
 
 ## 1. Intención
