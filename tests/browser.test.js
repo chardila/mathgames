@@ -3373,6 +3373,486 @@ const server = http.createServer((request, response) => {
       "no browser errors (intro): " + introErrors.join("; "),
     );
     await introContext.close();
+    // The child screens take the whole window, with big pieces to tap.
+    {
+      const childContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        reducedMotion: "reduce",
+        hasTouch: true,
+      });
+      const cp = await childContext.newPage();
+      const childErrors = [];
+      cp.on("pageerror", (error) => childErrors.push(error.message));
+      const fullSizes = [
+        [1280, 800],
+        [800, 1280],
+        [1024, 600],
+        [600, 960],
+      ];
+      // The screen takes the window, nothing sticks out sideways, every button
+      // is at least 64 px, and the main action shows without scrolling.
+      const fullChecks = async (p, screen, main, label) => {
+        for (const [width, height] of [...fullSizes, [390, 844]]) {
+          await p.setViewportSize({ width, height });
+          const found = await p.evaluate(
+            ({ screen, main }) => {
+              const root = document.querySelector(screen);
+              const box = (e) => e.getBoundingClientRect();
+              const small = [...root.querySelectorAll("button, [role=button]")]
+                .filter((e) => box(e).width > 0)
+                .filter((e) => box(e).width < 63.5 || box(e).height < 63.5)
+                .map(
+                  (e) =>
+                    e.className +
+                    " " +
+                    Math.round(box(e).width) +
+                    "x" +
+                    Math.round(box(e).height),
+                );
+              return {
+                width: box(root).width,
+                wide: document.documentElement.scrollWidth > window.innerWidth,
+                small,
+                main: box(root.querySelector(main)).bottom,
+              };
+            },
+            { screen, main },
+          );
+          const at = label + " " + width + "x" + height + " ";
+          check(
+            found.width >= width - 1 && !found.wide,
+            at + "takes the window",
+          );
+          check(
+            found.small.length === 0,
+            at + "64 px targets: " + found.small.join(),
+          );
+          if (width > 480)
+            check(found.main <= height + 0.5, at + "main action in view");
+        }
+        await p.setViewportSize({ width: 1280, height: 800 });
+      };
+      const sizeOf = (p, selector) => p.locator(selector).first().boundingBox();
+      await cp.goto(url);
+      for (const lang of ["es", "en"]) {
+        await cp.evaluate(() => localStorage.clear());
+        await cp.reload();
+        await fullChecks(
+          cp,
+          "#screen-language",
+          "#language-grid button",
+          lang + " language",
+        );
+        check(
+          (await cp.locator("#language-title").textContent()) ===
+            "Elige tu idioma · Choose your language",
+          "the language title speaks both languages",
+        );
+        const flag = await sizeOf(cp, "#language-grid button");
+        check(flag.width >= 240 && flag.height >= 240, "big language islands");
+        await cp.locator('#language-grid [data-lang="' + lang + '"]').click();
+        await seedProfiles(
+          [1, 2, 3, 4].map((n) => ({
+            id: "p" + n,
+            name: "Maximilianoarredon" + n + "x",
+            settings: { mainMode: n === 1 ? "tables" : "mix", sound: false },
+          })),
+          "p1",
+          cp,
+        );
+        await fullChecks(cp, "#screen-profiles", ".profile-btn", lang + " who");
+        const island = await sizeOf(cp, ".profile-btn");
+        check(
+          island.width >= 240 && island.height >= 240,
+          "big player islands",
+        );
+        check(
+          (await sizeOf(cp, "#profile-grid .profile-mascot")).width >= 160,
+          "big mascots on who plays at 1280x800",
+        );
+        await cp.locator(".profile-btn").first().click();
+        await cp
+          .locator('#screen-tables-home [data-action="go-howto"]')
+          .click();
+        await fullChecks(
+          cp,
+          "#screen-howto",
+          '[data-action="go-menu"]',
+          lang + " how to",
+        );
+      }
+      // Panel at the right when wide, below when upright.
+      const split = async (screen) => {
+        for (const [width, height] of [
+          [1280, 800],
+          [800, 1280],
+        ]) {
+          await cp.setViewportSize({ width, height });
+          const map = await sizeOf(cp, screen + " .split-map");
+          const panel = await sizeOf(cp, screen + " .split-panel");
+          check(
+            width > height
+              ? panel.x >= map.x + map.width - 1
+              : panel.y >= map.y + map.height - 1,
+            screen + " panel beside the map at " + width + "x" + height,
+          );
+          check(
+            await cp.evaluate((sel) => {
+              const m = document.querySelector(sel + " .split-map");
+              return (
+                m.scrollHeight <= m.clientHeight + 1 &&
+                document.documentElement.scrollHeight <= window.innerHeight
+              );
+            }, screen),
+            screen + " the collection fits at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      };
+      const all = require("../app.js").TREASURES.map((tr) => tr.id);
+      for (const lang of ["es", "en"]) {
+        await cp.evaluate(
+          (code) => localStorage.setItem("ms_lang", JSON.stringify(code)),
+          lang,
+        );
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "tables", mascot: "panda", sound: false },
+              progress: { collection: all },
+            },
+          ],
+          "p1",
+          cp,
+        );
+        await cp.locator(".profile-btn").first().click();
+        await activeAction("go-treasures", cp).click();
+        await fullChecks(
+          cp,
+          "#screen-treasures",
+          '[data-action="go-menu"]',
+          lang + " treasures",
+        );
+        await split("#screen-treasures");
+        check(
+          await cp.evaluate(() =>
+            [...document.querySelectorAll(".treasure-tile")].every(
+              (t) => t.scrollWidth <= t.clientWidth,
+            ),
+          ),
+          lang + " every treasure name stays in its tile",
+        );
+        await activeAction("go-menu", cp).click();
+        await activeAction("go-mascots", cp).click();
+        await fullChecks(
+          cp,
+          "#screen-mascots",
+          '[data-action="mascots-back"]',
+          lang + " mascots",
+        );
+        await split("#screen-mascots");
+        check(
+          (await cp.locator("#mascots-mascot").getAttribute("data-mascot")) ===
+            "panda",
+          "the panel shows the chosen mascot",
+        );
+        await cp.locator("#mascots-mascot").click();
+        check(
+          (await isActive("#screen-mascots", cp)) &&
+            (await cp
+              .locator("#mascots-mascot")
+              .getAttribute("data-reaction")) !== "neutral",
+          "petting it only changes its face",
+        );
+        await activeAction("mascots-back", cp).click();
+        await activeAction("go-howto", cp).click();
+        check(
+          (await cp.locator("#howto-mascot").getAttribute("data-mascot")) ===
+            "panda",
+          "how to play shows the mascot",
+        );
+      }
+      // Mode picker and end of round, also map and panel.
+      const badgeIds = Object.keys(require("../i18n.js").BADGE_LABELS);
+      const oldBadges = badgeIds.filter(
+        (id) => !["coins100", "streak5", "combo_master"].includes(id),
+      );
+      // Answer the whole round, missing the first task so there is a review.
+      const playRound = async () => {
+        let missed = false;
+        for (let i = 0; i < 80; i++) {
+          if (!(await isActive("#screen-game", cp))) return;
+          if (await cp.locator(".choice--continue").isVisible()) {
+            await cp.locator(".choice--continue").click();
+            continue;
+          }
+          const text = await cp.locator("#game-question").textContent();
+          const numbers = (text.match(/\d+/g) || []).map(Number);
+          const [x, y] = numbers;
+          const answer = text.includes("÷")
+            ? x / y
+            : text.includes("×")
+              ? x * y
+              : text.includes("−")
+                ? x - y
+                : numbers.reduce((sum, n) => sum + n, 0);
+          const choices = cp.locator("#choices .choice:not([disabled])");
+          const values = (await choices.allTextContents()).map((v) =>
+            parseInt(v, 10),
+          );
+          const index = values.findIndex((v) => (v === answer) === missed);
+          if (index < 0) {
+            await cp.waitForTimeout(200);
+            continue;
+          }
+          missed = true;
+          await choices.nth(index).click();
+          await cp.waitForTimeout(900);
+        }
+      };
+      for (const lang of ["es", "en"]) {
+        await cp.evaluate(
+          (code) => localStorage.setItem("ms_lang", JSON.stringify(code)),
+          lang,
+        );
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Leo",
+              settings: {
+                mainMode: "mix",
+                mascot: "panda",
+                sound: false,
+                quick: true,
+                choices: true,
+              },
+              progress: { badges: oldBadges },
+            },
+          ],
+          "p1",
+          cp,
+        );
+        await cp.locator(".profile-btn").first().click();
+        await activeAction("go-modes", cp).click();
+        await fullChecks(
+          cp,
+          "#screen-modes",
+          '[data-action="start-run"]',
+          lang + " modes",
+        );
+        await split("#screen-modes");
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          check(
+            await cp.evaluate(() => {
+              const m = document.querySelector("#screen-modes .split-map");
+              return m.scrollHeight <= m.clientHeight + 1;
+            }),
+            "every mode island shows at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+        const described = async () =>
+          (await cp.locator("#mode-summary").textContent()) ===
+          (await cp.locator(".mode-card.is-selected .mode-desc").textContent());
+        check(await described(), "the panel describes the preselected mode");
+        await cp.locator('.mode-card[data-mode="div"]').click();
+        check(
+          (await described()) &&
+            (await cp
+              .locator('.mode-card[data-mode="div"]')
+              .getAttribute("aria-checked")) === "true",
+          "the panel describes the chosen mode, the island stays a radio",
+        );
+        await cp.locator('.mode-card[data-mode="add"]').click();
+        await activeAction("start-run", cp).click();
+        await playRound();
+        check(await isActive("#screen-summary", cp), "the round ends");
+        check(
+          (await cp.locator("#review-list li").count()) > 0 &&
+            (await cp.locator("#badge-shelf .badge").count()) >
+              oldBadges.length,
+          "the summary shows the review and every badge",
+        );
+        check(
+          await cp.evaluate(() => {
+            const fresh = [
+              ...document.querySelectorAll("#badge-shelf .badge"),
+            ].map((b) => b.classList.contains("badge--new"));
+            const count = fresh.filter(Boolean).length;
+            return count > 0 && fresh.slice(0, count).every(Boolean);
+          }),
+          "the new badges come first, where they are seen",
+        );
+        await fullChecks(
+          cp,
+          "#screen-summary",
+          '[data-action="play-again"]',
+          lang + " summary",
+        );
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          const chest = await sizeOf(cp, "#chest");
+          check(
+            chest.y >= 0 && chest.y + chest.height <= height,
+            "the chest is in view at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+        check(
+          (await sizeOf(cp, "#chest")).width >= 200,
+          "a big chest on a big screen",
+        );
+        await cp.locator("#chest").press("Enter");
+        check(
+          await cp.locator("#treasure-reveal").isVisible(),
+          "the chest still opens from the keyboard",
+        );
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          check(
+            await cp.evaluate(() => {
+              const map = document.querySelector("#screen-summary .split-map");
+              const name = document.querySelector(".treasure-count");
+              map.scrollTop = 0;
+              return (
+                name.getBoundingClientRect().bottom <=
+                map.getBoundingClientRect().bottom + 1
+              );
+            }),
+            "the opened treasure shows at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      }
+      // Shop and table introduction, the two dialogs a child uses.
+      // The card fits the width and the way out can be tapped without
+      // scrolling.
+      const dialogChecks = async (card, way, label) => {
+        for (const [width, height] of [
+          [800, 1280],
+          [1024, 600],
+        ]) {
+          await cp.setViewportSize({ width, height });
+          const box = await sizeOf(cp, card);
+          const out = await sizeOf(cp, way);
+          check(
+            box.x >= 0 &&
+              box.x + box.width <= width &&
+              out.y >= 0 &&
+              out.y + out.height <= height &&
+              out.height >= 63.5 &&
+              out.width >= 63.5,
+            label + " usable at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      };
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false },
+            progress: { coins: 500 },
+          },
+        ],
+        "p1",
+        cp,
+      );
+      await cp.locator(".profile-btn").first().click();
+      await activeAction("go-shop", cp).click();
+      check(
+        (await sizeOf(cp, ".shop-card")).width >= 800,
+        "a wide shop on a big screen",
+      );
+      check(
+        await cp.evaluate(() =>
+          [...document.querySelectorAll(".cosmetic-card")].every(
+            (c) => c.getBoundingClientRect().height >= 160,
+          ),
+        ),
+        "big cosmetic cards",
+      );
+      await dialogChecks(".shop-card", ".shop-close", "shop");
+      await cp.locator(".shop-close").click();
+      await cp.locator("#screen-tables-home .char-card").first().click();
+      check(
+        (await sizeOf(cp, ".intro-character .char-svg")).height >= 300,
+        "a big table character",
+      );
+      await dialogChecks(
+        ".intro-card",
+        '[data-action="intro-done"]',
+        "table introduction",
+      );
+      // Four or six players still show at once on a tablet.
+      for (const count of [4, 6]) {
+        await seedProfiles(
+          Array.from({ length: count }, (_, n) => ({
+            id: "p" + (n + 1),
+            name: count === 4 ? "Maximilianoarredon" + n + "x" : "Ana" + n,
+            settings: { mainMode: "tables", sound: false },
+          })),
+          "p1",
+          cp,
+        );
+        for (const [width, height] of fullSizes) {
+          await cp.setViewportSize({ width, height });
+          check(
+            await cp.evaluate(
+              (limit) =>
+                [
+                  ...document.querySelectorAll(
+                    '.profile-btn, [data-action="open-parents"]',
+                  ),
+                ].every((e) => e.getBoundingClientRect().bottom <= limit),
+              height + 0.5,
+            ),
+            count + " players all show at " + width + "x" + height,
+          );
+        }
+        await cp.setViewportSize({ width: 1280, height: 800 });
+      }
+      await seedProfiles(
+        [
+          {
+            id: "p1",
+            name: "Ana",
+            settings: { mainMode: "tables", sound: false },
+          },
+        ],
+        "p1",
+        cp,
+      );
+      await cp.locator(".profile-btn").first().click();
+      for (const [width, height] of [
+        [600, 960],
+        [390, 844],
+      ]) {
+        await cp.setViewportSize({ width, height });
+        for (let table = 1; table <= 10; table++) {
+          await cp
+            .locator(
+              '#screen-tables-home .char-card[data-table="' + table + '"]',
+            )
+            .click();
+          check(
+            await cp.evaluate(() => {
+              const card = document.querySelector(".intro-card");
+              return card.scrollWidth <= card.clientWidth;
+            }),
+            "table " + table + " introduction fits at " + width,
+          );
+          await cp.locator('[data-action="intro-done"]').click();
+        }
+      }
+      check(childErrors.length === 0, "child screens: " + childErrors.join());
+      await childContext.close();
+    }
     // Cosmetic shop in tables mode, map themes and "My treasures".
     const shopContext = await browser.newContext({
       viewport: { width: 390, height: 844 },

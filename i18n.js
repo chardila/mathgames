@@ -38,7 +38,7 @@ var TextCatalog = (function () {
       stat_treasures: "Treasures",
       stat_badges: "Badges",
       load_error: "A game file did not load. Close the app and open it again.",
-      lang_title: "Choose your language",
+      lang_title_both: "Elige tu idioma · Choose your language",
       lang_hint: "You can change it later in the settings.",
       btn_play: "Start adventure",
       btn_switch_player: "Switch player",
@@ -229,7 +229,7 @@ var TextCatalog = (function () {
       stat_badges: "Logros",
       load_error:
         "Un archivo del juego no se carg\u00f3. Cierra la app y \u00e1brela de nuevo.",
-      lang_title: "Elige tu idioma",
+      lang_title_both: "Elige tu idioma · Choose your language",
       lang_hint: "Puedes cambiarlo m\u00e1s tarde en los ajustes.",
       btn_play: "Empezar aventura",
       btn_switch_player: "Cambiar jugador",

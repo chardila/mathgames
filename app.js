@@ -302,6 +302,11 @@ function startApp() {
       "is-home",
       !!active && active.classList.contains("screen--home"),
     );
+    // Other screens that take the whole window (see screens.css).
+    document.body.classList.toggle(
+      "is-full",
+      !!active && active.classList.contains("screen--full"),
+    );
     if (id !== "screen-game") clearSparks();
     scheduleAim();
   }
@@ -499,6 +504,7 @@ function startApp() {
 
   // Refresh strings that are not driven by [data-i18n] attributes.
   function refreshDynamicText() {
+    describeMode();
     renderHowto();
     applyTheme();
     renderNumpadLabels();
@@ -2060,7 +2066,14 @@ function startApp() {
 
   function renderBadges() {
     els.badgeShelf.innerHTML = "";
-    state.progress.badges.forEach(function (id) {
+    // The new ones first: a long list scrolls and they must be seen.
+    var fresh = function (id) {
+      return state.run.newBadges.indexOf(id) !== -1 ? 1 : 0;
+    };
+    var ordered = state.progress.badges.slice().sort(function (a, b) {
+      return fresh(b) - fresh(a);
+    });
+    ordered.forEach(function (id) {
       var span = document.createElement("span");
       span.className = "badge";
       if (state.run.newBadges.indexOf(id) !== -1)
@@ -3017,6 +3030,14 @@ function startApp() {
       c.classList.toggle("is-selected", selected);
       c.setAttribute("aria-checked", selected ? "true" : "false");
     });
+    describeMode();
+  }
+  // The panel of the mode picker says what the chosen island practises.
+  function describeMode() {
+    var desc = document.querySelector(".mode-card.is-selected .mode-desc");
+    document.getElementById("mode-summary").textContent = desc
+      ? desc.textContent.trim()
+      : "";
   }
   function wireModeSelection() {
     // The islands of the classic home open the mode picker on their mode.
@@ -3570,6 +3591,15 @@ function startApp() {
     els.mascot.addEventListener("click", pokeMascot);
     els.homeMascot.addEventListener("click", pokeMascot);
     els.menuMascot.addEventListener("click", pokeMascot);
+    [
+      "treasures-mascot",
+      "mascots-mascot",
+      "howto-mascot",
+      "modes-mascot",
+      "summary-mascot",
+    ].forEach(function (id) {
+      document.getElementById(id).addEventListener("click", pokeMascot);
+    });
     if (canLook) {
       window.addEventListener(
         "pointermove",

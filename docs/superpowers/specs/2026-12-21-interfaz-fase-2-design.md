@@ -1,6 +1,6 @@
 # Modernizar la interfaz, Fase 2: el resto de pantallas
 
-Estado: APROBADO por el usuario el 2026-12-21; entrega 1 implementada en `feat/interfaz-fase-2-piel`; plan de la entrega 1 en `docs/superpowers/plans/2026-12-21-interfaz-fase-2-entrega-1-piel.md`; entrega 2 implementada en `feat/interfaz-fase-2-inicio` (plan `2026-12-21-interfaz-fase-2-entrega-2-inicio.md`). Continúa `2026-12-20-modernizar-interfaz-design.md`, cuya Fase 1 (pantalla de juego) se fusionó en el PR #13.
+Estado: APROBADO por el usuario el 2026-12-21; entrega 1 implementada en `feat/interfaz-fase-2-piel`; plan de la entrega 1 en `docs/superpowers/plans/2026-12-21-interfaz-fase-2-entrega-1-piel.md`; entrega 2 implementada en `feat/interfaz-fase-2-inicio` (plan `2026-12-21-interfaz-fase-2-entrega-2-inicio.md`); entrega 3 implementada en `feat/interfaz-fase-2-resto` (plan `2026-12-22-interfaz-fase-2-entrega-3-pantallas.md`). Continúa `2026-12-20-modernizar-interfaz-design.md`, cuya Fase 1 (pantalla de juego) se fusionó en el PR #13.
 
 ## Intención
 
@@ -74,6 +74,11 @@ Se empieza enseñando maquetas de estas pantallas y se aprueban antes de program
 - `modes`: los modos como islas; la dificultad y "¡Vamos!" en el panel.
 - `profiles`, `language` y `howto`: sin panel, contenido grande y centrado sobre el mar.
 - Tienda: sigue siendo un diálogo, más grande. Presentación de tabla: sigue siendo un diálogo, con el personaje grande.
+
+Maquetas aprobadas por el usuario el 2026-12-22: `docs/mockups/ui/f-entrega3.html`. Deciden la distribución; los textos y dibujos de la maqueta son aproximados. Dos añadidos aprobados con ellas:
+
+- El título de `language` se muestra en los dos idiomas a la vez.
+- `mascots` lleva en el panel la mascota elegida en grande, sin el nombre del jugador (H-57 sigue sin aprobar).
 
 ## Cómo se comprueba cada entrega
 

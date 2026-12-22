@@ -556,6 +556,23 @@ Formato sugerido al aceptar un hallazgo:
   - El aviso de la devolución dura 7 s; si se empieza una ronda enseguida, queda donde estaba en el inicio, sobre el juego.
   - Comentarios desplazados o viejos en `app.js`, `styles.css` y `characters.js`, y campos `face.*` sin uso.
 
+#### H-58 · Restos menores de las pantallas a toda la ventana
+
+- **Estado:** `por-analizar` (entrega 3 de la Fase 2, 2026-12-22; no es trabajo aprobado).
+- **Qué pasa:** en vertical, tesoros y mascotas dejan mucho mar libre arriba y abajo de la colección, con el panel pegado al borde inferior. En la tienda clásica, que se desplaza, el botón de cerrar se va con el desplazamiento (tocar fuera sigue cerrando).
+- **Ideas (sin decidir):** casillas más altas en vertical; cerrar fijo en la cabecera de la tienda.
+- **De la revisión final:** en un teléfono (390 px) las islas de cálculo parten «Subtraction» y «Multiplication»; en el fin de ronda de tablas, las tres cifras dejan un hueco en la rejilla 2×2; con todas las medallas, las últimas quedan en una caja que se desplaza sin aviso; los botones de cálculo perdieron su descripción para lectores de pantalla (`.mode-desc` oculto); a 1024×600, abierto el cofre, el repaso queda casi todo bajo el borde del mapa.
+
+#### H-59 · Los potenciadores tapan «Siguiente» en una tablet de 7 pulgadas
+
+- **Estado:** `por-analizar` (lo vio la revisión de la entrega 3 y se reprodujo el 2026-12-22 a 600×960; a 800×1280, 1280×800 y 1024×600 el botón se toca; según la revisión ya pasaba antes; no es trabajo aprobado).
+- **Qué pasa:** a 600×960, en una ronda clásica de opciones, tras fallar, la barra de potenciadores queda sobre el botón «Siguiente» y el toque le llega a la barra. La niña podría quedarse atascada en esa pantalla.
+
+#### H-60 · La prueba de la barra de tiempo falló una vez
+
+- **Estado:** `por-analizar` (2026-12-22; no es trabajo aprobado).
+- **Qué pasa:** «time bar is a labelled progressbar» falló en una corrida de `npm run test:browser` y pasó en las siguientes sin cambiar esa parte. No se investigó la causa; parece depender del reloj.
+
 ## Descartados
 
 _(ninguno)_
