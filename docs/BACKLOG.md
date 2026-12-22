@@ -563,10 +563,10 @@ Formato sugerido al aceptar un hallazgo:
 - **Ideas (sin decidir):** casillas más altas en vertical; cerrar fijo en la cabecera de la tienda.
 - **De la revisión final:** en un teléfono (390 px) las islas de cálculo parten «Subtraction» y «Multiplication»; en el fin de ronda de tablas, las tres cifras dejan un hueco en la rejilla 2×2; con todas las medallas, las últimas quedan en una caja que se desplaza sin aviso; los botones de cálculo perdieron su descripción para lectores de pantalla (`.mode-desc` oculto); a 1024×600, abierto el cofre, el repaso queda casi todo bajo el borde del mapa.
 
-#### H-59 · Los potenciadores tapan «Siguiente» en una tablet de 7 pulgadas
+#### H-59 · Los potenciadores tapaban «Siguiente» en pantallas pequeñas
 
-- **Estado:** `por-analizar` (lo vio la revisión de la entrega 3 y se reprodujo el 2026-12-22 a 600×960; a 800×1280, 1280×800 y 1024×600 el botón se toca; según la revisión ya pasaba antes; no es trabajo aprobado).
-- **Qué pasa:** a 600×960, en una ronda clásica de opciones, tras fallar, la barra de potenciadores queda sobre el botón «Siguiente» y el toque le llega a la barra. La niña podría quedarse atascada en esa pantalla.
+- **Estado:** `hecho` (2026-12-22: tras un fallo, en vertical y con poca altura, la barra de potenciadores se oculta hasta la siguiente pregunta; pasaba a 600×960, 768×1024 y 390×844, solo en rondas de opciones).
+- **Qué pasa:** en una ronda clásica de opciones a 600×960, tras fallar, la barra de potenciadores queda sobre el botón «Siguiente» y el toque le llega a la barra. La niña podría quedarse atascada en esa pantalla.
 
 #### H-60 · La prueba de la barra de tiempo falló una vez
 
