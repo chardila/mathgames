@@ -57,8 +57,6 @@ const progress = {
   lastPlayed: TODAY,
   badges: ["first_treasure"],
   collection: ["gem-ruby"],
-  cosmetics: ["acc-hat"],
-  equipped: { accessory: "hat" },
   inventory: { joker: 1 },
 };
 const STORE = {

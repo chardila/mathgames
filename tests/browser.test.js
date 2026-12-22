@@ -345,7 +345,7 @@ const server = http.createServer((request, response) => {
     check(
       (await page.locator("#shop-powerups").isVisible()) &&
         (await page.locator(".shop-h-pu").isVisible()) &&
-        (await page.locator("#shop-cosmetics .cosmetic-card").count()) === 10,
+        (await page.locator("#shop-cosmetics .cosmetic-card").count()) === 6,
       "classic profile shop sells power-ups and cosmetics",
     );
     check(
@@ -3437,7 +3437,7 @@ const server = http.createServer((request, response) => {
         !(await shopPage.locator(".shop-h-pu").isVisible()) &&
         (await shopPage.locator(".shop-h-cosm").isVisible()) &&
         (await shopPage.locator("#shop-cosmetics .cosmetic-card").count()) ===
-          10,
+          6,
       "tables shop hides power-ups and sells cosmetics",
     );
     check(
@@ -3469,61 +3469,45 @@ const server = http.createServer((request, response) => {
     await shopPage.locator('[data-action="pause"]').click();
     await shopPage.locator('[data-action="quit"]').click();
     await activeAction("go-shop", shopPage).click();
-    await cosmetic("acc-crown").click();
-    check(
-      (await saved(shopPage)).coins === 20 &&
-        (await saved(shopPage)).equipped.accessory === "crown" &&
-        (
-          await shopPage
-            .locator('#home-characters .char-card[data-table="1"]')
-            .innerHTML()
-        ).includes("acc-crown"),
-      "buy crown and see it on the home characters",
-    );
     await cosmetic("theme-galaxy").click();
     check(
-      (await saved(shopPage)).coins === 20 &&
+      (await saved(shopPage)).coins === 140 &&
         (await saved(shopPage)).equipped.theme === "ocean" &&
         (await cosmetic("theme-galaxy").getAttribute("data-owned")) === "false",
       "cannot buy without coins",
     );
-    await cosmetic("acc-crown").click();
-    check(
-      (await saved(shopPage)).equipped.accessory === "none" &&
-        (await saved(shopPage)).cosmetics.includes("acc-crown") &&
-        !(
-          await shopPage
-            .locator('#home-characters .char-card[data-table="1"]')
-            .innerHTML()
-        ).includes("acc-crown"),
-      "tapping the equipped crown removes it",
-    );
     await shopPage.locator('[data-action="close-shop"]').click();
-    // The profile emoji wears its own accessory in the picker and the parents list.
+    // Accessories are retired: the coins come back, announced once.
     await seedProfiles(
       [
         tablesAna({
+          coins: 20,
           cosmetics: ["acc-crown"],
           equipped: { accessory: "crown" },
+          lastPlayed: require("../tables.js").localDateKey(new Date()),
         }),
       ],
       "p1",
       shopPage,
     );
+    await pickProfile("Ana", shopPage);
     check(
-      (
-        await shopPage
-          .locator("#profile-grid .profile-avatar .avatar-acc")
-          .allTextContents()
-      ).join("") === "👑",
-      "profile picker shows the crown on the emoji",
+      (await shopPage.locator(".toast").allTextContents())
+        .join("")
+        .includes("Te devolvimos 120 monedas"),
+      "the refund is announced",
     );
-    await openParents(shopPage);
     check(
-      (await shopPage
-        .locator("#parent-profiles .profile-avatar .avatar-acc")
-        .count()) === 1,
-      "parents list shows the crown on the emoji",
+      (await saved(shopPage)).coins === 140 &&
+        (await saved(shopPage)).refundCoins === 0,
+      "refunded and notice spent",
+    );
+    await shopPage.reload();
+    await pickProfile("Ana", shopPage);
+    check(
+      (await shopPage.locator(".toast").count()) === 0 &&
+        (await saved(shopPage)).coins === 140,
+      "announced and refunded only once",
     );
     // One screenshot per map theme, to check legibility by eye.
     const allThemes = ["ocean", "forest", "sunset", "galaxy"];
@@ -6068,18 +6052,18 @@ const server = http.createServer((request, response) => {
               .getAttribute("aria-label"),
             coins: document.querySelector(".shop-coins .sr-only").textContent,
             price: document
-              .querySelector('[data-cosmetic-id="acc-hat"]')
+              .querySelector('[data-cosmetic-id="mel-marimba"]')
               .getAttribute("aria-label"),
           };
         });
         check(
-          shop.drawn.length >= 10 && shop.drawn.every(Boolean),
+          shop.drawn.length >= 6 && shop.drawn.every(Boolean),
           label + "every shop article is drawn: " + shop.drawn.join(),
         );
         check(
           shop.close === "Cerrar" &&
             shop.coins === "Monedas" &&
-            shop.price.includes("40 monedas"),
+            shop.price.includes("50 monedas"),
           label + "shop names: " + JSON.stringify(shop),
         );
         await sp.locator('[data-action="close-shop"]').click();
@@ -6304,9 +6288,8 @@ const server = http.createServer((request, response) => {
         );
         const inside = cards.every((card) => {
           const box = card.querySelector(".char-svg").getBoundingClientRect();
-          const hat = card.querySelector(".acc");
-          if (!hat) return false;
-          const r = hat.getBoundingClientRect();
+          const body = card.querySelector(".char-empty");
+          const r = body.getBoundingClientRect();
           return (
             r.top >= box.top - 0.5 &&
             r.bottom <= box.bottom + 0.5 &&
@@ -6384,8 +6367,6 @@ const server = http.createServer((request, response) => {
             settings: { mainMode: "tables", sound: false, theme },
             progress: {
               coins: 99999,
-              cosmetics: ["acc-hat"],
-              equipped: { accessory: "hat" },
             },
           },
         ];
@@ -6408,7 +6389,7 @@ const server = http.createServer((request, response) => {
               ),
             at + "characters grow with their table: " + found.bodies.join(),
           );
-          check(found.inside, at + "hats are whole");
+          check(found.inside, at + "characters are whole");
           check(
             found.labels[6] === label7 &&
               found.counts.every((text) => /^\d+\/10$/.test(text)),

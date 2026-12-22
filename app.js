@@ -85,7 +85,6 @@ var taskDifficultyScore = Logic.taskDifficultyScore;
 var vibrationForTask = Logic.vibrationForTask;
 var SHOP_POWERUPS = Logic.SHOP_POWERUPS;
 var SHOP_COSMETICS = Logic.SHOP_COSMETICS;
-var avatarAccessory = Logic.avatarAccessory;
 var VICTORY_MELODIES = Logic.VICTORY_MELODIES;
 var earnedBadges = Logic.earnedBadges;
 
@@ -2246,7 +2245,6 @@ function startApp() {
     els.introCharacter.innerHTML = Characters.characterSvg(
       table,
       fill,
-      equipped().accessory,
       true,
     );
     intro.opener = document.activeElement;
@@ -2673,19 +2671,9 @@ function startApp() {
     renderPowerups();
   }
   // The equipped cosmetics of the active player (defaults if none).
-  // Fill a .profile-avatar with the emoji and the profile's own accessory.
+  // Fill a .profile-avatar with the profile's emoji.
   function fillAvatar(el, profile) {
     el.textContent = profile.avatar;
-    var eq = profile.progress && profile.progress.equipped;
-    var acc = avatarAccessory(profile.avatar, eq && eq.accessory);
-    if (!acc) return;
-    var piece = document.createElement("span");
-    piece.className = "avatar-acc avatar-acc--" + acc.slot;
-    piece.setAttribute("aria-hidden", "true");
-    piece.style.setProperty("--dx", acc.dx + "em");
-    piece.style.setProperty("--dy", acc.dy + "em");
-    piece.textContent = acc.icon;
-    el.appendChild(piece);
   }
   function equipped() {
     return (state.progress && state.progress.equipped) || defaultEquipped();
@@ -2693,12 +2681,9 @@ function startApp() {
   function ownsCosmetic(c) {
     return (state.progress.cosmetics || []).indexOf(c.id) !== -1;
   }
-  // What the article looks like: the accessory itself, a note for a tune, or
+  // What the article looks like: a note for a tune, or
   // the sea and land of a map theme.
   function cosmeticArt(c) {
-    if (c.kind === "accessory") {
-      return Characters.accessoryPreviewSvg(c.value);
-    }
     if (c.kind === "melody") return iconSvg("i-note");
     return '<span class="theme-swatch map--' + c.value + '"></span>';
   }
@@ -2878,6 +2863,14 @@ function startApp() {
   }
   // Home depends on the profile: tables home, or the classic menu with the
   // profile's main mode preselected.
+  // Say once how many coins came back for the retired accessories.
+  function tellRefund() {
+    var amount = state.progress.refundCoins;
+    if (!amount) return;
+    showToast(t("refund_notice", { n: amount }), "i-coin");
+    state.progress.refundCoins = 0;
+    saveProfiles();
+  }
   function goHome() {
     hideTableIntro();
     leaveRun();
@@ -2887,11 +2880,13 @@ function startApp() {
       renderHomeGreeting();
       renderHomeCharacters();
       showScreen("screen-tables-home");
+      tellRefund();
       return;
     }
     renderHomeGreeting();
     selectModeCard(state.settings.mainMode);
     showScreen("screen-menu");
+    tellRefund();
   }
   // One card per table: the character, filled by mastered facts, and "n/10".
   function renderHomeCharacters() {
@@ -2914,7 +2909,6 @@ function startApp() {
       card.innerHTML = Characters.characterSvg(
         ch.table,
         fill,
-        equipped().accessory,
         true,
       );
       var table = document.createElement("span");
@@ -3876,7 +3870,6 @@ if (typeof module !== "undefined" && module.exports) {
     updateAvgMs: updateAvgMs,
     TREASURES: TREASURES,
     SHOP_COSMETICS: SHOP_COSMETICS,
-    avatarAccessory: avatarAccessory,
     VICTORY_MELODIES: VICTORY_MELODIES,
     dailyTreasureIndex: dailyTreasureIndex,
     taskDifficultyScore: taskDifficultyScore,

@@ -435,23 +435,6 @@ h3 {
   font-size: 2.4em;
   line-height: 1;
 }
-.avatar-acc {
-  position: absolute;
-  left: 50%;
-  font-size: 0.6em;
-  line-height: 1;
-  pointer-events: none;
-  transform: translate(calc(-50% + var(--dx, 0em)), var(--dy, 0em));
-}
-.avatar-acc--head {
-  top: -0.3em;
-}
-.avatar-acc--face {
-  top: 0.35em;
-}
-.avatar-acc--neck {
-  bottom: -0.6em;
-}
 .profile-name {
   overflow-wrap: anywhere;
 }
@@ -1365,7 +1348,7 @@ h3 {
   flex: none;
 }
 
-/* Cosmetic shop cards (themes, accessories, melodies) */
+/* Cosmetic shop cards (themes, melodies) */
 .cosmetic-card {
   display: flex;
   flex-direction: column;
@@ -1390,12 +1373,6 @@ h3 {
   line-height: 1;
 }
 /* A light plate: the hat and the glasses are almost black. */
-.acc-preview {
-  width: 56px;
-  height: 44px;
-  border-radius: var(--r-sm);
-  background: var(--bubble);
-}
 .theme-swatch {
   width: 56px;
   height: 44px;
