@@ -1758,7 +1758,9 @@ function startApp() {
       if (node.parentNode) node.parentNode.removeChild(node);
     }, 1200);
   }
-  function showToast(message, iconId) {
+  // `ms` is how long the notice stays, fade included.
+  function showToast(message, iconId, ms) {
+    var life = ms || 2000;
     if (!els.fxLayer) return;
     var node = document.createElement("div");
     node.className = "toast";
@@ -1789,10 +1791,10 @@ function startApp() {
     els.fxLayer.appendChild(node);
     window.setTimeout(function () {
       node.classList.add("is-out");
-    }, 1400);
+    }, life - 600);
     window.setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
-    }, 2000);
+    }, life);
     return node;
   }
   function haptic(pattern) {
@@ -2240,11 +2242,7 @@ function startApp() {
     els.introOverlay.setAttribute("data-table", table);
     els.introTitle.setAttribute("data-table", table);
     els.introTitle.textContent = t("intro_title", { n: table });
-    els.introCharacter.innerHTML = Characters.characterSvg(
-      table,
-      fill,
-      true,
-    );
+    els.introCharacter.innerHTML = Characters.characterSvg(table, fill, true);
     intro.opener = document.activeElement;
     els.introOverlay.hidden = false;
     syncModalInert();
@@ -2879,7 +2877,12 @@ function startApp() {
   function tellRefund() {
     var amount = state.progress.refundCoins;
     if (!amount) return;
-    showToast(t("refund_notice", { n: amount }), "i-coin");
+    // Long enough for a child to read: it is said only once.
+    var notice = showToast(t("refund_notice", { n: amount }), "i-coin", 7000);
+    if (notice) {
+      notice.setAttribute("data-toast", "refund");
+      notice.setAttribute("data-amount", amount);
+    }
     state.progress.refundCoins = 0;
     saveProfiles();
   }
@@ -2918,11 +2921,7 @@ function startApp() {
         "aria-label",
         t("char_status", { name: ch.name, n: ch.table, fill: fill }),
       );
-      card.innerHTML = Characters.characterSvg(
-        ch.table,
-        fill,
-        true,
-      );
+      card.innerHTML = Characters.characterSvg(ch.table, fill, true);
       var table = document.createElement("span");
       table.className = "char-table";
       table.textContent = t("table_label", { n: ch.table });

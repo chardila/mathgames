@@ -3500,11 +3500,18 @@ const server = http.createServer((request, response) => {
       shopPage,
     );
     await pickProfile("Ana", shopPage);
+    const notice = shopPage.locator('.toast[data-toast="refund"]');
     check(
-      (await shopPage.locator(".toast").allTextContents())
-        .join("")
-        .includes("Te devolvimos 120 monedas"),
+      (await notice.getAttribute("data-amount")) === "120" &&
+        (await notice.textContent()).includes("120"),
       "the refund is announced",
+    );
+    // Long enough for a child to read it, unlike the other notices.
+    await shopPage.waitForTimeout(4000);
+    check(
+      (await notice.count()) === 1 &&
+        !(await notice.getAttribute("class")).includes("is-out"),
+      "the refund notice stays readable",
     );
     check(
       (await saved(shopPage)).coins === 140 &&
@@ -3550,7 +3557,8 @@ const server = http.createServer((request, response) => {
     );
     await openParents(shopPage);
     check(
-      (await shopPage.locator("#parent-profiles .profile-mascot").count()) === 4,
+      (await shopPage.locator("#parent-profiles .profile-mascot").count()) ===
+        4,
       "parents list shows the mascots",
     );
     await shopPage.locator("#parent-profiles [data-edit-id]").first().click();
@@ -3614,9 +3622,9 @@ const server = http.createServer((request, response) => {
       shopPage,
     );
     await enter();
-    const refundToast = shopPage
-      .locator(".toast")
-      .filter({ hasText: "Te devolvimos 40 monedas" });
+    const refundToast = shopPage.locator(
+      '.toast[data-toast="refund"][data-amount="40"]',
+    );
     check(
       (await refundToast.count()) === 0,
       "no refund notice over the mascot picker",
@@ -5958,7 +5966,9 @@ const server = http.createServer((request, response) => {
         await cp.locator('[data-action="close-shop"]').click();
         await cp.locator('#screen-menu [data-action="go-mascots"]').click();
         await low("the mascot picker", "#screen-mascots");
-        await cp.locator('#screen-mascots [data-action="mascots-back"]').click();
+        await cp
+          .locator('#screen-mascots [data-action="mascots-back"]')
+          .click();
         await cp.locator('#screen-menu [data-action="go-modes"]').click();
         await cp.locator('[data-mode="mix"]').click();
         await cp.locator('[data-diff="adaptive"]').click();

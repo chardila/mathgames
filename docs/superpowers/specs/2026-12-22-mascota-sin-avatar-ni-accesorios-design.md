@@ -30,9 +30,9 @@ Queda una sola identidad, la mascota, y se dejan de vender accesorios.
 
 ## 3. Enfoques
 
-|                 | Qué hace                                                        | Coste                                                      |
-| --------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| **A (elegido)** | La mascota es el avatar; accesorios fuera y monedas devueltas. | El catálogo de tablas baja de 760 a 490 monedas.          |
+|                 | Qué hace                                                       | Coste                                                      |
+| --------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| **A (elegido)** | La mascota es el avatar; accesorios fuera y monedas devueltas. | El catálogo de tablas baja de 760 a 490 monedas.           |
 | B               | Igual, con los accesorios dibujados sobre la mascota.          | Ajustar 4 accesorios a 21 animales con varias expresiones. |
 | C               | Mantener avatar y mascota.                                     | La confusión sigue.                                        |
 
@@ -52,14 +52,14 @@ Un consejo de cuatro revisores coincidió en quitar el avatar. Sobre los accesor
 - La app no distingue quién eligió el zorro y quién nunca eligió. Por eso cada perfil, nuevo o existente, ve **una vez** «Elige tu mascota» al entrar, con su mascota actual marcada.
 - Tocar cualquiera, también la marcada, la deja elegida y lleva al inicio.
 - Se guarda como `settings.mascotChosen` (por defecto `false`). Elegir desde «Cambiar mascota» también lo marca.
-- *Decisión de Claude:* salir con «Atrás» cuenta como quedarse con la actual y no se vuelve a preguntar.
+- _Decisión de Claude:_ salir con «Atrás» cuenta como quedarse con la actual y no se vuelve a preguntar.
 
 ### 4.3 Devolución de monedas
 
 - Al cargar un perfil (o importar una copia), por cada accesorio comprado se suma su precio a las monedas: sombrero 40, gafas 50, bufanda 60, corona 120. Máximo 270.
 - El identificador del accesorio se borra en el mismo paso, así que no se repite. Importar una copia antigua reemplaza todo y devuelve sobre esa copia, no sobre lo actual.
 - El niño ve una vez: «Los accesorios ya no están. Te devolvimos {n} monedas» (es y en). La cantidad queda pendiente en el progreso hasta que se muestra.
-- *Decisión de Claude:* el aviso sale al llegar al inicio, después de elegir mascota, con el aviso emergente que ya usa la app.
+- _Decisión de Claude:_ el aviso sale al llegar al inicio, después de elegir mascota, con el aviso emergente que ya usa la app.
 - Sin accesorios comprados no cambia nada ni hay aviso.
 
 ### 4.4 Lo que se borra

@@ -72,7 +72,12 @@ const STORE = {
     {
       id: "p2",
       name: "Leo",
-      settings: { mascotChosen: true, mainMode: "mix", sound: false, quick: true },
+      settings: {
+        mascotChosen: true,
+        mainMode: "mix",
+        sound: false,
+        quick: true,
+      },
       progress,
     },
   ],
