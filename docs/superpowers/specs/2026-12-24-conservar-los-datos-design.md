@@ -1,6 +1,6 @@
 # Conservar los datos de los niños
 
-**Estado:** BORRADOR (2026-12-24). Pendiente de tu aprobación.
+**Estado:** APROBADO (2026-12-24).
 
 ## Intención
 
