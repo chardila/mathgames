@@ -299,6 +299,12 @@ function startApp() {
 
   /* ---------------- Screen routing ---------------- */
   function showScreen(id) {
+    // The refund notice lasts seconds; it never follows into a round.
+    if (id === "screen-game" || id === "screen-columns") {
+      document.querySelectorAll('[data-toast="refund"]').forEach(function (n) {
+        n.parentNode.removeChild(n);
+      });
+    }
     var screens = document.querySelectorAll(".screen");
     screens.forEach(function (s) {
       s.classList.toggle("is-active", s.id === id);
@@ -511,10 +517,15 @@ function startApp() {
     );
   }
   function renderNumpadLabels() {
-    var clear = document.querySelector('[data-key="clear"]');
-    var del = document.querySelector('[data-key="del"]');
-    if (clear) clear.setAttribute("aria-label", t("key_clear"));
-    if (del) del.setAttribute("aria-label", t("key_delete"));
+    var label = function (key, text) {
+      document
+        .querySelectorAll('[data-key="' + key + '"]')
+        .forEach(function (node) {
+          node.setAttribute("aria-label", t(text));
+        });
+    };
+    label("clear", "key_clear");
+    label("del", "key_delete");
   }
 
   // Refresh strings that are not driven by [data-i18n] attributes.
@@ -704,7 +715,7 @@ function startApp() {
     } while (last && problem.a === last.a && problem.b === last.b);
     run.problem = problem;
     run.attempts = 0;
-    run.failedColumn = -1;
+    run.failedStep = "";
     run.locked = false;
     var width = run.digits + 1;
     var order = ["r0"];
@@ -848,7 +859,7 @@ function startApp() {
     if (miss.kind === "last") {
       // Nothing is multiplied there: it holds the last carry, if any.
       var last = list[list.length - 1].carryOut;
-      var again = run.failedColumn === miss.column;
+      var again = run.failedStep === miss.column + miss.kind;
       if (!last) return t("col_last_nothing");
       return t(again ? "col_last_write" : "col_last", {
         k: last,
@@ -861,7 +872,7 @@ function startApp() {
       d: step.digit,
       place: t(COLUMN_PLACES[miss.column]),
     };
-    if (run.failedColumn === miss.column) {
+    if (run.failedStep === miss.column + miss.kind) {
       vars.plus = step.carryIn ? " + " + step.carryIn : "";
       vars.p = step.product;
       vars.w = step.write;
@@ -871,7 +882,8 @@ function startApp() {
     if (miss.kind === "carry") {
       return t(step.carryIn ? "col_hint_carry_plus" : "col_hint_carry", vars);
     }
-    return t(miss.column ? "col_hint_digit" : "col_hint_units", vars);
+    if (!miss.column) return t("col_hint_units", vars);
+    return t(step.carryIn ? "col_hint_digit" : "col_hint_digit_nocarry", vars);
   }
 
   function submitColumns() {
@@ -889,7 +901,7 @@ function startApp() {
     if (!outcome.ok) {
       run.attempts++;
       els.colFeedback.textContent = columnsHint(outcome);
-      run.failedColumn = outcome.column;
+      run.failedStep = outcome.column + outcome.kind;
       // A bad carry spoils the next column: mark both, not the digit that
       // was right. The cursor goes to the first one to fix.
       var next = outcome.column + 1;
@@ -1270,6 +1282,7 @@ function startApp() {
   var SVG_NS = "http://www.w3.org/2000/svg";
   // Milestone centres of the current map ({ x, y, r } in map units).
   var mapStops = [];
+  var mapFraction = null;
 
   function smoothPath(points) {
     var d = "M" + points[0][0] + " " + points[0][1];
@@ -1349,7 +1362,7 @@ function startApp() {
       d +
       '"/><g id="map-stations"></g>' +
       '<g id="map-marker" class="map-marker"><g class="map-marker-bob">' +
-      '<g transform="translate(0 -34) scale(0.85)">' +
+      '<g transform="translate(0 -56) scale(0.85)">' +
       '<path class="map-marker-pin" d="M0 -34C-20 -34 -28 -18 -28 -6C-28 14 0 40 0 40C0 40 28 14 28 -6C28 -18 20 -34 0 -34Z"/>' +
       '<circle class="map-marker-dot" cy="-6" r="10"/></g></g></g>';
     els.mapSvg.setAttribute("viewBox", layout.viewBox);
@@ -1368,7 +1381,7 @@ function startApp() {
     // A redraw (rotation) shows the current progress at once: no transition
     // until the trail and the marker are in place (H-44).
     els.mapTrail.style.transition = "none";
-    els.mapMarker.style.transition = "none";
+    mapFraction = null;
     if (length) {
       els.mapTrail.style.strokeDasharray = length + " " + length;
       els.mapTrail.style.strokeDashoffset = String(length);
@@ -1410,7 +1423,6 @@ function startApp() {
     // Commit the start state, then let later steps animate again.
     void els.mapTrail.getBoundingClientRect();
     els.mapTrail.style.transition = "";
-    els.mapMarker.style.transition = "";
   }
 
   // Moves the pin and the trail tip to the same point of the path: the
@@ -1430,8 +1442,12 @@ function startApp() {
     if (els.mapTrail && len) {
       els.mapTrail.style.strokeDashoffset = String(len - fraction * len);
     }
-    els.mapMarker.style.transform =
-      "translate(" + point.x + "px, " + point.y + "px)";
+    var at = function (p) {
+      return "translate(" + p.x + "px, " + p.y + "px)";
+    };
+    els.mapMarker.style.transform = at(point);
+    if (len) slideMarker(mapFraction, fraction, len, at);
+    mapFraction = fraction;
     var current = journeyStopFor(i, total);
     var stations = els.mapStations.querySelectorAll(".map-station");
     stations.forEach(function (s, k) {
@@ -1439,6 +1455,30 @@ function startApp() {
       s.classList.toggle("is-current", k === current);
       s.classList.toggle("is-future", k > current);
     });
+  }
+
+  // The marker goes along the route, not straight across a curve (H-52): its
+  // keyframes are points of the path, with the duration and easing of the
+  // trail. `from` is null on a redraw, which shows the progress at once.
+  function slideMarker(from, to, len, at) {
+    var marker = els.mapMarker;
+    if (!marker.animate) return;
+    marker.getAnimations().forEach(function (a) {
+      a.cancel();
+    });
+    if (from === null || from === to) return;
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    var frames = [];
+    for (var k = 0; k <= 12; k++) {
+      var f = from + ((to - from) * k) / 12;
+      frames.push({ transform: at(els.mapPath.getPointAtLength(f * len)) });
+    }
+    marker.animate(frames, { duration: 600, easing: "ease" });
   }
 
   // Rotating the tablet redraws the map for the new orientation.
@@ -1720,7 +1760,7 @@ function startApp() {
       : 1;
 
     // Modest, predictable economy: roughly one Joker per successful run, two
-    // when a strong streak is earned, and a new buddy after about 4-5 runs.
+    // when a strong streak is earned.
     // Coins are only earned on first-try answers.
     var earned = firstTry ? 1 : 0;
     // Reward sustained, *earned* streaks with a small bonus every 5 in a row
@@ -3100,6 +3140,9 @@ function startApp() {
   // "Choose your mascot": one card per animal, the chosen one marked.
   function renderMascotPicker() {
     var chosen = Mascots.normalizeMascot(state.settings.mascot);
+    document.getElementById("mascots-title").textContent = state.profile
+      ? t("mascots_title_for", { name: state.profile.name })
+      : t("mascots_title");
     els.mascotGrid.innerHTML = "";
     Mascots.MASCOTS.forEach(function (m) {
       var name = m[state.lang] || m.en;
@@ -3157,12 +3200,10 @@ function startApp() {
     state.awaitingNext = false;
     state.run = null;
   }
-  // Home depends on the profile: tables home, or the classic menu with the
-  // profile's main mode preselected.
   // Say once how many coins came back for the retired accessories.
   function tellRefund() {
     var amount = state.progress.refundCoins;
-    if (!amount) return;
+    if (!(amount > 0)) return;
     // Long enough for a child to read: it is said only once.
     var notice = showToast(t("refund_notice", { n: amount }), "i-coin", 7000);
     if (notice) {
@@ -3172,6 +3213,8 @@ function startApp() {
     state.progress.refundCoins = 0;
     saveProfiles();
   }
+  // Home depends on the profile: tables home, or the classic menu with the
+  // profile's main mode preselected.
   function goHome() {
     hideTableIntro();
     leaveRun();
@@ -3922,6 +3965,7 @@ function startApp() {
     els.homeMascot.addEventListener("click", pokeMascot);
     els.menuMascot.addEventListener("click", pokeMascot);
     [
+      "col-mascot",
       "treasures-mascot",
       "mascots-mascot",
       "howto-mascot",

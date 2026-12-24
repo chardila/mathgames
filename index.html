@@ -616,7 +616,12 @@
         class="screen screen--home screen--menu"
         aria-labelledby="menu-title"
       >
-        <div class="home-map home-modes">
+        <div
+          class="home-map home-modes"
+          role="group"
+          aria-label="Juegos"
+          data-i18n-aria="home_modes_label"
+        >
           <button type="button" class="mode-isle" data-home-mode="add">
             <svg
               class="ui-ic"
@@ -1772,7 +1777,7 @@
           <div id="mascot-grid" class="mascot-grid" role="group"></div>
         </div>
         <div class="card split-panel">
-          <h2 id="mascots-title" data-i18n="mascots_title">Elige tu mascota</h2>
+          <h2 id="mascots-title">Elige tu mascota</h2>
           <button
             type="button"
             class="tables-home-mascot"
@@ -1870,6 +1875,20 @@
               ></span>
               <span data-i18n="m_div_desc"
                 >Divide sin resto: hasta 100 entre 1 y 10.</span
+              >
+            </li>
+            <li>
+              <span aria-hidden="true"
+                ><svg
+                  class="ui-ic"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-columns" /></svg
+              ></span>
+              <span data-i18n="m_columns_desc"
+                >Multiplica como en el cuaderno.</span
               >
             </li>
           </ul>

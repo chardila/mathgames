@@ -428,6 +428,10 @@ check(
   again.coins === 270 && again.refundCoins === 270,
   "a second load refunds nothing and keeps the pending notice",
 );
+check(
+  refund({ coins: 5, refundCoins: -40 }).refundCoins === 0,
+  "a negative pending refund is never announced",
+);
 const odd = refund({
   coins: "x",
   cosmetics: ["__proto__", "constructor", "acc-hat"],
