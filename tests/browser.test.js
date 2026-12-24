@@ -4900,6 +4900,21 @@ const server = http.createServer((request, response) => {
         );
       }
       await rp.waitForTimeout(800);
+      // H-45: the endless map animations stop behind a dialog.
+      const loops = () =>
+        rp.evaluate(() =>
+          [".map-marker-bob", ".map-station.is-current .map-station-pulse"]
+            .map((sel) => {
+              const list = document.querySelector(sel).getAnimations();
+              return list.map((a) => a.playState).join("+");
+            })
+            .join(","),
+        );
+      check((await loops()) === "running,running", "map loops run in play");
+      await rp.locator('[data-action="pause"]').click();
+      check((await loops()) === "paused,paused", "map loops pause in a dialog");
+      await rp.locator('[data-action="resume"]').click();
+      check((await loops()) === "running,running", "map loops resume");
       for (const size of [
         { width: 800, height: 1280 },
         { width: 1280, height: 800 },
