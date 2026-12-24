@@ -642,6 +642,15 @@ body.is-full .bg-isle {
   stroke: var(--bad-text);
   stroke-width: 3.5;
 }
+.col-feedback .mark {
+  width: 1.4em;
+  height: 1.4em;
+  margin-left: 8px;
+  vertical-align: middle;
+  fill: none;
+  stroke: var(--ok-text);
+  stroke-width: 3.5;
+}
 .col-feedback {
   min-height: 3em;
   margin: 0;

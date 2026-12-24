@@ -97,11 +97,14 @@ var Tables =
     : typeof require === "function"
       ? require("./tables.js")
       : null;
-// One character per table (loaded by index.html in the browser).
+// Column multiplication (loaded by index.html in the browser).
 var Columns =
   typeof ColumnsEngine !== "undefined"
     ? ColumnsEngine
-    : require("./columns.js");
+    : typeof require === "function"
+      ? require("./columns.js")
+      : null;
+// One character per table (loaded by index.html in the browser).
 var Characters =
   typeof TableCharacters !== "undefined"
     ? TableCharacters
@@ -841,7 +844,18 @@ function startApp() {
   // The first miss names the step; a second one on it shows the sum.
   function columnsHint(miss) {
     var run = state.run;
-    var step = Columns.steps(run.problem.a, run.problem.b)[miss.column];
+    var list = Columns.steps(run.problem.a, run.problem.b);
+    if (miss.kind === "last") {
+      // Nothing is multiplied there: it holds the last carry, if any.
+      var last = list[list.length - 1].carryOut;
+      var again = run.failedColumn === miss.column;
+      if (!last) return t("col_last_nothing");
+      return t(again ? "col_last_write" : "col_last", {
+        k: last,
+        place: t(COLUMN_PLACES[miss.column - 1]),
+      });
+    }
+    var step = list[miss.column];
     var vars = {
       b: run.problem.b,
       d: step.digit,
@@ -854,7 +868,9 @@ function startApp() {
       vars.k = step.carryOut;
       return t(step.carryOut ? "col_solve" : "col_solve_nocarry", vars);
     }
-    if (miss.kind === "carry") return t("col_hint_carry", vars);
+    if (miss.kind === "carry") {
+      return t(step.carryIn ? "col_hint_carry_plus" : "col_hint_carry", vars);
+    }
     return t(miss.column ? "col_hint_digit" : "col_hint_units", vars);
   }
 
@@ -874,12 +890,17 @@ function startApp() {
       run.attempts++;
       els.colFeedback.textContent = columnsHint(outcome);
       run.failedColumn = outcome.column;
-      var marked = ["r" + outcome.column];
-      if (outcome.kind === "carry") marked.push("c" + (outcome.column + 1));
+      // A bad carry spoils the next column: mark both, not the digit that
+      // was right. The cursor goes to the first one to fix.
+      var next = outcome.column + 1;
+      var marked =
+        outcome.kind === "carry"
+          ? ["c" + next, "r" + next]
+          : ["r" + outcome.column];
       marked.forEach(function (name) {
         columnsBoxNode(name).classList.add("is-wrong");
       });
-      columns.cursor = marked[marked.length - 1];
+      columns.cursor = marked[0];
       paintColumns();
       showReaction(Mascots.reactionFor("wrong", run.attempts));
       beep(160, 240, "sawtooth");
@@ -895,7 +916,8 @@ function startApp() {
       state.progress.stars = (state.progress.stars || 0) + 1;
     }
     run.index++;
-    els.colFeedback.textContent = "";
+    els.colFeedback.textContent = t("col_right");
+    els.colFeedback.appendChild(markIcon(true));
     showReaction(Mascots.reactionFor("correct", run.index));
     beep(660, 140, "triangle");
     paintColumns();
@@ -4147,7 +4169,8 @@ function showLoadError() {
 }
 
 if (typeof document !== "undefined") {
-  var bootApp = Tables && Characters && Mascots ? startApp : showLoadError;
+  var bootApp =
+    Tables && Characters && Mascots && Columns ? startApp : showLoadError;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootApp);
   } else {

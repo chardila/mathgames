@@ -580,6 +580,17 @@ Formato sugerido al aceptar un hallazgo:
 - **Estado:** `hecho` (2026-12-24: la prueba exigía más de 6 s y 1 × 1 tiene justo 6; ahora compara con el presupuesto. No se guardó la salida del fallo original, así que se asume que fue esto).
 - **Qué pasa:** «time bar is a labelled progressbar» falló en una corrida de `npm run test:browser` y pasó en las siguientes sin cambiar esa parte. No se investigó la causa; parece depender del reloj.
 
+#### H-62 · Detalles menores de la multiplicación en columnas
+
+- **Estado:** `por-analizar` (2026-12-24, revisión final de la rama; no es trabajo aprobado).
+- **Qué pasa:**
+  - Tocar la mascota de la pantalla de columnas no hace nada (falta `col-mascot` en la lista de `pokeMascot`).
+  - Tras corregir las decenas, un primer fallo en la última casilla puede contar como segundo en esa columna.
+  - Al cambiar de idioma después de una ronda, el `aria-label` de borrar del juego queda en el idioma anterior (`renderNumpadLabels` toma el primer `[data-key="del"]`).
+  - «Cómo jugar» no menciona Columnas.
+  - «Más lo que llevas» también sale cuando no se lleva nada.
+
+
 ## Descartados
 
 _(ninguno)_

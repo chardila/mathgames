@@ -2711,6 +2711,106 @@ const server = http.createServer((request, response) => {
             JSON.stringify(r),
         );
       }
+      // Where the miss is pointed at, and what is said (review of the branch).
+      await p.setViewportSize({ width: 1280, height: 800 });
+      // A chosen problem: Math.random is read twice, for a and then for b.
+      const fixed = async (first, b) => {
+        await seedProfiles(
+          [{ id: "p1", name: "Ana", settings: { mainMode: "mul" } }],
+          "p1",
+          p,
+        );
+        await pickProfile("Ana", p);
+        await p.locator('.screen.is-active [data-action="go-modes"]').click();
+        await p.locator('[data-mode="columns"]').click();
+        await p.evaluate(
+          ([a, factor]) => {
+            const real = Math.random;
+            const queue = [(a - 12 + 0.5) / 88, (factor - 2 + 0.5) / 8];
+            Math.random = () => {
+              const next = queue.shift();
+              if (!queue.length) Math.random = real;
+              return next;
+            };
+          },
+          [first, b],
+        );
+        await p.locator('#screen-modes [data-action="start-run"]').click();
+        await p.locator("#screen-columns.is-active").waitFor();
+      };
+      const fill = async (boxes) => {
+        for (const [name, value] of Object.entries(boxes)) {
+          await p.locator('#col-grid [data-box="' + name + '"]').click();
+          await p.keyboard.press(value);
+        }
+        await p.locator("#col-check").click();
+      };
+      const marked = () =>
+        p
+          .locator("#col-grid .is-wrong")
+          .evaluateAll((list) =>
+            list
+              .map((el) => el.dataset.box)
+              .sort()
+              .join(),
+          );
+      const said = () => p.locator("#col-feedback").textContent();
+      const says = async (text, label) =>
+        check((await said()) === text, label + ": " + (await said()));
+
+      await fixed(47, 6);
+      await fill({ r0: "2", c1: "4", r1: "8", c2: "2" });
+      check((await marked()) === "r2", "the forgotten last box is the mark");
+      await says(
+        "Falta bajar lo que llevas de las decenas.",
+        "the last carry, first miss",
+      );
+      await p.locator("#col-check").click();
+      await says(
+        "Llevas 2: escríbelo en la casilla marcada.",
+        "the last carry, second miss",
+      );
+      await fill({ r2: "2" });
+      await says("¡Muy bien!", "a right answer says so");
+      check(
+        (await p.locator("#col-feedback .mark").count()) === 1,
+        "a right answer has its tick",
+      );
+
+      await fixed(12, 3);
+      await fill({ r0: "6", r1: "3", r2: "1" });
+      check((await marked()) === "r2", "a digit too many is the mark");
+      await p.locator("#col-check").click();
+      await says("En la casilla marcada no va nada.", "nothing goes there");
+
+      await fixed(47, 6);
+      await fill({ r0: "2", c1: "3", r1: "7", r2: "2" });
+      check((await marked()) === "c1,r1", "a bad carry marks what is wrong");
+      await says(
+        "Revisa lo que llevas de las unidades: 6 × 7.",
+        "a bad carry",
+      );
+
+      await fixed(27, 4);
+      await fill({ r0: "8", c1: "2", r1: "0" });
+      await says(
+        "Falta bajar lo que llevas de las decenas.",
+        "the missing 1 of 27 x 4",
+      );
+      await fixed(27, 4);
+      await fill({ r0: "8", c1: "2", r1: "0", c2: "3", r2: "3" });
+      await says(
+        "Revisa lo que llevas de las decenas: 4 × 2, más lo que llevas.",
+        "a carry from a column that had one",
+      );
+
+      await fixed(12, 3);
+      await fill({ r0: "6", c1: "1", r1: "4" });
+      await p.locator("#col-check").click();
+      await says(
+        "3 × 2 = 6: escribe 6 y no llevas nada.",
+        "nothing to carry is said",
+      );
       check(!errors.length, "no errors (columns end): " + errors.join("; "));
       await context.close();
     }
@@ -3194,6 +3294,19 @@ const server = http.createServer((request, response) => {
           brokenErrors.join("; "),
       );
       await brokenContext.close();
+      const noColumns = await browser.newContext();
+      const page2 = await noColumns.newPage();
+      const errors2 = [];
+      page2.on("pageerror", (error) => errors2.push(error.message));
+      await page2.route("**/columns.js", (route) => route.abort());
+      await page2.goto(url);
+      check(
+        (await page2.locator("#load-error").count()) === 1 &&
+          errors2.length === 0,
+        "a missing columns.js shows the load error, no crash: " +
+          errors2.join("; "),
+      );
+      await noColumns.close();
     }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();

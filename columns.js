@@ -65,7 +65,8 @@ var ColumnsEngine = (function () {
       if (i > 0 && carry[i] !== "" && Number(carry[i]) !== carryIn) {
         return { ok: false, column: i - 1, kind: "carry" };
       }
-      if (i === list.length) return { ok: false, column: i - 1, kind: "carry" };
+      // The last box only holds what was carried down: it is its own step.
+      if (i === list.length) return { ok: false, column: i, kind: "last" };
       return { ok: false, column: i, kind: "digit" };
     }
     return { ok: true };
