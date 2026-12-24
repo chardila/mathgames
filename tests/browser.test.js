@@ -757,8 +757,11 @@ const server = http.createServer((request, response) => {
       bar0.role === "progressbar" &&
         bar0.label === "Tiempo" &&
         bar0.hidden === null &&
-        bar0.max >= bar0.now &&
-        bar0.now > 6,
+        // The smallest product (1 × 1) gets 6 s, and a second may pass
+        // before this read (H-60).
+        bar0.max >= 6 &&
+        bar0.now <= bar0.max &&
+        bar0.now >= bar0.max - 1,
       "time bar is a labelled progressbar: " + JSON.stringify(bar0),
     );
     await page.clock.runFor(1100);
@@ -2432,6 +2435,37 @@ const server = http.createServer((request, response) => {
         "loading a copy replaces the profiles",
       );
       await backupContext.close();
+    }
+    // H-49: a pause that lands after the deadline but before the next tick
+    // must not swallow the timeout.
+    {
+      const context = await browser.newContext();
+      const p = await context.newPage();
+      await p.clock.install();
+      await p.goto(url);
+      await p.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [{ id: "p1", name: "Ana", settings: { timer: true } }],
+        "p1",
+        p,
+      );
+      await pickProfile("Ana", p);
+      await p.locator('.screen.is-active [data-action="go-modes"]').click();
+      await p.locator('[data-mode="mul"]').click();
+      await p.locator('#screen-modes [data-action="start-run"]').click();
+      await p.locator("#time-bar").waitFor({ state: "visible" });
+      const now = await p.evaluate(() => Date.now());
+      await p.clock.pauseAt(now + 500);
+      // The clock jumps past the deadline without firing the interval.
+      await p.clock.setSystemTime(now + 120000);
+      await p.locator('[data-action="pause"]').click();
+      await p.locator('[data-action="resume"]').click();
+      await p.clock.runFor(300);
+      check(
+        await p.locator(".choice--continue").isVisible(),
+        "a pause at the deadline still times out on resume",
+      );
+      await context.close();
     }
     // Keeping the data (H-61): the parents area asks for persistent storage
     // and says when the last copy was saved.
