@@ -301,10 +301,16 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-30 · Sin forma de recuperar el almacén de perfiles dañado desde la interfaz
 
-- **Estado:** `por-analizar`
+- **Estado:** `descartado` (2026-12-24): la copia dañada casi nunca se podría restaurar (no es un JSON válido o no tiene perfiles) y el caso no se ha dado, tampoco el de no poder escribir. La pérdida probable es que el navegador borre los datos; eso lo trata H-61.
 - **Dónde:** `ms_profiles_corrupt` (y las claves `ms_profiles_corrupt_<marca>`) en `app.js`, arranque; zona de padres
 - **Qué pasa:** cuando `ms_profiles` no se puede leer, la app guarda el texto original aparte y arranca con un almacén nuevo (H-21). Pero nada en la interfaz permite ver, descargar ni restaurar esa copia: hoy solo se recupera abriendo el almacén del navegador a mano. Si la copia aparte no se puede escribir, el original se deja intacto y la app no guarda nada en esa sesión, sin avisar.
 - **A analizar:** una sección en la zona de padres que avise de que hay una copia dañada y permita descargarla (como la copia de seguridad de H-10), e intentar repararla antes de descartarla. Decidir también qué decir cuando el almacén no se puede escribir. No se ha dado en la práctica; se registra para decidir si vale la pena.
+
+#### H-61 · La tablet puede borrar el progreso sin que nadie lo note
+
+- **Estado:** `hecho` (2026-12-24: la zona de padres pide almacenamiento persistente y muestra la fecha de la última copia; diseño en `docs/superpowers/specs/2026-12-24-conservar-los-datos-design.md`). Falta ver en la Fire qué dice la línea de protección.
+- **Dónde:** arranque y zona de padres en `app.js`
+- **Qué pasa:** la app no pide almacenamiento persistente y no dice cuándo se guardó la última copia de seguridad.
 
 ### Salidos de la conversación del 2026-12-20
 
