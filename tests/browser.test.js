@@ -2575,6 +2575,145 @@ const server = http.createServer((request, response) => {
       check(!errors.length, "no errors (columns): " + errors.join("; "));
       await context.close();
     }
+    // Column multiplication: the end of a round, the level and the sizes.
+    {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+      });
+      const p = await context.newPage();
+      const errors = [];
+      p.on("pageerror", (error) => errors.push(error.message));
+      await p.clock.install();
+      await p.goto(url);
+      await p.locator('#language-grid [data-lang="es"]').click();
+      const start = async (progress) => {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "mul" },
+              progress,
+            },
+          ],
+          "p1",
+          p,
+        );
+        await pickProfile("Ana", p);
+        await p.locator('.screen.is-active [data-action="go-modes"]').click();
+        await p.locator('[data-mode="columns"]').click();
+        await p.locator('#screen-modes [data-action="start-run"]').click();
+        await p.locator("#screen-columns.is-active").waitFor();
+      };
+      const top = () =>
+        p.locator("#col-grid").evaluate((grid) => Number(grid.dataset.a));
+      // Writes the right digits and checks, without waiting for the next one.
+      const answer = async () => {
+        const value = await p
+          .locator("#col-grid")
+          .evaluate((grid) => grid.dataset.a * grid.dataset.b);
+        const digits = String(value).split("").reverse();
+        for (let i = 0; i < digits.length; i++) {
+          await p.locator('#col-grid [data-box="r' + i + '"]').click();
+          await p.keyboard.press(digits[i]);
+        }
+        await p.locator("#col-check").click();
+      };
+      const solve = async () => {
+        await answer();
+        await p.clock.runFor(1300);
+      };
+
+      await start({ lastPlayed: "2000-01-01" });
+      const before = (await saved(p)).coins;
+      await answer();
+      await p.keyboard.press("Enter");
+      await p.keyboard.press("Enter");
+      await p.clock.runFor(1300);
+      check(
+        (await p.locator("#col-progress").textContent()).includes("2 de 5"),
+        "columns: repeated Enter moves on only once",
+      );
+      for (let i = 0; i < 4; i++) await solve();
+      await p.locator("#screen-summary.is-active").waitFor();
+      check(
+        (await p.locator("#sum-coins").textContent()) === "5" &&
+          (await p.locator("#sum-accuracy").textContent()) === "100%",
+        "columns: five coins and 100 %",
+      );
+      const after = await saved(p);
+      check(
+        after.columns.level === 3 &&
+          after.coins === before + 5 &&
+          after.bestStreak === 0,
+        "columns: level up, coins banked, no streak record: " +
+          JSON.stringify([before, after.coins, after.columns]),
+      );
+      check(
+        await p.locator("#sum-streak-tile").isHidden(),
+        "columns: no streak tile",
+      );
+      await p.locator('[data-action="play-again"]').click();
+      check(
+        (await p.locator("#screen-columns.is-active").count()) === 1 &&
+          (await top()) >= 102,
+        "columns: again, now with three digits",
+      );
+      await answer();
+      await p.locator('#screen-columns [data-action="go-menu"]').click();
+      await p.clock.runFor(3000);
+      check(
+        (await p.locator("#screen-menu.is-active").count()) === 1,
+        "columns: leaving between problems stays home",
+      );
+
+      for (const broken of [{ level: 9 }, "x", null]) {
+        await start({ columns: broken });
+        check(
+          (await top()) <= 99,
+          "columns: broken progress starts at two digits: " +
+            JSON.stringify(broken),
+        );
+      }
+
+      await start({ columns: { level: 3 } });
+      for (const size of [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 390, height: 844 },
+      ]) {
+        await p.setViewportSize(size);
+        const r = await p.evaluate(() => {
+          const rect = (el) => el.getBoundingClientRect();
+          const grid = rect(document.getElementById("col-grid"));
+          const button = rect(document.getElementById("col-check"));
+          const keys = [...document.querySelectorAll("#col-pad .key")].map(
+            rect,
+          );
+          const boxes = [...document.querySelectorAll("#col-grid .col-box")];
+          return {
+            wide: document.documentElement.scrollWidth <= innerWidth,
+            button: button.bottom <= innerHeight && button.top >= 0,
+            grid: grid.left >= 0 && grid.right <= innerWidth && grid.top >= 0,
+            apart: grid.bottom <= keys[0].top || grid.right <= keys[0].left,
+            touch: keys.every((k) => k.height >= 44 && k.width >= 44),
+            boxes: boxes.every((b) => rect(b).width >= 40),
+          };
+        });
+        check(
+          Object.values(r).every(Boolean),
+          "columns at " +
+            size.width +
+            "x" +
+            size.height +
+            ": " +
+            JSON.stringify(r),
+        );
+      }
+      check(!errors.length, "no errors (columns end): " + errors.join("; "));
+      await context.close();
+    }
     // H-49: a pause that lands after the deadline but before the next tick
     // must not swallow the timeout.
     {

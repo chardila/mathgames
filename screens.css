@@ -585,7 +585,7 @@ body.is-full .bg-isle {
   cursor: default;
 }
 .col-grid {
-  --cell: clamp(44px, 9vh, 76px);
+  --cell: clamp(40px, min(9vh, 12vw), 76px);
   display: grid;
   gap: 8px;
   font-size: calc(var(--cell) * 0.7);
@@ -657,5 +657,9 @@ body.is-full .bg-isle {
       "head"
       "work"
       "entry";
+  }
+  /* Upright there is height to spare: taller keys for small fingers. */
+  .col-entry .numpad {
+    min-height: min(34vh, 320px);
   }
 }

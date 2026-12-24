@@ -886,6 +886,14 @@ function startApp() {
       return;
     }
     run.locked = true;
+    run.correct++;
+    // Coins and stars are only earned at the first try, as in other rounds.
+    if (!run.attempts) {
+      run.firstTry++;
+      run.stars++;
+      run.coins++;
+      state.progress.stars = (state.progress.stars || 0) + 1;
+    }
     run.index++;
     els.colFeedback.textContent = "";
     showReaction(Mascots.reactionFor("correct", run.index));
@@ -2215,7 +2223,7 @@ function startApp() {
     state.progress.coins += state.run.coins;
     state.progress.treasures += 1;
     // Streak, combo and speed records belong to the classic rounds only.
-    if (state.run.kind !== "tables") {
+    if (state.run.kind === "classic") {
       if (state.run.bestStreak > state.progress.bestStreak) {
         state.progress.bestStreak = state.run.bestStreak;
       }
@@ -2225,6 +2233,11 @@ function startApp() {
       state.progress.blitzWins =
         (state.progress.blitzWins || 0) + state.run.blitzWins;
     }
+    if (state.run.kind === "columns") {
+      state.progress.columns = {
+        level: Columns.nextLevel(state.run.digits, state.run.firstTry),
+      };
+    }
     evaluateBadges();
     saveProfiles();
 
@@ -2233,14 +2246,15 @@ function startApp() {
     els.sumCoins.textContent = state.run.coins;
     els.sumStreak.textContent = state.run.bestStreak;
     if (els.sumStreakTile)
-      els.sumStreakTile.hidden = state.run.kind === "tables";
+      els.sumStreakTile.hidden = state.run.kind !== "classic";
     if (state.run.kind === "tables") {
       renderTablesSummary();
     } else {
+      // Columns lets a miss be fixed, so only the first try counts.
+      var right =
+        state.run.kind === "columns" ? state.run.firstTry : state.run.correct;
       var accuracy =
-        state.run.total > 0
-          ? Math.round((state.run.correct / state.run.total) * 100)
-          : 0;
+        state.run.total > 0 ? Math.round((right / state.run.total) * 100) : 0;
       els.sumAccuracy.textContent = accuracy + "%";
       setSummaryLabel("lbl_accuracy");
       els.sumProgressLine.hidden = true;
@@ -3832,6 +3846,7 @@ function startApp() {
         break;
       case "play-again":
         if (state.lastRunKind === "tables") startTablesRun();
+        else if (state.lastRunKind === "columns") startColumnsRun();
         else startRun();
         break;
       case "reset":
