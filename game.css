@@ -234,6 +234,11 @@
     transform: translateY(-6px);
   }
 }
+/* Behind a dialog (syncModalInert) the endless ones stop (H-45). */
+#app[inert] .map-marker-bob,
+#app[inert] .map-station-pulse {
+  animation-play-state: paused;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .map-trail,

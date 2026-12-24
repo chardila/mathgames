@@ -2,9 +2,10 @@
 // Performance sweep of the classic round with the CPU slowed down 4x.
 // Usage: node tools/perf-check.js
 // Plays about 10 s of a timed (blitz) classic round at 1280x800, answering
-// right and wrong, and reports long tasks (>50 ms) and the most CSS
-// animations running at the same time. Exits with 1 above the limits
-// (a long task over 100 ms or more than 3 simultaneous animations).
+// right and wrong, and reports long tasks (>50 ms), slow frames and the most
+// CSS animations running at once (information only, H-45). Exits with 1 above
+// the limits (a long task over 100 ms, or more than 5 % of the frames over
+// 34 ms). It does not measure a real tablet's GPU.
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
@@ -12,7 +13,8 @@ const { chromium } = require("playwright");
 
 const root = path.join(__dirname, "..");
 const MAX_LONG_TASK_MS = 100;
-const MAX_ANIMATIONS = 3;
+const SLOW_FRAME_MS = 34; // two missed frames at 60 Hz
+const MAX_SLOW_FRAMES = 0.05;
 const mime = {
   ".html": "text/html",
   ".js": "application/javascript",
@@ -91,18 +93,33 @@ const store = {
     await page.locator('#screen-modes [data-action="start-run"]').click();
     await page.locator("#screen-game.is-active").waitFor();
 
-    await page.evaluate(() => {
-      window.__perf = { longTasks: [], maxAnimations: 0, samples: 0 };
+    await page.evaluate((slowMs) => {
+      window.__perf = {
+        longTasks: [],
+        maxAnimations: 0,
+        frames: 0,
+        slowFrames: 0,
+        worstFrame: 0,
+      };
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           window.__perf.longTasks.push(Math.round(entry.duration));
         }
       }).observe({ entryTypes: ["longtask"] });
+      let last = performance.now();
+      const frame = (time) => {
+        const gap = time - last;
+        last = time;
+        window.__perf.frames++;
+        if (gap > slowMs) window.__perf.slowFrames++;
+        window.__perf.worstFrame = Math.max(window.__perf.worstFrame, gap);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
       setInterval(() => {
         const running = document
           .getAnimations()
           .filter((animation) => animation.playState === "running").length;
-        window.__perf.samples++;
         const names = document
           .getAnimations()
           .filter((a) => a.playState === "running")
@@ -122,7 +139,7 @@ const store = {
           running,
         );
       }, 50);
-    });
+    }, SLOW_FRAME_MS);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
     const start = Date.now();
@@ -158,13 +175,20 @@ const store = {
     );
     console.log("peak:", JSON.stringify(result.peak));
     console.log("worst long task (ms):", worst);
+    const slow = result.frames ? result.slowFrames / result.frames : 1;
+    console.log(
+      "slow frames (>" + SLOW_FRAME_MS + " ms):",
+      result.slowFrames + "/" + result.frames,
+      "worst (ms):",
+      Math.round(result.worstFrame),
+    );
     console.log("max simultaneous running animations:", result.maxAnimations);
     if (worst > MAX_LONG_TASK_MS) {
       console.log("FLAG: long task over", MAX_LONG_TASK_MS, "ms");
       failed = true;
     }
-    if (result.maxAnimations > MAX_ANIMATIONS) {
-      console.log("FLAG: more than", MAX_ANIMATIONS, "animations at once");
+    if (slow > MAX_SLOW_FRAMES) {
+      console.log("FLAG: more than", MAX_SLOW_FRAMES * 100, "% slow frames");
       failed = true;
     }
     await context.close();
