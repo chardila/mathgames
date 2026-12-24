@@ -247,6 +247,15 @@
           stroke-linejoin="round"
         />
       </symbol>
+      <symbol id="i-columns" viewBox="0 0 24 24">
+        <path
+          d="M11 5h8M11 10h8M4 15h16M5 8l4 4M9 8l-4 4M11 20h8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+      </symbol>
       <symbol id="i-divide" viewBox="0 0 24 24">
         <path
           d="M4 12h16"
@@ -1057,6 +1066,25 @@
                 >Las cuatro operaciones equilibradas.</span
               >
             </button>
+            <button
+              class="mode-card"
+              data-mode="columns"
+              role="radio"
+              aria-checked="false"
+            >
+              <svg
+                class="ui-ic mode-emoji"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#i-columns" />
+              </svg>
+              <span class="mode-name" data-i18n="m_columns">Columnas</span>
+              <span class="mode-desc" data-i18n="m_columns_desc"
+                >Multiplica como en el cuaderno.</span
+              >
+            </button>
           </div>
         </div>
         <div class="card split-panel">
@@ -1131,6 +1159,48 @@
             <span aria-hidden="true">←</span>
             <span data-i18n="btn_back">Atrás</span>
           </button>
+        </div>
+      </section>
+
+      <!-- ============ COLUMN MULTIPLICATION ============ -->
+      <section
+        id="screen-columns"
+        class="screen screen--columns screen--full"
+        aria-labelledby="col-progress"
+      >
+        <div class="card col-card">
+          <div class="col-head">
+            <button class="btn btn--ghost btn--back" data-action="go-menu">
+              <span aria-hidden="true">←</span>
+              <span data-i18n="btn_back">Atrás</span>
+            </button>
+            <h2 id="col-progress"></h2>
+            <button
+              type="button"
+              class="tables-home-mascot"
+              id="col-mascot"
+              data-mascot-view
+              data-mascot="fox"
+              data-reaction="neutral"
+              data-i18n-aria="mascot_poke_label"
+            ></button>
+          </div>
+          <div class="col-work">
+            <div class="col-grid" id="col-grid"></div>
+            <p class="col-feedback" id="col-feedback" role="status"></p>
+          </div>
+          <div class="col-entry">
+            <div class="numpad" id="col-pad"></div>
+            <button
+              type="button"
+              class="check-btn"
+              id="col-check"
+              data-action="columns-check"
+              data-i18n="col_check"
+            >
+              Listo
+            </button>
+          </div>
         </div>
       </section>
 

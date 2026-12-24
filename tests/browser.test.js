@@ -2170,6 +2170,11 @@ const server = http.createServer((request, response) => {
       await page.locator('[data-action="go-profiles"]').click();
       await pickProfile("Leo");
       await audit("classic menu");
+      await activeAction("go-modes").click();
+      await page.locator('[data-mode="columns"]').click();
+      await activeAction("start-run").click();
+      await audit("column multiplication");
+      await activeAction("go-menu").click();
       await activeAction("go-howto").click();
       await audit("how to play (classic)");
       const classicText = await page
@@ -2435,6 +2440,140 @@ const server = http.createServer((request, response) => {
         "loading a copy replaces the profiles",
       );
       await backupContext.close();
+    }
+    // Column multiplication: writing it as in the notebook and checking.
+    {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+      });
+      const p = await context.newPage();
+      const errors = [];
+      p.on("pageerror", (error) => errors.push(error.message));
+      await p.clock.install();
+      await p.goto(url);
+      await p.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [{ id: "p1", name: "Ana", settings: { mainMode: "mul" } }],
+        "p1",
+        p,
+      );
+      await pickProfile("Ana", p);
+      const enter = async () => {
+        await p.locator('.screen.is-active [data-action="go-modes"]').click();
+        await p.locator('[data-mode="columns"]').click();
+        await p.locator('#screen-modes [data-action="start-run"]').click();
+        await p.locator("#screen-columns.is-active").waitFor();
+      };
+      await p.locator('.screen.is-active [data-action="go-modes"]').click();
+      await p.locator('[data-mode="columns"]').click();
+      check(
+        await p.locator("#screen-modes .chip-row").isHidden(),
+        "columns: no difficulty to choose",
+      );
+      await p.locator('#screen-modes [data-action="start-run"]').click();
+
+      const box = (name) => p.locator('#col-grid [data-box="' + name + '"]');
+      const key = (name) =>
+        p.locator('#col-pad [data-key="' + name + '"]').click();
+      const cursor = () =>
+        p.locator("#col-grid .is-cursor").getAttribute("data-box");
+      const feedback = () => p.locator("#col-feedback").textContent();
+      const problem = () =>
+        p.locator("#col-grid").evaluate((grid) => ({
+          a: Number(grid.dataset.a),
+          b: Number(grid.dataset.b),
+        }));
+      const digits = (n) => String(n).split("").reverse().map(Number);
+      const write = async (name, value) => {
+        await box(name).click();
+        await key(String(value));
+      };
+
+      let q = await problem();
+      check(q.a >= 12 && q.a <= 99 && q.b >= 2 && q.b <= 9, "columns: 2 x 1");
+      check((await cursor()) === "r0", "columns: starts at the units");
+      await p.locator("#col-check").click();
+      check(
+        (await feedback()) === "" &&
+          (await p.locator("#col-grid .is-wrong").count()) === 0,
+        "columns: an empty check does nothing",
+      );
+      await key("1");
+      check((await cursor()) === "c1", "columns: then what we carry");
+      await key("skip");
+      check((await cursor()) === "r1", "columns: nothing to carry moves on");
+      await key("del");
+      check(
+        (await cursor()) === "c1",
+        "columns: delete on an empty box goes back",
+      );
+      await key("del");
+      check(
+        (await cursor()) === "r0" &&
+          (await box("r0").textContent()).trim() === "",
+        "columns: and clears the previous digit",
+      );
+
+      const answer = digits(q.a * q.b);
+      const top = digits(q.a);
+      const carry = Math.floor((top[0] * q.b) / 10);
+      await write("r0", answer[0]);
+      if (carry) await write("c1", carry);
+      await write("r1", (answer[1] + 1) % 10);
+      if (answer[2]) await write("r2", answer[2]);
+      await p.locator("#col-check").click();
+      check(
+        (await box("r1").getAttribute("class")).includes("is-wrong") &&
+          (await box("r1").locator(".mark").count()) === 1,
+        "columns: the wrong step is marked, not only by colour",
+      );
+      check(
+        (await feedback()) ===
+          "Mira las decenas: " + q.b + " × " + top[1] + ", más lo que llevas.",
+        "columns: the first miss names the step: " + (await feedback()),
+      );
+      await p.locator("#col-check").click();
+      check(
+        (await feedback()).includes("escribe " + ((top[1] * q.b + carry) % 10)),
+        "columns: the second miss shows the sum: " + (await feedback()),
+      );
+      await write("r1", answer[1]);
+      check(
+        (await p.locator("#col-grid .is-wrong").count()) === 0,
+        "columns: writing clears the mark",
+      );
+      await p.locator("#col-check").click();
+      await p.clock.runFor(1300);
+      check(
+        (await p.locator("#col-progress").textContent()).includes("2 de 5"),
+        "columns: a right answer moves on",
+      );
+
+      // The physical keyboard writes and checks.
+      q = await problem();
+      const next = digits(q.a * q.b);
+      for (let i = 0; i < next.length; i++) {
+        await box("r" + i).click();
+        await p.keyboard.press(String(next[i]));
+      }
+      await p.keyboard.press("Enter");
+      await p.clock.runFor(1300);
+      check(
+        (await p.locator("#col-progress").textContent()).includes("3 de 5"),
+        "columns: the keyboard solves it",
+      );
+
+      // Keys pressed elsewhere do not reach the grid.
+      await p.locator('#screen-columns [data-action="go-menu"]').click();
+      await p.keyboard.press("5");
+      await p.keyboard.press("Enter");
+      await enter();
+      check(
+        (await box("r0").textContent()).trim() === "",
+        "columns: a new round starts empty",
+      );
+      check(!errors.length, "no errors (columns): " + errors.join("; "));
+      await context.close();
     }
     // H-49: a pause that lands after the deadline but before the next tick
     // must not swallow the timeout.

@@ -98,6 +98,10 @@ var Tables =
       ? require("./tables.js")
       : null;
 // One character per table (loaded by index.html in the browser).
+var Columns =
+  typeof ColumnsEngine !== "undefined"
+    ? ColumnsEngine
+    : require("./columns.js");
 var Characters =
   typeof TableCharacters !== "undefined"
     ? TableCharacters
@@ -370,6 +374,10 @@ function startApp() {
     backupFile: document.getElementById("backup-file"),
     backupStatus: document.getElementById("backup-status"),
     backupLast: document.getElementById("backup-last"),
+    colProgress: document.getElementById("col-progress"),
+    colGrid: document.getElementById("col-grid"),
+    colPad: document.getElementById("col-pad"),
+    colFeedback: document.getElementById("col-feedback"),
     backupPersist: document.getElementById("backup-persist"),
     howtoBody: document.querySelector(".howto-body"),
     toggleSound: document.getElementById("toggle-sound"),
@@ -663,6 +671,230 @@ function startApp() {
     // After the screen is shown, so the toast can sit under its top bar.
     grantDailyBonus();
     nextTask();
+  }
+
+  /* ---------------- Column multiplication ---------------- */
+  var COLUMN_PLACES = ["col_units", "col_tens", "col_hundreds", "col_thousands"];
+  // What was written: result[i] and carry[i] by column, 0 = units.
+  var columns = null;
+
+  function startColumnsRun() {
+    resetRunTimers();
+    state.lastRunKind = "columns";
+    state.run = newRun("columns", Columns.ROUND_SIZE);
+    var saved = state.progress.columns;
+    state.run.digits = Columns.normalizeLevel(saved && saved.level);
+    state.run.problem = null;
+    buildColumnsPad();
+    nextColumnsProblem();
+    showScreen("screen-columns");
+    grantDailyBonus();
+  }
+
+  function nextColumnsProblem() {
+    var run = state.run;
+    if (!run || run.kind !== "columns") return;
+    var last = run.problem;
+    var problem;
+    do {
+      problem = Columns.generateProblem(run.digits);
+    } while (last && problem.a === last.a && problem.b === last.b);
+    run.problem = problem;
+    run.attempts = 0;
+    run.failedColumn = -1;
+    run.locked = false;
+    var width = run.digits + 1;
+    var order = ["r0"];
+    for (var i = 1; i < width; i++) order.push("c" + i, "r" + i);
+    columns = { boxes: {}, order: order, cursor: "r0" };
+    order.forEach(function (name) {
+      columns.boxes[name] = "";
+    });
+    els.colProgress.textContent = t("col_progress", {
+      n: run.index + 1,
+      total: run.total,
+    });
+    els.colFeedback.textContent = "";
+    showReaction("neutral");
+    buildColumnsGrid();
+  }
+
+  function columnsCell(row, text) {
+    var cell = document.createElement("span");
+    cell.className = "col-cell";
+    cell.textContent = text;
+    row.appendChild(cell);
+  }
+  function columnsBox(row, name) {
+    var box = document.createElement("button");
+    box.type = "button";
+    box.className = "col-box col-box--" + name.charAt(0);
+    box.setAttribute("data-box", name);
+    box.addEventListener("click", function () {
+      columns.cursor = name;
+      paintColumns();
+    });
+    row.appendChild(box);
+  }
+  // The grid reads left to right, so the highest column is built first.
+  function buildColumnsGrid() {
+    var problem = state.run.problem;
+    var top = String(problem.a);
+    var width = top.length + 1;
+    var grid = els.colGrid;
+    grid.innerHTML = "";
+    grid.setAttribute("data-a", problem.a);
+    grid.setAttribute("data-b", problem.b);
+    grid.style.setProperty("--cols", width + 1);
+    var row = function (kind) {
+      var node = document.createElement("div");
+      node.className = "col-row col-row--" + kind;
+      grid.appendChild(node);
+      return node;
+    };
+    var carries = row("carry");
+    var number = row("top");
+    var times = row("times");
+    var result = row("result");
+    [carries, number, times, result].forEach(function (node, index) {
+      // The sign column, left of the digits.
+      columnsCell(node, index === 2 ? "×" : "");
+    });
+    for (var i = width - 1; i >= 0; i--) {
+      if (i > 0) columnsBox(carries, "c" + i);
+      else columnsCell(carries, "");
+      columnsCell(number, top.charAt(top.length - 1 - i));
+      columnsCell(times, i === 0 ? String(problem.b) : "");
+      columnsBox(result, "r" + i);
+    }
+    paintColumns();
+  }
+
+  function columnsBoxNode(name) {
+    return els.colGrid.querySelector('[data-box="' + name + '"]');
+  }
+  function paintColumns() {
+    columns.order.forEach(function (name) {
+      var node = columnsBoxNode(name);
+      var wrong = node.classList.contains("is-wrong");
+      node.textContent = columns.boxes[name];
+      if (wrong) node.appendChild(markIcon(false));
+      node.classList.toggle("is-cursor", name === columns.cursor);
+      node.setAttribute(
+        "aria-label",
+        t(name.charAt(0) === "r" ? "col_box_result" : "col_box_carry", {
+          place: t(COLUMN_PLACES[Number(name.slice(1))]),
+        }) + (columns.boxes[name] ? ": " + columns.boxes[name] : ""),
+      );
+    });
+    var skip = els.colPad.querySelector('[data-key="skip"]');
+    skip.disabled = columns.cursor.charAt(0) !== "c";
+  }
+
+  function buildColumnsPad() {
+    els.colPad.innerHTML = "";
+    "1 2 3 4 5 6 7 8 9 skip 0 del".split(" ").forEach(function (item) {
+      var key = document.createElement("button");
+      key.type = "button";
+      key.className = "key";
+      key.setAttribute("data-key", item);
+      if (item === "skip") {
+        key.className += " key--action key--word";
+        key.textContent = t("col_skip");
+      } else if (item === "del") {
+        key.className += " key--action";
+        key.textContent = "\u232B";
+        key.setAttribute("aria-label", t("key_delete"));
+      } else {
+        key.textContent = item;
+      }
+      key.addEventListener("click", function () {
+        handleColumnsKey(item);
+      });
+      els.colPad.appendChild(key);
+    });
+  }
+
+  function clearColumnsMark(name) {
+    var node = columnsBoxNode(name);
+    node.classList.remove("is-wrong");
+  }
+  function handleColumnsKey(item) {
+    if (!state.run || state.run.kind !== "columns" || state.run.locked) return;
+    var order = columns.order;
+    var at = order.indexOf(columns.cursor);
+    var name = columns.cursor;
+    if (item === "del") {
+      if (columns.boxes[name] === "" && at > 0) name = order[at - 1];
+      columns.cursor = name;
+      columns.boxes[name] = "";
+      clearColumnsMark(name);
+    } else {
+      if (item === "skip" && name.charAt(0) !== "c") return;
+      columns.boxes[name] = item === "skip" ? "" : item;
+      clearColumnsMark(name);
+      columns.cursor = order[Math.min(at + 1, order.length - 1)];
+    }
+    paintColumns();
+  }
+
+  // The first miss names the step; a second one on it shows the sum.
+  function columnsHint(miss) {
+    var run = state.run;
+    var step = Columns.steps(run.problem.a, run.problem.b)[miss.column];
+    var vars = {
+      b: run.problem.b,
+      d: step.digit,
+      place: t(COLUMN_PLACES[miss.column]),
+    };
+    if (run.failedColumn === miss.column) {
+      vars.plus = step.carryIn ? " + " + step.carryIn : "";
+      vars.p = step.product;
+      vars.w = step.write;
+      vars.k = step.carryOut;
+      return t(step.carryOut ? "col_solve" : "col_solve_nocarry", vars);
+    }
+    if (miss.kind === "carry") return t("col_hint_carry", vars);
+    return t(miss.column ? "col_hint_digit" : "col_hint_units", vars);
+  }
+
+  function submitColumns() {
+    var run = state.run;
+    if (!run || run.kind !== "columns" || run.locked) return;
+    var result = [];
+    var carry = [];
+    for (var i = 0; i <= run.digits; i++) {
+      result.push(columns.boxes["r" + i]);
+      carry.push(i ? columns.boxes["c" + i] : "");
+    }
+    if (!result.join("")) return;
+    var outcome = Columns.check(run.problem.a, run.problem.b, result, carry);
+    columns.order.forEach(clearColumnsMark);
+    if (!outcome.ok) {
+      run.attempts++;
+      els.colFeedback.textContent = columnsHint(outcome);
+      run.failedColumn = outcome.column;
+      var marked = ["r" + outcome.column];
+      if (outcome.kind === "carry") marked.push("c" + (outcome.column + 1));
+      marked.forEach(function (name) {
+        columnsBoxNode(name).classList.add("is-wrong");
+      });
+      columns.cursor = marked[marked.length - 1];
+      paintColumns();
+      showReaction(Mascots.reactionFor("wrong", run.attempts));
+      beep(160, 240, "sawtooth");
+      return;
+    }
+    run.locked = true;
+    run.index++;
+    els.colFeedback.textContent = "";
+    showReaction(Mascots.reactionFor("correct", run.index));
+    beep(660, 140, "triangle");
+    paintColumns();
+    state.nextTaskId = window.setTimeout(function () {
+      if (run.index >= run.total) finishRun();
+      else nextColumnsProblem();
+    }, 1200);
   }
 
   // Tables mode: a per-fact round from the engine, always typed, no tray.
@@ -3030,6 +3262,8 @@ function startApp() {
   /* ---------------- Mode + difficulty selection ---------------- */
   function selectModeCard(mode) {
     state.selectedMode = mode;
+    // Column practice has no difficulty to choose (screens.css).
+    document.getElementById("screen-modes").setAttribute("data-picked", mode);
     document.querySelectorAll(".mode-card").forEach(function (c) {
       var selected = c.dataset.mode === mode;
       c.classList.toggle("is-selected", selected);
@@ -3515,8 +3749,12 @@ function startApp() {
         renderHowto();
         showScreen("screen-howto");
         break;
+      case "columns-check":
+        submitColumns();
+        break;
       case "start-run":
-        startRun();
+        if (state.selectedMode === "columns") startColumnsRun();
+        else startRun();
         break;
       case "start-tables":
         startTablesRun();
@@ -3709,6 +3947,21 @@ function startApp() {
         event.preventDefault();
         first.focus();
       }
+    });
+
+    // Physical keyboard for the column grid.
+    document.addEventListener("keydown", function (event) {
+      var screen = document.getElementById("screen-columns");
+      if (!screen.classList.contains("is-active")) return;
+      if (/^[0-9]$/.test(event.key)) handleColumnsKey(event.key);
+      else if (event.key === "Backspace") handleColumnsKey("del");
+      else if (event.key === "Enter") {
+        // Enter on "Back" or on the mascot keeps doing its own thing.
+        var at = document.activeElement;
+        if (at && at.closest && at.closest(".col-head")) return;
+        submitColumns();
+      } else return;
+      event.preventDefault();
     });
 
     // Physical keyboard support for the number pad.
