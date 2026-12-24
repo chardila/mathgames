@@ -100,6 +100,11 @@ var TextCatalog = (function () {
       backup_bad: "That file is not a valid copy.",
       backup_failed: "The copy could not be saved on this device.",
       backup_saved: "Copy saved.",
+      backup_last: "Last copy on this device: {date}",
+      backup_never: "You have not saved a copy yet.",
+      persist_yes: "The browser protects the data: yes",
+      persist_no:
+        "The browser protects the data: no. Save a copy now and then.",
       set_reset: "Reset progress",
       reset_confirm: "Really delete all progress?",
       howto_title: "How to play",
@@ -292,6 +297,11 @@ var TextCatalog = (function () {
       backup_bad: "Ese archivo no es una copia v\u00e1lida.",
       backup_failed: "No se pudo guardar la copia en este dispositivo.",
       backup_saved: "Copia guardada.",
+      backup_last: "\u00daltima copia en este aparato: {date}",
+      backup_never: "A\u00fan no has guardado ninguna copia.",
+      persist_yes: "El navegador protege los datos: s\u00ed",
+      persist_no:
+        "El navegador protege los datos: no. Guarda una copia de vez en cuando.",
       set_reset: "Reiniciar progreso",
       reset_confirm: "\u00bfBorrar todo el progreso?",
       howto_title: "C\u00f3mo jugar",

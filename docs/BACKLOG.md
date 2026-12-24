@@ -308,7 +308,7 @@ Origen: [TEACHER_REVIEW_AI_REVIEW.md](TEACHER_REVIEW_AI_REVIEW.md), borrador de 
 
 #### H-61 · La tablet puede borrar el progreso sin que nadie lo note
 
-- **Estado:** `aceptado` (2026-12-24). Diseño aprobado: `docs/superpowers/specs/2026-12-24-conservar-los-datos-design.md`.
+- **Estado:** `hecho` (2026-12-24: la zona de padres pide almacenamiento persistente y muestra la fecha de la última copia; diseño en `docs/superpowers/specs/2026-12-24-conservar-los-datos-design.md`). Falta ver en la Fire qué dice la línea de protección.
 - **Dónde:** arranque y zona de padres en `app.js`
 - **Qué pasa:** la app no pide almacenamiento persistente y no dice cuándo se guardó la última copia de seguridad.
 

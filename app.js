@@ -122,6 +122,7 @@ function startApp() {
     profiles: "ms_profiles",
     migrated: "ms_migrated",
     corrupt: "ms_profiles_corrupt",
+    backupDate: "ms_backup_date",
   };
 
   function storageGet(key, fallback) {
@@ -167,6 +168,7 @@ function startApp() {
     pausedStage: null,
     pauseOpener: null,
     lastRunKind: "classic",
+    persisted: null, // unknown until the parents area asks (H-61)
   };
 
   var bootDict = I18N[state.lang] || I18N.es;
@@ -367,6 +369,8 @@ function startApp() {
     fxLayer: document.getElementById("fx-layer"),
     backupFile: document.getElementById("backup-file"),
     backupStatus: document.getElementById("backup-status"),
+    backupLast: document.getElementById("backup-last"),
+    backupPersist: document.getElementById("backup-persist"),
     howtoBody: document.querySelector(".howto-body"),
     toggleSound: document.getElementById("toggle-sound"),
     toggleMusic: document.getElementById("toggle-music"),
@@ -508,6 +512,7 @@ function startApp() {
     renderHowto();
     applyTheme();
     renderNumpadLabels();
+    renderDataSafety();
     if (state.run) updateMapProgressLabel();
     if (els.introOverlay && !els.introOverlay.hidden) {
       els.introTitle.textContent = t("intro_title", { n: intro.table });
@@ -3118,6 +3123,52 @@ function startApp() {
       URL.revokeObjectURL(link.href);
     }, 1000);
     els.backupStatus.textContent = t("backup_saved");
+    // The browser does not say when a download ends: the press counts.
+    storageSet(STORAGE_KEYS.backupDate, day);
+    renderDataSafety();
+  }
+  // The parents area says when the last copy was saved on this device and
+  // whether the browser keeps the data when space runs out (H-61).
+  function renderDataSafety() {
+    var saved = storageGet(STORAGE_KEYS.backupDate, null);
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(saved);
+    // Built from the parts: new Date("YYYY-MM-DD") is UTC and shifts the day.
+    var date = parts && new Date(+parts[1], parts[2] - 1, +parts[3]);
+    els.backupLast.textContent =
+      date && Tables.localDateKey(date) === saved
+        ? t("backup_last", {
+            date: date.toLocaleDateString(state.lang, {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            }),
+          })
+        : t("backup_never");
+    els.backupPersist.hidden = state.persisted === null;
+    if (state.persisted !== null) {
+      els.backupPersist.textContent = t(
+        state.persisted ? "persist_yes" : "persist_no",
+      );
+    }
+  }
+  // Asked here and not at start-up: if the browser shows a prompt, an adult
+  // answers it. A browser without the API leaves the line out.
+  function askPersistence() {
+    var storage = navigator.storage;
+    if (!storage || !storage.persisted || !storage.persist) return;
+    storage
+      .persisted()
+      .then(function (already) {
+        return already || storage.persist();
+      })
+      .then(function (granted) {
+        state.persisted = !!granted;
+        renderDataSafety();
+      })
+      .catch(function () {
+        state.persisted = null;
+        renderDataSafety();
+      });
   }
   // Replace every profile with the ones of a chosen file (after asking).
   function importBackup(file) {
@@ -3153,6 +3204,8 @@ function startApp() {
     applyTheme();
     renderParentProfiles();
     renderLanguageGrids();
+    renderDataSafety();
+    askPersistence();
     showScreen("screen-parents");
   }
   function renderParentProfiles() {

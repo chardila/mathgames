@@ -2433,6 +2433,148 @@ const server = http.createServer((request, response) => {
       );
       await backupContext.close();
     }
+    // Keeping the data (H-61): the parents area asks for persistent storage
+    // and says when the last copy was saved.
+    {
+      const YES = "El navegador protege los datos: sí";
+      const NO =
+        "El navegador protege los datos: no. Guarda una copia de vez en cuando.";
+      const NEVER = "Aún no has guardado ninguna copia.";
+      const DAY = { day: "numeric", month: "short", year: "numeric" };
+      const open = async (mode, options = {}) => {
+        const context = await browser.newContext({
+          acceptDownloads: true,
+          ...options,
+        });
+        await context.addInitScript((kind) => {
+          window.__asked = 0;
+          const storage = {
+            persisted: () =>
+              kind === "rejects"
+                ? Promise.reject(new Error("x"))
+                : Promise.resolve(kind === "already"),
+            persist: () => {
+              window.__asked++;
+              return Promise.resolve(kind === "granted");
+            },
+          };
+          Object.defineProperty(navigator, "storage", {
+            configurable: true,
+            value: kind === "missing" ? undefined : storage,
+          });
+        }, mode);
+        const p = await context.newPage();
+        const errors = [];
+        p.on("pageerror", (error) => errors.push(error.message));
+        await p.goto(url);
+        await p.locator('#language-grid [data-lang="es"]').click();
+        await seedProfiles([{ id: "p1", name: "Ana" }], "p1", p);
+        return { context, p, errors };
+      };
+      const asked = (p) => p.evaluate(() => window.__asked);
+      const last = (p) => p.locator("#backup-last").textContent();
+      const persist = (p) => p.locator("#backup-persist").textContent();
+      const hidden = (p) => p.locator("#backup-persist").isHidden();
+
+      {
+        const { context, p, errors } = await open("granted");
+        const before = await asked(p);
+        await openParents(p);
+        check(
+          before === 0 && (await asked(p)) === 1,
+          "persistence is asked only in the parents area",
+        );
+        check((await persist(p)) === YES, "granted storage says yes");
+        check((await last(p)) === NEVER, "no copy yet is said");
+        const today = await p.evaluate(
+          (day) => new Date().toLocaleDateString("es", day),
+          DAY,
+        );
+        await Promise.all([
+          p.waitForEvent("download"),
+          p.locator('[data-action="backup-export"]').click(),
+        ]);
+        check((await last(p)).includes(today), "backup date shows today");
+        await p.reload();
+        await openParents(p);
+        check(
+          (await last(p)).includes(today),
+          "backup date survives a reload",
+        );
+        await p.locator('#settings-language-grid [data-lang="en"]').click();
+        check(
+          (await last(p)).startsWith("Last copy") &&
+            (await persist(p)).startsWith("The browser"),
+          "both lines follow the language",
+        );
+        check(!errors.length, "no errors (granted): " + errors.join("; "));
+        await context.close();
+      }
+      for (const [mode, expected, count] of [
+        ["already", YES, 0],
+        ["denied", NO, 1],
+        ["missing", null, 0],
+        ["rejects", null, 0],
+      ]) {
+        const { context, p, errors } = await open(mode);
+        await openParents(p);
+        check(
+          expected === null
+            ? await hidden(p)
+            : (await persist(p)) === expected,
+          "storage line: " + mode,
+        );
+        check((await asked(p)) === count, "times asked: " + mode);
+        check(!errors.length, "no errors (" + mode + "): " + errors);
+        await context.close();
+      }
+      {
+        // A broken date is ignored; a good one keeps its day west of UTC.
+        const { context, p } = await open("already", {
+          timezoneId: "America/Bogota",
+        });
+        for (const bad of ['"2026-13-45"', '"yesterday"', "{broken", "7"]) {
+          await p.evaluate(
+            (value) => localStorage.setItem("ms_backup_date", value),
+            bad,
+          );
+          await p.reload();
+          await openParents(p);
+          check((await last(p)) === NEVER, "bad backup date: " + bad);
+        }
+        await p.evaluate(() =>
+          localStorage.setItem("ms_backup_date", '"2026-01-01"'),
+        );
+        await p.reload();
+        await openParents(p);
+        const expected = await p.evaluate(
+          (day) => new Date(2026, 0, 1).toLocaleDateString("es", day),
+          DAY,
+        );
+        check(
+          (await last(p)).includes(expected),
+          "the saved day does not shift: " + (await last(p)),
+        );
+        // The copy downloads even when the date cannot be written.
+        await p.evaluate(() => {
+          const set = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            if (key === "ms_backup_date") throw new Error("full");
+            return set.call(this, key, value);
+          };
+        });
+        await Promise.all([
+          p.waitForEvent("download"),
+          p.locator('[data-action="backup-export"]').click(),
+        ]);
+        check(
+          (await p.locator("#backup-status").textContent()) ===
+            "Copia guardada.",
+          "the copy is saved even if its date is not",
+        );
+        await context.close();
+      }
+    }
     // Choosing a mascot (H-31): each profile keeps its own, it survives a
     // reload and a progress reset, and a broken id falls back to the fox.
     {
