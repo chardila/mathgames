@@ -29,6 +29,7 @@ jobs:
           node --check tables.js
           node --check characters.js
           node --check mascots.js
+          node --check columns.js
           node --check service-worker.js
           node --check tools/screens.js
 

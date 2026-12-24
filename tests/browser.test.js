@@ -2170,6 +2170,11 @@ const server = http.createServer((request, response) => {
       await page.locator('[data-action="go-profiles"]').click();
       await pickProfile("Leo");
       await audit("classic menu");
+      await activeAction("go-modes").click();
+      await page.locator('[data-mode="columns"]').click();
+      await activeAction("start-run").click();
+      await audit("column multiplication");
+      await activeAction("go-menu").click();
       await activeAction("go-howto").click();
       await audit("how to play (classic)");
       const classicText = await page
@@ -2435,6 +2440,379 @@ const server = http.createServer((request, response) => {
         "loading a copy replaces the profiles",
       );
       await backupContext.close();
+    }
+    // Column multiplication: writing it as in the notebook and checking.
+    {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+      });
+      const p = await context.newPage();
+      const errors = [];
+      p.on("pageerror", (error) => errors.push(error.message));
+      await p.clock.install();
+      await p.goto(url);
+      await p.locator('#language-grid [data-lang="es"]').click();
+      await seedProfiles(
+        [{ id: "p1", name: "Ana", settings: { mainMode: "mul" } }],
+        "p1",
+        p,
+      );
+      await pickProfile("Ana", p);
+      const enter = async () => {
+        await p.locator('.screen.is-active [data-action="go-modes"]').click();
+        await p.locator('[data-mode="columns"]').click();
+        await p.locator('#screen-modes [data-action="start-run"]').click();
+        await p.locator("#screen-columns.is-active").waitFor();
+      };
+      await p.locator('.screen.is-active [data-action="go-modes"]').click();
+      await p.locator('[data-mode="columns"]').click();
+      check(
+        await p.locator("#screen-modes .chip-row").isHidden(),
+        "columns: no difficulty to choose",
+      );
+      await p.locator('#screen-modes [data-action="start-run"]').click();
+
+      const box = (name) => p.locator('#col-grid [data-box="' + name + '"]');
+      const key = (name) =>
+        p.locator('#col-pad [data-key="' + name + '"]').click();
+      const cursor = () =>
+        p.locator("#col-grid .is-cursor").getAttribute("data-box");
+      const feedback = () => p.locator("#col-feedback").textContent();
+      const problem = () =>
+        p.locator("#col-grid").evaluate((grid) => ({
+          a: Number(grid.dataset.a),
+          b: Number(grid.dataset.b),
+        }));
+      const digits = (n) => String(n).split("").reverse().map(Number);
+      const write = async (name, value) => {
+        await box(name).click();
+        await key(String(value));
+      };
+
+      let q = await problem();
+      check(q.a >= 12 && q.a <= 99 && q.b >= 2 && q.b <= 9, "columns: 2 x 1");
+      check((await cursor()) === "r0", "columns: starts at the units");
+      await p.locator("#col-check").click();
+      check(
+        (await feedback()) === "" &&
+          (await p.locator("#col-grid .is-wrong").count()) === 0,
+        "columns: an empty check does nothing",
+      );
+      await key("1");
+      check((await cursor()) === "c1", "columns: then what we carry");
+      await key("skip");
+      check((await cursor()) === "r1", "columns: nothing to carry moves on");
+      await key("del");
+      check(
+        (await cursor()) === "c1",
+        "columns: delete on an empty box goes back",
+      );
+      await key("del");
+      check(
+        (await cursor()) === "r0" &&
+          (await box("r0").textContent()).trim() === "",
+        "columns: and clears the previous digit",
+      );
+
+      const answer = digits(q.a * q.b);
+      const top = digits(q.a);
+      const carry = Math.floor((top[0] * q.b) / 10);
+      await write("r0", answer[0]);
+      if (carry) await write("c1", carry);
+      await write("r1", (answer[1] + 1) % 10);
+      if (answer[2]) await write("r2", answer[2]);
+      await p.locator("#col-check").click();
+      check(
+        (await box("r1").getAttribute("class")).includes("is-wrong") &&
+          (await box("r1").locator(".mark").count()) === 1,
+        "columns: the wrong step is marked, not only by colour",
+      );
+      check(
+        (await feedback()) ===
+          "Mira las decenas: " + q.b + " × " + top[1] + ", más lo que llevas.",
+        "columns: the first miss names the step: " + (await feedback()),
+      );
+      await p.locator("#col-check").click();
+      check(
+        (await feedback()).includes("escribe " + ((top[1] * q.b + carry) % 10)),
+        "columns: the second miss shows the sum: " + (await feedback()),
+      );
+      await write("r1", answer[1]);
+      check(
+        (await p.locator("#col-grid .is-wrong").count()) === 0,
+        "columns: writing clears the mark",
+      );
+      await p.locator("#col-check").click();
+      await p.clock.runFor(1300);
+      check(
+        (await p.locator("#col-progress").textContent()).includes("2 de 5"),
+        "columns: a right answer moves on",
+      );
+
+      // The physical keyboard writes and checks.
+      q = await problem();
+      const next = digits(q.a * q.b);
+      for (let i = 0; i < next.length; i++) {
+        await box("r" + i).click();
+        await p.keyboard.press(String(next[i]));
+      }
+      await p.keyboard.press("Enter");
+      await p.clock.runFor(1300);
+      check(
+        (await p.locator("#col-progress").textContent()).includes("3 de 5"),
+        "columns: the keyboard solves it",
+      );
+
+      // Keys pressed elsewhere do not reach the grid.
+      await p.locator('#screen-columns [data-action="go-menu"]').click();
+      await p.keyboard.press("5");
+      await p.keyboard.press("Enter");
+      await enter();
+      check(
+        (await box("r0").textContent()).trim() === "",
+        "columns: a new round starts empty",
+      );
+      check(!errors.length, "no errors (columns): " + errors.join("; "));
+      await context.close();
+    }
+    // Column multiplication: the end of a round, the level and the sizes.
+    {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+      });
+      const p = await context.newPage();
+      const errors = [];
+      p.on("pageerror", (error) => errors.push(error.message));
+      await p.clock.install();
+      await p.goto(url);
+      await p.locator('#language-grid [data-lang="es"]').click();
+      const start = async (progress) => {
+        await seedProfiles(
+          [
+            {
+              id: "p1",
+              name: "Ana",
+              settings: { mainMode: "mul" },
+              progress,
+            },
+          ],
+          "p1",
+          p,
+        );
+        await pickProfile("Ana", p);
+        await p.locator('.screen.is-active [data-action="go-modes"]').click();
+        await p.locator('[data-mode="columns"]').click();
+        await p.locator('#screen-modes [data-action="start-run"]').click();
+        await p.locator("#screen-columns.is-active").waitFor();
+      };
+      const top = () =>
+        p.locator("#col-grid").evaluate((grid) => Number(grid.dataset.a));
+      // Writes the right digits and checks, without waiting for the next one.
+      const answer = async () => {
+        const value = await p
+          .locator("#col-grid")
+          .evaluate((grid) => grid.dataset.a * grid.dataset.b);
+        const digits = String(value).split("").reverse();
+        for (let i = 0; i < digits.length; i++) {
+          await p.locator('#col-grid [data-box="r' + i + '"]').click();
+          await p.keyboard.press(digits[i]);
+        }
+        await p.locator("#col-check").click();
+      };
+      const solve = async () => {
+        await answer();
+        await p.clock.runFor(1300);
+      };
+
+      await start({ lastPlayed: "2000-01-01" });
+      const before = (await saved(p)).coins;
+      await answer();
+      await p.keyboard.press("Enter");
+      await p.keyboard.press("Enter");
+      await p.clock.runFor(1300);
+      check(
+        (await p.locator("#col-progress").textContent()).includes("2 de 5"),
+        "columns: repeated Enter moves on only once",
+      );
+      for (let i = 0; i < 4; i++) await solve();
+      await p.locator("#screen-summary.is-active").waitFor();
+      check(
+        (await p.locator("#sum-coins").textContent()) === "5" &&
+          (await p.locator("#sum-accuracy").textContent()) === "100%",
+        "columns: five coins and 100 %",
+      );
+      const after = await saved(p);
+      check(
+        after.columns.level === 3 &&
+          after.coins === before + 5 &&
+          after.bestStreak === 0,
+        "columns: level up, coins banked, no streak record: " +
+          JSON.stringify([before, after.coins, after.columns]),
+      );
+      check(
+        await p.locator("#sum-streak-tile").isHidden(),
+        "columns: no streak tile",
+      );
+      await p.locator('[data-action="play-again"]').click();
+      check(
+        (await p.locator("#screen-columns.is-active").count()) === 1 &&
+          (await top()) >= 102,
+        "columns: again, now with three digits",
+      );
+      await answer();
+      await p.locator('#screen-columns [data-action="go-menu"]').click();
+      await p.clock.runFor(3000);
+      check(
+        (await p.locator("#screen-menu.is-active").count()) === 1,
+        "columns: leaving between problems stays home",
+      );
+
+      for (const broken of [{ level: 9 }, "x", null]) {
+        await start({ columns: broken });
+        check(
+          (await top()) <= 99,
+          "columns: broken progress starts at two digits: " +
+            JSON.stringify(broken),
+        );
+      }
+
+      await start({ columns: { level: 3 } });
+      for (const size of [
+        { width: 1280, height: 800 },
+        { width: 800, height: 1280 },
+        { width: 1024, height: 600 },
+        { width: 390, height: 844 },
+      ]) {
+        await p.setViewportSize(size);
+        const r = await p.evaluate(() => {
+          const rect = (el) => el.getBoundingClientRect();
+          const grid = rect(document.getElementById("col-grid"));
+          const button = rect(document.getElementById("col-check"));
+          const keys = [...document.querySelectorAll("#col-pad .key")].map(
+            rect,
+          );
+          const boxes = [...document.querySelectorAll("#col-grid .col-box")];
+          return {
+            wide: document.documentElement.scrollWidth <= innerWidth,
+            button: button.bottom <= innerHeight && button.top >= 0,
+            grid: grid.left >= 0 && grid.right <= innerWidth && grid.top >= 0,
+            apart: grid.bottom <= keys[0].top || grid.right <= keys[0].left,
+            touch: keys.every((k) => k.height >= 44 && k.width >= 44),
+            boxes: boxes.every((b) => rect(b).width >= 40),
+          };
+        });
+        check(
+          Object.values(r).every(Boolean),
+          "columns at " +
+            size.width +
+            "x" +
+            size.height +
+            ": " +
+            JSON.stringify(r),
+        );
+      }
+      // Where the miss is pointed at, and what is said (review of the branch).
+      await p.setViewportSize({ width: 1280, height: 800 });
+      // A chosen problem: Math.random is read twice, for a and then for b.
+      const fixed = async (first, b) => {
+        await seedProfiles(
+          [{ id: "p1", name: "Ana", settings: { mainMode: "mul" } }],
+          "p1",
+          p,
+        );
+        await pickProfile("Ana", p);
+        await p.locator('.screen.is-active [data-action="go-modes"]').click();
+        await p.locator('[data-mode="columns"]').click();
+        await p.evaluate(
+          ([a, factor]) => {
+            const real = Math.random;
+            const queue = [(a - 12 + 0.5) / 88, (factor - 2 + 0.5) / 8];
+            Math.random = () => {
+              const next = queue.shift();
+              if (!queue.length) Math.random = real;
+              return next;
+            };
+          },
+          [first, b],
+        );
+        await p.locator('#screen-modes [data-action="start-run"]').click();
+        await p.locator("#screen-columns.is-active").waitFor();
+      };
+      const fill = async (boxes) => {
+        for (const [name, value] of Object.entries(boxes)) {
+          await p.locator('#col-grid [data-box="' + name + '"]').click();
+          await p.keyboard.press(value);
+        }
+        await p.locator("#col-check").click();
+      };
+      const marked = () =>
+        p
+          .locator("#col-grid .is-wrong")
+          .evaluateAll((list) =>
+            list
+              .map((el) => el.dataset.box)
+              .sort()
+              .join(),
+          );
+      const said = () => p.locator("#col-feedback").textContent();
+      const says = async (text, label) =>
+        check((await said()) === text, label + ": " + (await said()));
+
+      await fixed(47, 6);
+      await fill({ r0: "2", c1: "4", r1: "8", c2: "2" });
+      check((await marked()) === "r2", "the forgotten last box is the mark");
+      await says(
+        "Falta bajar lo que llevas de las decenas.",
+        "the last carry, first miss",
+      );
+      await p.locator("#col-check").click();
+      await says(
+        "Llevas 2: escríbelo en la casilla marcada.",
+        "the last carry, second miss",
+      );
+      await fill({ r2: "2" });
+      await says("¡Muy bien!", "a right answer says so");
+      check(
+        (await p.locator("#col-feedback .mark").count()) === 1,
+        "a right answer has its tick",
+      );
+
+      await fixed(12, 3);
+      await fill({ r0: "6", r1: "3", r2: "1" });
+      check((await marked()) === "r2", "a digit too many is the mark");
+      await p.locator("#col-check").click();
+      await says("En la casilla marcada no va nada.", "nothing goes there");
+
+      await fixed(47, 6);
+      await fill({ r0: "2", c1: "3", r1: "7", r2: "2" });
+      check((await marked()) === "c1,r1", "a bad carry marks what is wrong");
+      await says(
+        "Revisa lo que llevas de las unidades: 6 × 7.",
+        "a bad carry",
+      );
+
+      await fixed(27, 4);
+      await fill({ r0: "8", c1: "2", r1: "0" });
+      await says(
+        "Falta bajar lo que llevas de las decenas.",
+        "the missing 1 of 27 x 4",
+      );
+      await fixed(27, 4);
+      await fill({ r0: "8", c1: "2", r1: "0", c2: "3", r2: "3" });
+      await says(
+        "Revisa lo que llevas de las decenas: 4 × 2, más lo que llevas.",
+        "a carry from a column that had one",
+      );
+
+      await fixed(12, 3);
+      await fill({ r0: "6", c1: "1", r1: "4" });
+      await p.locator("#col-check").click();
+      await says(
+        "3 × 2 = 6: escribe 6 y no llevas nada.",
+        "nothing to carry is said",
+      );
+      check(!errors.length, "no errors (columns end): " + errors.join("; "));
+      await context.close();
     }
     // H-49: a pause that lands after the deadline but before the next tick
     // must not swallow the timeout.
@@ -2916,6 +3294,19 @@ const server = http.createServer((request, response) => {
           brokenErrors.join("; "),
       );
       await brokenContext.close();
+      const noColumns = await browser.newContext();
+      const page2 = await noColumns.newPage();
+      const errors2 = [];
+      page2.on("pageerror", (error) => errors2.push(error.message));
+      await page2.route("**/columns.js", (route) => route.abort());
+      await page2.goto(url);
+      check(
+        (await page2.locator("#load-error").count()) === 1 &&
+          errors2.length === 0,
+        "a missing columns.js shows the load error, no crash: " +
+          errors2.join("; "),
+      );
+      await noColumns.close();
     }
     // Fresh installation uses untimed practice by default.
     const fresh = await browser.newContext();

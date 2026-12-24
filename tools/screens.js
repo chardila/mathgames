@@ -249,6 +249,14 @@ async function capture(browser, url, theme, size) {
   await p.click('[data-action="open-album"]');
   await p.shot("album");
   await p.context.close();
+
+  p = await openPage(browser, url, theme, size, true);
+  await p.pick("Leo");
+  await p.click('.screen.is-active [data-action="go-modes"]');
+  await p.click('[data-mode="columns"]');
+  await p.click('#screen-modes [data-action="start-run"]');
+  await p.shot("columns");
+  await p.context.close();
 }
 
 async function captureHomes(browser, url, theme, size) {

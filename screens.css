@@ -262,7 +262,7 @@ body.is-full .bg-isle {
 .screen--modes .mode-card.is-selected {
   background: var(--accent);
 }
-.screen--modes .mode-card:last-child {
+.screen--modes .mode-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 .screen--modes .mode-card.is-selected::after {
@@ -515,4 +515,160 @@ body.is-full .bg-isle {
 .intro-card .intro-character .char-svg {
   display: block;
   max-width: min(100%, 45vw);
+}
+
+/* ---------------- Column multiplication ---------------- */
+.screen--modes[data-picked="columns"] .chip-row {
+  display: none;
+}
+.screen--columns.is-active {
+  display: flex;
+  justify-content: center;
+  height: 100dvh;
+  padding: 8px;
+  overflow-y: auto;
+}
+.col-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "work entry";
+  gap: 12px 24px;
+  width: min(1100px, 100%);
+  min-height: 0;
+  margin: 0;
+}
+.col-head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.col-head .btn {
+  width: auto;
+}
+.col-head h2 {
+  margin: 0;
+}
+.col-head .tables-home-mascot {
+  width: clamp(3.5rem, 12vh, 7rem);
+}
+.col-work {
+  grid-area: work;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+.col-entry {
+  --key-max: 80px;
+  grid-area: entry;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+}
+.col-entry .numpad {
+  max-height: calc(4 * var(--key-max) + 3 * var(--s-2));
+}
+.key--word {
+  font-size: 1.2rem;
+}
+.key:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.col-grid {
+  --cell: clamp(40px, min(9vh, 12vw), 76px);
+  display: grid;
+  gap: 8px;
+  font-size: calc(var(--cell) * 0.7);
+  font-weight: 900;
+  color: var(--ink);
+}
+.col-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  justify-items: center;
+  align-items: center;
+  gap: 8px;
+}
+.col-row--times {
+  border-bottom: 5px solid var(--ink);
+  padding-bottom: 4px;
+}
+.col-box {
+  position: relative;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: 3px solid var(--answer-line);
+  border-radius: var(--r-sm);
+  background: var(--answer);
+  color: var(--answer-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.col-box--c {
+  height: calc(var(--cell) * 0.75);
+  border-style: dashed;
+  font-size: calc(var(--cell) * 0.5);
+}
+.col-box.is-cursor {
+  outline: 5px solid var(--accent);
+  outline-offset: 1px;
+}
+.col-box.is-wrong {
+  border-color: var(--bad-line);
+  background: var(--bad);
+  color: var(--bad-ink);
+}
+.col-box .mark {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--answer);
+  fill: none;
+  stroke: var(--bad-text);
+  stroke-width: 3.5;
+}
+.col-feedback .mark {
+  width: 1.4em;
+  height: 1.4em;
+  margin-left: 8px;
+  vertical-align: middle;
+  fill: none;
+  stroke: var(--ok-text);
+  stroke-width: 3.5;
+}
+.col-feedback {
+  min-height: 3em;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1rem, 3vh, 1.4rem);
+  font-weight: 800;
+}
+@media (orientation: portrait) {
+  .col-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head"
+      "work"
+      "entry";
+  }
+  /* Upright there is height to spare: taller keys for small fingers. */
+  .col-entry .numpad {
+    min-height: min(34vh, 320px);
+  }
 }

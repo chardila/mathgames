@@ -31,10 +31,10 @@ Trabajos con dirección decidida en la conversación del 2026-10-25 (diseño con
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Perfiles por niño y zona de padres (álbum de 100 casillas para padres)                                                                                          | hecho (rama `feature/perfiles-y-tablas`)   | `docs/superpowers/specs/2026-10-25-perfiles-y-modo-tablas-design.md`; plan: `docs/superpowers/plans/2026-10-25-perfiles-y-modo-tablas.md` |
 | 2   | Modo para dominar las tablas: escribir el resultado, pista visual si tarda, repetición por operación, velocidad medida en silencio, un personaje por tabla      | hecho (rama `feature/perfiles-y-tablas`)   | mismo diseño y mismo plan                                                                                                                 |
-| 3   | Multiplicación de varias cifras **paso a paso en columnas** (como en el cuaderno, con las cifras que se llevan); para el hermano de 6 años y luego para la hija | pendiente: diseñar en una sesión posterior | —                                                                                                                                         |
+| 3   | Multiplicación de varias cifras **paso a paso en columnas** (como en el cuaderno, con las cifras que se llevan); para el hermano de 6 años y luego para la hija | hecho (rama `feat/columnas`) | `docs/superpowers/specs/2026-12-24-multiplicacion-en-columnas-design.md` |
 | —   | Backend / sincronización                                                                                                                                        | futuro, descartado por ahora (todo local)  | —                                                                                                                                         |
 
-Lo ya decidido para el trabajo 3: el niño escribe cifra por cifra, de derecha a izquierda, con las llevadas; si falla, se ve en qué paso (opción B del boceto del 2026-10-25). Por decidir: tamaños de números (¿empezar por 2 cifras × 1?), si incluye suma y resta en columnas.
+Lo ya decidido para el trabajo 3: el niño escribe cifra por cifra, de derecha a izquierda, con las llevadas; si falla, se ve en qué paso (opción B del boceto del 2026-10-25). Decidido el 2026-12-24: práctica de 2 y 3 cifras × 1, corrección al terminar; sin suma ni resta en columnas ni 2 cifras × 2.
 
 Hallazgos que absorbe el diseño 1+2: H-01, H-02, H-03, H-04, H-05, H-11, H-12. Los que salieron al implementarlo están en H-14 a H-20.
 
@@ -579,6 +579,17 @@ Formato sugerido al aceptar un hallazgo:
 
 - **Estado:** `hecho` (2026-12-24: la prueba exigía más de 6 s y 1 × 1 tiene justo 6; ahora compara con el presupuesto. No se guardó la salida del fallo original, así que se asume que fue esto).
 - **Qué pasa:** «time bar is a labelled progressbar» falló en una corrida de `npm run test:browser` y pasó en las siguientes sin cambiar esa parte. No se investigó la causa; parece depender del reloj.
+
+#### H-62 · Detalles menores de la multiplicación en columnas
+
+- **Estado:** `por-analizar` (2026-12-24, revisión final de la rama; no es trabajo aprobado).
+- **Qué pasa:**
+  - Tocar la mascota de la pantalla de columnas no hace nada (falta `col-mascot` en la lista de `pokeMascot`).
+  - Tras corregir las decenas, un primer fallo en la última casilla puede contar como segundo en esa columna.
+  - Al cambiar de idioma después de una ronda, el `aria-label` de borrar del juego queda en el idioma anterior (`renderNumpadLabels` toma el primer `[data-key="del"]`).
+  - «Cómo jugar» no menciona Columnas.
+  - «Más lo que llevas» también sale cuando no se lleva nada.
+
 
 ## Descartados
 
