@@ -3543,8 +3543,10 @@ function startApp() {
         break;
       case "pause":
         if (!els.pauseOverlay.hidden || !els.introOverlay.hidden) break;
+        // A live timer has not timed out yet, even past its deadline: keep
+        // one tick so the resume still does (H-49).
         state.pausedRemaining = state.timerId
-          ? Math.max(0, (state.timerDeadline - Date.now()) / 1000)
+          ? Math.max(0.1, (state.timerDeadline - Date.now()) / 1000)
           : 0;
         state.pausedAt = now();
         // Keep what is left of a pending hint/answer wait.

@@ -477,7 +477,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-49 · Una pausa en el instante del tiempo agotado puede saltarse el aviso de tiempo
 
-- **Estado:** `por-analizar` (anotado en la re-revisión de la rama de pendientes, 2026-12-21; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24: la pausa con el cronómetro vivo guarda al menos un tic, así el agotamiento se dispara al reanudar; con prueba de navegador).
 - **Dónde:** guarda de `restartTimer` y el manejador de pausa en `app.js`
 - **Qué pasa:** el reloj marca cada 100 ms. Si la pausa llega después del límite pero antes del siguiente marcado, `pausedRemaining` queda en 0 con `timerId` vivo; al reanudar, la guarda de H-47 sale sin lanzar `onTimeout` y la tarea sigue sin barra. Ventana de 100 ms; la niña aún puede responder.
 - **A analizar:** al pausar, si el tiempo restante es 0 o menos, anotar que el agotamiento está pendiente y dispararlo al reanudar.
@@ -577,7 +577,7 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-60 · La prueba de la barra de tiempo falló una vez
 
-- **Estado:** `por-analizar` (2026-12-22; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24: la prueba exigía más de 6 s y 1 × 1 tiene justo 6; ahora compara con el presupuesto. No se guardó la salida del fallo original, así que se asume que fue esto).
 - **Qué pasa:** «time bar is a labelled progressbar» falló en una corrida de `npm run test:browser` y pasó en las siguientes sin cambiar esa parte. No se investigó la causa; parece depender del reloj.
 
 ## Descartados
