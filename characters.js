@@ -212,9 +212,6 @@ function characterSvg(table, fill, fit) {
   // The face sits on the top block; on two equal columns it spans both.
   var wide = cols.length === 2 && cols[0] === cols[1];
   var face = {
-    top: bodyTop,
-    left: x0,
-    width: wide ? width : BLOCK,
     cx: wide ? x0 + width / 2 : x0 + BLOCK / 2,
     eyeY: bodyTop + 6,
   };

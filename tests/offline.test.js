@@ -89,6 +89,7 @@ const { precacheUrls } = require("../scripts/build-site.js");
   );
   for (const file of [
     "./theme.css",
+    "./home.css",
     "./game.css",
     "./fonts/nunito-latin-800-normal.woff2",
     "./fonts/nunito-latin-900-normal.woff2",

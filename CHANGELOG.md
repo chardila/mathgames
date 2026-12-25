@@ -15,11 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One character per table that fills with colour as its facts are mastered, with milestone messages from the parrot and a short introduction song the first time a table appears.
 - Character melodies and a music setting; melodies play only with both sound and music on.
 - 100-cell fact album in the parents area, showing the state and speed of every fact.
-- Cosmetic shop for tables mode (map themes, accessories and victory melodies) and a "My treasures" screen.
+- Cosmetic shop for tables mode (map themes and victory melodies) and a "My treasures" screen.
 
 ### Removed
 
 - Shop buddies (the emoji companions that walked the map) are gone: the new map only carries a position marker. Saved data is kept untouched, so old backups still load; coins already spent on buddies are not refunded.
+- Shop accessories are gone and the profile avatar with them: each child's mascot is their picture. Coins spent on accessories are given back once, with a notice.
 
 ### Changed (interface, phase 1)
 

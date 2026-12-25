@@ -125,7 +125,7 @@ body.is-home .bg-isle {
 .char-card .char-svg {
   grid-column: 1;
   grid-row: 1 / -1;
-  height: clamp(56px, min(15.5vh, 10vw), 132px);
+  height: clamp(56px, min(15vh, 10vw), 132px);
   max-width: 100%;
 }
 .char-card:focus-visible {
@@ -219,7 +219,7 @@ body.is-home .bg-isle {
 @media (orientation: portrait) {
   .home-modes {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 220px));
+    grid-template-rows: repeat(2, minmax(0, min(220px, 14vh)));
     align-content: space-evenly;
     gap: 12px 8px;
   }
@@ -305,6 +305,24 @@ body.is-home .bg-isle {
   .home-panel {
     justify-self: center;
     max-width: 640px;
+  }
+}
+
+/* A small phone on its side: a narrower panel keeps the islands touchable. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .screen--home.is-active {
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 40vw, 380px);
+    gap: 8px;
+  }
+  .home-characters {
+    gap: 8px 6px;
+  }
+  .home-panel {
+    padding: 10px;
+  }
+  .home-actions .btn--xl {
+    padding-inline: 6px;
+    font-size: 1rem;
   }
 }
 

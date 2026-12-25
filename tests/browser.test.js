@@ -2529,7 +2529,11 @@ const server = http.createServer((request, response) => {
       );
       check(
         (await feedback()) ===
-          "Mira las decenas: " + q.b + " × " + top[1] + ", más lo que llevas.",
+          "Mira las decenas: " +
+            q.b +
+            " × " +
+            top[1] +
+            (carry ? ", más lo que llevas." : "."),
         "columns: the first miss names the step: " + (await feedback()),
       );
       await p.locator("#col-check").click();
@@ -5101,13 +5105,14 @@ const server = http.createServer((request, response) => {
           label + ": every milestone inside the map",
         );
         const st = s.stations[want];
-        // The pin hangs from the trail tip: same x, its point on the tip.
+        // The pin stands just over the trail tip: same x, its point a stop's
+        // radius above, so the number there stays readable (H-51).
         check(
           s.marker &&
             inMap(s.marker) &&
             Math.abs(s.marker.cx - s.tip.x) <= 2 &&
             s.marker.b <= s.tip.y + 1 &&
-            s.marker.b >= s.tip.y - 8,
+            s.marker.b >= s.tip.y - 40,
           label + ": marker hangs from the trail tip",
         );
         if (total <= stops) {
@@ -5669,14 +5674,15 @@ const server = http.createServer((request, response) => {
             label + ": keys ≥ 48 × 48 px",
           );
         // The rows of the pad can overflow its own box: every key in the
-        // sheet, apart from the others and above Check (H-36).
+        // sheet, apart from the others and clear of Check: above it when wide,
+        // beside it when upright (H-36, H-46).
         for (let i = 0; i < s.keys.length; i++) {
           const k = s.keys[i];
           check(inside(k, s.sheet), label + ": key " + i + " inside the sheet");
           for (const c of s.checkBtn)
             check(
-              overlap(k, c) <= 1 && k.b <= c.t + 1,
-              label + ": key " + i + " above Check",
+              overlap(k, c) <= 1 && (k.b <= c.t + 1 || k.r <= c.l + 1),
+              label + ": key " + i + " clear of Check",
             );
           for (let j = i + 1; j < s.keys.length; j++)
             check(

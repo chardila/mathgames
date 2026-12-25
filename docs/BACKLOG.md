@@ -457,7 +457,7 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-46 · Al teclear, el mapa vertical sigue por debajo del 38 %
 
-- **Estado:** `por-analizar`
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: en vertical «Comprobar» va junto al teclado y el panel baja unos 64 px; con cuatro operaciones tecleando, el mapa queda en al menos 34 % a 600×960 y 38 % a 768×1024).
 - **Dónde:** `game.css` (`--sheet-min` por `data-entry` y `data-kind`), `.sheet`, `.mascot-bubble`
 - **Qué pasa:** tras H-36, con botones el mapa ocupa el 41 % en vertical (38 % con cronómetro), pero al teclear (ronda clásica con teclado y todas las de tablas, el modo principal) solo el 31 % a 600×960 y 768×1024 (28 % con cronómetro; en teléfono, 25 %): cuatro filas de teclas de 48 px, "Comprobar", la fila de aviso y el hueco de la pista no caben en menos. La parte de la barra de tiempo (unos 40 px con la etiqueta "¡Relámpago!" a 390 y 600 px) se resolvió en `75e442a`: en vertical estrecho la etiqueta es solo el rayo y la fila del tiempo ocupa todo el ancho (la barra mide unos 240 px a 390 y 420 a 600, en una fila propia de la barra superior).
 - **A analizar:** poner la mascota junto a la pregunta (como a 1024×600) ganaría 40-60 px, pero la burbuja nunca se vacía y en vertical quedaría sobre la pregunta; habría que vaciarla o moverla. Otras opciones: teclado de 4 columnas o "Comprobar" junto al teclado.
@@ -484,21 +484,21 @@ Todos `por-analizar`: anotados al revisar la fase, no son trabajo aprobado. H-33
 
 #### H-50 · El aviso de tiempo cuelga bajo toda la barra en teléfono y el toast lo esquiva
 
-- **Estado:** `por-analizar` (cosmético; anotado en la re-revisión, 2026-12-21; no es trabajo aprobado).
+- **Estado:** `descartado` (2026-12-24): es cosmético. El aviso de tiempo y el del bono casi nunca coinciden (el bono sale al empezar la ronda y el aviso al final de una tarea), y subir la píldora en vertical estrecho la sacaba de la pantalla o tapaba los contadores.
 - **Dónde:** `showToast` y `#time-warning` en `app.js` y `game.css` (vertical de 700 px o menos)
 - **Qué pasa:** en vertical estrecho la píldora cuelga bajo toda la barra (hasta unos 40 px) y el toast se coloca debajo de ella, tapando más mapa a 390 px.
 - **A analizar:** si merece otra posición para el toast en teléfono.
 
 #### H-51 · El marcador tapa en parte la parada donde cae
 
-- **Estado:** `por-analizar` (anotado al fusionar H-48, 2026-12-21; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: el pin queda un radio de parada sobre la punta de la estela y el número se lee).
 - **Dónde:** `moveWalker` y el pin en `buildMap` (`app.js`), estilos del pin en `game.css`
 - **Qué pasa:** desde que el marcador cuelga exactamente de la punta de la estela, al caer sobre una parada tapa en parte su número. Se ve en las capturas de la rama `feat/camino-continuo`.
 - **A analizar:** subir el marcador un poco sobre el trazo, o dibujar los números de las paradas por encima.
 
 #### H-52 · Marcador y estela pueden diferir un instante tras un retroceso en un tramo curvo
 
-- **Estado:** `por-analizar` (anotado al fusionar H-48, 2026-12-21; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: el marcador se anima por puntos del trazo, con la duración de la estela).
 - **Dónde:** `moveWalker` en `app.js`
 - **Qué pasa:** el marcador se mueve en línea recta durante 0,6 s mientras la estela sigue la curva. Tras un retroceso de 3 pasos en un tramo curvo pueden diferir a mitad de la animación; asentados coinciden a menos de 1 px (lo comprueban las pruebas).
 - **A analizar:** si merece mover el marcador siguiendo el trazo (por ejemplo, interpolando la fracción en pasos) o basta con la animación corta.
@@ -528,7 +528,7 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-54 · Restos menores de los inicios con mapa y panel
 
-- **Estado:** `por-analizar` (revisión de la entrega 2 de la Fase 2, 2026-12-21; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: los inicios caben sin desplazarse en los tamaños citados, islas de 64 px en teléfono horizontal, grupo de islas con nombre, comentario en su sitio y `home.css` en la prueba sin conexión).
 - **Dónde:** `home.css`, `index.html`, `logic.js`, `tests/offline.test.js`.
 - **Qué pasa:**
   - Inicio clásico en vertical estrecho (601×880, 481×850) con un nombre largo: la pantalla se desplaza entre 4 y 181 px, porque las filas de islas no dependen del alto.
@@ -554,7 +554,7 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-57 · Restos menores de la mascota como única identidad
 
-- **Estado:** `por-analizar` (revisión final de la rama, 2026-12-22; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: el título del selector dice de quién es la mascota; `CHANGELOG.md` al día; una devolución negativa se ignora; el aviso de devolución no pasa a la ronda; comentarios y campos `face.*` limpiados).
 - **Dónde:** `tellRefund`, `showToast`, «Elige tu mascota», `CHANGELOG.md`, comentarios.
 - **Qué pasa:**
   - «Elige tu mascota» no dice de quién es: si un niño toca el nombre de su hermano, puede elegirle la mascota.
@@ -565,7 +565,7 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-58 · Restos menores de las pantallas a toda la ventana
 
-- **Estado:** `por-analizar` (entrega 3 de la Fase 2, 2026-12-22; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: en tabletas verticales tesoros y mascotas llenan el mar; el cerrar de la tienda no se va; nombres enteros y descripción para lector de pantalla en el selector; tres cifras sin hueco; sombra en las medallas con desplazamiento; cofre más pequeño en pantallas bajas).
 - **Qué pasa:** en vertical, tesoros y mascotas dejan mucho mar libre arriba y abajo de la colección, con el panel pegado al borde inferior. En la tienda clásica, que se desplaza, el botón de cerrar se va con el desplazamiento (tocar fuera sigue cerrando).
 - **Ideas (sin decidir):** casillas más altas en vertical; cerrar fijo en la cabecera de la tienda.
 - **De la revisión final:** en un teléfono (390 px) las islas de cálculo parten «Subtraction» y «Multiplication»; en el fin de ronda de tablas, las tres cifras dejan un hueco en la rejilla 2×2; con todas las medallas, las últimas quedan en una caja que se desplaza sin aviso; los botones de cálculo perdieron su descripción para lectores de pantalla (`.mode-desc` oculto); a 1024×600, abierto el cofre, el repaso queda casi todo bajo el borde del mapa.
@@ -582,7 +582,7 @@ Formato sugerido al aceptar un hallazgo:
 
 #### H-62 · Detalles menores de la multiplicación en columnas
 
-- **Estado:** `por-analizar` (2026-12-24, revisión final de la rama; no es trabajo aprobado).
+- **Estado:** `hecho` (2026-12-24, rama `fix/detalles-backlog`: los cinco puntos).
 - **Qué pasa:**
   - Tocar la mascota de la pantalla de columnas no hace nada (falta `col-mascot` en la lista de `pokeMascot`).
   - Tras corregir las decenas, un primer fallo en la última casilla puede contar como segundo en esa columna.

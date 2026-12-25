@@ -215,9 +215,6 @@
 }
 
 /* Position marker: a yellow pin hanging from the trail tip. */
-.map-marker {
-  transition: transform 0.6s ease;
-}
 .map-marker-bob {
   animation: map-marker-bob 1.4s ease-in-out infinite;
 }
@@ -241,8 +238,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-trail,
-  .map-marker {
+  .map-trail {
     transition: none;
   }
   .map-marker-bob {
@@ -1286,8 +1282,16 @@
     top: 26px;
     max-width: calc(100vw - var(--mascot) - 110px);
   }
+  /* Check stands beside the keys, not under them: the map gets that row
+     (H-46). */
   .task-entry {
-    max-width: 480px;
+    flex-direction: row;
+    max-width: 560px;
+  }
+  .task-entry .check-btn {
+    width: 132px;
+    padding: 0 4px;
+    font-size: 20px;
   }
   /* A compact time row keeps a timed bar low over the map. */
   .game-time {
@@ -1311,11 +1315,11 @@
      are taller than the answer buttons, so the panel needs more room and
      the map keeps less than 38 % (H-36). */
   #screen-game[data-entry="typed"] {
-    --sheet-min: 620px;
+    --sheet-min: 556px;
   }
   /* Tables: the hint slot too; tighter gaps and hint win some of it back. */
   #screen-game[data-kind="tables"] {
-    --sheet-min: 610px;
+    --sheet-min: 546px;
     --q-size: 84px;
     --gap: 8px;
     --hint-h: 116px;
@@ -1338,10 +1342,10 @@
     --answer-font: 40px;
   }
   #screen-game[data-entry="typed"] {
-    --sheet-min: 585px;
+    --sheet-min: 521px;
   }
   #screen-game[data-kind="tables"] {
-    --sheet-min: 585px;
+    --sheet-min: 521px;
     --q-size: 72px;
   }
   .sheet {
@@ -1364,10 +1368,10 @@
     --bar-h: 72px;
   }
   #screen-game[data-entry="typed"] {
-    --sheet-min: 540px;
+    --sheet-min: 476px;
   }
   #screen-game[data-kind="tables"] {
-    --sheet-min: 555px;
+    --sheet-min: 491px;
     --q-size: 52px;
   }
   .sheet {
@@ -1392,6 +1396,10 @@
   }
   .hint {
     font-size: 16px;
+  }
+  .task-entry .check-btn {
+    width: 108px;
+    font-size: 15px;
   }
 }
 
